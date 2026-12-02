@@ -19,7 +19,7 @@
 <div class="radar-jump"><a href="#recent-updates">近期值得关注：新版本、真实修复与学习入口 <span aria-hidden="true">↓</span></a></div>
 <div class="radar-jump"><a href="#radar-guide">雷达入门导读：处理链、算法分工与起步顺序 <span aria-hidden="true">↓</span></a></div>
 <section class="radar-guide" id="recent-updates" aria-labelledby="recent-updates-title">
-<div class="radar-guide-heading"><span class="exploration-state">近期值得关注 · <time datetime="2026-11-16">2026-11-16</time> 核验</span>
+<div class="radar-guide-heading"><span class="exploration-state">近期值得关注 · <time datetime="2026-11-30">2026-11-30</time> 核验</span>
 <h2 id="recent-updates-title">从新发布与真实修复里，找下一步。</h2>
 <p>这次挑选与滤波、状态估计和雷达学习有关的具体变化。发布日期与本次核验日期分别标注；这是基于官方来源的学习推荐，不是按 Stars 或热度排名。保留原有方向，新条目仍待动手验证。</p></div>
 <div class="radar-cases"><article class="radar-case" id="cmsis-dsp-118-notes">
@@ -94,10 +94,22 @@
 <p><strong>从这里开始：</strong>从三轴常数与一轴小幅变化的纸面序列开始，再对照固定版时间窗和冻结测试。分清加速度计一窗、陀螺仪连续十窗，以及“通过冻结检查”与“已经静止”的距离。不安装候选代码，不用加噪声掩盖真实故障。</p>
 <div class="project-links" aria-label="近期更新官方来源"><a href="https://github.com/jnz/INSLIB/releases/tag/v1.4.3" rel="noopener noreferrer">1.4.3 原始发布</a><a href="https://github.com/jnz/INSLIB/blob/v1.4.3/src/ins.c" rel="noopener noreferrer">固定版检测实现</a><a href="https://github.com/jnz/INSLIB/blob/v1.4.3/tests/test_ins_core.c" rel="noopener noreferrer">对应上游回归场景</a><a href="exploration.html?category=estimation#inslib-frozen-imu-veto">查看项目、先修与许可</a></div>
 <p class="project-verification">来源核验 <time datetime="2026-11-16">2026-11-16</time> · 待学习 · 未在本站复现</p>
+</article><article class="radar-case" id="novadsp-asrc-consumed-frames">
+<p class="radar-architecture">公开源码快照 2026-11-20 · 无正式发布</p><h3>配置写对了，还要验证采样步长真的变了</h3>
+<p><strong>公开工程实现 · 作者实机回环与主机回归</strong></p><p>作者用 48 kHz 光纤回环定位了一个边界问题：程序接受略高于 1 的速率比，但下游又把实际步长限制为 1，缓冲区不会按设定更快地被读取。原测试只读回设定值，因而没发现问题。</p>
+<p><strong>从这里开始：</strong>读回归里的两次等长运行：分别设定 1.000 和 1.001，比较实际消耗的输入帧数。试着解释为什么应该比较两次运行，而不是把一次运行的启动填充也算作速率漂移。</p>
+<div class="project-links" aria-label="近期更新官方来源"><a href="https://github.com/hasaranga/NovaDSP/blob/9548fc29aae064961625c97d76c36e021e495f68/spdif_input_module/README.md" rel="noopener noreferrer">S/PDIF 接收与 ASRC 模块说明</a><a href="https://github.com/hasaranga/NovaDSP/blob/9548fc29aae064961625c97d76c36e021e495f68/spdif_input_module/asrc/test_asrc.cpp#L650-L706" rel="noopener noreferrer">两档速率的实际消耗量回归</a><a href="exploration.html?category=dsp#novadsp-asrc-clock-drift">查看项目、先修与许可</a></div>
+<p class="project-verification">来源核验 <time datetime="2026-11-23">2026-11-23</time> · 待学习 · 未在本站复现</p>
+</article><article class="radar-case" id="tinymind-fft-preserve-output">
+<p class="radar-architecture">v18.5 发布于 2026-11-16</p><h3>先验输出，再比较定点 FFT 提速</h3>
+<p><strong>开源发行版 · 作者板测与主机交叉核对</strong></p><p>作者在 100 MHz Cortex-M4F 上报告，256 点 int16 实数 FFT 从 v18.4 约 0.47 ms 降到 v18.5 约 0.24 ms。学习重点是两次版本保持输出一致，再分析饱和分支与蝶形内循环的栈访问，不把周期变化误读成频谱更准确。</p>
+<p><strong>从这里开始：</strong>用 24,103 周期和 100 MHz 算出 241.03 µs。把帧移分别设为 64 和 16 个样本、采样率均为 100 kHz：比较 640 µs 与 160 µs，哪一种连 FFT 本身都排不进每帧间隔？</p>
+<div class="project-links" aria-label="近期更新官方来源"><a href="https://github.com/danmcleran/tinymind/releases/tag/v18.5" rel="noopener noreferrer">v18.5 发布说明</a><a href="https://github.com/danmcleran/tinymind/blob/v18.5/benchmarks/fft_onboard/README.md" rel="noopener noreferrer">v18.5 两块板的周期表和测量方法</a><a href="exploration.html?category=dsp#tinymind-fixed-fft-cycles">查看项目、先修与许可</a></div>
+<p class="project-verification">来源核验 <time datetime="2026-11-30">2026-11-30</time> · 待学习 · 未在本站复现</p>
 </article></div>
 </section>
 <section aria-label="筛选探索项目"><div class="exploration-toolbar" id="exploration-toolbar" hidden><div class="exploration-filters" role="group" aria-label="项目分类"><button class="exploration-filter" type="button" data-category-filter="all" aria-pressed="true">全部方向</button><button class="exploration-filter" type="button" data-category-filter="radar" aria-pressed="false">民用雷达</button><button class="exploration-filter" type="button" data-category-filter="dsp" aria-pressed="false">DSP 基础</button><button class="exploration-filter" type="button" data-category-filter="estimation" aria-pressed="false">状态估计</button></div><label class="exploration-search" for="exploration-search">搜索项目或算法<input id="exploration-search" type="search" maxlength="120" placeholder="例如：雷达、FFT、IIR、Python" autocomplete="off"></label></div>
-<p class="exploration-count" id="exploration-count" role="status" aria-live="polite">显示 14 个学习方向</p>
+<p class="exploration-count" id="exploration-count" role="status" aria-live="polite">显示 16 个学习方向</p>
 <noscript><p>所有项目均可直接阅读；开启 JavaScript 后可按分类和关键词筛选。</p></noscript>
 <div class="exploration-empty" id="exploration-empty" hidden><p>没有匹配的方向。试试更短的关键词，或清除筛选。</p><button type="button" class="exploration-reset" id="exploration-reset">清除筛选</button></div>
 <div class="exploration-grid" id="exploration-projects"><article class="project-card" id="a121-presence" data-category="radar" aria-labelledby="a121-presence-title">
@@ -295,6 +307,34 @@
 <p class="project-warning">重复值可能来自量化或噪声低于一位分辨率。该否决机制是这版库的保守策略，不能单凭零方差证明传感器坏了；还要查新数据标志、采样序号、时间戳和链路。无噪声合成数据中的微扰用于测试建模，不能给真实冻结数据加噪声以绕过检查。</p>
 <div class="project-links" aria-label="外部官方来源"><a href="https://github.com/jnz/INSLIB/releases/tag/v1.4.3" rel="noopener noreferrer">1.4.3 发布与变更</a><a href="https://github.com/jnz/INSLIB/blob/v1.4.3/src/ins.c" rel="noopener noreferrer">固定版静止检测实现</a><a href="https://github.com/jnz/INSLIB/blob/v1.4.3/src/sensor_defaults.h" rel="noopener noreferrer">时间窗、最少样本与重复窗默认值</a><a href="https://github.com/jnz/INSLIB/blob/v1.4.3/tests/test_ins_core.c" rel="noopener noreferrer">冻结、关闭检测与恢复测试</a><a href="https://github.com/jnz/INSLIB/blob/v1.4.3/src/ahrs.c" rel="noopener noreferrer">姿态滤波器中的对应检查</a><a href="https://github.com/jnz/INSLIB/blob/v1.4.3/readme.md" rel="noopener noreferrer">固定版环境与使用边界</a></div>
 </details><p class="project-verification">来源核验 <time datetime="2026-11-16">2026-11-16</time> · 未在本站复现</p>
+</article>
+<article class="project-card" id="novadsp-asrc-clock-drift" data-category="dsp" aria-labelledby="novadsp-asrc-clock-drift-title">
+<div class="project-meta"><span>DSP 基础 / 公开嵌入式音频工程参考</span><span class="project-state">待学习</span></div>
+<h2 id="novadsp-asrc-clock-drift-title">两个 48 kHz 时钟，缓冲区为什么越积越多？</h2><p class="project-name">NovaDSP · Pico 2 的异步采样率转换</p>
+<ol class="project-chain" aria-label="简化的处理流程"><li>S/PDIF 解帧</li><li>观测缓冲水位</li><li>PI 微调输入消耗率</li><li>异步重采样至本地 48 kHz</li></ol>
+<p class="project-application">外部数字音频源和本地输出各用一只时钟。即使两边标称都是 48 kHz，微小频偏也会不断改变缓冲区水位，最终导致溢出或欠载。</p>
+<p class="project-first"><strong>起步：</strong>先用纸笔算：输入比本地 48 kHz 快 50 ppm，每秒多 2.4 帧；如果还有 64 帧空余容量，约 26.7 秒后用完。再对照测试，区分“写入了新比率”和“实际消耗了更多输入帧”。</p>
+<div class="project-links" aria-label="本站学习入口"><a href="knowledge.html?topic=spectrum">从频谱理解采样与混叠</a><a href="knowledge.html?topic=control">复习反馈如何修正偏差</a></div>
+
+<details class="project-details"><summary>先修、算法、硬件与来源</summary>
+<dl class="project-facts"><dt>先修知识</dt><dd><ul><li>采样率与 ppm</li><li>环形缓冲与读写指针</li><li>带限插值、PI 反馈</li></ul></dd><dt>关键算法</dt><dd><ul><li>把缓冲水位偏差交给 PI 控制器，按标称输入采样率前馈，再微调每个输出帧消耗的输入样本数。</li><li>用 32 抽头、128 相位的插值核把数据对齐到本地输出时钟。输出节拍固定，变化发生在输入数据的读取位置。</li></ul></dd><dt>硬件与环境</dt><dd>读文档和回归测试不需要硬件。实机对应 Pico 2（RP2350）、Pico SDK 与 C/C++ 工具链；光纤回环需要匹配的 TOSLINK 收发器。原工程使用 307.2 MHz 超频，不能当作默认板卡性能。</dd><dt>成熟度与复现边界</dt><dd>2026-11-02 的初始实现和 2026-11-20 的公开仓库快照，无正式版本发布。作者记录了 44.1 kHz 光纤源和 48 kHz 光纤回环测试；回归代码可读，本站未运行，原作者的测试不代表任意设备或工况。</dd><dt>许可范围</dt><dd>仓库提供 MIT 许可文本，版权行仍是占位符；Pico SDK 未随仓库附带，第三方权利需单独核对。此处只链接，不分发源码或素材。<br><a href="https://github.com/hasaranga/NovaDSP/blob/9548fc29aae064961625c97d76c36e021e495f68/LICENSE" rel="noopener noreferrer">仓库 MIT 许可原文</a></dd></dl>
+<p class="project-warning">模块的标称输入范围是 32、44.1 与 48 kHz。允许 48 kHz 附近的小幅速率补偿，并不意味着支持 96 kHz 输入；高采样率降采样需要相应的抗混叠滤波。</p>
+<div class="project-links" aria-label="外部官方来源"><a href="https://github.com/hasaranga/NovaDSP/blob/9548fc29aae064961625c97d76c36e021e495f68/spdif_input_module/README.md" rel="noopener noreferrer">S/PDIF 接收与 ASRC 模块说明</a><a href="https://github.com/hasaranga/NovaDSP/blob/9548fc29aae064961625c97d76c36e021e495f68/spdif_input_module/asrc/test_asrc.cpp#L650-L706" rel="noopener noreferrer">两档速率的实际消耗量回归</a><a href="https://github.com/hasaranga/NovaDSP/blob/9548fc29aae064961625c97d76c36e021e495f68/README.md" rel="noopener noreferrer">工程说明、硬件与第三方条款</a></div>
+</details><p class="project-verification">来源核验 <time datetime="2026-11-23">2026-11-23</time> · 未在本站复现</p>
+</article>
+<article class="project-card" id="tinymind-fixed-fft-cycles" data-category="dsp" aria-labelledby="tinymind-fixed-fft-cycles-title">
+<div class="project-meta"><span>DSP 基础 / 开源 MCU 实现 · 作者板测</span><span class="project-state">待学习</span></div>
+<h2 id="tinymind-fixed-fft-cycles-title">FFT 结果不变，为什么少跑了一半周期？</h2><p class="project-name">tinymind v18.5 · 定点 FFT 的周期与正确性</p>
+<ol class="project-chain" aria-label="简化的处理流程"><li>准备同一组 int16 波形</li><li>执行定点蝶形及缩放</li><li>核对主机与板端输出</li><li>把周期换算为时延</li></ol>
+<p class="project-application">同一套频谱特征，上板跑得慢，不一定要换 FFT 算法。先看饱和运算和寄存器分配，再检查结果与整条链路的时间预算。</p>
+<p class="project-first"><strong>起步：</strong>先读作者的周期表：100 MHz 的 F411 在 -O3、旋转因子表置于 Flash 时，256 点实数 FFT 用 24,103 周期，约 241 µs。若输出每隔 64 个新样本更新，在 100 kHz 采样率下有 640 µs 间隔。为什么这仍不能证明“采样、加窗、FFT 和输出”整条链路不会超时？</p>
+<div class="project-links" aria-label="本站学习入口"><a href="knowledge.html?topic=spectrum">从频点与采样理解 FFT</a></div>
+
+<details class="project-details"><summary>先修、算法、硬件与来源</summary>
+<dl class="project-facts"><dt>先修知识</dt><dd><ul><li>采样率、帧长和帧移</li><li>FFT 频点、旋转因子与缩放</li><li>Q 格式、饱和与周期计数</li></ul></dd><dt>关键算法</dt><dd><ul><li>实输入可借共轭对称减少冗余，只保留 0 至 N/2 的 N/2+1 个不同频点。比较幅度前先核对缩放、端点和舍入规则。</li><li>v18.5 在有相应 ARM 指令时以 SSAT 处理 int16 饱和；把不同蝶形级拆成独立函数，减少内循环同时占用的寄存器及溢出到栈的访问。两项优化都要用原有输出向量复核。</li></ul></dd><dt>硬件与环境</dt><dd>读周期表不需要板卡。作者板测使用 NUCLEO-F411RE（100 MHz，DWT）和 NUCLEO-L031K6（32 MHz，扩展 SysTick），ARM GCC 13.2.1、C++14，并分别记录优化等级和旋转因子表位置。</dd><dt>成熟度与复现边界</dt><dd>2026-11-16 有带标签的 v18.5 发布，提供板测方法和基准源码。每档取 33 次中位数；在给定输入集上，板端输出哈希与主机比较。项目也检查了优化前后的输出。不等于所有输入都与理想浮点 DFT 一致，本站未复现。</dd><dt>许可范围</dt><dd>仓库 v18.5 的 LICENSE.txt 为 MIT，源文件版权声明和外部依赖条款另核对。此处仅提供链接。<br><a href="https://github.com/danmcleran/tinymind/blob/v18.5/LICENSE.txt" rel="noopener noreferrer">v18.5 仓库许可原文</a></dd></dl>
+<p class="project-warning">约 0.47→0.24 ms 是同一个 256 点实数 FFT 的版本对比；同版实数与复数实现是另一组对比。并非所有 M0+ 尺寸都更快。板测是单次 FFT 算时，不包含整条 ADC、DMA、加窗和输出链路，也不是最坏情况上界。</p>
+<div class="project-links" aria-label="外部官方来源"><a href="https://github.com/danmcleran/tinymind/releases/tag/v18.5" rel="noopener noreferrer">v18.5 发布说明</a><a href="https://github.com/danmcleran/tinymind/blob/v18.5/benchmarks/fft_onboard/README.md" rel="noopener noreferrer">v18.5 两块板的周期表和测量方法</a><a href="https://github.com/danmcleran/tinymind/blob/v18.5/docs/architectures/fft.md" rel="noopener noreferrer">实数与复数定点 FFT 架构</a></div>
+</details><p class="project-verification">来源核验 <time datetime="2026-11-30">2026-11-30</time> · 未在本站复现</p>
 </article></div></section>
 <section class="radar-guide" id="radar-guide" aria-labelledby="radar-guide-title">
 <div class="radar-guide-heading"><span class="exploration-state">雷达入门导读</span><h2 id="radar-guide-title">读懂雷达：从回波到判断</h2><p>先问每一步在解决什么问题，再看算法名字。雷达中的“滤波”只是处理链的一部分；变换、检测、测角和跟踪各有自己的任务。</p></div>

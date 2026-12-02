@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-16",
+  "updated_at": "2026-11-30",
   "categories": {
     "radar": "民用雷达",
     "dsp": "DSP 基础",
@@ -1006,6 +1006,124 @@
       "last_verified": "2026-11-16",
       "reproduction_status": "未在本站复现",
       "latest_note": "核验小目标：解释为什么“零波动”与“低波动”不能混为一谈；分别说清加速度计和陀螺仪的否决时机。10 个窗不是任何采样率下都精确 2 秒，低速采样还受最少样本数约束。"
+    },
+    {
+      "id": "novadsp-asrc-clock-drift",
+      "category": "dsp",
+      "title": "两个 48 kHz 时钟，缓冲区为什么越积越多？",
+      "project": "NovaDSP · Pico 2 的异步采样率转换",
+      "kind": "公开嵌入式音频工程参考",
+      "application": "外部数字音频源和本地输出各用一只时钟。即使两边标称都是 48 kHz，微小频偏也会不断改变缓冲区水位，最终导致溢出或欠载。",
+      "chain": [
+        "S/PDIF 解帧",
+        "观测缓冲水位",
+        "PI 微调输入消耗率",
+        "异步重采样至本地 48 kHz"
+      ],
+      "first_step": "先用纸笔算：输入比本地 48 kHz 快 50 ppm，每秒多 2.4 帧；如果还有 64 帧空余容量，约 26.7 秒后用完。再对照测试，区分“写入了新比率”和“实际消耗了更多输入帧”。",
+      "prerequisites": [
+        "采样率与 ppm",
+        "环形缓冲与读写指针",
+        "带限插值、PI 反馈"
+      ],
+      "algorithms": [
+        "把缓冲水位偏差交给 PI 控制器，按标称输入采样率前馈，再微调每个输出帧消耗的输入样本数。",
+        "用 32 抽头、128 相位的插值核把数据对齐到本地输出时钟。输出节拍固定，变化发生在输入数据的读取位置。"
+      ],
+      "hardware": "读文档和回归测试不需要硬件。实机对应 Pico 2（RP2350）、Pico SDK 与 C/C++ 工具链；光纤回环需要匹配的 TOSLINK 收发器。原工程使用 307.2 MHz 超频，不能当作默认板卡性能。",
+      "maturity": "2026-11-02 的初始实现和 2026-11-20 的公开仓库快照，无正式版本发布。作者记录了 44.1 kHz 光纤源和 48 kHz 光纤回环测试；回归代码可读，本站未运行，原作者的测试不代表任意设备或工况。",
+      "license": "仓库提供 MIT 许可文本，版权行仍是占位符；Pico SDK 未随仓库附带，第三方权利需单独核对。此处只链接，不分发源码或素材。",
+      "warning": "模块的标称输入范围是 32、44.1 与 48 kHz。允许 48 kHz 附近的小幅速率补偿，并不意味着支持 96 kHz 输入；高采样率降采样需要相应的抗混叠滤波。",
+      "official_links": [
+        {
+          "label": "S/PDIF 接收与 ASRC 模块说明",
+          "url": "https://github.com/hasaranga/NovaDSP/blob/9548fc29aae064961625c97d76c36e021e495f68/spdif_input_module/README.md"
+        },
+        {
+          "label": "两档速率的实际消耗量回归",
+          "url": "https://github.com/hasaranga/NovaDSP/blob/9548fc29aae064961625c97d76c36e021e495f68/spdif_input_module/asrc/test_asrc.cpp#L650-L706"
+        },
+        {
+          "label": "工程说明、硬件与第三方条款",
+          "url": "https://github.com/hasaranga/NovaDSP/blob/9548fc29aae064961625c97d76c36e021e495f68/README.md"
+        }
+      ],
+      "license_links": [
+        {
+          "label": "仓库 MIT 许可原文",
+          "url": "https://github.com/hasaranga/NovaDSP/blob/9548fc29aae064961625c97d76c36e021e495f68/LICENSE"
+        }
+      ],
+      "learning_links": [
+        {
+          "label": "从频谱理解采样与混叠",
+          "url": "knowledge.html?topic=spectrum"
+        },
+        {
+          "label": "复习反馈如何修正偏差",
+          "url": "knowledge.html?topic=control"
+        }
+      ],
+      "status": "待学习",
+      "last_verified": "2026-11-23",
+      "reproduction_status": "未在本站复现"
+    },
+    {
+      "id": "tinymind-fixed-fft-cycles",
+      "category": "dsp",
+      "title": "FFT 结果不变，为什么少跑了一半周期？",
+      "project": "tinymind v18.5 · 定点 FFT 的周期与正确性",
+      "kind": "开源 MCU 实现 · 作者板测",
+      "application": "同一套频谱特征，上板跑得慢，不一定要换 FFT 算法。先看饱和运算和寄存器分配，再检查结果与整条链路的时间预算。",
+      "chain": [
+        "准备同一组 int16 波形",
+        "执行定点蝶形及缩放",
+        "核对主机与板端输出",
+        "把周期换算为时延"
+      ],
+      "first_step": "先读作者的周期表：100 MHz 的 F411 在 -O3、旋转因子表置于 Flash 时，256 点实数 FFT 用 24,103 周期，约 241 µs。若输出每隔 64 个新样本更新，在 100 kHz 采样率下有 640 µs 间隔。为什么这仍不能证明“采样、加窗、FFT 和输出”整条链路不会超时？",
+      "prerequisites": [
+        "采样率、帧长和帧移",
+        "FFT 频点、旋转因子与缩放",
+        "Q 格式、饱和与周期计数"
+      ],
+      "algorithms": [
+        "实输入可借共轭对称减少冗余，只保留 0 至 N/2 的 N/2+1 个不同频点。比较幅度前先核对缩放、端点和舍入规则。",
+        "v18.5 在有相应 ARM 指令时以 SSAT 处理 int16 饱和；把不同蝶形级拆成独立函数，减少内循环同时占用的寄存器及溢出到栈的访问。两项优化都要用原有输出向量复核。"
+      ],
+      "hardware": "读周期表不需要板卡。作者板测使用 NUCLEO-F411RE（100 MHz，DWT）和 NUCLEO-L031K6（32 MHz，扩展 SysTick），ARM GCC 13.2.1、C++14，并分别记录优化等级和旋转因子表位置。",
+      "maturity": "2026-11-16 有带标签的 v18.5 发布，提供板测方法和基准源码。每档取 33 次中位数；在给定输入集上，板端输出哈希与主机比较。项目也检查了优化前后的输出。不等于所有输入都与理想浮点 DFT 一致，本站未复现。",
+      "license": "仓库 v18.5 的 LICENSE.txt 为 MIT，源文件版权声明和外部依赖条款另核对。此处仅提供链接。",
+      "warning": "约 0.47→0.24 ms 是同一个 256 点实数 FFT 的版本对比；同版实数与复数实现是另一组对比。并非所有 M0+ 尺寸都更快。板测是单次 FFT 算时，不包含整条 ADC、DMA、加窗和输出链路，也不是最坏情况上界。",
+      "official_links": [
+        {
+          "label": "v18.5 发布说明",
+          "url": "https://github.com/danmcleran/tinymind/releases/tag/v18.5"
+        },
+        {
+          "label": "v18.5 两块板的周期表和测量方法",
+          "url": "https://github.com/danmcleran/tinymind/blob/v18.5/benchmarks/fft_onboard/README.md"
+        },
+        {
+          "label": "实数与复数定点 FFT 架构",
+          "url": "https://github.com/danmcleran/tinymind/blob/v18.5/docs/architectures/fft.md"
+        }
+      ],
+      "license_links": [
+        {
+          "label": "v18.5 仓库许可原文",
+          "url": "https://github.com/danmcleran/tinymind/blob/v18.5/LICENSE.txt"
+        }
+      ],
+      "learning_links": [
+        {
+          "label": "从频点与采样理解 FFT",
+          "url": "knowledge.html?topic=spectrum"
+        }
+      ],
+      "status": "待学习",
+      "last_verified": "2026-11-30",
+      "reproduction_status": "未在本站复现"
     }
   ],
   "radar_guide": {
@@ -1438,6 +1556,46 @@
           "url": "https://github.com/jnz/INSLIB/blob/v1.4.3/tests/test_ins_core.c"
         }
       ]
+    },
+    {
+      "id": "novadsp-asrc-consumed-frames",
+      "project_id": "novadsp-asrc-clock-drift",
+      "date_label": "公开源码快照 2026-11-20 · 无正式发布",
+      "title": "配置写对了，还要验证采样步长真的变了",
+      "stage": "公开工程实现 · 作者实机回环与主机回归",
+      "summary": "作者用 48 kHz 光纤回环定位了一个边界问题：程序接受略高于 1 的速率比，但下游又把实际步长限制为 1，缓冲区不会按设定更快地被读取。原测试只读回设定值，因而没发现问题。",
+      "practice": "读回归里的两次等长运行：分别设定 1.000 和 1.001，比较实际消耗的输入帧数。试着解释为什么应该比较两次运行，而不是把一次运行的启动填充也算作速率漂移。",
+      "sources": [
+        {
+          "label": "S/PDIF 接收与 ASRC 模块说明",
+          "url": "https://github.com/hasaranga/NovaDSP/blob/9548fc29aae064961625c97d76c36e021e495f68/spdif_input_module/README.md"
+        },
+        {
+          "label": "两档速率的实际消耗量回归",
+          "url": "https://github.com/hasaranga/NovaDSP/blob/9548fc29aae064961625c97d76c36e021e495f68/spdif_input_module/asrc/test_asrc.cpp#L650-L706"
+        }
+      ],
+      "last_verified": "2026-11-23"
+    },
+    {
+      "id": "tinymind-fft-preserve-output",
+      "project_id": "tinymind-fixed-fft-cycles",
+      "date_label": "v18.5 发布于 2026-11-16",
+      "title": "先验输出，再比较定点 FFT 提速",
+      "stage": "开源发行版 · 作者板测与主机交叉核对",
+      "summary": "作者在 100 MHz Cortex-M4F 上报告，256 点 int16 实数 FFT 从 v18.4 约 0.47 ms 降到 v18.5 约 0.24 ms。学习重点是两次版本保持输出一致，再分析饱和分支与蝶形内循环的栈访问，不把周期变化误读成频谱更准确。",
+      "practice": "用 24,103 周期和 100 MHz 算出 241.03 µs。把帧移分别设为 64 和 16 个样本、采样率均为 100 kHz：比较 640 µs 与 160 µs，哪一种连 FFT 本身都排不进每帧间隔？",
+      "sources": [
+        {
+          "label": "v18.5 发布说明",
+          "url": "https://github.com/danmcleran/tinymind/releases/tag/v18.5"
+        },
+        {
+          "label": "v18.5 两块板的周期表和测量方法",
+          "url": "https://github.com/danmcleran/tinymind/blob/v18.5/benchmarks/fft_onboard/README.md"
+        }
+      ],
+      "last_verified": "2026-11-30"
     }
   ]
 }
