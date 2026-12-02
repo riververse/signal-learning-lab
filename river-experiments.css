@@ -804,3 +804,23 @@
   html.lab-embedded body.river-v2.lab-shell.page--index .workspace>aside { padding-top:8px; }
   html.lab-embedded body.river-v2.lab-shell.page--index .workspace>aside h2 { margin-bottom:18px; }
 }
+
+/* The scope stays on the instrument housing. Individual signal colours, axes and
+   baseline contrasts inside canvases or SVG figures belong to their renderers. */
+@media screen {
+  body.river-v2.lab-shell.page--simulation .simulation-intro,
+  body.river-v2.lab-shell .hw-intro {
+    border-inline-start:4px solid var(--folio-blue);padding:clamp(16px,2vw,28px) clamp(16px,2.7vw,36px);
+    background:linear-gradient(100deg,#e8f1fa,#f6f9fc 68%,#fff);border-radius:0 12px 0 0
+  }
+  body.river-v2.lab-shell.page--simulation .simulation-intro h1,
+  body.river-v2.lab-shell .hw-intro h1,
+  body.river-v2.lab-shell:is(.page--index,.page--frequency,.page--kalman,.page--transforms,.page--engineering) > main > h1,
+  body.river-v2.lab-shell.page--motion :is(.hero,.tab-header) h1 {font-family:var(--folio-display);color:var(--folio-ink)}
+  body.river-v2.lab-shell.page--simulation .simulation-workspace {
+    border:1px solid #bfcedd;border-block-start:3px solid var(--folio-deep);border-radius:6px 12px 6px 6px
+  }
+  body.river-v2.lab-shell:is(.page--index,.page--frequency,.page--kalman,.page--transforms,.page--engineering) > main > header {
+    border-bottom:1px solid var(--folio-rule);padding-block-end:12px;color:var(--folio-dim)
+  }
+}

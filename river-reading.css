@@ -497,3 +497,34 @@ body.river-v2.math-studio.lab-shell.page--engineering .lab > .equation { padding
   body.river-v2.math-studio.lab-shell.exploration-page .project-card { display: block; }
   body.river-v2.math-studio.lab-shell :is(.nl-workspace,.nl-evidence-grid,.nl-case-grid,.case-index,.radar-cases) { display: block; }
 }
+
+/* Folio margins: identify the current reading spread without framing each paragraph. */
+@media screen {
+  body.river-v2.math-studio.lab-shell :is(.reading-main .page-heading,.topic-panel .topic-heading,.nl-heading,.cases-intro,.exploration-intro,.future-page-meta) h1,
+  body.river-v2.math-studio.lab-shell .case-heading h2 {font-family:var(--folio-display);font-weight:700;letter-spacing:-.04em}
+  body.river-v2.math-studio.lab-shell .reading-layout .side-panel {border-inline-end:1px solid var(--folio-rule);padding-inline-end:12px}
+  body.river-v2.math-studio.lab-shell .reading-layout .toc a:is(:hover,[aria-current=location]) {border-inline-start-color:var(--folio-blue);background:#eaf2fa;color:var(--folio-deep)}
+  body.river-v2.math-studio.lab-shell .reading-main .page-heading,
+  body.river-v2.math-studio.lab-shell .cases-main .cases-intro,
+  body.river-v2.math-studio.lab-shell.exploration-page .exploration-intro,
+  body.river-v2.math-studio.lab-shell.page--next-learning .nl-heading {
+    border:0;border-inline-start:4px solid var(--folio-blue);padding:clamp(14px,2vw,30px) clamp(16px,2.8vw,40px);
+    background:linear-gradient(100deg,#e8f1fa,#f6f9fc 68%,#fff);border-radius:0 12px 0 0;
+  }
+  body.river-v2.math-studio.lab-shell .reading-main .page-heading {margin-bottom:26px}
+  body.river-v2.math-studio.lab-shell.page--next-learning .nl-main section.nl-recommend {
+    background:#f3f7fb;border-top:2px solid #8daecb;border-radius:0 0 8px 8px;padding:clamp(18px,3vw,40px)
+  }
+  body.river-v2.math-studio.lab-shell.page--next-learning .nl-recommend h2 {line-height:1.47;color:var(--folio-ink)}
+  body.river-v2.math-studio.lab-shell.exploration-page .exploration-toolbar {border-top:2px solid #7c9fbe}
+  body.river-v2.math-studio.lab-shell.exploration-page .project-card h2,
+  body.river-v2.math-studio.lab-shell .notebook h2 {color:var(--folio-deep)}
+  body.river-v2.math-studio.lab-shell .case-heading {border-inline-start:3px solid var(--folio-blue);padding-inline-start:clamp(14px,2vw,26px)}
+  body.river-v2.math-studio.lab-shell .notebook .note,
+  body.river-v2.math-studio.lab-shell .notebook .next-checkpoint {border-color:#3370ba;background:#edf4fb}
+  body.river-v2.math-studio.lab-shell .notebook .warning {border-color:#926d34;background:#faf4e9}
+}
+@media screen and (max-width:760px) {
+  body.river-v2.math-studio.lab-shell .reading-layout .side-panel {border-inline-end:0}
+  body.river-v2.math-studio.lab-shell.exploration-page .exploration-intro {gap:16px}
+}

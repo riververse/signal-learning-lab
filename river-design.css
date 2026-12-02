@@ -103,3 +103,100 @@ body.river-v2 .sr-only{position:absolute!important;width:1px!important;height:1p
 
 /* The published legacy selector also names main.studio-main. Keep the overview full bleed; topic panels own their reading gutters. */
 body.lab-shell.math-studio.river-v2.page--knowledge main#main-content.knowledge-main.studio-main{width:100%;max-width:none;margin:0;padding:0;border:0;background:none}
+
+/* Signal folio · screen edition. A cobalt cover opens onto a live oscillogram.
+   Keep plots and their legends together; never apply a theme filter to data. */
+@media screen {
+  body.lab-shell.math-studio.river-v2 {
+    --folio-ink:#102944; --folio-blue:#194dac; --folio-deep:#173e7d;
+    --folio-dim:#48617b; --folio-ground:#edf3f8; --folio-rule:#c6d5e3;
+    --folio-display:Georgia,"Source Han Serif SC","Noto Serif CJK SC","Songti SC",SimSun,serif;
+    --river-ink:var(--folio-ink); --river-text:#2c4359; --river-muted:#4b6177;
+    --river-rule:var(--folio-rule); --river-bg:var(--folio-ground);
+    --river-ice:#e5effa; --river-blue:var(--folio-blue);
+  }
+  body.lab-shell.math-studio.river-v2 .lab-site-header.architecture-header {background:#fbfdff;border-bottom:1px solid var(--folio-rule)}
+  body.lab-shell.math-studio.river-v2 .studio-mark {color:var(--folio-blue);background:#e5eefb;padding:6px;border-radius:5px;width:36px;height:36px}
+  body.lab-shell.math-studio.river-v2 .studio-brand-word {color:var(--folio-ink);letter-spacing:.065em;font-weight:760}
+  body.lab-shell.math-studio.river-v2 .studio-brand-sub {color:var(--folio-dim)}
+  body.lab-shell.math-studio.river-v2 .architecture-nav.studio-nav a[aria-current] {color:var(--folio-blue);font-weight:670}
+  body.lab-shell.math-studio.river-v2 .architecture-nav.studio-nav a[aria-current]:after {background:var(--folio-blue);height:3px;border-radius:2px}
+  body.lab-shell.math-studio.river-v2 :focus-visible {outline-color:#345bd0}
+  body.river-v2 #knowledge-overview .river-hero {
+    background:#173e7d;color:#f8fcff;
+    background-image:linear-gradient(110deg,#163970 0%,#194888 70%,#205797 100%);
+  }
+  body.river-v2 #knowledge-overview .hero-copy h1 {
+    font-family:var(--folio-display);font-weight:700;line-height:1.22;letter-spacing:-.045em;color:#fff;
+  }
+  body.river-v2 #knowledge-overview .hero-copy>p {color:#e0ecfa;line-height:1.85}
+  body.river-v2 #knowledge-overview .hero-note {color:#d1e1f4;border-left:2px solid #8cb8e4;padding-left:15px}
+  body.river-v2 #knowledge-overview .hero-note strong {color:#fff;font-weight:600}
+  body.river-v2 #knowledge-overview .hero-copy .button.primary {color:#143768;background:#fff;border-color:#fff;border-radius:6px}
+  body.river-v2 #knowledge-overview .hero-copy .button.primary:hover {background:#e4eefc}
+  body.river-v2 #knowledge-overview .hero-copy .text-link {color:#ecf4ff;text-decoration:underline;text-decoration-color:#8baaca}
+  body.river-v2 #knowledge-overview .hero-copy :focus-visible {outline-color:#e1f3ac}
+  body.river-v2 #knowledge-overview .hero-figure {
+    background-color:#f9fcff;
+    background-image:linear-gradient(#a9c4dc24 1px,transparent 1px),linear-gradient(90deg,#a9c4dc24 1px,transparent 1px);
+    background-size:22px 22px;
+    margin:0;padding:0;border-radius:5px 22px 5px 5px;border:1px solid #cadbed;
+    box-shadow:0 10px 34px #0b244233;color:var(--folio-ink);
+  }
+  body.river-v2 #knowledge-overview .hero-controls {
+    margin:0;padding:13px clamp(10px,1.5vw,22px);background:#eef4fa;border-top:1px solid #cfdeea;border-radius:0 0 5px 5px;
+  }
+  body.river-v2 #knowledge-overview .segmented {background:#dbe7f3;border-radius:6px;padding:3px}
+  body.river-v2 #knowledge-overview .segmented button[aria-pressed=true] {color:#fff;background:var(--folio-blue);font-weight:650}
+  body.river-v2 #knowledge-overview .segmented button:not([aria-pressed=true]) {color:#324d68}
+  body.river-v2 #knowledge-overview .amp-control {color:#375069}
+  body.river-v2 #knowledge-overview .amp-control input {accent-color:var(--folio-blue)}
+  body.river-v2 #knowledge-overview .featured h2,
+  body.river-v2 #knowledge-overview .river-section-heading h2 {font-family:var(--folio-display);font-weight:700;letter-spacing:-.035em;color:var(--folio-ink)}
+  body.river-v2 #knowledge-overview .featured .label {color:var(--folio-blue);font-weight:650;border-inline-start:3px solid var(--folio-blue);padding-inline-start:10px}
+  body.river-v2 #knowledge-overview .featured .text-link,
+  body.river-v2 #knowledge-overview .river-topic-link strong {color:var(--folio-blue)}
+  body.river-v2 #knowledge-overview .feature-figure {border:1px solid var(--folio-rule);border-radius:5px 14px 5px 5px;background:#f4f8fc}
+  body.river-v2 #knowledge-overview .river-knowledge-row h3 {color:var(--folio-deep)}
+  body.river-v2 #knowledge-overview .river-knowledge-row {border-color:var(--folio-rule)}
+  body.river-v2 #knowledge-overview .river-field {background:var(--folio-ground)}
+  body.river-v2 #knowledge-overview .river-topic-link:focus-visible {outline-color:#345bd0}
+}
+@media screen and (min-width:761px) {
+  body.lab-shell.math-studio.river-v2 .architecture-bar.studio-bar {min-height:78px}
+  body.river-v2 #knowledge-overview .hero-inner {grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:clamp(20px,4vw,64px);min-height:0;padding-block:clamp(32px,4.2vw,68px)}
+  body.river-v2 #knowledge-overview .hero-copy {padding:12px 0}
+  body.river-v2 #knowledge-overview .hero-copy h1 {font-size:clamp(50px,5.1vw,78px)}
+  body.river-v2 #knowledge-overview .hero-note {margin-top:clamp(24px,3.5vw,58px)}
+  body.river-v2 #knowledge-overview .hero-copy>p {margin-top:22px}
+  body.river-v2 #knowledge-overview .actions {margin-top:26px}
+}
+@media screen and (max-width:760px) {
+  body.river-v2 #knowledge-overview .hero-inner {padding-bottom:24px}
+  body.river-v2 #knowledge-overview .hero-copy {padding:32px 0 23px}
+  body.river-v2 #knowledge-overview .hero-copy h1 {font-size:clamp(42px,10.8vw,62px)}
+  body.river-v2 #knowledge-overview .hero-copy>p {margin-top:15px}
+  body.river-v2 #knowledge-overview .hero-copy .actions {margin-top:19px}
+  body.river-v2 #knowledge-overview .hero-figure {border-radius:4px 14px 4px 4px}
+  body.river-v2 #knowledge-overview .hero-controls {gap:15px;padding:14px}
+  body.river-v2 #knowledge-overview .mobile-knowledge-link {color:#274e84;margin:0;padding:13px 8px;background:#f3f8fd;border-radius:0 0 4px 4px}
+}
+@media screen and (max-width:760px) {
+  /* Reserve the visible motion label, including its paused and reduced-motion
+     states. The legacy 44px icon width is too narrow for four Chinese glyphs. */
+  body.lab-shell.math-studio.river-v2 .architecture-bar .signal-motion-toggle {
+    display:inline-flex;align-items:center;justify-content:center;width:max-content;
+    min-width:80px;max-width:none;height:44px;gap:5px;padding:6px 8px;white-space:nowrap
+  }
+  body.lab-shell.math-studio.river-v2 .architecture-bar .signal-motion-toggle span {
+    display:inline;position:static;clip:auto;clip-path:none;width:auto;height:auto;margin:0;
+    padding:0;overflow:visible;white-space:nowrap;word-break:keep-all;line-height:1.4
+  }
+  body.lab-shell.math-studio.river-v2 .architecture-bar .signal-motion-toggle svg {flex:none}
+}
+@media screen and (max-width:370px) {
+  body.lab-shell.math-studio.river-v2 .architecture-bar.studio-bar {padding-inline:14px;column-gap:7px}
+  body.lab-shell.math-studio.river-v2 .studio-brand {gap:7px}
+  body.lab-shell.math-studio.river-v2 .studio-brand-word {font-size:20px}
+  body.lab-shell.math-studio.river-v2 .studio-mark {width:30px;height:30px}
+}
