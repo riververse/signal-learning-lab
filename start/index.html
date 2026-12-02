@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10151d">
+<meta name="description" content="从一个入口打开算法学习实验室、传感器工程实验室和 AI 现场。">
+<title>实验室入口</title>
+<style>
+:root{color-scheme:dark;--bg:#10151d;--ink:#f0f4ff;--muted:#acb8cd;--rule:#354259}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(calc(100% - 2.5rem),62rem);margin-inline:auto;padding-block:clamp(2.5rem,9vw,6rem) 3rem}
+header{display:grid;grid-template-columns:1fr auto;align-items:end;gap:1rem;margin-bottom:2.3rem}
+h1{margin:0;font-size:clamp(2.6rem,7vw,5.2rem);line-height:1.11;letter-spacing:-.065em}
+header p{margin:.7rem 0 0;color:var(--muted);font-size:clamp(1rem,2vw,1.15rem)}
+.trace{width:clamp(6rem,20vw,13rem);height:auto;color:#7a9de1;opacity:.85}
+nav{border-top:1px solid var(--rule)}
+.route{--tone:#a9c6ff;display:grid;grid-template-columns:3.1rem 1fr 2rem;align-items:center;gap:1rem;padding:1.35rem .8rem;border-bottom:1px solid var(--rule);text-decoration:none;color:var(--ink)}
+.route:nth-child(2){--tone:#93dfc5}.route:nth-child(3){--tone:#ffd396}
+.route:hover{background:#1b2433}.route:focus-visible{outline:3px solid var(--tone);outline-offset:-3px;background:#1b2433}
+.mark{width:2.65rem;height:2.65rem;color:var(--tone);border:1px solid currentColor;border-radius:.65rem;padding:.42rem}
+h2{margin:0;font-size:clamp(1.2rem,3vw,1.6rem);line-height:1.3}
+.route p{margin:.28rem 0 0;color:var(--muted);line-height:1.45}
+.arrow{align-self:center;justify-self:center;color:var(--tone);font-size:1.65rem}
+footer{margin-top:1.35rem;color:var(--muted);font-size:.88rem}
+@media(max-width:36rem){main{width:calc(100% - 1.75rem)}header{display:block;margin-bottom:1.5rem}.trace{display:none}.route{grid-template-columns:2.25rem minmax(0,1fr) 1.15rem;gap:.62rem;padding:1rem .38rem}.mark{width:2rem;height:2rem;padding:.28rem}.arrow{font-size:1.3rem}.route p{font-size:.9rem}}
+</style>
+</head>
+<body><main>
+<header>
+<div><h1>实验室入口</h1><p>学算法、查传感器案例，或者看看最近的 AI 动态。</p></div>
+<svg class="trace" viewBox="0 0 210 48" aria-hidden="true" fill="none">
+<path d="M1 24H209" stroke="currentColor" opacity=".3" stroke-dasharray="2 5"/>
+<path d="M1 24H38L53 13L67 36L84 5L103 42L118 19L133 24H209" stroke="currentColor" stroke-width="1.8"/>
+<circle cx="38" cy="24" r="3" fill="#93dfc5"/><circle cx="84" cy="5" r="3" fill="#a9c6ff"/><circle cx="133" cy="24" r="3" fill="#ffd396"/>
+</svg>
+</header>
+<nav aria-label="三个网站">
+<a class="route" href="/signal-learning-lab/">
+<svg class="mark" viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 14c4 0 4-8 8-8s4 16 8 16 4-8 6-8"/></svg>
+<div><h2>算法学习实验室</h2><p>傅里叶、卡尔曼、IIR / FIR、交互练习</p></div><span class="arrow" aria-hidden="true">›</span>
+</a>
+<a class="route" href="/sensor-engineering-lab/">
+<svg class="mark" viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 20h5v-5h6v-5h6V5h5M3 24h22"/></svg>
+<div><h2>传感器工程实验室</h2><p>ADC 采样、标定、误差分析、MCU 工程案例</p></div><span class="arrow" aria-hidden="true">›</span>
+</a>
+<a class="route" href="/ai-fieldnotes/">
+<svg class="mark" viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="5" width="20" height="18" rx="2"/><path d="M8 10h12M8 14h12M8 18h7"/></svg>
+<div><h2>AI 现场</h2><p>AI 动态、工作流和嵌入式实验</p></div><span class="arrow" aria-hidden="true">›</span>
+</a>
+</nav>
+<footer>可以只收藏这一页。三个网站的原网址仍可直接访问。</footer>
+</main></body></html>
