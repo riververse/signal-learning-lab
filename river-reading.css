@@ -528,3 +528,8 @@ body.river-v2.math-studio.lab-shell.page--engineering .lab > .equation { padding
   body.river-v2.math-studio.lab-shell .reading-layout .side-panel {border-inline-end:0}
   body.river-v2.math-studio.lab-shell.exploration-page .exploration-intro {gap:16px}
 }
+
+@media screen {
+ body.river-v2.math-studio.lab-shell :is(.reading-main .page-heading,.cases-main .cases-intro,.exploration-intro,.nl-heading){background:#f4f5f0;border-inline-start-width:2px}
+ body.river-v2.math-studio.lab-shell.page--next-learning .nl-main section.nl-recommend{background:#f5f6f2;border-top-color:#a5b6ac}
+}

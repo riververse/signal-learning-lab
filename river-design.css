@@ -200,3 +200,67 @@ body.lab-shell.math-studio.river-v2.page--knowledge main#main-content.knowledge-
   body.lab-shell.math-studio.river-v2 .studio-brand-word {font-size:20px}
   body.lab-shell.math-studio.river-v2 .studio-mark {width:30px;height:30px}
 }
+
+/* Reading-room edition: a short masthead above a complete, self-contained study plate. */
+@media screen {
+  body.lab-shell.math-studio.river-v2{
+    --folio-ink:#24302f;--folio-dim:#536361;--folio-blue:#355851;--folio-deep:#2b4742;
+    --folio-rule:#d4dbd6;--folio-ground:#f0f2ee;--river-text:#394b46;--river-muted:#546560;
+    --river-ice:#e8efea;--river-violet:#355851;
+    --folio-display:"Songti SC","Noto Serif CJK SC",SimSun,Georgia,serif;
+    background:#fbfaf7;color:var(--folio-ink);
+  }
+  body.lab-shell.math-studio.river-v2 .lab-site-header.architecture-header{background:#fbfaf7}
+  body.lab-shell.math-studio.river-v2 .studio-mark{background:#e8ede7}
+  body.river-v2 #knowledge-overview .river-hero{background:transparent;color:var(--folio-ink)}
+  body.river-v2 #knowledge-overview .wrap{max-width:1220px;padding-inline:clamp(23px,5vw,74px)}
+  body.river-v2 #knowledge-overview .hero-inner{display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding-block:clamp(34px,5vw,70px) 0}
+  body.river-v2 #knowledge-overview .hero-copy{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:13px 44px;align-items:start;padding:0 0 clamp(24px,3vw,40px)}
+  body.river-v2 #knowledge-overview .hero-copy h1{max-width:none;font-family:var(--folio-display);color:var(--folio-ink);font-size:clamp(42px,5.1vw,72px);grid-row:span 2;align-self:start;letter-spacing:-.05em}
+  body.river-v2 #knowledge-overview .hero-copy h1 br{display:none}
+  body.river-v2 #knowledge-overview .hero-copy>p{color:var(--folio-dim);font-size:16px;margin:3px 0 0}
+  body.river-v2 #knowledge-overview .hero-copy .actions{margin:0;gap:12px 22px}
+  body.river-v2 #knowledge-overview .hero-copy .button.primary{color:white;background:#355851;border-color:#355851}
+  body.river-v2 #knowledge-overview .hero-copy .button.primary:hover{color:white;background:#253e39}
+  body.river-v2 #knowledge-overview .hero-copy .text-link{color:#355851;text-decoration-color:#8c9b91}
+  body.river-v2 #knowledge-overview .hero-copy :focus-visible{outline-color:#355851}
+  body.river-v2 #knowledge-overview .hero-note{display:block;grid-row:3;grid-column:1/-1;color:#536361;border-left:0;margin:0;padding:0;font-size:13px}
+  body.river-v2 #knowledge-overview .hero-note strong{display:inline;color:var(--folio-ink);margin-right:.5em}
+  body.river-v2 #knowledge-overview .hero-figure{margin:0;border:1px solid #d5ded8;border-radius:18px;background-color:#f3f6f2;background-image:linear-gradient(#bbc8bf27 1px,transparent 1px),linear-gradient(90deg,#bbc8bf27 1px,transparent 1px);box-shadow:none;overflow:hidden}
+  body.river-v2 #knowledge-overview .hero-figure svg{max-width:670px;margin:auto}
+  body.river-v2 #knowledge-overview .hero-controls{background:#fbfaf7;border-color:#dae1da;padding:13px 20px;justify-content:space-between}
+  body.river-v2 #knowledge-overview .segmented{background:#e9eee8}
+  body.river-v2 #knowledge-overview .featured{background:none;gap:clamp(28px,5vw,65px)}
+  body.river-v2 #knowledge-overview .feature-figure{background:#f2f4ef}
+  body.river-v2 #knowledge-overview .river-field{background:transparent}
+  body.river-v2 #knowledge-overview .river-topic-link strong{color:#355851}
+}
+@media screen and (max-width:760px){
+  body.river-v2 #knowledge-overview .hero-copy{grid-template-columns:minmax(0,1fr);gap:12px}
+  body.river-v2 #knowledge-overview .hero-copy h1{grid-row:auto;font-size:clamp(36px,9vw,62px);line-height:1.24}
+  body.river-v2 #knowledge-overview .hero-note{grid-row:auto;font-size:12px}
+  body.river-v2 #knowledge-overview .hero-copy .actions{display:flex}
+  body.river-v2 #knowledge-overview .hero-copy .actions .button{width:auto}
+  body.river-v2 #knowledge-overview .hero-figure{border-radius:12px}
+  body.river-v2 #knowledge-overview .hero-controls{align-items:stretch;padding:12px}
+  body.river-v2 #knowledge-overview .segmented{justify-content:center}
+  body.river-v2 #knowledge-overview .mobile-knowledge-link{background:#f4f5ef;color:#355851}
+}
+
+/* Put the waveform and the controls beside one another so the relationship
+   is visible without scrolling past the graph on an ordinary laptop. */
+@media screen and (min-width:900px) {
+  body.river-v2 #knowledge-overview .hero-inner {padding-top:clamp(32px,3.5vw,48px)}
+  body.river-v2 #knowledge-overview .hero-copy {padding-bottom:26px}
+  body.river-v2 #knowledge-overview .hero-figure {display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,25%);align-items:stretch}
+  body.river-v2 #knowledge-overview .hero-figure>svg {display:block;width:min(100%,610px);height:auto;align-self:center}
+  body.river-v2 #knowledge-overview .hero-controls {min-width:0;align-items:stretch;justify-content:center;align-content:center;flex-direction:column;gap:20px;border:0;border-left:1px solid #d5ded8;padding:18px;box-shadow:none;border-radius:0 17px 17px 0}
+  body.river-v2 #knowledge-overview .hero-controls .segmented {width:100%;display:grid;grid-template-columns:1fr 1fr}
+  body.river-v2 #knowledge-overview .hero-controls .segmented button {padding-inline:5px;min-width:0;white-space:nowrap}
+  body.river-v2 #knowledge-overview .hero-controls .amp-control {min-width:0;width:100%;display:grid;grid-template-columns:1fr auto;gap:7px}
+  body.river-v2 #knowledge-overview .hero-controls .amp-control input {min-width:0;width:100%;grid-row:2;grid-column:1/-1}
+  body.river-v2 #knowledge-overview .hero-controls .amp-control output {grid-row:1;grid-column:2}
+}
+@media screen and (max-width:760px) {
+  body.river-v2 #knowledge-overview .hero-copy .actions .text-link {display:inline-flex;align-items:center;min-height:44px}
+}

@@ -824,3 +824,9 @@
     border-bottom:1px solid var(--folio-rule);padding-block-end:12px;color:var(--folio-dim)
   }
 }
+
+@media screen {
+ body.river-v2.lab-shell.page--simulation .simulation-intro,
+ body.river-v2.lab-shell .hw-intro{background:#f4f5f0;border-inline-start-width:2px}
+ body.river-v2.lab-shell.page--simulation .simulation-workspace{border-block-start-color:#9aaea3}
+}
