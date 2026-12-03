@@ -13,6 +13,7 @@ from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit,unquote
 from datetime import date
+from fractions import Fraction
 import importlib.util,json,re,sys,unittest,subprocess,hashlib,math,cmath
 ROOT=Path(__file__).resolve().parent
 BASE=None
@@ -35,9 +36,9 @@ class CasesTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.cases=data('engineering-cases.json')['cases'];cls.catalog=data('exploration-catalog.json');cls.html=read('engineering-cases.html');cls.doc=Doc(cls.html);cls.renderer=module('case_builder','build-engineering-cases.py');cls.explore=module('explore_builder','build-exploration.py')
-    def test_01_twenty_four_substantial_distinct_cases(self):
-        self.assertEqual(len(self.cases),27);self.assertEqual(len({x['vendor'] for x in self.cases}),14)
-        self.assertEqual([c['id'] for c in self.cases],['nxp-magnetic-calibration','adi-vibration-chain','ti-ultrasonic-level','ti-fixed-point-fft','arm-biquad-state-precision','amd-cic-decimation-contract','ni-psd-window-normalization','px4-innovation-gating-contract','nxp-allan-averaging-contract','adi-sampling-jitter-budget','ti-sincos-angle-interpolation','intel-median-stream-contract','microchip-lockin-continuity','adi-interleaving-randomization','ti-dtmf-validation-contract','ti-aec-double-talk-freeze','adi-rational-src-phase-contract','adi-vibration-velocity-band','scipy-forward-backward-contract','ni-order-angle-resampling','mathworks-fft-block-convolution','ni-frf-coherence-acceptance','arm-fir-q15-headroom','adi-static-tilt-calibration','ti-eqep-speed-freshness','mathworks-bearing-envelope-band','adi-harmonic-gain-compensation'])
+    def test_01_substantial_distinct_cases(self):
+        self.assertEqual(len(self.cases),28);self.assertEqual(len({x['vendor'] for x in self.cases}),14)
+        self.assertEqual([c['id'] for c in self.cases],['nxp-magnetic-calibration','adi-vibration-chain','ti-ultrasonic-level','ti-fixed-point-fft','arm-biquad-state-precision','amd-cic-decimation-contract','ni-psd-window-normalization','px4-innovation-gating-contract','nxp-allan-averaging-contract','adi-sampling-jitter-budget','ti-sincos-angle-interpolation','intel-median-stream-contract','microchip-lockin-continuity','adi-interleaving-randomization','ti-dtmf-validation-contract','ti-aec-double-talk-freeze','adi-rational-src-phase-contract','adi-vibration-velocity-band','scipy-forward-backward-contract','ni-order-angle-resampling','mathworks-fft-block-convolution','ni-frf-coherence-acceptance','arm-fir-q15-headroom','adi-static-tilt-calibration','ti-eqep-speed-freshness','mathworks-bearing-envelope-band','adi-harmonic-gain-compensation','arm-q15-biquad-unit-pole'])
         for c in self.cases:
             self.assertGreater(len(json.dumps(c,ensure_ascii=False)),3500)
             for field in ['problem','constraints','decisions','results','pitfalls','reproduction','environment','publication','evidence','exercise','sources','license']:self.assertTrue(c[field])
@@ -46,7 +47,7 @@ class CasesTest(unittest.TestCase):
         for c in self.cases:
             self.assertEqual(c['status'],'待学习');self.assertEqual(c['reproduction_status'],'未本站实物复现')
             self.assertLessEqual(date.fromisoformat(c['last_verified']),date.fromisoformat(data('engineering-cases.json')['verified_at']))
-        self.assertEqual([c['last_verified'] for c in self.cases],['2026-10-17']*3+['2026-10-18','2026-10-19','2026-10-20','2026-10-21','2026-10-22','2026-10-23','2026-10-24','2026-10-25','2026-10-26','2026-10-27','2026-10-30','2026-10-31','2026-11-01','2026-11-02','2026-11-03','2026-11-04','2026-11-05','2026-11-08','2026-11-10','2026-11-11','2026-11-14','2026-11-15','2026-11-16','2026-11-17'])
+        self.assertEqual([c['last_verified'] for c in self.cases],['2026-10-17']*3+['2026-10-18','2026-10-19','2026-10-20','2026-10-21','2026-10-22','2026-10-23','2026-10-24','2026-10-25','2026-10-26','2026-10-27','2026-10-30','2026-10-31','2026-11-01','2026-11-02','2026-11-03','2026-11-04','2026-11-05','2026-11-08','2026-11-10','2026-11-11','2026-11-14','2026-11-15','2026-11-16','2026-11-17','2026-12-03'])
         self.assertIn('拟议复现',self.html);self.assertIn('未编译或执行',self.html);self.assertIn('没有本案例的独立实测',self.html)
         self.assertNotIn('data-learning-complete',self.html);self.assertNotIn('learning-progress.js',self.html)
     def test_03_dates_are_separate(self):
@@ -98,8 +99,8 @@ class CasesTest(unittest.TestCase):
         self.assertEqual(links,['knowledge.html','simulation.html','next-learning.html','exploration.html'])
         self.assertEqual(nav.count('aria-current="page"'),1)
     def test_11_catalog_schema_and_required_fields(self):
-        self.assertEqual(self.catalog['schema_version'],1);self.assertEqual(len(self.catalog['projects']),13)
-        self.assertEqual([p['id'] for p in self.catalog['projects']],['a121-presence','a121-breathing','ti-people-tracking','cmsis-dsp','liquid-dsp','gnu-radio','px4-ekf2','radarsimpy','nxp-magnetic-calibration','adi-vibration-chain','ti-ultrasonic-level','w1700k-sdr-stream-integrity','pyroomacoustics-rir-delay'])
+        self.assertEqual(self.catalog['schema_version'],1);self.assertEqual(len(self.catalog['projects']),16)
+        self.assertEqual([p['id'] for p in self.catalog['projects']],['a121-presence','a121-breathing','ti-people-tracking','cmsis-dsp','liquid-dsp','gnu-radio','px4-ekf2','radarsimpy','nxp-magnetic-calibration','adi-vibration-chain','ti-ultrasonic-level','w1700k-sdr-stream-integrity', 'pyroomacoustics-rir-delay', 'inslib-frozen-imu-veto', 'novadsp-asrc-clock-drift', 'tinymind-fixed-fft-cycles'])
         required=set(self.catalog['projects'][0])
         # Keep the original catalog entries; later reading cases live in the page index.
         for c in self.cases[:3]:
@@ -183,14 +184,14 @@ class CasesTest(unittest.TestCase):
         self.assertAlmostEqual(1491.5/2000,.74575,12)
         self.assertGreater(abs(sum(map(abs,e))/len(e)-.38875038),.2)
     def test_17_existing_home_and_knowledge_content(self):
-        # Pin the reviewed Nov 6 feedback/sign check and all preserved learning summaries.
+        # Pin the current public home and knowledge pages, including the learning summary.
         # Pin BOTH approved blocks: any unreviewed edit inside the whitelist must still fail.
-        expected = {'index.html': '6f860cd91fb2cccc7d74bdb4fa3fde9ffbaf91d881ab32b8fadeb7e46b6d19ea', 'knowledge.html': '6f860cd91fb2cccc7d74bdb4fa3fde9ffbaf91d881ab32b8fadeb7e46b6d19ea'}
+        expected = {'index.html': '793f20d1a04d28a1b2c32f914b5262bb68aa6b9f528c408386cf805c24eec82d', 'knowledge.html': '793f20d1a04d28a1b2c32f914b5262bb68aa6b9f528c408386cf805c24eec82d'}
         # Reviewed entry pages now share the recommendation and learning-boundary summary.
         # Keep both full-byte guards and require their alias contract explicitly.
-        page_hashes = {'index.html': '5cef9590c8f24f5e1d258420ab7747e35feae85978690355be372f25044fc9d3', 'knowledge.html': '5cef9590c8f24f5e1d258420ab7747e35feae85978690355be372f25044fc9d3'}
+        page_hashes = {'index.html': '9326a546c8eeb61af486e808c616a577c9ef581a5ad9a5b0eb845c10ba20e0bd', 'knowledge.html': '9326a546c8eeb61af486e808c616a577c9ef581a5ad9a5b0eb845c10ba20e0bd'}
         self.assertEqual(read('index.html'),read('knowledge.html'))
-        for name, version in [('index.html','2026-11-06.1'),('knowledge.html','2026-11-06.1')]:
+        for name, version in [('index.html','2026-11-18.1'),('knowledge.html','2026-11-18.1')]:
             source=read(name)
             matches=list(re.finditer(r'<section class="featured wrap" id="continue">.*?</section>',source,re.S))
             self.assertEqual(len(matches),1)
@@ -369,7 +370,7 @@ class CasesTest(unittest.TestCase):
         self.assertNotIn(c['id'],[p['id'] for p in self.catalog['projects']])
         self.assertEqual({urlsplit(s['url']).hostname for s in c['sources']},{'docs.amd.com'})
         self.assertTrue(all('/pg140-cic-compiler/' in s['url'] and 'contentId=' in s['url'] for s in c['sources']))
-        self.assertEqual(data('engineering-cases.json')['verified_at'],'2026-11-17')
+        self.assertEqual(data('engineering-cases.json')['verified_at'],'2026-12-03')
     @staticmethod
     def own_cic_coefficients():
         # Original finite convolution, no AMD model/HDL/code or copied coefficients.
@@ -756,15 +757,15 @@ class CasesTest(unittest.TestCase):
         self.assertEqual(hashlib.sha256(serialized).hexdigest(),
                          '08ae3aa42cd9b07d35639627e27a0c1bd693b282f17106c739ef5de611bcc68f')
         articles=re.findall(r'<article class="case-study".*?</article>',self.html,re.S)
-        self.assertEqual(len(articles),27)
+        self.assertEqual(len(articles),28)
         self.assertEqual(hashlib.sha256('\n'.join(articles[:17]).encode()).hexdigest(),
                          '2d91c9ea19cf5a3d802abea2fa73d9c1021335e891e2a4b1d9f4aa6b266e3172')
-        # Pin unchanged exploration/styling plus the reviewed Nov 6 learning update.
+        # Pin unrelated exploration, notebook progress and styling from the current public baseline.
         preserved={
-            'exploration-catalog.json':'304ca07c17704513ea2b9e970f7e09b656099ccccc6c07c98aee498cd2d19016',
-            'exploration.html':'3c73362c6808485819f2bf258a3485a2d1d9e312e1c61df65ba073eba5a7c428',
-            'learning-profile.json':'1cc30be5c6aab66f9d9dcf0d86133c1ac851283505d19fb36ad98ecc93ed7b2e',
-            'learning-progress.js':'ac1976ab71e43e35e1898f50fc5d2160b549f7f143dc34505952e7d98a1fb9c4',
+            'exploration-catalog.json':'016ad56afe70389338aae87b1a1f586342c475422b3bd86e09c92475cb72aea3',
+            'exploration.html':'70d71858b2de3d6d7ea917aaf1ecf7ec662d34b5f78952c9816b577e1ceccef4',
+            'learning-profile.json':'be45ab05c7e033188199b579801d5fed9ddd35b7baf7a6efdd267469b7de231c',
+            'learning-progress.js':'621001c8d5b3599b68f1fcfb81049f18b93e042576a17e74df3106f0402d72bd',
             'README-learning.md':'2acf18b13ed944a0dd11024d77b45b09f7b739c98df82b4f2d16b02e4ca251fd',
             'engineering-cases.css':'af689ad79de9e7b32bd1432c3b3cb7564393a1b34b066e5b2c0c4a69ac6f49dc',
         }
@@ -848,7 +849,7 @@ class CasesTest(unittest.TestCase):
         self.assertEqual(hashlib.sha256(json.dumps(self.cases[:20],ensure_ascii=False,sort_keys=True).encode()).hexdigest(),
                          '6c4acdf8bdac690eab4189149ea5e0dc74dc44fb28ee760becedbfd53607a1d4')
         articles=re.findall(r'<article class="case-study".*?</article>',self.html,re.S)
-        self.assertEqual(len(articles),27)
+        self.assertEqual(len(articles),28)
         self.assertEqual(hashlib.sha256('\n'.join(articles[:20]).encode()).hexdigest(),
                          '2d03814ec8ffb68cf5d484b93ea94e113ecdd44db729e377001ca8f0402ad3a2')
     @unittest.skipUnless(BASE,'Pass --baseline DIR for preservation checks')
@@ -856,7 +857,7 @@ class CasesTest(unittest.TestCase):
         previous={p.name for p in BASE.iterdir() if p.is_file()}
         current={p.name for p in ROOT.iterdir() if p.is_file()}
         self.assertEqual(previous-current,set())
-        self.assertEqual(current-previous,{'test-harmonic-gain-model.py'})
+        self.assertEqual(current-previous,set())
         self.assertEqual({name for name in previous if (ROOT/name).read_bytes()!=(BASE/name).read_bytes()},
                          {'engineering-cases.json','engineering-cases.html',
                           'build-engineering-cases.py','test-engineering-cases.py'})
@@ -906,7 +907,7 @@ class CasesTest(unittest.TestCase):
     @unittest.skipUnless(BASE,'Pass --baseline DIR for preservation checks')
     def test_72_existing_objects_and_articles_preserved(self):
         previous=json.loads((BASE/'engineering-cases.json').read_text())['cases']
-        self.assertEqual(len(previous),26)
+        self.assertEqual(len(previous),27)
         self.assertEqual(self.cases[:-1],previous)
         prevhtml=(BASE/'engineering-cases.html').read_text()
         pattern=r'<article class="case-study".*?</article>'
@@ -941,4 +942,53 @@ class CasesTest(unittest.TestCase):
         self.assertAlmostEqual(result['corrected_thd'],.1)
         self.assertAlmostEqual(result['raw_thd'],.08/.98)
         self.assertAlmostEqual(result['input_equivalent_error'],.005/.8)
+    def test_76_pole_positions_and_exact_integer_preflight(self):
+        c=self.cases[-1]
+        self.assertEqual(c['id'],'arm-q15-biquad-unit-pole')
+        r=Fraction(99251,100000)
+        self.assertLess(r,1)
+        def scale(D):
+            return round(2*r*D),round(-r*r*D),round((1-r)**2*D)
+        def margins(D,A,B):
+            return D-A-B,D+A-B,D+B
+        D=16384
+        A,B,C=scale(D)
+        self.assertEqual((A,B,C),(32523,-16139,1))
+        self.assertEqual(margins(D,A,B),(0,65046,245))
+        for x in (Fraction(1),Fraction(16139,D)):
+            self.assertEqual(D*x*x-A*x-B,0)
+        self.assertNotEqual(C,0)  # The numerator does not cancel the DC pole.
+        self.assertEqual(margins(D,A-1,B),(1,65045,245))
+        q=1<<30
+        qa,qb,qc=scale(q)
+        self.assertEqual((qa,qb,qc),(2131398995,-1057717409,60237))
+        self.assertEqual(margins(q,qa,qb),(60238,4262858228,16024415))
+        for a in range(-100,101,2):
+            for b in range(-81,82,3):
+                # Compare the integer test with independently evaluated quadratic roots.
+                p=cmath.sqrt(a*a+4*32*b)
+                max_abs=max(abs((a+p)/64),abs((a-p)/64))
+                self.assertEqual(min(margins(32,a,b))>0,max_abs<1-1e-12,(a,b))
+        for token in ('65046','4262858228','60237/60238','第 981 拍','前 2000 拍','未本站实物复现'):
+            self.assertIn(token,json.dumps(c,ensure_ascii=False))
+    def test_77_explicit_state_truncation_and_saturation_model(self):
+        # Python floor division models the stated example, not a CMSIS execution trace.
+        def run(X,N=2000):
+            u=v=0
+            ys=[]
+            clip=[]
+            for n in range(1,N+1):
+                unbounded=(X+32523*u-16139*v)//16384
+                y=max(-32768,min(32767,unbounded))
+                if y!=unbounded:clip.append(n)
+                ys.append(y)
+                u,v=y,u
+            return ys,clip
+        self.assertEqual(run(8192),([0]*2000,[]))
+        ys,clip=run(-8192)
+        self.assertEqual(clip[0],981)
+        self.assertGreater(ys[979],-32768)
+        self.assertEqual(ys[980],-32768)
+        self.assertTrue(any(run(32767,16)[0]))
+
 if __name__=='__main__':unittest.main(verbosity=2)
