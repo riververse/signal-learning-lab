@@ -533,3 +533,10 @@ body.river-v2.math-studio.lab-shell.page--engineering .lab > .equation { padding
  body.river-v2.math-studio.lab-shell :is(.reading-main .page-heading,.cases-main .cases-intro,.exploration-intro,.nl-heading){background:#f4f5f0;border-inline-start-width:2px}
  body.river-v2.math-studio.lab-shell.page--next-learning .nl-main section.nl-recommend{background:#f5f6f2;border-top-color:#a5b6ac}
 }
+/* Calm documentation headers; the diagram or derivation is the visual anchor. */
+@media screen {
+ body.river-v2.math-studio.lab-shell :is(.reading-main .page-heading,.cases-main .cases-intro,.exploration-intro,.nl-heading){background:transparent;border:0;border-bottom:1px solid #d9deeb;border-radius:0;padding:12px 0 clamp(18px,2.4vw,32px);box-shadow:none}
+ body.river-v2.math-studio.lab-shell :is(.notebook,.reading-main,.cases-main,.exploration-main) :is(h2,h3) {color:#252c47}
+ body.river-v2.math-studio.lab-shell .reading-layout .toc a:is(:hover,[aria-current=location]){border-inline-start-color:#485fa1;background:#f0f3fb;color:#253b76}
+ body.river-v2.math-studio.lab-shell .notebook :is(.note,.next-checkpoint){background:#f3f5fc;border-color:#7b88b7}
+}

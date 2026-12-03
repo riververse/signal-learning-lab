@@ -830,3 +830,11 @@
  body.river-v2.lab-shell .hw-intro{background:#f4f5f0;border-inline-start-width:2px}
  body.river-v2.lab-shell.page--simulation .simulation-workspace{border-block-start-color:#9aaea3}
 }
+/* The experiment is an instrument rather than a second promotional page. */
+@media screen {
+ body.river-v2.math-studio.lab-shell.page--simulation .simulation-intro {background:none;border:0;padding-block:0 16px}
+ body.river-v2.math-studio.lab-shell.page--simulation .simulation-intro h1 {font-family:var(--folio-display);font-size:clamp(29px,3.3vw,46px);line-height:1.2;margin:9px 0}
+ body.river-v2.math-studio.lab-shell.page--simulation .simulation-intro p {font-size:16px;line-height:1.7;margin:7px 0}
+ body.river-v2.math-studio.lab-shell.page--simulation .simulation-controls {background:#f4f6fb;border-color:#dbe1ed;border-radius:6px}
+ body.river-v2.math-studio.lab-shell.page--simulation .simulation-frame-shell {background:#fff;border:1px solid #d5dbe8;border-radius:7px}
+}
