@@ -189,6 +189,21 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline-color:#2459c9}
   .readings{gap:0}
   .readings li:not(:last-child){border-bottom:1px solid var(--rule)}
 }
+
+.hero-media img{transform:translate3d(var(--cursor-x,0px),calc(var(--cover-shift,0px) + var(--cursor-y,0px)),0) scale(var(--cover-zoom,1.17));transition:transform 330ms cubic-bezier(.19,.7,.23,1)}
+.hero-light{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(ellipse 42% 66% at var(--light-x,65%) var(--light-y,52%),#bfd1ff35 0%,#7a9bfc15 34%,transparent 78%);mix-blend-mode:screen;transition:opacity .32s ease}
+.hero.has-pointer{--cover-zoom:1.22}.hero.has-pointer .hero-light{opacity:1}
+.topic-art{display:block;width:100%;height:clamp(78px,8.4vw,112px);overflow:hidden;background:var(--topic-bg);color:var(--topic-ink);border-bottom:1px solid var(--topic-rule);pointer-events:none}
+.topic-art svg{display:block;width:100%;height:100%}
+.topic-art .art-trace{transform:translate3d(var(--art-x,0px),calc(var(--art-y,0px) + var(--art-pointer-y,0px)),0);transform-origin:center;transition:transform .34s cubic-bezier(.2,.76,.24,1)}
+.topic-art .art-highlight{stroke-dasharray:60 220;stroke-dashoffset:60;opacity:0;transition:opacity .27s ease}
+@media(prefers-reduced-motion:no-preference){
+  .topic:focus-within .art-highlight{opacity:1;animation:trace-light 2.15s linear infinite}
+  @media(hover:hover){.topic:hover .art-highlight{opacity:1;animation:trace-light 2.15s linear infinite}}
+  @keyframes trace-light{to{stroke-dashoffset:-220}}
+}
+@media(max-width:730px){.topic-art{height:clamp(72px,21vw,105px)}.hero-light{display:none}}
+@media(prefers-reduced-motion:reduce){.hero-light{display:none}.topic-art .art-trace{transform:none!important}.topic-art .art-highlight{visibility:hidden}}
 </style>
 </head>
 <body>
@@ -210,7 +225,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline-color:#2459c9}
     <div class="hero-content">
       <p class="hero-kicker">RIVER 工程笔记</p>
       <h1 id="hero-title">从噪声里，<br>夺回信号。</h1>
-      <p class="hero-desc">用算法拆波形，用传感器量世界，用 AI 追根因。</p>
+      <p class="hero-desc">拆波形，量世界，<span style="white-space:nowrap">用 AI 追根因。</span></p>
       <a class="hero-action" href="#topics">进入三个专题 <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v14m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
     <figure class="hero-media"><img src="signal-cover.webp" alt="" width="1440" height="768" fetchpriority="high"><figcaption>信号与噪声 · 概念图</figcaption></figure>
@@ -229,6 +244,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline-color:#2459c9}
       <p id="search-empty" class="empty" hidden>目录中没有匹配的内容。试试「滤波」「ADC」或「日志」。</p>
       <div class="topic-grid">
       <article class="topic" id="signal" data-keywords="算法 信号处理 signal learning lab">
+        <div class="topic-art" aria-hidden="true"><svg viewBox="0 0 360 120" preserveAspectRatio="xMidYMid slice" focusable="false"><g class="art-trace" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M0 59H360M34 12v96" opacity=".26"/><path d="M10 60C31 60 42 23 65 23s35 77 58 77 36-82 59-82 35 75 60 75 40-65 63-65 35 32 55 32" opacity=".30"/><path d="M10 61c18 0 36-28 59-28s32 55 56 55 37-59 58-59 36 48 59 48 44-40 63-40 37 24 52 24" stroke-width="2.6"/><path class="art-highlight" d="M10 61c18 0 36-28 59-28s32 55 56 55 37-59 58-59 36 48 59 48 44-40 63-40 37 24 52 24" stroke="#fff" stroke-width="3.4"/></g></svg></div>
         <div class="topic-intro">
           <div class="topic-label"><svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 12h28M2 12c4 0 4-8 8-8s4 16 8 16 4-8 10-8"/></svg>信号处理</div>
           <h3>算法学习实验室</h3><p>从傅里叶、滤波到卡尔曼，把公式变成看得见的波形。</p>
@@ -242,6 +258,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline-color:#2459c9}
         </ul>
       </article>
       <article class="topic" id="sensor" data-keywords="传感器 测量 sensor engineering lab">
+        <div class="topic-art" aria-hidden="true"><svg viewBox="0 0 360 120" preserveAspectRatio="xMidYMid slice" focusable="false"><g class="art-trace" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M0 95H360M15 10v95M0 55h360" opacity=".23"/><path d="M8 83C56 83 61 23 110 23s53 70 104 70 56-67 109-67h40" opacity=".38"/><path d="M14 83h42V54h38V24h43v15h46v33h44v17h42V53h43V26h42" stroke-width="2.7"/><path class="art-highlight" d="M14 83h42V54h38V24h43v15h46v33h44v17h42V53h43V26h42" stroke="#fff" stroke-width="3.7"/><path d="M56 55v42m38-72v72m43-58v58m46-23v23m44-9v9m42-42v42m43-71v71" stroke-dasharray="3 5" opacity=".35"/></g></svg></div>
         <div class="topic-intro">
           <div class="topic-label"><svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 20h26M2 16h6v-4h6V8h6V4h7"/><circle cx="21" cy="4" r="1.3" fill="currentColor"/></svg>测量与采样</div>
           <h3>传感器工程实验室</h3><p>从 ADC 到标定，再到 MCU 时序，沿信号链找出每一项误差。</p>
@@ -255,6 +272,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline-color:#2459c9}
         </ul>
       </article>
       <article class="topic" id="ai" data-keywords="AI 人工智能 Fieldnotes AI现场">
+        <div class="topic-art" aria-hidden="true"><svg viewBox="0 0 360 120" preserveAspectRatio="xMidYMid slice" focusable="false"><g class="art-trace" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M39 36h59l40 24-40 25H39m99-25h89l48-30h50m-98 30 48 29h50" opacity=".58" stroke-width="1.6"/><path class="art-highlight" d="M39 36h59l40 24h89l48-30h50 M39 85h59l40-25h89l48 29h50" stroke="#fff" stroke-width="3.3"/><path d="M14 20h35v29H14zM14 70h35v29H14zM315 17h32v27h-32zM315 76h32v27h-32z" opacity=".38"/><circle cx="138" cy="60" r="13" fill="#f3eefb" stroke-width="2.3"/><circle cx="227" cy="60" r="10" fill="#f3eefb" stroke-width="2.3"/><circle cx="138" cy="60" r="3" fill="currentColor" stroke="none"/><circle cx="227" cy="60" r="3" fill="currentColor" stroke="none"/></g></svg></div>
         <div class="topic-intro">
           <div class="topic-label"><svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 4h18v16H5zM9 8h10M9 12h10M9 16h6M23 8h3v12a2 2 0 0 1-2 2H8"/></svg>AI 与工程实践</div>
           <h3>AI 现场</h3><p>追踪模型与工具，用真实案例判断哪些值得放进工作流。</p>
@@ -458,14 +476,47 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline-color:#2459c9}
         if(!entry.isIntersecting) continue;
         chapters.unobserve(entry.target);
         if (preference.matches || typeof entry.target.animate !== 'function' || entry.target.contains(document.activeElement)) continue;
-        entry.target.animate([{opacity:.62,transform:'translateY(13px)'},{opacity:1,transform:'translateY(0)'}],
-          {duration:510,easing:'cubic-bezier(.18,.68,.25,1)'});
+        const delay = ['signal','sensor','ai'].indexOf(entry.target.id);
+        entry.target.animate([{opacity:.68,transform:'translateY(24px)'},{opacity:1,transform:'translateY(0)'}],
+          {duration:620,delay:Math.max(0,delay)*70,fill:'backwards',easing:'cubic-bezier(.18,.68,.25,1)'});
       }
     },{rootMargin:'0px 0px -36px 0px',threshold:.12});
     document.querySelectorAll('.topic,.sidebar').forEach(el=>chapters.observe(el));
   } else { inView = true; }
   sync();
 
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+  const arts = [...document.querySelectorAll('.topic-art')];
+  const resetHero = () => {
+    hero.classList.remove('has-pointer');
+    hero.style.setProperty('--cursor-x','0px');
+    hero.style.setProperty('--cursor-y','0px');
+  };
+  hero.addEventListener('pointermove',event=>{
+    if (preference.matches || !finePointer.matches || event.pointerType==='touch') return;
+    const box = hero.getBoundingClientRect();
+    const x = clamp((event.clientX-box.left)/box.width,0,1);
+    const y = clamp((event.clientY-box.top)/box.height,0,1);
+    hero.classList.add('has-pointer');
+    hero.style.setProperty('--cursor-x',((x-.5)*-54).toFixed(1)+'px');
+    hero.style.setProperty('--cursor-y',((y-.5)*-25).toFixed(1)+'px');
+    hero.style.setProperty('--light-x',(x*100).toFixed(1)+'%');
+    hero.style.setProperty('--light-y',(y*100).toFixed(1)+'%');
+  },{passive:true});
+  hero.addEventListener('pointerleave',resetHero);
+  hero.addEventListener('pointercancel',resetHero);
+  for (const art of arts) {
+    const card=art.closest('.topic');
+    const resetArt=()=>{art.style.setProperty('--art-x','0px');art.style.setProperty('--art-pointer-y','0px')};
+    card.addEventListener('pointermove',event=>{
+      if(preference.matches || !finePointer.matches || event.pointerType==='touch')return;
+      const box=card.getBoundingClientRect();
+      art.style.setProperty('--art-x',((clamp((event.clientX-box.left)/box.width,0,1)-.5)*20).toFixed(1)+'px');
+      art.style.setProperty('--art-pointer-y',((clamp((event.clientY-box.top)/box.height,0,1)-.5)*14).toFixed(1)+'px');
+    },{passive:true});
+    card.addEventListener('pointerleave',resetArt);
+    card.addEventListener('pointercancel',resetArt);
+  }
   let queued = false;
   function update() {
     queued = false;
@@ -473,10 +524,21 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline-color:#2459c9}
     header.classList.toggle('is-scrolled', y > 16);
     const length = document.documentElement.scrollHeight - innerHeight;
     header.style.setProperty('--read-progress', length>0 ? clamp(y/length,0,1).toFixed(4) : '0');
-    const cap = Math.min(media.clientHeight*.07,innerWidth<731 ? 12 : 30);
-    const bounds = hero.getBoundingClientRect();
-    const shift = preference.matches || bounds.bottom < 0 || bounds.top > innerHeight ? 0 : clamp(y*.11,0,cap);
+    const phone = innerWidth<731;
+    const cap = Math.max(0,Math.min(media.clientHeight*(phone ? .075 : .082)-(phone?0:13),phone?16:38));
+    const bounds=media.getBoundingClientRect();
+    const heroFlow=phone ? Math.max(0,innerHeight*.66-bounds.top) : y;
+    const shift = preference.matches || bounds.bottom < 0 || bounds.top > innerHeight ? 0 : clamp(heroFlow*(phone ? .09 : .20),0,cap);
     media.style.setProperty('--cover-shift',shift.toFixed(1)+'px');
+    for(const art of arts){
+      const area=art.getBoundingClientRect();
+      if(preference.matches || !area.height || area.top>innerHeight || area.bottom<0){
+        art.style.setProperty('--art-y','0px');
+      }else{
+        const depth=clamp((innerHeight*.55-area.top)/innerHeight*19,-8,8);
+        art.style.setProperty('--art-y',depth.toFixed(1)+'px');
+      }
+    }
   }
   function schedule() {
     if(!queued) { queued=true; requestAnimationFrame(update); }
@@ -491,6 +553,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline-color:#2459c9}
   addEventListener('pageshow',resize);
   const changed = () => {
     if(preference.matches) {
+      resetHero();
       playing=false;
       document.querySelectorAll('.topic,.sidebar').forEach(node=>{
         if(typeof node.getAnimations==='function') node.getAnimations().forEach(anim=>anim.cancel());
