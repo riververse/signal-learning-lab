@@ -37,8 +37,8 @@ class CasesTest(unittest.TestCase):
     def setUpClass(cls):
         cls.cases=data('engineering-cases.json')['cases'];cls.catalog=data('exploration-catalog.json');cls.html=read('engineering-cases.html');cls.doc=Doc(cls.html);cls.renderer=module('case_builder','build-engineering-cases.py');cls.explore=module('explore_builder','build-exploration.py')
     def test_01_substantial_distinct_cases(self):
-        self.assertEqual(len(self.cases),29);self.assertEqual(len({x['vendor'] for x in self.cases}),15)
-        self.assertEqual([c['id'] for c in self.cases],['nxp-magnetic-calibration','adi-vibration-chain','ti-ultrasonic-level','ti-fixed-point-fft','arm-biquad-state-precision','amd-cic-decimation-contract','ni-psd-window-normalization','px4-innovation-gating-contract','nxp-allan-averaging-contract','adi-sampling-jitter-budget','ti-sincos-angle-interpolation','intel-median-stream-contract','microchip-lockin-continuity','adi-interleaving-randomization','ti-dtmf-validation-contract','ti-aec-double-talk-freeze','adi-rational-src-phase-contract','adi-vibration-velocity-band','scipy-forward-backward-contract','ni-order-angle-resampling','mathworks-fft-block-convolution','ni-frf-coherence-acceptance','arm-fir-q15-headroom','adi-static-tilt-calibration','ti-eqep-speed-freshness','mathworks-bearing-envelope-band','adi-harmonic-gain-compensation','arm-q15-biquad-unit-pole','two-point-calibration-generation'])
+        self.assertEqual(len(self.cases),30);self.assertEqual(len({x['vendor'] for x in self.cases}),16)
+        self.assertEqual([c['id'] for c in self.cases],['nxp-magnetic-calibration','adi-vibration-chain','ti-ultrasonic-level','ti-fixed-point-fft','arm-biquad-state-precision','amd-cic-decimation-contract','ni-psd-window-normalization','px4-innovation-gating-contract','nxp-allan-averaging-contract','adi-sampling-jitter-budget','ti-sincos-angle-interpolation','intel-median-stream-contract','microchip-lockin-continuity','adi-interleaving-randomization','ti-dtmf-validation-contract','ti-aec-double-talk-freeze','adi-rational-src-phase-contract','adi-vibration-velocity-band','scipy-forward-backward-contract','ni-order-angle-resampling','mathworks-fft-block-convolution','ni-frf-coherence-acceptance','arm-fir-q15-headroom','adi-static-tilt-calibration','ti-eqep-speed-freshness','mathworks-bearing-envelope-band','adi-harmonic-gain-compensation','arm-q15-biquad-unit-pole','two-point-calibration-generation','beckhoff-el5131-timestamp-epoch'])
         for c in self.cases:
             self.assertGreater(len(json.dumps(c,ensure_ascii=False)),3500)
             for field in ['problem','constraints','decisions','results','pitfalls','reproduction','environment','publication','evidence','exercise','sources','license']:self.assertTrue(c[field])
@@ -47,7 +47,7 @@ class CasesTest(unittest.TestCase):
         for c in self.cases:
             self.assertEqual(c['status'],'待学习');self.assertEqual(c['reproduction_status'],'未本站实物复现')
             self.assertLessEqual(date.fromisoformat(c['last_verified']),date.fromisoformat(data('engineering-cases.json')['verified_at']))
-        self.assertEqual([c['last_verified'] for c in self.cases],['2026-10-17']*3+['2026-10-18','2026-10-19','2026-10-20','2026-10-21','2026-10-22','2026-10-23','2026-10-24','2026-10-25','2026-10-26','2026-10-27','2026-10-30','2026-10-31','2026-11-01','2026-11-02','2026-11-03','2026-11-04','2026-11-05','2026-11-08','2026-11-10','2026-11-11','2026-11-14','2026-11-15','2026-11-16','2026-11-17','2026-12-03','2026-12-04'])
+        self.assertEqual([c['last_verified'] for c in self.cases],['2026-10-17']*3+['2026-10-18','2026-10-19','2026-10-20','2026-10-21','2026-10-22','2026-10-23','2026-10-24','2026-10-25','2026-10-26','2026-10-27','2026-10-30','2026-10-31','2026-11-01','2026-11-02','2026-11-03','2026-11-04','2026-11-05','2026-11-08','2026-11-10','2026-11-11','2026-11-14','2026-11-15','2026-11-16','2026-11-17','2026-12-03','2026-12-04','2026-12-05'])
         self.assertIn('拟议复现',self.html);self.assertIn('未编译或执行',self.html);self.assertIn('没有本案例的独立实测',self.html)
         self.assertNotIn('data-learning-complete',self.html);self.assertNotIn('learning-progress.js',self.html)
     def test_03_dates_are_separate(self):
@@ -370,7 +370,7 @@ class CasesTest(unittest.TestCase):
         self.assertNotIn(c['id'],[p['id'] for p in self.catalog['projects']])
         self.assertEqual({urlsplit(s['url']).hostname for s in c['sources']},{'docs.amd.com'})
         self.assertTrue(all('/pg140-cic-compiler/' in s['url'] and 'contentId=' in s['url'] for s in c['sources']))
-        self.assertEqual(data('engineering-cases.json')['verified_at'],'2026-12-04')
+        self.assertEqual(data('engineering-cases.json')['verified_at'],'2026-12-05')
     @staticmethod
     def own_cic_coefficients():
         # Original finite convolution, no AMD model/HDL/code or copied coefficients.
@@ -757,7 +757,7 @@ class CasesTest(unittest.TestCase):
         self.assertEqual(hashlib.sha256(serialized).hexdigest(),
                          '08ae3aa42cd9b07d35639627e27a0c1bd693b282f17106c739ef5de611bcc68f')
         articles=re.findall(r'<article class="case-study".*?</article>',self.html,re.S)
-        self.assertEqual(len(articles),29)
+        self.assertEqual(len(articles),30)
         self.assertEqual(hashlib.sha256('\n'.join(articles[:17]).encode()).hexdigest(),
                          '2d91c9ea19cf5a3d802abea2fa73d9c1021335e891e2a4b1d9f4aa6b266e3172')
         # Pin unrelated exploration, notebook progress and styling from the current public baseline.
@@ -849,7 +849,7 @@ class CasesTest(unittest.TestCase):
         self.assertEqual(hashlib.sha256(json.dumps(self.cases[:20],ensure_ascii=False,sort_keys=True).encode()).hexdigest(),
                          '6c4acdf8bdac690eab4189149ea5e0dc74dc44fb28ee760becedbfd53607a1d4')
         articles=re.findall(r'<article class="case-study".*?</article>',self.html,re.S)
-        self.assertEqual(len(articles),29)
+        self.assertEqual(len(articles),30)
         self.assertEqual(hashlib.sha256('\n'.join(articles[:20]).encode()).hexdigest(),
                          '2d03814ec8ffb68cf5d484b93ea94e113ecdd44db729e377001ca8f0402ad3a2')
     @unittest.skipUnless(BASE,'Pass --baseline DIR for preservation checks')
@@ -907,7 +907,7 @@ class CasesTest(unittest.TestCase):
     @unittest.skipUnless(BASE,'Pass --baseline DIR for preservation checks')
     def test_72_existing_objects_and_articles_preserved(self):
         previous=json.loads((BASE/'engineering-cases.json').read_text())['cases']
-        self.assertEqual(len(previous),28)
+        self.assertEqual(len(previous),29)
         self.assertEqual(self.cases[:-1],previous)
         prevhtml=(BASE/'engineering-cases.html').read_text()
         pattern=r'<article class="case-study".*?</article>'
@@ -1011,7 +1011,7 @@ class CasesTest(unittest.TestCase):
         for pair in [(1100,2000),(1000,2200)]:
             self.assertTrue(0<interpolation(pair)<1000)
             self.assertNotIn(interpolation(pair),[650,500])
-        case=self.cases[-1]
+        case=next(x for x in self.cases if x['id']=='two-point-calibration-generation')
         for label in ['0xB2FFA5CC','0xA04B6377','0xBE9359D4','0x5037ABBD','611.111','541.666','未本站实物复现']:
             self.assertIn(label,json.dumps(case,ensure_ascii=False))
     def test_79_restore_complete_committed_generation_in_original_model(self):
@@ -1036,7 +1036,7 @@ class CasesTest(unittest.TestCase):
             self.assertIsNone(recover(image,{7,8}))
         self.assertEqual(recover([L7,H7,L8],{7,8}),(7,1000,2000))
     def test_80_pinned_persistence_document_links(self):
-        c=self.cases[-1]
+        c=next(x for x in self.cases if x['id']=='two-point-calibration-generation')
         self.assertEqual(c['id'],'two-point-calibration-generation')
         for link in c['sources']:self.renderer.url(link['url'],True)
         restricted=[x['url'] for x in c['sources'] if urlsplit(x['url']).hostname in
@@ -1046,5 +1046,44 @@ class CasesTest(unittest.TestCase):
             for bad in [link+'?different=1',link+'#different',link.replace('https:','http:')]:
                 with self.assertRaises(ValueError):self.renderer.url(bad,True)
         self.assertIn('待学习',c['status'])
+
+    def test_81_compact_event_can_hide_whole_wraps(self):
+        period=1<<32
+        now=2*period+20000
+        edge=now-60000
+        word=lambda x:(x%period).to_bytes(4,'little').hex(' ').upper()
+        self.assertEqual(word(now),'20 4E 00 00')
+        self.assertEqual(word(edge),'C0 63 FF FF')
+        for n in range(3):
+            old=edge-n*period
+            self.assertEqual(word(old),word(edge))
+            self.assertEqual((now-old)%period,60000)
+            self.assertEqual(now-old,(60000,4295027296,8589994592)[n])
+            self.assertEqual((now-(now-n*period))%period,0)
+        self.assertEqual(word(now+200000),'60 5B 03 00')
+        self.assertEqual((now+200000-edge)%period,260000)
+    def test_82_compact_event_external_evidence_boundary(self):
+        # Decisions under a promised bound, not deduced from the key or frame.
+        def age(now,edge,*,same_clock,has_event,has_independent_bound):
+            return ((now-edge)&0xffffffff if same_clock and has_event and has_independent_bound else None)
+        self.assertEqual(age(20000,0xffff63c0,same_clock=True,has_event=True,has_independent_bound=True),60000)
+        for i in range(3):
+            flags=[True]*3;flags[i]=False
+            self.assertIsNone(age(20000,0xffff63c0,**dict(zip(
+                ('same_clock','has_event','has_independent_bound'),flags))))
+        for now in [0,1,0xfffffffe,0xffffffff,0x100000000]:
+            for expected in [0,1,2,60000,0x7fffffff,0xffffffff]:
+                self.assertEqual(age(now,now-expected,same_clock=True,has_event=True,
+                                     has_independent_bound=True),expected)
+    def test_83_vendor_sources_and_no_hardware_overclaim(self):
+        c=self.cases[-1]
+        self.assertEqual(c['id'],'beckhoff-el5131-timestamp-epoch')
+        for term in ['0x6000:16','0x1A08','0x1A09','4,295,027,296 ns','事件年龄未知','未在终端、控制器或实物上执行']:
+            self.assertIn(term,json.dumps(c,ensure_ascii=False))
+        for source in c['sources']:
+            u=source['url'];self.renderer.url(u,True)
+            for bad in [u.replace('https:','http:'),u.split('#')[0]+'?other=1',
+                        u.replace('beckhoff.com','beckhoff.com.evil.test')]:
+                with self.assertRaises(ValueError):self.renderer.url(bad,True)
 
 if __name__=='__main__':unittest.main(verbosity=2)
