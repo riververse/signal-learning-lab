@@ -90,6 +90,38 @@ h1{font:700 clamp(2.1rem,4.55vw,4rem)/1.18 var(--serif);letter-spacing:-.035em;m
 @media(max-width:435px){.topic{display:block;padding:1.2rem 0 1.25rem}.topic-intro p{max-width:none;margin-bottom:.25rem}.topic-label{margin-bottom:.34rem}.topic-home{min-height:32px}.topic-links{margin-top:.47rem}.topic-links li:first-child{border-top:1px solid var(--rule)}.topic-links a{min-height:43px}.search-box{margin:.3rem 0 0}.search-box input{width:9.25rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(forced-colors:active){.hero,.quickstart,.search-box{border:1px solid CanvasText}.wordmark svg{forced-color-adjust:none}}
+
+/* Motion layer: never hide content while waiting for script or intersection. */
+html{scroll-padding-top:var(--nav-offset,90px)}
+.site-header{position:sticky;top:0;z-index:6;transition:box-shadow .24s ease,background-color .24s ease}
+.site-header.is-scrolled{background:#fbfdfc;box-shadow:0 4px 24px #143b3012}
+.page-progress{position:absolute;inset:auto 0 -1px;width:100%;height:2px;pointer-events:none;transform:scaleX(var(--read-progress,0));transform-origin:left center;background:#32846e}
+.hero-action svg{transition:translate .22s cubic-bezier(.2,.7,.3,1)}
+.hero-action:hover svg,.hero-action:focus-visible svg{translate:0 2px}
+.hero-media img{transform:translate3d(0,var(--cover-shift,0px),0) scale(1.15)}
+@media(prefers-reduced-motion:no-preference){
+  .hero-content{animation:cover-text .68s cubic-bezier(.2,.72,.22,1) both}
+  .hero-media img{animation:cover-focus .95s cubic-bezier(.22,.77,.29,1) both}
+  .hero-media figcaption{animation:cover-caption .5s .2s ease-out both}
+  @keyframes cover-text{from{opacity:.55;translate:0 15px}to{opacity:1;translate:0 0}}
+  @keyframes cover-focus{from{opacity:.5;scale:1.10;filter:brightness(.76)}to{opacity:1;scale:1;filter:brightness(1)}}
+  @keyframes cover-caption{from{opacity:0}to{opacity:1}}
+}
+.signal-strip{display:grid;grid-template-columns:minmax(13rem,.62fr) minmax(11rem,1fr) auto;gap:clamp(.75rem,2vw,1.6rem);align-items:center;margin-top:1rem;padding:.85rem clamp(1rem,2.4vw,1.9rem);background:#e7f0eb;border:1px solid #d1dfd8;border-radius:9px}
+.signal-intro h2{font-size:1.04rem;line-height:1.35;letter-spacing:.015em;margin:0 0 .23rem;font-weight:720}
+.signal-intro p{font-size:.77rem;color:var(--muted);margin:0}
+.signal-chart{margin:0;min-width:0;background:#173d35;border-radius:5px;overflow:hidden}
+.signal-chart svg{width:100%;height:clamp(43px,5vw,64px);display:block}
+.signal-controls{display:flex;flex-wrap:wrap;gap:.28rem}
+.signal-controls button{background:#f9fcfa;color:var(--key);border:1px solid #b2cabe;border-radius:4px;padding:.32rem .62rem;min-height:37px;font:650 .79rem/1.35 var(--sans);cursor:pointer;white-space:nowrap}
+.signal-controls button[aria-pressed=true]{background:var(--key);border-color:var(--key);color:white}
+.signal-controls button:hover:not([aria-pressed=true]){background:#dcebe2}
+.signal-controls .signal-play{min-width:4.7rem}
+.signal-output{font-size:.74rem;color:var(--muted);grid-column:2/-1;margin:-.8rem 0 .05rem;line-height:1.6}
+@media(max-width:860px){.signal-strip{grid-template-columns:minmax(0,1fr) auto;gap:.6rem .9rem}.signal-intro{grid-area:1/1/auto/-1}.signal-output{grid-column:1/-1;margin:0}}
+@media(max-width:690px){html{scroll-padding-top:var(--nav-offset,108px)}.signal-strip{margin-top:.68rem;padding:.76rem .83rem}.signal-chart svg{height:46px}}
+@media(max-width:480px){.signal-strip{grid-template-columns:1fr}.signal-controls button{min-height:39px}.signal-output{grid-column:1}}
+@media(prefers-reduced-motion:reduce){.hero-media img{transform:none!important;filter:none!important;scale:1!important}.hero-action svg{translate:none!important}}
 </style>
 </head>
 <body>
@@ -104,6 +136,7 @@ h1{font:700 clamp(2.1rem,4.55vw,4rem)/1.18 var(--serif);letter-spacing:-.035em;m
       <a href="./" aria-current="page">首页</a><a href="#signal">算法学习</a><a href="#sensor">传感器工程</a><a href="#ai">AI 现场</a><a href="#reading">精选阅读</a>
     </nav>
   </div>
+  <span class="page-progress" aria-hidden="true"></span>
 </header>
 <main class="wrap" id="main">
   <section class="hero" aria-labelledby="hero-title">
@@ -114,6 +147,32 @@ h1{font:700 clamp(2.1rem,4.55vw,4rem)/1.18 var(--serif);letter-spacing:-.035em;m
       <a class="hero-action" href="#topics">浏览专题 <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v14m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
     <figure class="hero-media"><img src="bench.webp" alt="" width="1200" height="800" fetchpriority="high"><figcaption>实验台示意</figcaption></figure>
+  </section>
+
+  <section id="signal-strip" class="signal-strip" aria-labelledby="signal-strip-title" hidden>
+    <div class="signal-intro">
+      <h2 id="signal-strip-title">看一眼低通滤波</h2>
+      <p>同一段合成采样，原始值与平滑结果。</p>
+    </div>
+    <figure class="signal-chart" role="img" aria-label="同一段合成采样的原始波形与低通滤波结果">
+      <svg viewBox="0 0 600 90" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <defs>
+          <pattern id="wave-grid" width="40" height="22.5" patternUnits="userSpaceOnUse"><path d="M40 0H0v22.5" fill="none" stroke="#aac9b4" stroke-opacity=".20" stroke-width="1"/></pattern>
+        </defs>
+        <rect width="600" height="90" fill="url(#wave-grid)"/>
+        <path d="M0 45H600" stroke="#bed6c9" stroke-opacity=".40" vector-effect="non-scaling-stroke"/>
+        <path id="wave-input" fill="none" stroke="#70e5bf" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+        <path id="wave-output" fill="none" stroke="#f7d99a" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+        <g id="wave-cursor"><path d="M0 0v90" stroke="#f0fff1" stroke-opacity=".55" vector-effect="non-scaling-stroke"/><circle r="3.8" cy="45" id="wave-cursor-point" fill="#f7d99a" stroke="#173d35" stroke-width="1" vector-effect="non-scaling-stroke"/></g>
+      </svg>
+    </figure>
+    <div class="signal-controls" role="group" aria-label="波形显示">
+      <button type="button" data-trace="raw" aria-pressed="false">原始</button>
+      <button type="button" data-trace="filtered" aria-pressed="false">低通</button>
+      <button type="button" data-trace="both" aria-pressed="true">对照</button>
+      <button id="wave-play" type="button" class="signal-play">暂停扫描</button>
+    </div>
+    <p id="signal-output" class="signal-output" role="status">绿线是原始信号，金线是低通结果。注意平滑后的滞后。</p>
   </section>
   <div class="body-grid">
     <section id="topics" aria-labelledby="topics-title">
@@ -236,6 +295,144 @@ h1{font:700 clamp(2.1rem,4.55vw,4rem)/1.18 var(--serif);letter-spacing:-.035em;m
     });
   }
   window.addEventListener('pageshow', filter);
+})();
+</script>
+
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const hero = document.querySelector('.hero');
+  const media = hero.querySelector('.hero-media');
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  const wave = document.querySelector('#signal-strip');
+  const input = document.querySelector('#wave-input');
+  const filtered = document.querySelector('#wave-output');
+  const cursor = document.querySelector('#wave-cursor');
+  const point = document.querySelector('#wave-cursor-point');
+  const play = document.querySelector('#wave-play');
+  const caption = document.querySelector('#signal-output');
+  const chart = wave.querySelector('.signal-chart');
+  const controls = [...wave.querySelectorAll('[data-trace]')];
+  const labels = {
+    raw: '绿线是原始信号。低频起伏上叠着高频抖动。',
+    filtered: '金线是一阶低通结果。高频抖动变小，峰值出现得更晚。',
+    both: '绿线是原始信号，金线是低通结果。注意平滑后的滞后。'
+  };
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const count = 180;
+  const values = Array.from({length:count+1}, (_,i) => {
+    const t = i / 100; // 合成采样 100 Hz
+    return .59*Math.sin(2*Math.PI*1.25*t) + .23*Math.sin(2*Math.PI*12*t+.5);
+  });
+  const smoothed = values.reduce((out, value, i) => {
+    out.push(i ? .20*value + .80*out[i-1] : value); // 一阶指数平滑
+    return out;
+  }, []);
+  const xy = i => 2 + 596*i/count;
+  const yy = sample => 45 - 43*sample;
+  const trace = series => series.map((sample,i) =>
+    (i?'L':'M')+xy(i).toFixed(2)+' '+yy(sample).toFixed(2)).join('');
+  input.setAttribute('d',trace(values));
+  filtered.setAttribute('d',trace(smoothed));
+  let selected = 'both';
+  let playing = !preference.matches;
+  let inView = false;
+  let animation = 0;
+  let previous = -1;
+  let elapsed = 140;
+  let painted = -1;
+  const duration = 4200;
+  function draw() {
+    const at = Math.floor(clamp(elapsed / duration,0,1)*count);
+    if (at === painted) return;
+    painted = at;
+    cursor.setAttribute('transform','translate('+xy(at).toFixed(2)+' 0)');
+    point.setAttribute('cy',yy((selected==='raw'?values:smoothed)[at]).toFixed(2));
+    point.setAttribute('fill',selected==='raw'?'#70e5bf':'#f7d99a');
+  }
+  function tick(now) {
+    animation = 0;
+    if (!playing || !inView || document.hidden) return;
+    elapsed = (elapsed + (previous < 0 ? 0 : Math.min(now - previous,80))) % duration;
+    previous = now;
+    draw();
+    animation = requestAnimationFrame(tick);
+  }
+  function sync() {
+    play.textContent = playing ? '暂停扫描' : '播放扫描';
+    if (playing && inView && !document.hidden) {
+      if (!animation) { previous = -1; animation = requestAnimationFrame(tick); }
+    } else {
+      if (animation) cancelAnimationFrame(animation);
+      animation = 0;
+      previous = -1;
+    }
+  }
+  controls.forEach(button => button.addEventListener('click',() => {
+    selected = button.dataset.trace;
+    for (const entry of controls) entry.setAttribute('aria-pressed',String(entry===button));
+    input.setAttribute('visibility',selected==='filtered'?'hidden':'visible');
+    filtered.setAttribute('visibility',selected==='raw'?'hidden':'visible');
+    chart.setAttribute('aria-label',labels[selected]);
+    caption.textContent = labels[selected];
+    painted = -1;
+    draw();
+  }));
+  play.addEventListener('click',() => { playing = !playing; sync(); });
+  document.addEventListener('visibilitychange',sync);
+  draw();
+  wave.hidden = false;
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; sync(); },{threshold:.14}).observe(wave);
+    const chapters = new IntersectionObserver(entries => {
+      for(const entry of entries) {
+        if(!entry.isIntersecting) continue;
+        chapters.unobserve(entry.target);
+        if (preference.matches || typeof entry.target.animate !== 'function' || entry.target.contains(document.activeElement)) continue;
+        entry.target.animate([{opacity:.62,transform:'translateY(13px)'},{opacity:1,transform:'translateY(0)'}],
+          {duration:510,easing:'cubic-bezier(.18,.68,.25,1)'});
+      }
+    },{rootMargin:'0px 0px -36px 0px',threshold:.12});
+    document.querySelectorAll('.topic,.sidebar').forEach(el=>chapters.observe(el));
+  } else { inView = true; }
+  sync();
+
+  let queued = false;
+  function update() {
+    queued = false;
+    const y = window.scrollY;
+    header.classList.toggle('is-scrolled', y > 16);
+    const length = document.documentElement.scrollHeight - innerHeight;
+    header.style.setProperty('--read-progress', length>0 ? clamp(y/length,0,1).toFixed(4) : '0');
+    const cap = Math.min(media.clientHeight*.07,innerWidth<690 ? 12 : 30);
+    const bounds = hero.getBoundingClientRect();
+    const shift = preference.matches || bounds.bottom < 0 || bounds.top > innerHeight ? 0 : clamp(y*.11,0,cap);
+    media.style.setProperty('--cover-shift',shift.toFixed(1)+'px');
+  }
+  function schedule() {
+    if(!queued) { queued=true; requestAnimationFrame(update); }
+  }
+  function resize() {
+    document.documentElement.style.setProperty('--nav-offset',Math.ceil(header.getBoundingClientRect().height+12)+'px');
+    schedule();
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(header);
+  addEventListener('resize',resize,{passive:true});
+  addEventListener('scroll',schedule,{passive:true});
+  addEventListener('pageshow',resize);
+  const changed = () => {
+    if(preference.matches) {
+      playing=false;
+      document.querySelectorAll('.topic,.sidebar').forEach(node=>{
+        if(typeof node.getAnimations==='function') node.getAnimations().forEach(anim=>anim.cancel());
+      });
+    }
+    sync();
+    schedule();
+  };
+  if(typeof preference.addEventListener==='function') preference.addEventListener('change',changed);
+  else if(typeof preference.addListener==='function') preference.addListener(changed);
+  resize();
 })();
 </script>
 </body>
