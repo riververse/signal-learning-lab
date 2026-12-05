@@ -1,0 +1,60 @@
+/* Bravada home palette, drawn from the night sky and warm receiver housings. */
+body.wp-theme-bravada{--paper:#f6f2e9;--snow:#fffaf1;--ink:#182431;--muted:#4c5d69;--night:#17232e;--nav:#111a23;--blue:#385970;--amber:#e3b780;--copper:#82512f;--line:#d8d0c2;background:var(--paper);color:var(--ink)}
+#masthead, #site-header-main, #mobile-menu, #mobile-menu .menu-main-menu-container{background:var(--nav);color:var(--snow)}
+#site-title a,#access .menu a,#mobile-menu .menu a,.hamburger{color:var(--snow)}
+#access .menu a:hover,#access .current-menu-item>a,#mobile-menu .menu a:hover{color:var(--amber)}
+#site-header-main .hamburger span{background-color:var(--snow)}
+.lp-staticslider .staticslider-caption-title{color:var(--snow);text-shadow:0 2px 24px #090f1aab}
+.lp-staticslider .staticslider-caption-text{color:#efe0c7}
+.lp-staticslider a.staticslider-button{background:var(--snow);border-color:var(--snow);color:var(--ink);box-shadow:none}
+.lp-staticslider a.staticslider-button:hover,.lp-staticslider a.staticslider-button:focus-visible{background:var(--amber);border-color:var(--amber);color:var(--nav)}
+.river-sky-credit{background:#111a23ec;color:#f7edda}.river-sky-credit a{color:#f7edda}
+#lp-boxes-1,#lp-text-two{background:var(--paper);color:var(--ink)}
+#lp-boxes-1 .lp-section-title,#lp-text-two .lp-text-title,#lp-text-two h4{color:var(--ink)}
+#lp-boxes-1 .lp-section-desc{color:var(--muted)}
+#lp-boxes-1 .lp-box{--card:#253e5b;--card-link:#d5e9fa}
+#lp-boxes-1 .lp-box.box2{--card:#29484a;--card-link:#d1ebe5}
+#lp-boxes-1 .lp-box.box3{--card:#4b3749;--card-link:#f1d8e9}
+#lp-boxes-1 .lp-box .lp-box-image::after{background:linear-gradient(180deg,transparent 29%,var(--card) 100%)}
+#lp-boxes-1 .lp-box .box-overlay{background:var(--card)}
+#lp-boxes-1 .lp-box-title a,#lp-boxes-1 .lp-box-text-inside{color:var(--snow)}
+#lp-boxes-1 .lp-box-readmore{color:var(--card-link);border-color:var(--card-link)}
+#lp-text-two .lp-text-card{background:var(--snow);border:1px solid var(--line)}
+#lp-text-two .river-directory a{color:var(--blue)}
+#lp-text-two .river-directory a:hover{color:var(--copper)}
+.river-static-search input{color:var(--ink);border-color:#afa18f;background:#fffdf9}
+#reading{border-top-color:var(--line)}
+#footer,.river-credits{background:var(--nav);color:#e7ddcb}
+#footer a,.river-credits a{color:#f4dfc2}
+.bravada-over-menu .site-header-bottom.header-fixed .site-header-bottom-fixed,.cryout .site-header-bottom-fixed{background-color:var(--nav)}
+#site-title a::before,.bravada-over-menu .header-fixed.site-header-bottom #site-title a::before,#site-title a:hover::before{background-color:transparent}
+.bravada-over-menu #site-title a,.bravada-over-menu .header-fixed.site-header-bottom #site-title a,#bmobile #site-title a{color:var(--snow)}
+.bravada-over-menu .header-fixed.site-header-bottom #access > div > ul > li:not([class*='current']) > a{color:var(--snow)}
+.bravada-over-menu #access > div > ul > li > a:hover,.bravada-over-menu .header-fixed.site-header-bottom #access > div > ul > li:not([class*='current']) > a:hover,.bravada-over-menu .header-fixed.site-header-bottom #access > div > ul > li.current-menu-item > a{color:var(--amber)}
+#lp-boxes-1 .lp-section-header .lp-section-title{opacity:1;font-size:clamp(2rem,4vw,3.4rem);font-family:"Songti SC","Noto Serif CJK SC",serif;font-weight:720;line-height:1.14}
+#lp-boxes-1 .lp-section-title.animated-onscroll-lp{opacity:0}
+#lp-boxes-1 .lp-section-header .lp-section-desc{margin-top:.65rem;font-size:1rem;max-width:92%;line-height:1.5}
+#lp-boxes-1 .lp-boxes-inside::before{background-color:#e9decd}
+#footer button#toTop i::before,#footer button#toTop i::after{color:var(--ink)}
+body.wp-theme-bravada nav#mobile-menu{background-color:var(--nav);color:var(--snow)}
+#mobile-menu #mobile-nav a:hover,#mobile-menu #mobile-nav a:focus-visible{color:var(--amber)}
+/* Silent moving marginalia: no standalone panel, no replacement for navigation. */
+.river-motion{display:block;flex:none;aspect-ratio:16/9;overflow:hidden;background:#17232e;border:1px solid #a8947a;box-sizing:border-box;pointer-events:none}
+.river-motion video{display:block;width:100%;height:100%;object-fit:contain;background:#17232e;margin:0}
+.river-motion--section{width:clamp(108px,13vw,178px);align-self:center;order:3;margin-top:1rem}
+#lp-boxes-1 .lp-section-header{position:relative}
+@media(min-width:1040px){
+ .river-motion--section{position:absolute;right:max(7%,calc((100% - 1160px)/2));top:50%;transform:translateY(-50%);margin:0}
+}
+#lp-boxes-1 .lp-box-inside .river-motion--topic{position:absolute;z-index:30;right:.7rem;top:.7rem;width:clamp(70px,28%,112px);border-color:#e6d7bf9c;box-shadow:0 2px 8px #12182260}
+.river-directory-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.35rem .7rem;min-height:3.25rem;margin-bottom:.35rem}
+.river-directory-heading h4{margin-block:.35em}
+.river-motion--directory{width:clamp(74px,7vw,105px);border-color:#b4a58e}
+.river-motion--footer{width:100px;border-color:#6f6155}
+#footer #site-copyright{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.75rem 1.1rem}
+.river-motion-credit{display:inline-block}
+@media(max-width:720px){
+ .river-directory-heading{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:.44rem}
+ .river-motion--directory{width:96px}
+ #lp-boxes-1 .lp-section-header .lp-section-desc{max-width:85%}
+}
