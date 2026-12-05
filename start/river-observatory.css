@@ -65,3 +65,5 @@ body.wp-theme-bravada{--paper:#f6f2e9;--snow:#fffaf1;--ink:#182431;--muted:#4c5d
 #lp-boxes-1 .lp-section-header .lp-section-desc{margin-top:.65rem;font-size:1rem;max-width:92%;line-height:1.5}
 #lp-boxes-1 .lp-boxes-inside::before{background-color:#e9decd}
 #footer button#toTop i::before,#footer button#toTop i::after{color:var(--ink)}
+body.wp-theme-bravada nav#mobile-menu{background-color:var(--nav);color:var(--snow)}
+#mobile-menu #mobile-nav a:hover,#mobile-menu #mobile-nav a:focus-visible{color:var(--amber)}
