@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "verified_at": "2026-12-05",
+  "verified_at": "2026-12-06",
   "scope": "公开工程资料的学习案例；不存储用户身份、雇主、私有项目或完成记录。",
   "cases": [
     {
@@ -5335,6 +5335,134 @@
           "url": "https://download.beckhoff.com/download/document/io/ethercat-terminals/EL5131_en.pdf#page=1",
           "date": "PDF 封面 2025-07-31；V1.4.0",
           "kind": "原厂版本日期；技术陈述以相邻在线章节为准"
+        }
+      ]
+    },
+    {
+      "id": "st-fmac-fir-output-age",
+      "vendor": "STMicroelectronics",
+      "category": "实时实现",
+      "title": "FMAC 已经算出结果，控制任务为什么还在等？",
+      "subtitle": "STM32G474 · 用同一条 FIR 输出，分开验证滤波延迟、批量交付和任务实际取数",
+      "catalog_title": "FMAC 滤波结果什么时候可用？",
+      "status": "待学习",
+      "reproduction_status": "未本站实物复现",
+      "last_verified": "2026-12-06",
+      "publication": "AN5305 Rev 1（修订表 2019-05-24）；STM32G4 RM0440 Rev 9（本次采用的寄存器说明版本）",
+      "evidence": "厂商实现说明与参考手册 + 本站原创确定性时序模型；没有目标器件的延迟实测",
+      "environment": "原厂示例针对 STM32G4，官方示例目录对应 STM32G474 板卡。下文只做 10 kHz 等间隔、零起始历史、5 抽头理想 FIR 的独立离线计算，不模拟 FMAC 定点/溢出、DMA 仲裁、ADC 转换时间、IRQ 或任务抖动；不绑定某个 HAL 版本或板级触发配置。",
+      "chain": [
+        "ADC 样本与序号",
+        "FMAC 产生滤波值",
+        "DMA 搬运或中断读取",
+        "上层拿到该序号的新结果"
+      ],
+      "problem": "把 FIR 从 CPU 搬到 FMAC 以后，算出来的数可以一样；控制任务读到它的时刻却未必一样。从 ADC 采到异常，到任务真正看见滤波峰值，除了滤波器本身的延迟，还可能要等一批样本交付。用 DMA 省 CPU，并不等于让每笔结果都立刻被上层使用。",
+      "constraints": [
+        {
+          "title": "ST 的两个示例不是同一滤波器的速度对比",
+          "text": "AN5305 §1.5 先把 2048 个输入组成一帧，再启动搬运与计算；每帧结束停机，下一帧开始前预装载输入历史。§2 则是另一例 3p3z 补偿器，ADC 的 DMA 直接传结果给 FMAC，输出经 FMAC 中断处理。可以借鉴两种数据路径，不能拿它们当同一个 FIR 的台架 A/B。",
+          "refs": [
+            "fmac-an5305-frame",
+            "fmac-an5305-stream"
+          ]
+        },
+        {
+          "title": "DMA 的寄存器水位不等于应用批大小",
+          "text": "RM0440 §18.4.1/§18.4.3：若启用 FMAC 输入侧 DMA 写请求，X1 的 FULL_WM 阈值必须为 1；若启用 FMAC 输出侧 DMA 读请求，Y 的 EMPTY_WM 阈值必须为 1（字段编码均为 0）。YBUFCFG 仅在 START=0 时可修改。配置更高水位时，Y 被标 EMPTY 只说明未达到其阈值，不等于缓冲里零条未读数据。",
+          "refs": [
+            "fmac-rm0440-x1",
+            "fmac-rm0440-y"
+          ]
+        }
+      ],
+      "decisions": [
+        {
+          "title": "保留同一 FIR，再调整谁在什么时候消费",
+          "text": "先用逐点交付做对照。若应用接受更长等待，可以继续让 FMAC 输出 DMA 阈值保持 1，在 RAM 中按块发布（例如长度 2B 的循环缓冲用半满/全满通知，每次消费 B 个）。若用 FMAC 水位中断合并读取，那是另一条路径，需要单独设计数量检查与尾批处理，不能把水位 4 或 8 填到 FMAC 的 DMA 读配置。",
+          "refs": [
+            "fmac-rm0440-y"
+          ]
+        },
+        {
+          "title": "给每个样本留序号，分别量四个时刻",
+          "text": "定义 t_in 为对应样本采样时刻，t_ram 为结果写到可读取缓冲区的时刻，t_notify 为通知到达时刻，t_use 为任务消费时刻。看 t_use − t_in，不能只看 ISR 执行耗时，更不能用批尾的采样时间代替该批首个样本的时间。",
+          "refs": []
+        }
+      ],
+      "results": [
+        {
+          "title": "同一个峰值 6000，交付时刻可以差 500 µs",
+          "text": "合成输入以 t=0 对应 x[0]，周期 100 µs，仅 x[8]=16000（t=800 µs）非零。用 [1,4,6,4,1]/16，非零输出从 y[8] 到 y[12] 分别为 1000、4000、6000、4000、1000。峰值 y[10] 在理想模型中对应 t=1000 µs。若每次按序发布 1、4、8 笔（从 y[0] 起计），峰值随最后一笔 y[10]、y[11]、y[15] 分别在 t=1000、1100、1500 µs 交付。相对脉冲发生已过 200、300、700 µs，其中人为等批给峰值多添 0、100、500 µs。",
+          "refs": []
+        },
+        {
+          "title": "最坏的等批开销与峰值所在位置无关",
+          "text": "固定一批 B 笔，且每拍产一个结果，最早到的等 (B−1) 拍；B=1/4/8 的最坏额外等待是 0/300/700 µs，另加真实搬运、通知和调度开销。29 笔输入按 1/4/8 笔满批发布，不冲刷尾批时只交付 29/28/24 笔；没有交付不代表没算出来。",
+          "refs": []
+        }
+      ],
+      "pitfalls": [
+        {
+          "title": "对齐同一个输出，但不要掩盖延迟",
+          "text": "按索引比较滤波数值，按真实时钟比较交付延迟。5 抽头对称 FIR 在模型中的中心延迟是 2 拍；迁移到相位非线性的 IIR 时，不能拿固定 2 拍当通用延迟。对仅有 GPIO 的台架，“任务已读”脉冲只标 t_use，不能反推 t_ram。",
+          "refs": []
+        },
+        {
+          "title": "尾批、覆盖和丢样要单独处理",
+          "text": "停止时约定是发部分尾块还是显式宣布未交付，并记录实际有效笔数。运行中用序号检查旧块被覆盖、重复消费、任务积压和采样丢失；不要凭 EMPTY 标志盲读 RDATA 尾部。确切 DMA、ADC 触发和口径应按对应板卡、手册与固件复核。",
+          "refs": [
+            "fmac-rm0440-y"
+          ]
+        }
+      ],
+      "reproduction_boundary": "以下是拟议台架步骤，未在 STM32G474 上执行。数值采用理想整数/有理数模型，不是芯片运算结果。",
+      "reproduction": [
+        "先离线复算五个输出。把 16 位定点格式、偏移、系数缩放与截断规则加入自己的参考模型，再拿目标板实际输出比对；不要把理想结果直接当寄存器测试向量。",
+        "保持板卡、触发、采样周期和系数不变，对照逐点交付和 RAM 分组交付。输出侧启用 FMAC 读 DMA 时固定 Y 水位 1，核对 DMA 实际缓冲长度、半满/全满边界和覆盖保护。",
+        "用可标记的输入跳变或脉冲与采样序号关联，记录采样、搬运/通知和任务消费。在空载与受控高负载下分别量最大值与超期次数，区分计算正确、数据无缺口和结果按时可用。",
+        "停止输入并强制落在半批：用独立计数比对产出、写入和交付。再让任务受控停顿一批，检查覆盖或积压是否被检测，不应把最后一次旧结果当成新结果。"
+      ],
+      "exercise": "10 kHz 下，若应用只允许 250 µs 的额外等待（不含滤波器本身），并给搬运、通知及调度预留 50 µs，单靠加大批次时 B 最大多少？答案是 B=3：(3−1)×100+50=250 µs；若要求严格小于 250 µs，则至多 B=2。若只是固定采样批长没变，但任务抢占变多，重新测调度余量，不改 FIR 来遮掩。",
+      "learning_links": [
+        {
+          "label": "回到硬件与软件滤波：STM32G4 FMAC",
+          "url": "hardware-filters.html#devices"
+        },
+        {
+          "label": "对照：FIR 分块处理的接缝与历史",
+          "url": "engineering-cases.html#mathworks-fft-block-convolution"
+        }
+      ],
+      "license": "ST 原始资料版权归原权利人。本站只链接原文；没有复制厂商图、源码或示波器截图。示例数据和解释为独立编写，不代表 ST 性能保证。",
+      "sources": [
+        {
+          "id": "fmac-an5305-frame",
+          "label": "ST AN5305 §1.5 · FIR 分帧、预装载和 DMA",
+          "url": "https://www.st.com/resource/en/application_note/an5305-digital-filter-implementation-with-the-fmac-using-stm32cubeg4-mcu-package-stmicroelectronics.pdf#page=10",
+          "date": "Rev 1；修订表 2019-05-24；2026-12-06 核验",
+          "kind": "原厂应用笔记，公开示例路径"
+        },
+        {
+          "id": "fmac-an5305-stream",
+          "label": "ST AN5305 §§2.6–2.9 · ADC、FMAC 与控制器",
+          "url": "https://www.st.com/resource/en/application_note/an5305-digital-filter-implementation-with-the-fmac-using-stm32cubeg4-mcu-package-stmicroelectronics.pdf#page=21",
+          "date": "Rev 1；修订表 2019-05-24",
+          "kind": "原厂另一应用示例，不是 FIR 对照实验"
+        },
+        {
+          "id": "fmac-rm0440-x1",
+          "label": "ST RM0440 §18.4.1 · X1 输入缓冲水位",
+          "url": "https://www.st.com/resource/en/reference_manual/dm00355726.pdf#page=499",
+          "date": "Rev 9；2026-12-06 核验",
+          "kind": "原厂寄存器说明"
+        },
+        {
+          "id": "fmac-rm0440-y",
+          "label": "ST RM0440 §18.4.3 · Y 输出缓冲水位",
+          "url": "https://www.st.com/resource/en/reference_manual/dm00355726.pdf#page=500",
+          "date": "Rev 9；2026-12-06 核验",
+          "kind": "原厂寄存器说明"
         }
       ]
     }
