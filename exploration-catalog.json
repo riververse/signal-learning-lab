@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-30",
+  "updated_at": "2026-12-07",
   "categories": {
     "radar": "民用雷达",
     "dsp": "DSP 基础",
@@ -1124,6 +1124,63 @@
       "status": "待学习",
       "last_verified": "2026-11-30",
       "reproduction_status": "未在本站复现"
+    },
+    {
+      "id": "doppler-dsp-fir-checkpoint",
+      "category": "dsp",
+      "title": "滤波分两段跑，怎么保证接得上？",
+      "project": "doppler-dsp v0.88.0 · 流式 FIR 状态恢复",
+      "kind": "开源 DSP 库 · 桌面验证参考",
+      "application": "把采样回放切成多段处理，或者让另一个处理实例接手时，输入分块不应凭空改变滤波结果。这个项目把滤波器配置、运行状态和下一块输入分开处理。",
+      "chain": [
+        "先跑一条不中断的基准",
+        "在块尾保存滤波状态",
+        "按相同配置重建并接续输入",
+        "逐样本对照基准"
+      ],
+      "first_step": "用三抽头 FIR [1, 2, 1] / 4。第一块是 [0, 0, 0, 1]，第二块全为 0。对照连续、保留状态分块、清空状态分块三种做法：第二块开头应接出 0.5、0.25，还是两个 0？",
+      "prerequisites": [
+        "FIR 卷积与零初始条件",
+        "输入分块与样本序号",
+        "使用基准序列做回归测试"
+      ],
+      "algorithms": [
+        "FIR 的延迟线保留上一块的历史样本。恢复新实例时，按原配置重建抽头，再导入运行状态，并从正确的样本序号继续。",
+        "原作者的指南用完整输出逐样本对照，也测试损坏状态的拒绝行为。实际系统可额外核对配置标识及下一输入序号；格式校验本身不能证明历史样本无遗漏。"
+      ],
+      "hardware": "读示例不需要板卡或 SDR；项目提供 C99 核心和 Python 包（v0.88.0 要求 Python ≥3.9，指南示例使用 NumPy）。可先做桌面回放；不把库的桌面依赖或性能等同 MCU 资源预算。",
+      "maturity": "2026-12-02 发布带标签的 v0.88.0，仓库在同一标签提供状态恢复指南和回归测试。这里选读该版本已有的机制，不将其写成该版本首创。本站仅核对资料和教学算例，未运行该库。",
+      "license": "v0.88.0 仓库为 MIT；可选组件及第三方依赖分别遵守各自许可。此处仅提供官方链接。",
+      "warning": "恢复 FIR 状态只解决滤波历史连续，不能修复真实的丢样、重复输入、配置变化或跨版本状态兼容。跨进程或上板前，单独验证样本序号、状态与配置的绑定。",
+      "official_links": [
+        {
+          "label": "v0.88.0 发布说明",
+          "url": "https://github.com/doppler-dsp/doppler/releases/tag/v0.88.0"
+        },
+        {
+          "label": "固定版本：保存和恢复状态指南",
+          "url": "https://github.com/doppler-dsp/doppler/blob/v0.88.0/docs/guide/state-serialization.md"
+        },
+        {
+          "label": "固定版本：状态恢复回归测试",
+          "url": "https://github.com/doppler-dsp/doppler/blob/v0.88.0/src/doppler/tests/test_state_serialization.py"
+        }
+      ],
+      "license_links": [
+        {
+          "label": "v0.88.0 MIT 许可原文",
+          "url": "https://github.com/doppler-dsp/doppler/blob/v0.88.0/LICENSE"
+        }
+      ],
+      "learning_links": [
+        {
+          "label": "先看 FIR 的抽头与历史样本",
+          "url": "notes-iir-fir.html"
+        }
+      ],
+      "status": "待学习",
+      "last_verified": "2026-12-07",
+      "reproduction_status": "未在本站复现"
     }
   ],
   "radar_guide": {
@@ -1281,6 +1338,26 @@
     "last_verified": "2026-10-06"
   },
   "recent_updates": [
+    {
+      "id": "doppler-fir-resume-v088",
+      "project_id": "doppler-dsp-fir-checkpoint",
+      "date_label": "v0.88.0 发布于 2026-12-02",
+      "title": "保住上一块历史样本，FIR 才接得上",
+      "stage": "开源发行版 · 有状态滤波的回归测试参考",
+      "summary": "同一输入连续计算与分块处理应给出同一输出。看 doppler-dsp 如何用相同抽头重建滤波器、恢复延迟线，再与连续处理对照。分块、重建和实际丢样是三个不同问题。",
+      "practice": "把脉冲放在第一块的最后一位。让测试同时覆盖正确恢复、清空延迟线、从错误输入索引恢复；除了比较输出值，也核对样本序号。",
+      "sources": [
+        {
+          "label": "v0.88.0 发布说明",
+          "url": "https://github.com/doppler-dsp/doppler/releases/tag/v0.88.0"
+        },
+        {
+          "label": "固定版本：保存和恢复状态指南",
+          "url": "https://github.com/doppler-dsp/doppler/blob/v0.88.0/docs/guide/state-serialization.md"
+        }
+      ],
+      "last_verified": "2026-12-07"
+    },
     {
       "id": "cmsis-dsp-118-notes",
       "title": "CMSIS-DSP：滤波公式之外，还要检查内存边界",
@@ -1599,4 +1676,3 @@
     }
   ]
 }
-
