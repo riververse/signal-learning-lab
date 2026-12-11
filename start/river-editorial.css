@@ -133,3 +133,9 @@ main #lp-boxes-1{background:#101b29;color:#eef4fa;padding-block:clamp(3.1rem,6vw
   .river-photo-scroll{animation:none;transform:none}
   .river-field-link:is(:hover,:focus-visible) .river-arrow{transform:none}
 }
+
+/* Photo attribution stays attached to each observatory image. */
+.river-photo-credit{position:absolute;z-index:2;top:.65rem;left:.65rem;right:.65rem;display:flex;align-items:center;flex-wrap:wrap;gap:0 .22rem;width:fit-content;max-width:calc(100% - 1.3rem);margin:0;padding:.33rem .49rem;background:#0d1623dc;color:#f1f4f7;border-radius:2px;font-size:.7rem;line-height:1.35;font-weight:500}
+.river-photo-credit a{color:#f1f4f7;text-decoration:underline;text-underline-offset:.14em}
+.river-photo-credit a:hover{color:#fff}
+@media(max-width:850px){.river-credit-edits{display:none}}
