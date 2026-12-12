@@ -209,6 +209,8 @@
       ({...c,date:c.last_verified,base:signalRoot+'exploration.html?category='+c.category+'#'}))],
     ['sensor',async () => sensorEntries(await read(sensorRoot+'engineering-cases.js',true)).map(c =>
       ({...c,base:sensorRoot+'#case/'}))],
+    ['hardware',async () => (await read('/hardware-learning-lab/updates.json')).map(c =>
+      ({...c,base:'/hardware-learning-lab/#'}))],
     ['ai',async () => (await read('/ai-fieldnotes/content.json')).posts.map(c =>
       ({id:c.id,title:c.title,keywords:c.tags,date:c.verifiedAt || c.verified_date,base:'/ai-fieldnotes/#post/'}))]
   ];
