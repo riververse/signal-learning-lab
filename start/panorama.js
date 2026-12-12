@@ -52,8 +52,7 @@ const flightZones=[
   [[655,358,54,21],[725,310,80,26]]
 ];
 const feathers=[];
-function prepareSky(){
-  for(let i=0;i<3;i++){
+function prepareSky(i){
     feathers[i]=flightZones[i].map(([x,y,b,h])=>{
       const patch=document.createElement('canvas');patch.width=b;patch.height=h;
       const c=patch.getContext('2d');
@@ -64,7 +63,6 @@ function prepareSky(){
       fade.addColorStop(0,'#fff');fade.addColorStop(1,'#fff0');c.fillStyle=fade;c.fillRect(0,0,1,1);
       return patch;
     });
-  }
 }
 function clearSky(c,i){
   if(!feathers[i])return;
@@ -211,7 +209,23 @@ function paint(){
   function draw(c,i){
     const [iw,ih,cx,cy,radius]=views[i],s=r/radius;
     c.save();c.translate(x-cx*s,y-cy*s);c.scale(s,s);
-    c.drawImage(images[i],0,0,iw,ih);clearSky(c,i);c.restore();
+    if(feathers[i]){
+      c.drawImage(images[i],0,0,iw,ih);clearSky(c,i);
+    }else{
+      // 弱网下也保留同一太阳和山脊，链接在图片到达之前就能操作。
+      const wash=c.createLinearGradient(0,0,0,ih);
+      wash.addColorStop(0,i===1?'#e3efec':'#ffdfad');wash.addColorStop(.74,'#fdf1d5');wash.addColorStop(1,'#86b4ab');
+      c.fillStyle=wash;c.fillRect(0,0,iw,ih);circle(c,cx,cy,radius,'#eb7843');
+      for(let j=0;j<3;j++){
+        c.beginPath();c.moveTo(0,ih);
+        for(let k=0;k<=120;k++){
+          const a=k/120;
+          c.lineTo(iw*a,ih*(.68+j*.093+.081*Math.cos(a*14+i+j)+.039*Math.sin(a*47+j*3)-.16*a*a));
+        }
+        c.lineTo(iw,ih);c.closePath();c.fillStyle=['#afc7ba','#80a6a0','#48797b'][j];c.fill();
+      }
+    }
+    c.restore();
   }
   if(blend<1)draw(g,a);
   if(blend===1)draw(g,b);
@@ -451,18 +465,22 @@ const observer=new IntersectionObserver(rows=>{
 observer.observe(cover);observer.observe(coast);
 const resizer=new ResizeObserver(resize);
 resizer.observe(box);resizer.observe(coast);
-Promise.all(images.map(image=>image.decode())).then(()=>{
-  prepareSky();
-  ready=true;line.hidden=button.hidden=false;
-  resize();images[0].style.visibility='hidden';wake();
-  // 解码完成后在不可见的交接层提前绘制图像和薄雾，减少第一次点按时的纹理上传。
-  if(!reduce.matches&&w&&h){
-    for(const img of images)layer.drawImage(img,0,0,w,h);
-    mist(layer,w,h,.5,.8,1,night);
-    layer.clearRect(0,0,w,h);
+// 三幅画独立就绪，不能让较远的目的地拖慢首屏，或因一张失效而丢掉所有操作。
+ready=true;line.hidden=button.hidden=false;
+resize();images[0].style.visibility='hidden';wake();
+images.forEach((image,i)=>{
+  function loaded(){
+    if(feathers[i]||!image.naturalWidth)return;
+    prepareSky(i);
+    if(!reduce.matches&&w&&h&&!trip){
+      layer.drawImage(image,0,0,w,h);
+      if(!i)mist(layer,w,h,.5,.8,1,night);
+      layer.clearRect(0,0,w,h);
+    }
+    if(shown===i||trip){paint();animate(now)}
+    wake();
   }
-}).catch(()=>{
-  // 失败时保留默认原画、站点和导航，避免按钮指向尚未解码的图。
-  line.hidden=button.hidden=true;images[0].style.visibility='';
+  if(image.complete)loaded();
+  else image.addEventListener('load',loaded,{once:true});
 });
 })();
