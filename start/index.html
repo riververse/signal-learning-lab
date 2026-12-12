@@ -15,7 +15,7 @@
   <script defer src="library.js?v=20261212-home3"></script>
   <script defer src="atlas.js?v=20261212-home3"></script>
   <script defer src="learning-plan.js?v=20261212-home3"></script>
-  <script defer src="river-editorial.js?v=ridge3"></script>
+  <script defer src="river-editorial.js?v=20261213"></script>
   <script defer src="motion.js?v=ridge3"></script>
   <script defer src="bridge.js?v=ridge3"></script>
   <script defer src="junk.js?v=ridge3"></script>
@@ -23,7 +23,9 @@
   <script defer src="panorama.js?v=ridge3"></script>
   <script defer src="routes.js?v=20261212-reader1"></script>
   <link rel="stylesheet" href="reader.css?v=1">
-  <script defer src="reader.js?v=1"></script>
+  <script defer src="reader.js?v=20261213"></script>
+  <link rel="stylesheet" href="daily.css?v=20261213">
+  <script defer src="daily.js?v=20261213"></script>
   <script defer src="seasons.js?v=1"></script>
 </head>
 <body id="top">
@@ -119,9 +121,15 @@
           <li><a href="/hardware-learning-lab/#harmonics"><span>逐次添加谐波，拼出方波的棱角</span><time datetime="2026-12-12">12/12</time></a></li>
         </ol></section>
       </div>
+      <details class="daily" hidden>
+        <summary><strong>每日一问</strong><time></time><span></span></summary>
+        <div class="daily-body"></div>
+        <label hidden>查看往期 <select aria-label="选择每日一问的日期"></select></label>
+      </details>
+      <p class="daily-status" role="status" hidden></p>
       <details class="interests">
         <summary>调整「猜你想问」</summary>
-        <p>每周轮换问题，也会参考这个浏览器里的阅读、收藏和练习进度。可以点选兴趣，或贴一段最近的问题。</p>
+        <p>每天轮换问题，也会参考这个浏览器里的阅读、收藏和练习进度。可以点选兴趣，或贴一段最近的问题。</p>
         <div class="interest-choices" role="group" aria-label="优先推荐的主题"></div>
         <form autocomplete="off">
           <label for="extract">从问题里找主题</label>

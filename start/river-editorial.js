@@ -117,7 +117,7 @@
   let restore = null;
 
   // 同一地址可能同时出现在推荐、目录和更新中。合并搜索词并优先保留有日期的标题。
-  function register(group, href, title, date = '', keywords = '') {
+  function register(group, href, title, date = '', keywords = '', exercise = '') {
     if (!title || typeof title !== 'string' || !href) return;
     href=localLink(href);
     // 目录内同一文档可能用绝对或相对路径指向，统一后再合并推荐与搜索。
@@ -125,9 +125,11 @@
       const dest = new URL(href,location.href);
       href = dest.pathname+dest.search+dest.hash;
     }
-    const previous = directory.get(href);
+    // 同一周的基础题和分日题共用周锚点，分别索引才能直接打开命中的那一题。
+    const key = exercise ? href+'@'+exercise : href;
+    const previous = directory.get(key);
     const words = normalize([labels[group],siteTypes.get(group),title,keywords,previous?.words].join(' '));
-    directory.set(href,{href,group,words,title:date ? title : previous?.title || title,date:date || previous?.date || ''});
+    directory.set(key,{href,exercise,group,words,title:date ? title : previous?.title || title,date:date || previous?.date || ''});
   }
   // 推荐与搜索共享地址处理，尤其是直接从本机打开首页的情况。
   document.addEventListener('river-questions',e=>{
@@ -135,6 +137,11 @@
       register(item.site,item.url,item.title,'',item.keywords);
       item.href=localLink(item.url);
     }
+  });
+  // 日更条目可按站点或学习计划检索，保留分站原有的三篇最近更新。
+  document.addEventListener('river-daily',e=>{
+    for(const {site,href,title,date,keywords,exercise} of e.detail) register(site,href,title,date,keywords,exercise);
+    if(search.open)refresh(restore || position(document.activeElement));
   });
   // 新增站点时，即使还没有文章目录，也能按站名和类型搜到它的首页。
   for (const card of $$('.shelf[data-site]')) {
@@ -223,7 +230,7 @@
   ];
 
   function showLatest() {
-    const entries = [...directory.values()].filter(row => row.date).sort(byDate);
+    const entries = [...directory.values()].filter(row => row.date && !row.href.startsWith('#daily-')).sort(byDate);
     for (const list of $$('[data-feed]')) {
       const rows = entries.filter(row => row.group === list.dataset.feed).slice(0,3);
       if (rows.length < 3 || list.contains(document.activeElement)) continue;
@@ -304,6 +311,7 @@
       const tag = document.createElement('span');
       tag.textContent = labels[row.group];
       a.className = row.group; a.href = row.href;
+      if (row.exercise) a.dataset.exercise = row.exercise;
       a.append(tag,markedTitle(row.title,terms)); li.append(a); fragment.append(li);
     }
     results.append(fragment);
@@ -322,14 +330,14 @@
   }
   function position(link) {
     return {scope, query:input.value, count:results.childElementCount, top:viewport.scrollTop,
-      href:results.contains(link) ? link.getAttribute('href') : null};
+      href:results.contains(link) ? link.getAttribute('href') : null,exercise:link?.dataset?.exercise};
   }
   function refresh(saved) {
     const terms = queryTerms();
     matches = [...directory.values()].filter(row => (scope === 'all' || scope === row.group)
       && terms.every(term => row.words.includes(term))).sort(byDate);
     filters.forEach(button => button.setAttribute('aria-pressed',String(scope === button.dataset.filter)));
-    const index = saved?.href ? matches.findIndex(row => row.href === saved.href) : -1;
+    const index = saved?.href ? matches.findIndex(row => row.href === saved.href && row.exercise === (saved.exercise || '')) : -1;
     results.replaceChildren();
     viewport.setAttribute('aria-busy',String(loading));
     $('.clear').hidden = matches.length > 0 || loading;

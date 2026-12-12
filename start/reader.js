@@ -88,10 +88,10 @@
     chosen.forEach(k=>add(k,12));
     return {score,sensor,seen};
   }
-  // 以本地周一为界，每次返回首页也重新计算。刚打开过的条目排到后面。
-  function week(){
+  // 按读者本地日历轮换，用 UTC 换算日期序号以消除夏令时影响。刚打开过的条目排到后面。
+  function day(){
     const d=new Date();
-    return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,7))/604800000);
+    return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
   }
   const groups=[];
   for(const feed of document.querySelectorAll('[data-feed]')){
@@ -112,7 +112,7 @@
         const onPage=(site==='sensor'&&sensor?.route==='encoder'&&r.url.endsWith('#'+sensor.chapter))||
             (site==='hardware'&&r.url.endsWith('#'+seen?.chapter));
         const readPenalty=onPage||recent.slice(0,5).includes(r.id)?50:0;
-        const position=((r.i-week())%pool.length+pool.length)%pool.length;
+        const position=((r.i-last)%pool.length+pool.length)%pool.length;
         const topic=Math.max(...r.labels.map(k=>score[k]||0));
         const core=site==='sensor'&&r.labels.includes('encoder')?2:0;
         return topic+core-position/pool.length-readPenalty;
@@ -165,10 +165,12 @@
   function wipe(){field.value=''}
   addEventListener('pagehide',wipe);
   settings.addEventListener('toggle',()=>{if(!settings.open)wipe()});
-  let last=week();
-  function renew(){last=week();refresh()}
+  let last=day();
+  function renew(){last=day();refresh()}
   addEventListener('pageshow',e=>{if(e.persisted)renew()});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&week()!==last)renew()});
-  document.querySelector('.weeks')?.addEventListener('change',()=>queueMicrotask(renew));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&day()!==last)renew()});
+  document.querySelectorAll('.weeks').forEach(list=>list.addEventListener('change',e=>{
+    if(e.target.matches('input[type=checkbox]'))queueMicrotask(renew);
+  }));
   refresh();
 })();
