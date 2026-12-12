@@ -38,7 +38,7 @@ body.wp-theme-bravada nav#mobile-menu,.bravada-over-menu .site-header-bottom.hea
 .river-division{display:flex;align-items:center;gap:.58rem;margin:0 0 .8rem;color:var(--copper);font-size:.78rem;letter-spacing:.12em;font-weight:730;font-variant-numeric:tabular-nums}
 .river-editor-heading h2{margin:0;font:700 clamp(2.15rem,4.6vw,4rem)/1.14 var(--serif);letter-spacing:.025em;color:var(--ink)}
 .river-editor-heading>p{margin:0;color:var(--muted);font-size:.92rem;line-height:1.7;text-align:right}
-.river-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.85rem,2.1vw,1.55rem);text-align:left}
+.river-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.85rem,2.1vw,1.55rem);text-align:left}
 .river-index-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;border-block:1px solid var(--line);padding:.72rem 0;margin-bottom:1.45rem}
 .river-filters{display:flex;gap:.34rem;flex-wrap:wrap}
 .river-filters button{font-size:.86rem;font-weight:680;min-height:42px;background:transparent;border:1px solid #cbbcaf;color:var(--ink);padding:.35rem .84rem;transition:background .2s,color .2s,border-color .2s}
@@ -50,6 +50,8 @@ body.wp-theme-bravada nav#mobile-menu,.bravada-over-menu .site-header-bottom.hea
 #river-filter-status{font-size:.84rem;color:var(--muted);margin:-.55rem 0 .8rem;text-align:left}
 .river-index .river-directory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem 1.6rem;text-align:left}
 .river-directory-group{min-width:0}
+.river-directory-grid #hardware{grid-column:1/-1}
+.river-directory-grid #hardware ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:1.6rem}
 .river-directory-group h3,.river-reading h3{font-size:1.02rem;color:var(--ink);line-height:1.35;margin:0 0 .65rem}
 .river-directory-group h3 span{font:700 .72rem ui-monospace,monospace;color:var(--copper);margin-right:.22rem}
 .river-index ul{list-style:none;margin:0;padding:0}
@@ -77,6 +79,8 @@ main #lp-boxes-1{background:#101b29;color:#eef4fa;padding-block:clamp(3.1rem,6vw
 .river-field{--field:#a8dafa;min-width:0;position:relative}
 .river-field--sensor{--field:#a9dcd7}
 .river-field--ai{--field:#eecda9}
+.river-field--hardware{--field:#e3c6fb}
+.river-field--hardware img{object-position:73% center}
 .river-field-link{display:grid;align-items:end;isolation:isolate;position:relative;overflow:hidden;min-height:clamp(330px,32vw,463px);padding:clamp(1rem,2.2vw,1.7rem);background:#101d31;box-shadow:inset 0 0 0 1px #ffffff31;color:#fff;text-decoration:none;border-radius:4px}
 .river-field-link:hover,.river-field-link:focus{color:#fff;text-decoration:none}
 .river-field-link:focus-visible{outline:3px solid var(--field);outline-offset:5px}
@@ -105,10 +109,11 @@ main #lp-boxes-1{background:#101b29;color:#eef4fa;padding-block:clamp(3.1rem,6vw
 
 #lp-text-two.river-index{background:#f2f2ee;border-top:0;text-align:left;padding-block:clamp(3rem,6vw,6.25rem)}
 .river-updates-head{margin-bottom:1.5rem}
-.river-updates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,2.3vw,1.8rem)}
+.river-updates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(1rem,2.3vw,1.8rem)}
 .river-update-column{min-width:0;--ledger:#386c91;border-top:2px solid var(--ledger);padding-top:.85rem}
 .river-update--sensor{--ledger:#416c62}
 .river-update--ai{--ledger:#815d3d}
+.river-update--hardware{--ledger:#77518d}
 .river-update-column h3{margin:0 0 .62rem;color:#142638;font-weight:720;font-size:1.08rem;line-height:1.35}
 .river-update-column ol{list-style:none;margin:0;padding:0}
 .river-index .river-update-column li a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:.7rem;min-height:62px;padding:.7rem .3rem .7rem 0;border-color:#cbd2d3;color:#183047;font-weight:610}
@@ -121,7 +126,19 @@ main #lp-boxes-1{background:#101b29;color:#eef4fa;padding-block:clamp(3.1rem,6vw
 .river-archive[open] summary span:last-child::before{content:"−"}
 .river-archive summary:focus-visible,.river-update-column a:focus-visible{outline:2px solid #245b80;outline-offset:3px}
 .river-archive-body{padding-bottom:1.15rem}
+@media(max-width:1200px){#access>div>ul>li>a{padding-inline:.8em}}
+@media(max-width:950px){#access>div>ul>li>a{padding-inline:.48em;font-size:14px}}
+@media(max-width:760px){#masthead.cryout #access{display:none}}
+@media(min-width:681px) and (max-width:1099px){
+  .river-fields,.river-updates{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:1100px){
+  .river-field-link{padding-inline:clamp(.85rem,1.45vw,1.3rem)}
+  .river-field-copy h3{font-size:clamp(1.35rem,1.85vw,1.63rem)}
+  .river-field-copy .river-field-summary{min-height:3.1em}
+}
 @media(max-width:680px){
+  .river-directory-grid #hardware ul{grid-template-columns:1fr}
   .river-fields{gap:1.05rem}
   .river-field-link{min-height:345px;min-height:clamp(330px,98vw,395px);padding:1.22rem}
   .river-field-copy h3{font-size:1.66rem}
