@@ -204,9 +204,9 @@ class CasesTest(unittest.TestCase):
         # Pin the current public home and knowledge pages, including the learning summary.
         # Pin BOTH approved blocks: any unreviewed edit inside the whitelist must still fail.
         expected = {'index.html': '793f20d1a04d28a1b2c32f914b5262bb68aa6b9f528c408386cf805c24eec82d', 'knowledge.html': '793f20d1a04d28a1b2c32f914b5262bb68aa6b9f528c408386cf805c24eec82d'}
-        # 入口页加入逐点读数、课次导航与首页计划直达，原有学习摘要保持不变。
+        # 核对本次读者入口、编码器实验与资料索引。原有课程正文和学习摘要保持不变。
         # Keep both full-byte guards and require their alias contract explicitly.
-        page_hashes = {'index.html': '4aac2aad0322101437b2e72f3fd0d352fb4d41834d361c92e41be2ed94d794ae', 'knowledge.html': '4aac2aad0322101437b2e72f3fd0d352fb4d41834d361c92e41be2ed94d794ae'}
+        page_hashes = {'index.html': 'c269ba2c520c271bebd3a9f2a9ec4d3c606825925165c44a94d0f7496f727776', 'knowledge.html': 'c269ba2c520c271bebd3a9f2a9ec4d3c606825925165c44a94d0f7496f727776'}
         self.assertEqual(read('index.html'),read('knowledge.html'))
         for name, version in [('index.html','2026-11-18.1'),('knowledge.html','2026-11-18.1')]:
             source=read(name)

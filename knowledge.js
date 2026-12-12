@@ -28,6 +28,7 @@
   'course-title': ['.course-start', '读懂波形，学会滤波'],
   'knowledge-map': ['#knowledge-map', '专题目录'],
   'wave-lab': ['.wave-background', '信号的分解与合成'],
+  'encoder-speed': ['#encoder-speed', '编码器测速与相位解绕'],
   'continue': ['.course-return, #continue, .river-context, .river-frontier', '复习与学习记录'],
   'references': ['.course-return, .river-field, div.wrap', '更多实验与参考资料']
  };
@@ -47,7 +48,60 @@
   overview.dataset.screen = key;
   return title;
  }
- function render(moveFocus, origin) {
+ // 先完成路由和焦点恢复，再沿点击入口衔接内容。旧页面只提供几何起点，
+ // 不复制交互控件，快速前后切换时取消上一轮的动画与临时图层。
+ const calm=window.matchMedia('(prefers-reduced-motion: reduce)');
+ let flights=[];
+ function stopFlights(){
+  flights.forEach(a=>a.cancel());
+  flights=[];
+  document.querySelector('.course-trace-transition')?.remove();
+ }
+ function play(node,keys,duration,delay=0){
+  if(!node)return;
+  const a=node.animate(keys,{duration,delay,easing:'cubic-bezier(.25,.78,.29,1)',fill:'backwards'});
+  flights.push(a);
+  return a;
+ }
+ function enter(screen,oldScreen,anchor){
+  if (calm.matches || !overview.animate || document.hidden || !screen) return;
+  const lesson=screen.startsWith('lesson-');
+  const sameDesk=lesson && oldScreen?.startsWith('lesson-');
+  const step=sameDesk && screen<oldScreen?-1:1;
+  const visible=overview.querySelector(':scope > :not([hidden])');
+  const parts=lesson?['.lesson-title','.lesson-scene','.lesson-panel','.lesson-foot'].map(s=>overview.querySelector(s)):[visible];
+  parts.forEach((node,i)=>play(node,[{opacity:.4,transform:'translate('+(sameDesk?step*14:0)+'px,'+(sameDesk?0:9)+'px)'},{opacity:1,transform:'none'}],285,i*34));
+  if(!lesson)return;
+  const figure=overview.querySelector('.lesson-chart');
+  if(sameDesk){
+   // 课与课之间保留仪表位置，只让当前课目的下划线从上次的位置移过来。
+   const active=overview.querySelector('.lesson-position [aria-current]');
+   const previous=overview.querySelector('.lesson-position a[href="#'+oldScreen+'"]');
+   if(!previous||!active)return;
+   const bar=document.createElement('span');
+   bar.className='course-trace-transition lesson-underline';
+   active.append(bar);
+   const dx=previous.getBoundingClientRect().x-active.getBoundingClientRect().x;
+   const slide=play(bar,[{transform:'translateX('+dx+'px)'},{transform:'none'}],340);
+   slide.onfinish=()=>bar.remove();
+  }else if(anchor && anchor.rect.width>0 && anchor.rect.bottom>0 && anchor.rect.top<innerHeight){
+   const from=anchor.rect, to=figure.getBoundingClientRect();
+   if(!to.width || !to.height || to.top>innerHeight)return;
+   const copy=anchor.clone;
+   copy.classList.add('course-trace-transition','lesson-ghost');
+   copy.setAttribute('preserveAspectRatio','none');
+   Object.assign(copy.style,{left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px'});
+   document.body.append(copy);
+   const shift='translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px) scale('+(from.width/to.width)+','+(from.height/to.height)+')';
+   const approach=play(copy,[{transform:shift,opacity:.83},{transform:'none',opacity:.56,offset:.78},{transform:'none',opacity:0}],455);
+   approach.onfinish=()=>copy.remove();
+   play(figure,[{opacity:.13},{opacity:1}],300,115);
+  }
+ }
+ function render(moveFocus, origin, anchor) {
+  stopFlights();
+  const previous=overview.hidden?'':overview.dataset.screen;
+  const previousTopic=document.body.dataset.learningTopic;
   const params = new URLSearchParams(location.search);
   let topic = params.get('topic');
   if (topic === 'fourier') topic = 'transforms';
@@ -75,6 +129,17 @@
   document.body.dataset.learningTopic = valid ? topic : '';
   document.title = page + ' · RIVER 信号实验室';
   document.dispatchEvent(new CustomEvent('learning-topic-change',{detail:{topic:valid?topic:null}}));
+  if(moveFocus && valid && !target && !calm.matches && overview.animate && !document.hidden){
+   // 从目录首次进入时先呈现题图，原理与笔记互切时题图、标题和导航都留在原位。
+   const panel=document.getElementById('topic-'+topic);
+   const first=previousTopic!==topic;
+   if(first)play(panel.querySelector('.topic-heading-diagram'),[{opacity:.45,transform:'translateY(6px)'},{opacity:1,transform:'none'}],290);
+   play(panel.querySelector('.knowledge-body:not([hidden])'),[{opacity:.55,transform:'translateY(6px)'},{opacity:1,transform:'none'}],245,first?55:0);
+  }
+  if(moveFocus && !origin && !valid && previous!==overview.dataset.screen && isScreen(decodedHash())){
+   const next=overview.dataset.screen;
+   requestAnimationFrame(()=>{if(!overview.hidden&&next===overview.dataset.screen)enter(next,previous,anchor)});
+  }
   if (!valid && origin) {
    return restoreMap(origin);
   } else if (moveFocus && !valid && target?.id === 'wave-lab') {
@@ -128,8 +193,12 @@
   if (back || link.closest('.studio-nav')) url.hash = 'knowledge-map';
   if (!url.searchParams.has('topic')) delete state.riverMap;
   if (url.href !== location.href) history.pushState(state,'',url.href);
-  render(true, origin);
+  const preview=link.closest('.course-route') ? link.querySelector('svg') :
+   link.matches('.course-doors .course-primary') && document.querySelector('.course-route a[href="'+url.hash+'"] svg');
+  render(true, origin,preview?{rect:preview.getBoundingClientRect(),clone:preview.cloneNode(true)}:null);
  });
  window.addEventListener('popstate',() => render(false));
+ window.addEventListener('pagehide',stopFlights);
+ calm.addEventListener?.('change',stopFlights);
  render(false);
 })();

@@ -7,18 +7,21 @@
   <meta name="description" content="向万物追问，向山海借光。这里是 RIVER 的个人主页，收集我动手做的东西、读过的故事和沿途的风景。">
   <meta name="theme-color" content="#fbf9f2">
   <link rel="canonical" href="https://riververse.github.io/signal-learning-lab/start/">
-  <link rel="icon" type="image/svg+xml" href="river.svg">
+  <link rel="icon" type="image/jpeg" href="rgb.jpg">
   <link rel="stylesheet" href="river-editorial.css?v=20261212-home3">
   <link rel="stylesheet" href="learning-plan.css?v=20261212-home3">
   <link rel="stylesheet" href="home.css?v=20261212-home3">
-  <link rel="stylesheet" href="motion.css?v=20261212-sun3">
+  <link rel="stylesheet" href="motion.css?v=20261212-reader1">
   <script defer src="library.js?v=20261212-home3"></script>
   <script defer src="atlas.js?v=20261212-home3"></script>
   <script defer src="learning-plan.js?v=20261212-home3"></script>
-  <script defer src="river-editorial.js?v=20261212-home4"></script>
-  <script defer src="motion.js?v=20261212-sun3"></script>
-  <script defer src="panorama.js?v=20261212-sun4"></script>
-  <script defer src="routes.js?v=20261212-sun3"></script>
+  <script defer src="river-editorial.js?v=20261212-reader1"></script>
+  <script defer src="motion.js?v=20261212-reader1"></script>
+  <script defer src="panorama.js?v=20261212-reader1"></script>
+  <script defer src="routes.js?v=20261212-reader1"></script>
+  <link rel="stylesheet" href="reader.css?v=1">
+  <script defer src="reader.js?v=1"></script>
+  <script defer src="seasons.js?v=1"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">跳到正文</a>
@@ -70,21 +73,21 @@
       <a class="shelf signal" data-site="signal" href="../">
         <span class="folio">01 <i></i> <span class="site-type">交互实验</span></span>
         <strong>信号学习实验室</strong>
-        <span>动手调波形，理解信号合成与滤波</span>
+        <span>调波形、学滤波、用编码器测速</span>
         <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
         <img src="spectrum.svg" alt="" width="408" height="130">
       </a>
       <a class="shelf sensor" data-site="sensor" href="../../sensor-engineering-lab/">
         <span class="folio">02 <i></i> <span class="site-type">工程案例</span></span>
         <strong>传感器工程实验室</strong>
-        <span>从测量难题看工程师怎样找到解法</span>
+        <span>拆解编码器，按故障查工程案例</span>
         <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
         <img src="silicon.svg" alt="" width="408" height="130">
       </a>
       <a class="shelf ai" data-site="ai" href="../../ai-fieldnotes/">
         <span class="folio">03 <i></i> <span class="site-type">阅读笔记</span></span>
         <strong>AI 现场</strong>
-        <span>读模型新进展和日常应用背后的故事</span>
+        <span>读 AI 新闻、智能体用法与工程实验</span>
         <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
         <img src="network.svg" alt="" width="408" height="130">
       </a>
@@ -100,12 +103,12 @@
       <header><h2 id="recent-title">最近更新</h2><a href="#article-index" data-find>搜索全部内容 <svg class="icon" aria-hidden="true"><use href="#magnifier"/></svg></a></header>
       <!-- 每站保留三个静态链接。脚本按核验日期取得新数据后再替换。 -->
       <div class="columns">
-        <section class="signal" aria-labelledby="update-signal"><h3 id="update-signal">信号学习实验室</h3><ol data-feed="signal"><li><a href="/signal-learning-lab/#lesson-2"><span>拖动时间光标，看懂滑动平均</span><time datetime="2026-12-12">12/12</time></a></li><li data-update-date="2026-12-07" data-update-id="doppler-dsp-fir-checkpoint"><a href="/signal-learning-lab/exploration.html?category=dsp#doppler-dsp-fir-checkpoint"><span>滤波分两段跑，怎么保证接得上？</span><time datetime="2026-12-07">12/07</time></a></li><li data-update-date="2026-12-06" data-update-id="st-fmac-fir-output-age"><a href="/signal-learning-lab/engineering-cases.html#st-fmac-fir-output-age"><span>FMAC 已经算出结果，控制任务为什么还在等？</span><time datetime="2026-12-06">12/06</time></a></li></ol></section>
-        <section class="sensor" aria-labelledby="update-sensor"><h3 id="update-sensor">传感器工程实验室</h3><ol data-feed="sensor"><li><a href="/sensor-engineering-lab/#case/baumer-eb260f-iolink-count-continuity"><span>A/B 不再跳变，轴真的停了吗？</span><time datetime="2026-12-12">12/12</time></a></li><li data-update-date="2026-12-10" data-update-id="beckhoff-el5131-pdo-counter-preset"><a href="/sensor-engineering-lab/#case/beckhoff-el5131-pdo-counter-preset"><span>EtherCAT 计数预置：完成位对了，为什么仍读错计数？</span><time datetime="2026-12-10">12/10</time></a></li><li data-update-date="2026-12-09" data-update-id="adi-ad4682-rolling-average-transition"><a href="/sensor-engineering-lab/#case/adi-ad4682-rolling-average-transition"><span>ADC 切到四点平均，哪一帧才没有旧样本？</span><time datetime="2026-12-09">12/09</time></a></li></ol></section>
+        <section class="signal" aria-labelledby="update-signal"><h3 id="update-signal">信号学习实验室</h3><ol data-feed="signal"><li><a href="/signal-learning-lab/#lesson-3"><span>给电子秤加上砝码，为什么要等一会儿？</span><time datetime="2026-12-12">12/12</time></a></li><li data-update-date="2026-12-07" data-update-id="doppler-dsp-fir-checkpoint"><a href="/signal-learning-lab/exploration.html?category=dsp#doppler-dsp-fir-checkpoint"><span>滤波分两段跑，怎么保证接得上？</span><time datetime="2026-12-07">12/07</time></a></li><li data-update-date="2026-12-06" data-update-id="st-fmac-fir-output-age"><a href="/signal-learning-lab/engineering-cases.html#st-fmac-fir-output-age"><span>FMAC 已经算出结果，控制任务为什么还在等？</span><time datetime="2026-12-06">12/06</time></a></li></ol></section>
+        <section class="sensor" aria-labelledby="update-sensor"><h3 id="update-sensor">传感器工程实验室</h3><ol data-feed="sensor"><li><a href="/sensor-engineering-lab/encoder/"><span>拆开编码器，从三种读头看到绝对位置</span><time datetime="2026-12-12">12/12</time></a></li><li data-update-date="2026-12-10" data-update-id="beckhoff-el5131-pdo-counter-preset"><a href="/sensor-engineering-lab/#case/beckhoff-el5131-pdo-counter-preset"><span>EtherCAT 计数预置：完成位对了，为什么仍读错计数？</span><time datetime="2026-12-10">12/10</time></a></li><li data-update-date="2026-12-09" data-update-id="adi-ad4682-rolling-average-transition"><a href="/sensor-engineering-lab/#case/adi-ad4682-rolling-average-transition"><span>ADC 切到四点平均，哪一帧才没有旧样本？</span><time datetime="2026-12-09">12/09</time></a></li></ol></section>
         <section class="ai" aria-labelledby="update-ai"><h3 id="update-ai">AI 现场</h3><ol data-feed="ai">
           <li><a href="/ai-fieldnotes/#post/gpt63-astra-audio-video-and-ui"><span>GPT‑6.3 Astra 开始理解音画，怎么验它真看懂了？</span><time datetime="2026-12-12">12/12</time></a></li>
-          <li><a href="/ai-fieldnotes/#post/qwen-svg-editable-multimodal"><span>Qwen‑SVG 把图、字幕和声音写进代码，能单改一项吗？</span><time datetime="2026-12-12">12/12</time></a></li>
-          <li><a href="/ai-fieldnotes/#post/longcat-audiodit2-speed-vs-pronunciation"><span>美团开源 LongCat‑AudioDiT2：朗读更快，难字就一定读得更准？</span><time datetime="2026-12-12">12/12</time></a></li>
+          <li><a href="/ai-fieldnotes/#post/agent-handoff-notes"><span>第二天接着做，智能体需要带走哪几句话？</span><time datetime="2026-12-12">12/12</time></a></li>
+          <li><a href="/ai-fieldnotes/#post/mcu-uart-fragment-pack"><span>串口一次来半行，怎么让智能体找出漏掉的分包？</span><time datetime="2026-12-12">12/12</time></a></li>
         </ol></section>
       <section class="hardware" aria-labelledby="update-hardware"><h3 id="update-hardware">硬件学习实验室</h3><ol data-feed="hardware">
           <li><a href="/hardware-learning-lab/#chain"><span>沿六级信号链，比较滤波前后的电压</span><time datetime="2026-12-12">12/12</time></a></li>
@@ -113,9 +116,21 @@
           <li><a href="/hardware-learning-lab/#harmonics"><span>逐次添加谐波，拼出方波的棱角</span><time datetime="2026-12-12">12/12</time></a></li>
         </ol></section>
       </div>
+      <details class="interests">
+        <summary>调整「猜你想问」</summary>
+        <p>每周轮换问题，也会参考这个浏览器里的阅读、收藏和练习进度。可以点选兴趣，或贴一段最近的问题。</p>
+        <div class="interest-choices" role="group" aria-label="优先推荐的主题"></div>
+        <form autocomplete="off">
+          <label for="extract">从问题里找主题</label>
+          <textarea id="extract" rows="2" maxlength="12000" spellcheck="false" autocomplete="off" placeholder="例如，磁编码器过零时，为什么会算出反向速度？"></textarea>
+          <div><button type="submit">提取主题</button><button type="button" class="forget">重置推荐</button></div>
+          <p class="privacy">只在浏览器里匹配关键词，提取后清空原文。仅保存选中的主题和最近点过的问题编号。重置不会删除学习记录。</p>
+          <p class="result" role="status"></p>
+        </form>
+      </details>
       <details id="article-index">
         <summary>全部站点与常用入口</summary>
-        <div class="columns"><section id="signal" data-group="signal" class="river-directory-group"><h3><span>01</span> 信号学习实验室</h3><ul><li><a href="/signal-learning-lab/knowledge.html?topic=transforms"><span>傅里叶与频谱</span></a></li><li><a href="/signal-learning-lab/notes-iir-fir.html"><span>FIR / IIR 滤波</span></a></li><li><a href="/signal-learning-lab/notes-kalman.html"><span>卡尔曼滤波</span></a></li><li><a href="/signal-learning-lab/engineering-cases.html"><span>信号处理工程案例</span></a></li></ul></section><section id="sensor" data-group="sensor" class="river-directory-group"><h3><span>02</span> 传感器工程实验室</h3><ul><li><a href="/sensor-engineering-lab/#lesson/adc"><span>ADC 采样与建立时间</span></a></li><li><a href="/sensor-engineering-lab/#lesson/calibration"><span>两点标定与验证</span></a></li><li><a href="/sensor-engineering-lab/#timing"><span>MCU 进阶采样时序</span></a></li><li><a href="/sensor-engineering-lab/#cases"><span>传感器工程案例</span></a></li></ul></section><section id="ai" data-group="ai" class="river-directory-group"><h3><span>03</span> AI 现场</h3><ul><li><a href="/ai-fieldnotes/#post/qwen4-open-weights-context-budget"><span>开放权重与上下文预算</span></a></li><li><a href="/ai-fieldnotes/#post/granite-docling-v2-table-column-link"><span>从 PDF 表格提取可核验的信息</span></a></li><li><a href="/ai-fieldnotes/#post/segger-ozone-snapshot-known-gaps"><span>把 MCU 故障现场留给离线分析</span></a></li></ul></section>
+        <div class="columns"><section id="signal" data-group="signal" class="river-directory-group"><h3><span>01</span> 信号学习实验室</h3><ul><li><a href="/signal-learning-lab/knowledge.html?topic=transforms"><span>傅里叶与频谱</span></a></li><li><a href="/signal-learning-lab/notes-iir-fir.html"><span>FIR / IIR 滤波</span></a></li><li><a href="/signal-learning-lab/notes-kalman.html"><span>卡尔曼滤波</span></a></li><li><a href="/signal-learning-lab/engineering-cases.html"><span>信号处理工程案例</span></a></li></ul></section><section id="sensor" data-group="sensor" class="river-directory-group"><h3><span>02</span> 传感器工程实验室</h3><ul><li><a href="/sensor-engineering-lab/encoder/"><span>编码器工程 · 从读头到解算</span></a></li><li><a href="/sensor-engineering-lab/#lesson/adc"><span>ADC 采样与建立时间</span></a></li><li><a href="/sensor-engineering-lab/#lesson/calibration"><span>两点标定与验证</span></a></li><li><a href="/sensor-engineering-lab/#timing"><span>MCU 进阶采样时序</span></a></li><li><a href="/sensor-engineering-lab/#cases"><span>传感器工程案例</span></a></li></ul></section><section id="ai" data-group="ai" class="river-directory-group"><h3><span>03</span> AI 现场</h3><ul><li><a href="/ai-fieldnotes/#post/qwen4-open-weights-context-budget"><span>开放权重与上下文预算</span></a></li><li><a href="/ai-fieldnotes/#post/granite-docling-v2-table-column-link"><span>从 PDF 表格提取可核验的信息</span></a></li><li><a href="/ai-fieldnotes/#post/segger-ozone-snapshot-known-gaps"><span>把 MCU 故障现场留给离线分析</span></a></li></ul></section>
       <section id="hardware" data-group="hardware" class="river-directory-group hardware"><h3><span>04</span> 硬件学习实验室</h3><ul>
         <li data-keywords="硬件学习实验室 电子电路 时域 频域 谐波 频谱 低通 正弦波 1 kHz 示波器"><a href="../../hardware-learning-lab/index.html#harmonics"><span>方波的棱角从哪来？</span></a></li>
         <li data-keywords="硬件学习实验室 电子电路 分压 电阻 电流 基尔霍夫 定律 KCL"><a href="../../hardware-learning-lab/index.html#divider"><span>接上负载，分压怎么变了？</span></a></li>
@@ -176,9 +191,9 @@
     </section>
     <section class="study" id="learning-path" aria-label="学习计划">
     <section class="wrap plan pathway" aria-labelledby="path-title">
-      <img class="path-art" src="plan-coast.webp" srcset="plan-coast-small.webp 900w, plan-coast.webp 1817w"
+      <img class="path-art" src="sail.webp" srcset="sail-small.webp 900w, sail.webp 1817w"
            sizes="(max-width: 700px) 300px, (max-width: 1100px) 620px, 710px"
-           width="1817" height="866" alt="" decoding="async">
+           width="1817" height="866" alt="">
       <div class="path-copy">
         <p class="path-meta">每周 7～8 小时 <span id="path-progress" hidden></span></p>
         <h2 id="path-title">MCU 工程师的十二周学习计划</h2>

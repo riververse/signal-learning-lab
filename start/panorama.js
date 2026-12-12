@@ -51,8 +51,23 @@ const flightZones=[
   [[409,76,24,11],[382,83,22,11],[360,72,18,10],[438,60,18,10]],
   [[655,358,54,21],[725,310,80,26]]
 ];
-const feathers=[];
+const feathers=[],skyWindows=[];
+// 天体和底图各画一次。天空取自同幅画左侧的窄条，边缘羽化，避免换景时出现两轮太阳。
+// 独立的日轮保留原画的纸纹，山海始终使用静态构图，不让整屏随日轮缩放。
+function skyWindow(i){
+  const [,,x,y,r]=views[i],pad=Math.ceil(r*1.23);
+  const patch=document.createElement('canvas');
+  patch.width=patch.height=2*pad;
+  const c=patch.getContext('2d');
+  c.drawImage(images[i],i===1?x+1.17*r:x-r*2.7,y-pad,1.5*r,2*pad,0,0,2*pad,2*pad);
+  c.globalCompositeOperation='destination-in';
+  const fade=c.createRadialGradient(pad,pad,r*1.036,pad,pad,pad);
+  fade.addColorStop(0,'#fff');fade.addColorStop(1,'#fff0');
+  c.fillStyle=fade;c.fillRect(0,0,2*pad,2*pad);
+  return patch;
+}
 function prepareSky(i){
+    skyWindows[i]=skyWindow(i);
     feathers[i]=flightZones[i].map(([x,y,b,h])=>{
       const patch=document.createElement('canvas');patch.width=b;patch.height=h;
       const c=patch.getContext('2d');
@@ -70,7 +85,7 @@ function clearSky(c,i){
 }
 // 近处海浪以视距投影，靠近地平线时波距、振幅、线宽同时变小。
 // 叠加风浪与涌浪的相位，在向光坡面画出反射，右侧海岸线以内不绘制水波。
-function sea(c,w,h,t,glint,night,power=0){
+function sea(c,w,h,t,glint,night,power=0,opacity=1){
   c.save();c.lineCap='round';
   c.beginPath();c.moveTo(0,h*.62);c.lineTo(w*.73,h*.62);c.lineTo(w*.69,h*.74);
   c.lineTo(w*.81,h*.74);c.lineTo(w*.74,h*.85);c.lineTo(w*.64,h);c.lineTo(0,h);c.closePath();c.clip();
@@ -84,7 +99,7 @@ function sea(c,w,h,t,glint,night,power=0){
     const width=(.003+random(i+89)*.028)*w*(.42+z);
     const l=Math.abs(x/w-center),light=glint&&l<.039+.07*z;
     const pulse=Math.pow(.5+.5*Math.cos(i*1.83+2.2*t+Math.sin(i+.7*t)),2);
-    c.globalAlpha=(.22+.76*pulse)*ramp(0,.18,d)*(1-ramp(.89,1,d))*(light?.76:.52);
+    c.globalAlpha=opacity*(.22+.76*pulse)*ramp(0,.18,d)*(1-ramp(.89,1,d))*(light?.76:.52);
     c.strokeStyle=light?(night?'#edf9ff':'#fffbdc'):(i%2?'#eaf5dd':'#27696a');
     c.lineWidth=Math.max(.52,h*(.0014+z*.0028))*(.75+pulse*.55);
     c.beginPath();c.moveTo(x-width,y);
@@ -93,7 +108,7 @@ function sea(c,w,h,t,glint,night,power=0){
   // 延展的碎浪从左下方滚过，每一条都有自己的波峰与消散区间。
   for(let j=0;j<6;j++){
     const a=(j/6+wind*1.34)%1;
-    c.globalAlpha=(.29+power*.16)*Math.sin(pi*a);
+    c.globalAlpha=opacity*(.29+power*.16)*Math.sin(pi*a);
     c.beginPath();
     for(let n=0;n<=56;n++){
       const u=n/56,x=w*u*.76;
@@ -147,8 +162,10 @@ function drawCoast(t){
   // 变速只改变相位增量。连续换周时，浪峰和飞鸟不会跳回先前位置。
   seaTime+=Math.min(.09,t-previousTime)*(1+extra*1.8);previousTime=t;
   water.clearRect(0,0,cw,ch);water.save();water.translate(x,y);
-  water.save();water.scale(a,a);clearSky(water,2);water.restore();
-  sea(water,1817*a,866*a,seaTime,true,false,extra);
+
+  water.save();water.translate(0,866*a*.056);
+  sea(water,1817*a,866*a*.944,seaTime,true,false,extra);
+  water.restore();
   flock(water,1817*a,866*a,seaTime,false,.11);
   water.restore();
   while(ripples.length&&t-ripples[0].time>1.8)ripples.shift();
@@ -182,7 +199,43 @@ function write(i){
   button.setAttribute('aria-label','下一景，'+tabs[mod(i+1)].textContent);
   tabs.forEach((tab,j)=>tab.setAttribute('aria-pressed',String(i===j)));
 }
-// 一条连续的光路贯穿两幅原画。将各自日轮锁在同一屏幕坐标，中段推近，退回时展开新景。
+// 三对场景分别沿山谷、潮线、岬角交接。遮罩按手势的绝对进度重建，手指逆行时原路退回。
+// 近处山脚与远处云层的交接错开，保留地平线作为参照。逆向时直接取同一遮罩的补集。
+function reveal(pair,progress,reverse){
+  const p=reverse?1-progress:progress;
+  layer.save();layer.globalCompositeOperation=reverse?'destination-out':'destination-in';
+  let mask;
+  if(pair===1){
+    // 江岸到山谷，薄云从右边的山坳缓慢漫过来。
+    const cx=.81*w,cy=.56*h,range=Math.hypot(.83*w,.6*h);
+    const r=range*1.42*p;
+    mask=layer.createRadialGradient(cx,cy,Math.max(0,r-range*.42),cx,cy,Math.max(.1,r));
+    mask.addColorStop(0,'rgba(255,255,255,'+ramp(0,.22,p)+')');mask.addColorStop(1,'#fff0');
+  }else if(pair===3){
+    // 山谷到海面，从水线向上下铺开。天色先定，随后浪花抵达岸边。
+    const span=1.68*p;
+    mask=layer.createLinearGradient(0,0,0,h);
+    for(let j=0;j<=64;j++){
+      const v=j/64;
+      const age=span-Math.abs(v-.59)*(v<.59?1.86:2.76);
+      const ripple=v>.59?.041*Math.sin((v-.59)*79-4*p):0;
+      mask.addColorStop(v,'rgba(255,255,255,'+ramp(.05,.50,age+ripple)+')');
+    }
+  }else{
+    // 海岸回到江面，沿山脊斜切，远山留下更长的雾尾。
+    const edge=1.9*p-.45;
+    mask=layer.createLinearGradient(w*(edge-.33),h*.56,w*(edge+.33),h*.56+.12*w);
+    mask.addColorStop(0,'#fff');mask.addColorStop(.5,'#ffffff99');mask.addColorStop(1,'#fff0');
+  }
+  layer.fillStyle=mask;layer.fillRect(0,0,w,h);layer.restore();
+}
+function sun(i,x,y,r,alpha){
+  const [,,cx,cy,s]=views[i];
+  g.save();g.globalAlpha=alpha;
+  circle(g,x,y,r,i===1?'#df6836':'#ff6726');g.clip();
+  if(feathers[i])g.drawImage(images[i],cx-s,cy-s,s*2,s*2,x-r,y-r,r*2,r*2);
+  g.restore();
+}
 function paint(){
   if(!ready||!w||!h)return;
   const small=innerWidth<=620;
@@ -190,32 +243,35 @@ function paint(){
   const p=trip?clamp(trip.p):0;
   const u=ramp(.02,.99,p),z=Math.sin(pi*u)**2;
   const from=frame(a,w,h,small),to=frame(b,w,h,small);
-  const x=mix(from.x,to.x,u)+d*w*.032*Math.sin(tau*u);
-  const y=mix(from.y,to.y,u)+h*.14*z;
-  const r=mix(from.r,to.r,u)+Math.max(from.r,to.r)*1.08*z;
-  const blend=ramp(.28,.73,p);
-  const show=p<.39?a:b;
+  // 天体始终在两端真实尺寸之间。入谷光色先变、临海倒影先起、返江时云纹先行。
+  const phase=a+b===1?ramp(.14,.93,p):a+b===3?ramp(.03,.72,p):u;
+  const x=mix(from.x,to.x,phase),y=mix(from.y,to.y,phase),r=mix(from.r,to.r,phase);
+  const blend=ramp(.04,.96,p);
+  const show=p<.45?a:b;
   write(show);
   const slider=line.querySelector('i');
   slider.style.transform='translateX('+mix(tabs[a].offsetLeft,tabs[b].offsetLeft,u)+'px)';
   slider.style.width=mix(tabs[a].offsetWidth,tabs[b].offsetWidth,u)+'px';
   [...ink,$('.cover-links')].forEach((el,n)=>{
-    const fade=p<.39?ramp(.06+.025*n,.355+.015*n,p):1-ramp(.415+.045*n,.81+.046*n,p);
+    const fade=p<.45?ramp(.13+.023*n,.445,p):1-ramp(.45+.025*n,.76+.045*n,p);
     el.style.opacity=1-fade;
-    el.style.transform='translate('+(p<.39?1:-1)*d*fade*34+'px,'+(p<.39?-1:1)*fade*9+'px)';
+    el.style.transform='translateY('+(p<.45?-1:1)*fade*6+'px)';
   });
   // 大屏幕左边留出排版空间。超宽屏下日轮附近的天空优先留在画框内。
   g.fillStyle=night?'#162c45':'#ffe8c8';g.fillRect(0,0,w,h);
   function draw(c,i){
+    const {x,y,r}=frame(i,w,h,small);
     const [iw,ih,cx,cy,radius]=views[i],s=r/radius;
     c.save();c.translate(x-cx*s,y-cy*s);c.scale(s,s);
     if(feathers[i]){
       c.drawImage(images[i],0,0,iw,ih);clearSky(c,i);
+      const patch=skyWindows[i];
+      c.drawImage(patch,cx-patch.width/2,cy-patch.height/2);
     }else{
       // 弱网下也保留同一太阳和山脊，链接在图片到达之前就能操作。
       const wash=c.createLinearGradient(0,0,0,ih);
       wash.addColorStop(0,i===1?'#e3efec':'#ffdfad');wash.addColorStop(.74,'#fdf1d5');wash.addColorStop(1,'#86b4ab');
-      c.fillStyle=wash;c.fillRect(0,0,iw,ih);circle(c,cx,cy,radius,'#eb7843');
+      c.fillStyle=wash;c.fillRect(0,0,iw,ih);
       for(let j=0;j<3;j++){
         c.beginPath();c.moveTo(0,ih);
         for(let k=0;k<=120;k++){
@@ -230,15 +286,13 @@ function paint(){
   if(blend<1)draw(g,a);
   if(blend===1)draw(g,b);
   else if(blend>0){
-    // 天空先穿过太阳，近岸最后离屏。只在交接的窄带允许两个场景同时出现。
     layer.clearRect(0,0,w,h);draw(layer,b);
-    layer.save();
-    layer.globalCompositeOperation='destination-in';
-    const edge=-.51+blend*2.02;
-    const veil=layer.createLinearGradient(x,h*(edge-.34),x-d*h*.102,h*(edge+.34));
-    veil.addColorStop(0,'#fff');veil.addColorStop(.5,'#ffffffb0');veil.addColorStop(1,'#fff0');
-    layer.fillStyle=veil;layer.fillRect(0,0,w,h);layer.restore();
+    reveal(a+b,blend,a>b);
     g.drawImage(transfer,0,0,w,h);
+  }
+  if(darkness<1){
+    sun(a,x,y,r,1);
+    if(blend>0)sun(b,x,y,r,a+b===1?ramp(0,.64,blend):a+b===3?ramp(.25,1,blend):blend);
   }
   if(darkness>0){
     g.save();
@@ -249,6 +303,7 @@ function paint(){
     const shade=g.createLinearGradient(0,0,0,h);
     shade.addColorStop(0,'#06192ded');shade.addColorStop(.47,'#0b2a49bd');shade.addColorStop(1,'#04243b73');
     g.fillStyle=shade;g.fillRect(0,0,w,h);g.restore();
+    g.save();g.globalAlpha=darkness;
     glow(g,x,y,r*2.4,'#fff7dba6','#f7e1ad00');
     const moon=g.createRadialGradient(x-r*.3,y-r*.36,r*.2,x,y,r*1.06);
     moon.addColorStop(0,'#fffbe0');moon.addColorStop(.86,'#f8e5b4');moon.addColorStop(1,'#efd197');
@@ -258,18 +313,13 @@ function paint(){
       const k=random(j)*tau,l=r*Math.sqrt(random(j+65));
       circle(g,x+l*Math.cos(k),y+l*Math.sin(k),r*(.018+.114*random(410+j)),'#8063450b');
     }
-    g.restore();
+    g.restore();g.restore();
   }
-  if(z>0){
-    g.globalAlpha=z*.63;
-    glow(g,x,y,r*2.35,night?'#fff0c6b8':'#fff6d8ca',night?'#92afec00':'#ffcca000');
-    g.globalAlpha=1;
-  }
-  still={x,y,r,z,u,i:show,d,p};
+  still={x,y,r,z,u,i:show,d,p,pair:a+b,base:show===a?from:to};
 }
 function animate(t){
   if(!still)return;
-  const {x,y,r,z,u,i,d,p}=still;
+  const {x,y,r,z,u,i,d,p,pair,base}=still;
   f.clearRect(0,0,w,h);
   ring+=((trip||reduce.matches?0:proximity)-ring)*.23;
   if(ring>.01){
@@ -291,12 +341,14 @@ function animate(t){
     }
     f.globalAlpha=1;
   }
-  if(i===2&&z<.97){
+  if(i===2&&z<1){
+    const {x,y,r}=base;
     const [iw,ih,cx,cy,radius]=views[i],s=r/radius;
     f.save();f.translate(x-cx*s,y-cy*s);
-    sea(f,iw*s,ih*s,t,true,night);f.restore();
+    sea(f,iw*s,ih*s,t,true,night,0,1-ramp(.1,.87,z));f.restore();
   }
-  if(i===1&&z<.58){
+  if(i===1&&z<1){
+    const {x,y,r}=base;
     const s=r/31,ox=x-493*s,oy=y-76*s;
     f.save();f.translate(ox,oy);f.scale(s,s);
     f.lineWidth=.86;
@@ -304,25 +356,25 @@ function animate(t){
       const a=(random(70+j)+t*.11)%1;
       const cx=491+Math.sin(j*14)*a*122;
       f.strokeStyle=(j%2?'#fbf8d7':'#397f792e');
-      f.globalAlpha=Math.sin(pi*a)*.77;
+      f.globalAlpha=Math.sin(pi*a)*.77*(1-z);
       f.beginPath();f.moveTo(cx-10,228+41*a);f.lineTo(cx+10,228+41*a);f.stroke();
     }
     f.restore();
   }
   // 越过岸边时，近景云丝比天体移动得更快。在共同的圆心附近完成山线交接。
-  if(z>0)mist(f,w,h,u,z,d,night);
+  if(z>0&&pair===1)mist(f,w,h,u,z,d,night);
   flock(f,w,h,t,night);
 }
 function mist(c,w,h,u,z,d,dark){
   c.save();
   for(let layer=0;layer<3;layer++){
     const depth=(layer+1)/3;
-    const v=mix(.1,1.15,depth),travel=(u-.5)*d*v;
+    const v=mix(.012,.14,depth),travel=(u-.5)*d*v;
     for(let j=0;j<23;j++){
       const sx=(random(41+j*5+layer)*2.2-.6-travel)*w;
       const sy=h*(.61+layer*.166+.107*Math.sin(j*4+u)-.13*z);
       const rw=w*(.115+.22*random(j)),rh=h*(.042+.096*random(j+7));
-      c.globalAlpha=z*(.4+.22*depth);
+      c.globalAlpha=z*(.16+.12*depth);
       c.save();c.translate(sx,sy);c.scale(rw,rh);
       glow(c,0,0,1,dark?'#acc5d6ad':'#fff8dfef',dark?'#658cb500':'#fffbf400');c.restore();
     }
@@ -345,7 +397,7 @@ function continueTo(goal){
   trip.going=goal?1:-1;
   trip.last=performance.now();trip.elapsed=0;
   trip.origin=trip.p;
-  trip.ms=Math.max(260,Math.abs(goal-trip.p)*1560);
+  trip.ms=Math.max(165,Math.abs(goal-trip.p)*[0,940,760,990][trip.from+trip.to]);
   wake();
 }
 function travel(i){

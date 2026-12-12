@@ -129,6 +129,13 @@
     const words = normalize([labels[group],siteTypes.get(group),title,keywords,previous?.words].join(' '));
     directory.set(href,{href,group,words,title:date ? title : previous?.title || title,date:date || previous?.date || ''});
   }
+  // 推荐与搜索共享地址处理，尤其是直接从本机打开首页的情况。
+  document.addEventListener('river-questions',e=>{
+    for(const item of e.detail){
+      register(item.site,item.url,item.title,'',item.keywords);
+      item.href=localLink(item.url);
+    }
+  });
   // 新增站点时，即使还没有文章目录，也能按站名和类型搜到它的首页。
   for (const card of $$('.shelf[data-site]')) {
     const id = card.dataset.site;

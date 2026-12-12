@@ -1,4 +1,4 @@
-/* 入门三课共用一台模拟电子秤。只在当前文档内保留操作，避免和正式专题的自检记录混在一起。 */
+/* 三课共用一台模拟电子秤。本地续读书签只保存课次、实验条件和时刻，与自检记录分开。 */
 (() => {
   'use strict';
   const root = document.querySelector('.course-reader');
@@ -31,6 +31,38 @@
   const selections = [1,1,9];
   // 采样时刻和滤波窗口分别保留。来回切换 1、5、9 次时始终对比同一笔输入。
   const cursorMs = [0,100,20];
+  const resumeKey='river.signal.balance.v1';
+  const resume=document.querySelector('.course-doors .course-primary');
+  const aside=document.querySelector('.course-last');
+  const picks=[...document.querySelectorAll('.course-route a')];
+  let previous=-1;
+  function offerResume(){
+    if(previous<0)return;
+    const setting=(lessons[previous].choices||windows).find(([value])=>value===selections[previous]);
+    resume.href='#lesson-'+(previous+1);
+    resume.firstChild.nodeValue='继续第 '+(previous+1)+' 课 ';
+    aside.textContent='上次在「'+lessons[previous].title+'」 · '+setting[1]+' · '+cursorMs[previous]+' ms';
+    aside.hidden=false;
+    picks.forEach((link,i)=>link.classList.toggle('is-last',i===previous));
+  }
+  // 从本机恢复时严格校验数字，不使用记录中的地址。拒绝储存仍能在本页继续。
+  try{
+    const saved=JSON.parse(localStorage.getItem(resumeKey));
+    if(Number.isInteger(saved?.index)&&lessons[saved.index]){
+      previous=saved.index;
+      lessons.forEach((item,i)=>{
+        if((item.choices||windows).some(([v])=>saved.picks?.[i]===v))selections[i]=saved.picks[i];
+        const t=saved.times?.[i];
+        if(Number.isInteger(t)&&t%10===0&&t>=(i===2?-40:0)&&t<=(i===2?140:300))cursorMs[i]=t;
+      });
+      offerResume();
+    }
+  }catch{}
+  function saveLesson(){
+    if(active<0)return;
+    previous=active;
+    try{localStorage.setItem(resumeKey,JSON.stringify({index:active,picks:selections,times:cursorMs}))}catch{}
+  }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const readout = field('sample');
   const detail = field('math');
@@ -175,6 +207,7 @@
     clearTimeout(timer);
     timer=0;
     play.textContent='逐点播放';
+    saveLesson();
   }
   function nextSample(){
     const {data}=geometry;
@@ -189,7 +222,7 @@
     play.textContent='暂停播放';
   }
   play.addEventListener('click',()=>timer?pause():tick());
-  advance.addEventListener('click',()=>{pause();nextSample()});
+  advance.addEventListener('click',()=>{pause();nextSample();saveLesson()});
   root.addEventListener('focusout',event=>{if(!root.contains(event.relatedTarget))pause()});
   document.addEventListener('visibilitychange',pause);
   window.addEventListener('pagehide',pause);
@@ -221,6 +254,7 @@
   chart.addEventListener('pointerup',event=>{
     if (contact?.id!==event.pointerId) return;
     if (contact.moved || Math.abs(event.clientY-contact.y)<7) atPointer(event);
+    saveLesson();
     contact=null;
   });
   for (const type of ['lostpointercapture','pointercancel']) chart.addEventListener(type,()=>{contact=null;});
@@ -228,7 +262,7 @@
     if (active < 0) return;
     const t=cursorMs[active];
     const keys={ArrowLeft:t-10,ArrowDown:t-10,ArrowRight:t+10,ArrowUp:t+10,Home:-40,End:300,PageUp:t+50,PageDown:t-50};
-    if (Object.hasOwn(keys,event.key)) {event.preventDefault();pause();inspect(keys[event.key]);}
+    if (Object.hasOwn(keys,event.key)) {event.preventDefault();pause();inspect(keys[event.key]);saveLesson();}
   });
 
   // 数字和图都从同一组点计算。第三课用“第一次达到 50 克”的时刻，
@@ -265,7 +299,7 @@
   }
   function openLesson() {
     pause();
-    if (root.closest('[hidden]')) { active = -1; return; }
+    if (root.closest('[hidden]')) { active = -1; offerResume();return; }
     active = Number(location.hash.slice(-1))-1;
     const item = lessons[active];
     if (!item) { active = -1; return; }
@@ -295,6 +329,7 @@
       field(name).textContent = label+' →';
     }
     explain();
+    saveLesson();
   }
   options.addEventListener('click',event=>{
     const button = event.target.closest('button');
@@ -302,6 +337,7 @@
     pause();
     selections[active] = Number(button.value);
     explain();
+    saveLesson();
     if(!reduced.matches) {
       // 扩展窗口时以当前读数为锚点，原有数据和时间轴保持原位。
       const band=chart.querySelector('.sample-window');

@@ -161,9 +161,9 @@ $('#chart').addEventListener('click',e=>{
   if(art.tagName==='CANVAS')art.getContext('2d').drawImage($('.sea canvas'),0,0);
   overlay.append(art,name);document.body.append(overlay);
   journey=overlay;
-  play(art,[{transform:'scale(1.05)'},{transform:'scale(1.67)',opacity:.37}],560);
-  play(name,[{opacity:0,filter:'blur(6px)'},{opacity:1,filter:'none'}],270,130);
-  const anim=play(overlay,[{clipPath:'circle(10px at '+center+')'},{clipPath:'circle(146vmax at '+center+')'}],490);
+  play(art,[{opacity:.85},{opacity:.32}],320);
+  play(name,[{opacity:0},{opacity:1}],180,60);
+  const anim=play(overlay,[{clipPath:'circle(10px at '+center+')'},{clipPath:'circle(146vmax at '+center+')'}],320);
   const open=()=>{if(journey===overlay)location.assign(pin.href)};
   if(anim)anim.finished.then(open,open);else open();
 });

@@ -294,13 +294,23 @@ function render(ms){
   if(!exposed||!w||!h||document.hidden)return;
   if(!transition&&ms-last<45){wake();return}
   t+=Math.max(0,Math.min(.07,(ms-last)/1000));last=ms;
-  const elapsed=ms-started,u=reduce.matches?1:smooth(elapsed/1040);
+  const elapsed=ms-started,u=reduce.matches?1:smooth(elapsed/785);
   const direction=(current-previous+6)%6>3?-1:1;
   const progress=reduce.matches?1:Math.max(0,Math.min(1,(elapsed-120)/1750));
   ctx.clearRect(0,0,w,h);
   if(previous>=0&&u<1){
-    landscape(previous,1,1+.45*u,-direction*.19*u);
-    landscape(current,smooth((u-.14)/.68),1+.54*(1-u),direction*.21*(1-u));
+    landscape(previous,1,1,0);
+    // 沿线路画出下一片风景，地平线保持不动。
+    ctx.save();ctx.beginPath();
+    const edge=direction>0?u:1-u;
+    ctx.moveTo(direction>0?0:w,0);
+    for(let j=0;j<=28;j++){
+      const v=j/28;
+      ctx.lineTo(w*(edge+.045*Math.sin(7*v+current)*Math.sin(Math.PI*u)),v*h);
+    }
+    ctx.lineTo(direction>0?0:w,h);ctx.closePath();ctx.clip();
+    landscape(current,smooth(3*u),1,0);ctx.restore();
+    if(u>.53)landscape(current,smooth((u-.53)/.47),1,0);
   }else landscape(current,1,1,0);
   if(transition){
     trace.style.strokeDashoffset=1-progress;
