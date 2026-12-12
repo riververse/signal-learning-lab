@@ -244,18 +244,26 @@ function paint(){
   const u=ramp(.02,.99,p),z=Math.sin(pi*u)**2;
   const from=frame(a,w,h,small),to=frame(b,w,h,small);
   // 天体始终在两端真实尺寸之间。入谷光色先变、临海倒影先起、返江时云纹先行。
-  const phase=a+b===1?ramp(.14,.93,p):a+b===3?ramp(.03,.72,p):u;
+  const phase=a+b===1?ramp(d===1?.14:.07,d===1?.93:.86,p):a+b===3?ramp(d===1?.03:.28,d===1?.72:.97,p):u;
   const x=mix(from.x,to.x,phase),y=mix(from.y,to.y,phase),r=mix(from.r,to.r,phase);
-  const blend=ramp(.04,.96,p);
-  const show=p<.45?a:b;
+  // 天际线留在桥孔、帆侧和廊柱之后。逆向旅程也从同一帧经过相同的景物。
+  const pair=a+b,journey=d===1?p:1-p;
+  const origin=pair===1?.25:pair===2?.31:.23;
+  const revealTime=ramp(origin,.77,journey);
+  const blend=d===1?revealTime:1-revealTime;
+  const show=p<.47?a:b;
+  cover.style.setProperty('--crossing',String(ramp(.28,.45,p)*(1-ramp(.53,.72,p))));
+  cover.classList.toggle('in-transit',!!trip);
   write(show);
   const slider=line.querySelector('i');
   slider.style.transform='translateX('+mix(tabs[a].offsetLeft,tabs[b].offsetLeft,u)+'px)';
   slider.style.width=mix(tabs[a].offsetWidth,tabs[b].offsetWidth,u)+'px';
   [...ink,$('.cover-links')].forEach((el,n)=>{
-    const fade=p<.45?ramp(.13+.023*n,.445,p):1-ramp(.45+.025*n,.76+.045*n,p);
-    el.style.opacity=1-fade;
-    el.style.transform='translateY('+(p<.45?-1:1)*fade*6+'px)';
+    const fade=small?(p<.47?ramp(.38,.47,p):1-ramp(.47,.57,p)):
+      (p<.47?ramp(.215+.012*n,.399,p):1-ramp(.565+.014*n,.764+.032*n,p));
+    el.style.opacity=1-fade*(small?.38:1);
+    if(n===2)el.inert=!small&&fade>.84;
+    el.style.transform='translateY('+(p<.45?-1:1)*fade*5+'px)';
   });
   // 大屏幕左边留出排版空间。超宽屏下日轮附近的天空优先留在画框内。
   g.fillStyle=night?'#162c45':'#ffe8c8';g.fillRect(0,0,w,h);
@@ -287,7 +295,7 @@ function paint(){
   if(blend===1)draw(g,b);
   else if(blend>0){
     layer.clearRect(0,0,w,h);draw(layer,b);
-    reveal(a+b,blend,a>b);
+    reveal(pair,blend,a>b);
     g.drawImage(transfer,0,0,w,h);
   }
   if(darkness<1){
@@ -364,6 +372,7 @@ function animate(t){
   // 越过岸边时，近景云丝比天体移动得更快。在共同的圆心附近完成山线交接。
   if(z>0&&pair===1)mist(f,w,h,u,z,d,night);
   flock(f,w,h,t,night);
+  if(trip&&!reduce.matches)window.RiverPassage?.draw(f,w,h,d===1?p:1-p,pair,night);
 }
 function mist(c,w,h,u,z,d,dark){
   c.save();
@@ -397,17 +406,24 @@ function continueTo(goal){
   trip.going=goal?1:-1;
   trip.last=performance.now();trip.elapsed=0;
   trip.origin=trip.p;
-  trip.ms=Math.max(165,Math.abs(goal-trip.p)*[0,940,760,990][trip.from+trip.to]);
+  // 拖动松手只走剩余路程。中途指定新目标时缩短离场，防止点两次需要等待两段动画。
+  trip.ms=Math.max(120,Math.abs(goal-trip.p)*[0,1850,1750,1720][trip.from+trip.to]);
   wake();
 }
 function travel(i){
   if(!ready)return;
+  if(grab)grab=null;
   if(reduce.matches){queued=null;end(i);return}
   if(trip){
     if(i===trip.from||i===trip.to){
       queued=null;
-      if((trip.going===1)!==(i===trip.to))continueTo(i===trip.to);
-    }else queued=i;
+      if(!trip.going||(trip.going===1)!==(i===trip.to))continueTo(i===trip.to);
+    }else{
+      queued=i;
+      const towards=trip.p>=.5;
+      continueTo(towards);
+      trip.ms=Math.min(360,trip.ms);
+    }
     return;
   }
   if(i===active)return;
@@ -421,7 +437,7 @@ function tick(ms){
   raf=0;
   if(document.hidden)return;
   const delta=ms-last;
-  if(!trip&&delta<1000/26){wake();return}
+  if(!trip?.going&&!grab?.claimed&&delta<1000/26){wake();return}
   now+=Math.min(.08,Math.max(0,delta*.001));last=ms;
   if(trip?.going){
     // 首次绘制、切后台造成的长帧只推进少量相位，避免直接跳过山线交接。
@@ -430,7 +446,7 @@ function tick(ms){
     trip.p=mix(trip.origin,trip.going>0?1:0,k);
     if(k>=1)end(trip.going>0?trip.to:trip.from);
   }
-  if(trip)paint();
+  if(trip?.going||grab?.claimed)paint();
   if(visible||trip)animate(now);
   if(coastVisible)drawCoast(now);
   if(!reduce.matches)wake();
@@ -438,7 +454,8 @@ function tick(ms){
 let swallow=false;
 button.onclick=e=>{
   if(swallow&&e.detail){swallow=false;return}
-  travel(mod((queued??trip?.to??active)+1));
+  const pending=queued??(trip?(trip.going===-1?trip.from:trip.to):active);
+  travel(mod(pending+1));
 };
 button.onpointerdown=e=>{
   if(!e.isPrimary||e.button!==0)return;
@@ -495,7 +512,9 @@ function clock(){
   const stamp=new Date(),minutes=stamp.getHours()*60+stamp.getMinutes();
   const shade=minutes<720?1-ramp(360,380,minutes):ramp(1060,1080,minutes);
   if(darkness!==shade){
-    darkness=shade;night=shade>=.5;cover.classList.toggle('night',night);
+    darkness=shade;night=shade>=.5;
+    if(!reduce.matches)window.RiverPassage?.warm(night);
+    cover.classList.toggle('night',night);
     paint();animate(now);
   }
 }

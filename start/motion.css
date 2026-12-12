@@ -130,3 +130,10 @@
  @keyframes map-open{from{opacity:0;transform:translateY(9px)}}
  .route-title:after,#next-route,.pin b{transition:background-color .34s,transform .32s var(--pressed)}
 }
+
+/* 正文保留在画框之外。进入水路时淡去标题的衬纸，底部选景始终可以操作。 */
+.cover.in-transit::after{opacity:calc(1 - .82 * var(--crossing,0))}
+@media(min-width:621px){
+ .cover.in-transit .scene-line::after{content:"";position:absolute;inset:-15px -28px -21px;z-index:-1;border-radius:28px;background:#fff2db;filter:blur(12px);opacity:var(--crossing,0);pointer-events:none}
+ .cover.night.in-transit .scene-line::after{background:#0d2238}
+}
