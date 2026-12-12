@@ -87,7 +87,7 @@ class CasesTest(unittest.TestCase):
         for s in self.doc.scripts+self.doc.styles:self.assertTrue((ROOT/urlsplit(s).path).is_file(),s)
         self.assertEqual(self.doc.styles[-1].split('?')[0],'river-experiments.css')
         self.assertEqual([x.split('?')[0] for x in self.doc.styles[-3:]],['river-design.css','river-reading.css','river-experiments.css'])
-        self.assertIn('question-helper.js?v=20261020-cic-r1',self.doc.scripts)
+        self.assertIn('river-study.js', [urlsplit(s).path for s in self.doc.scripts])
     def test_09b_components_have_scoped_layout(self):
         css=read('engineering-cases.css')
         self.assertIn('.engineering-cases-page .case-chain{display:flex;flex-wrap:wrap',css)
@@ -98,9 +98,22 @@ class CasesTest(unittest.TestCase):
         links=Doc(nav).links
         self.assertEqual(links,['knowledge.html','simulation.html','next-learning.html','exploration.html'])
         self.assertEqual(nav.count('aria-current="page"'),1)
+    def test_shared_reading_tools_and_home_route(self):
+        # 三个生成页面与各阅读页共用封面入口。防止再次生成后丢失导航或加载两次工具。
+        for file in ROOT.glob('*.html'):
+            html=read(file)
+            if 'class="lab-site-header architecture-header"' not in html:
+                continue
+            self.assertEqual(html.count('href="start/index.html"'),1,file)
+            self.assertEqual(html.count('src="river-study.js?'),1,file)
+            # 顶栏已取消装饰动效和提问组件，生成模板也不得重新挂载旧按钮。
+            self.assertNotRegex(html, r'(?:src|href)="(?:question-helper\.(?:js|css)|signal-motion\.js)\b',file)
+            self.assertNotIn('随时提问',html,file)
+        for asset in ['river-study.js','river-study.css','river-atlas.css','start/index.html']:
+            self.assertTrue((ROOT/asset).is_file())
     def test_11_catalog_schema_and_required_fields(self):
-        self.assertEqual(self.catalog['schema_version'],1);self.assertEqual(len(self.catalog['projects']),16)
-        self.assertEqual([p['id'] for p in self.catalog['projects']],['a121-presence','a121-breathing','ti-people-tracking','cmsis-dsp','liquid-dsp','gnu-radio','px4-ekf2','radarsimpy','nxp-magnetic-calibration','adi-vibration-chain','ti-ultrasonic-level','w1700k-sdr-stream-integrity', 'pyroomacoustics-rir-delay', 'inslib-frozen-imu-veto', 'novadsp-asrc-clock-drift', 'tinymind-fixed-fft-cycles'])
+        self.assertEqual(self.catalog['schema_version'],1);self.assertEqual(len(self.catalog['projects']),17)
+        self.assertEqual([p['id'] for p in self.catalog['projects']],['a121-presence','a121-breathing','ti-people-tracking','cmsis-dsp','liquid-dsp','gnu-radio','px4-ekf2','radarsimpy','nxp-magnetic-calibration','adi-vibration-chain','ti-ultrasonic-level','w1700k-sdr-stream-integrity', 'pyroomacoustics-rir-delay', 'inslib-frozen-imu-veto', 'novadsp-asrc-clock-drift', 'tinymind-fixed-fft-cycles', 'doppler-dsp-fir-checkpoint'])
         required=set(self.catalog['projects'][0])
         # Keep the original catalog entries; later reading cases live in the page index.
         for c in self.cases[:3]:
@@ -153,7 +166,11 @@ class CasesTest(unittest.TestCase):
         note=next(u for u in self.catalog['recent_updates'] if u['id']=='pyroomacoustics-rir-time-reference')
         self.assertEqual(note['project_id'],p['id']);self.assertIn('不是 11 月新发布',note['date_label'])
         old_projects=self.catalog['projects'][:12]
-        old_notes=self.catalog['recent_updates'][:10]
+        # 12 月 7 日的新记录排在首位。保留原十条的内容校验，并单独核对新增记录的归属。
+        latest = self.catalog['recent_updates'][0]
+        self.assertEqual(latest['id'], 'doppler-fir-resume-v088')
+        self.assertEqual(latest['project_id'], 'doppler-dsp-fir-checkpoint')
+        old_notes=self.catalog['recent_updates'][1:11]
         self.assertEqual(hashlib.sha256(json.dumps(old_projects,ensure_ascii=False,sort_keys=True).encode()).hexdigest(),'35fdc6652cf5cd73abcec43a5edc1d722a18a9aedb418bce8dd1d7c38b2c671a')
         self.assertEqual(hashlib.sha256(json.dumps(old_notes,ensure_ascii=False,sort_keys=True).encode()).hexdigest(),'d66d128de0f388b21c000646cdac20e3e7e4d616043fc7483b03cc63afbdbdbb')
         self.assertEqual(hashlib.sha256(json.dumps(self.catalog['radar_guide'],ensure_ascii=False,sort_keys=True).encode()).hexdigest(),'fc4c6b9863010ec45ef8bced67b78b371ad3acf790abbe4282b34364971f90fa')
@@ -187,12 +204,15 @@ class CasesTest(unittest.TestCase):
         # Pin the current public home and knowledge pages, including the learning summary.
         # Pin BOTH approved blocks: any unreviewed edit inside the whitelist must still fail.
         expected = {'index.html': '793f20d1a04d28a1b2c32f914b5262bb68aa6b9f528c408386cf805c24eec82d', 'knowledge.html': '793f20d1a04d28a1b2c32f914b5262bb68aa6b9f528c408386cf805c24eec82d'}
-        # Reviewed entry pages now share the recommendation and learning-boundary summary.
+        # 入口页加入逐点读数、课次导航与首页计划直达，原有学习摘要保持不变。
         # Keep both full-byte guards and require their alias contract explicitly.
-        page_hashes = {'index.html': '9326a546c8eeb61af486e808c616a577c9ef581a5ad9a5b0eb845c10ba20e0bd', 'knowledge.html': '9326a546c8eeb61af486e808c616a577c9ef581a5ad9a5b0eb845c10ba20e0bd'}
+        page_hashes = {'index.html': '4aac2aad0322101437b2e72f3fd0d352fb4d41834d361c92e41be2ed94d794ae', 'knowledge.html': '4aac2aad0322101437b2e72f3fd0d352fb4d41834d361c92e41be2ed94d794ae'}
         self.assertEqual(read('index.html'),read('knowledge.html'))
         for name, version in [('index.html','2026-11-18.1'),('knowledge.html','2026-11-18.1')]:
             source=read(name)
+            self.assertEqual(source.count('href="start/index.html#week-6"'), 2)
+            self.assertNotIn('../学习计划/',source)
+            self.assertIn('class="lesson-chart" tabindex="0" role="slider"',source)
             matches=list(re.finditer(r'<section class="featured wrap" id="continue">.*?</section>',source,re.S))
             self.assertEqual(len(matches),1)
             block=matches[0].group()
@@ -762,8 +782,9 @@ class CasesTest(unittest.TestCase):
                          '2d91c9ea19cf5a3d802abea2fa73d9c1021335e891e2a4b1d9f4aa6b266e3172')
         # Pin unrelated exploration, notebook progress and styling from the current public baseline.
         preserved={
-            'exploration-catalog.json':'016ad56afe70389338aae87b1a1f586342c475422b3bd86e09c92475cb72aea3',
-            'exploration.html':'70d71858b2de3d6d7ea917aaf1ecf7ec662d34b5f78952c9816b577e1ceccef4',
+            'exploration-catalog.json':'16fda8e77efe5e9c619ffd611a01193f414e7015240acc180ae0e05d0f86be02',
+            # 同步阅读工具的资源版本。探索页正文、旧案例校验均保持不变。
+            'exploration.html':'f8c51aca07d8dcb4b7cba276fbb3034cf95b4dc8476d9dc4e33cd05dfcea42f7',
             'learning-profile.json':'be45ab05c7e033188199b579801d5fed9ddd35b7baf7a6efdd267469b7de231c',
             'learning-progress.js':'621001c8d5b3599b68f1fcfb81049f18b93e042576a17e74df3106f0402d72bd',
             'README-learning.md':'2acf18b13ed944a0dd11024d77b45b09f7b739c98df82b4f2d16b02e4ca251fd',

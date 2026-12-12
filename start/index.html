@@ -1,277 +1,668 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta name="viewport" content="width=device-width, user-scalable=yes, initial-scale=1.0">
-<meta http-equiv="X-UA-Compatible" content="IE=edge"><meta charset="UTF-8">
-<link rel="profile" href="http://gmpg.org/xfn/11">
-<title>万物静默，信号不息 · RIVER 工程笔记</title>
-
-
-<style id="wp-img-auto-sizes-contain-inline-css">
-img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
-/*# sourceURL=wp-img-auto-sizes-contain-inline-css */
-</style>
-<style id="wp-block-library-inline-css">
-:root{--wp-block-synced-color:#7a00df;--wp-block-synced-color--rgb:122,0,223;--wp-bound-block-color:var(--wp-block-synced-color);--wp-editor-canvas-background:#ddd;--wp-admin-theme-color:#007cba;--wp-admin-theme-color--rgb:0,124,186;--wp-admin-theme-color-darker-10:#006ba1;--wp-admin-theme-color-darker-10--rgb:0,107,160.5;--wp-admin-theme-color-darker-20:#005a87;--wp-admin-theme-color-darker-20--rgb:0,90,135;--wp-admin-border-width-focus:2px}@media (min-resolution:192dpi){:root{--wp-admin-border-width-focus:1.5px}}.wp-element-button{cursor:pointer}:root .has-very-light-gray-background-color{background-color:#eee}:root .has-very-dark-gray-background-color{background-color:#313131}:root .has-very-light-gray-color{color:#eee}:root .has-very-dark-gray-color{color:#313131}:root .has-vivid-green-cyan-to-vivid-cyan-blue-gradient-background{background:linear-gradient(135deg,#00d084,#0693e3)}:root .has-purple-crush-gradient-background{background:linear-gradient(135deg,#34e2e4,#4721fb 50%,#ab1dfe)}:root .has-hazy-dawn-gradient-background{background:linear-gradient(135deg,#faaca8,#dad0ec)}:root .has-subdued-olive-gradient-background{background:linear-gradient(135deg,#fafae1,#67a671)}:root .has-atomic-cream-gradient-background{background:linear-gradient(135deg,#fdd79a,#004a59)}:root .has-nightshade-gradient-background{background:linear-gradient(135deg,#330968,#31cdcf)}:root .has-midnight-gradient-background{background:linear-gradient(135deg,#020381,#2874fc)}:root{--wp--preset--font-size--normal:16px;--wp--preset--font-size--huge:42px}.has-regular-font-size{font-size:1em}.has-larger-font-size{font-size:2.625em}.has-normal-font-size{font-size:var(--wp--preset--font-size--normal)}.has-huge-font-size{font-size:var(--wp--preset--font-size--huge)}.has-text-align-center{text-align:center}.has-text-align-left{text-align:left}.has-text-align-right{text-align:right}.has-fit-text{white-space:nowrap!important}#end-resizable-editor-section{display:none}.aligncenter{clear:both}.items-justified-left{justify-content:flex-start}.items-justified-center{justify-content:center}.items-justified-right{justify-content:flex-end}.items-justified-space-between{justify-content:space-between}.screen-reader-text{border:0;clip-path:inset(50%);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;width:1px;word-wrap:normal!important}.screen-reader-text:focus{background-color:#ddd;clip-path:none;color:#444;display:block;font-size:1em;height:auto;left:5px;line-height:normal;padding:15px 23px 14px;text-decoration:none;top:5px;width:auto;z-index:100000}html :where(.has-border-color){border-style:solid}html :where([style*=border-top-color]){border-top-style:solid}html :where([style*=border-right-color]){border-right-style:solid}html :where([style*=border-bottom-color]){border-bottom-style:solid}html :where([style*=border-left-color]){border-left-style:solid}html :where([style*=border-width]){border-style:solid}html :where([style*=border-top-width]){border-top-style:solid}html :where([style*=border-right-width]){border-right-style:solid}html :where([style*=border-bottom-width]){border-bottom-style:solid}html :where([style*=border-left-width]){border-left-style:solid}html :where(img[class*=wp-image-]){height:auto;max-width:100%}:where(figure){margin:0 0 1em}html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:var(--wp-admin--admin-bar--height,0px)}@media screen and (max-width:600px){html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:0px}}
-
-/*# sourceURL=wp-block-library-inline-css */
-</style>
-<style id="classic-theme-styles-inline-css">
-/*! This file is auto-generated */
-.wp-block-button__link{color:#fff;background-color:#32373c;border-radius:9999px;box-shadow:none;text-decoration:none;padding:calc(.667em + 2px) calc(1.333em + 2px);font-size:1.125em}.wp-block-file__button{background:#32373c;color:#fff;text-decoration:none}
-/*# sourceURL=/wp-includes/css/classic-themes.min.css */
-</style>
-<style id="global-styles-inline-css">
-:root{--wp--preset--aspect-ratio--square: 1;--wp--preset--aspect-ratio--4-3: 4/3;--wp--preset--aspect-ratio--3-4: 3/4;--wp--preset--aspect-ratio--3-2: 3/2;--wp--preset--aspect-ratio--2-3: 2/3;--wp--preset--aspect-ratio--16-9: 16/9;--wp--preset--aspect-ratio--9-16: 9/16;--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--color--accent-1: #E9B44C;--wp--preset--color--accent-2: #0F8B8D;--wp--preset--color--headings: #162521;--wp--preset--color--sitetext: #707070;--wp--preset--color--sitebg: #FFFFFF;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgb(252,185,0) 0%,rgb(255,105,0) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgb(255,105,0) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--font-size--small: 10px;--wp--preset--font-size--medium: 20px;--wp--preset--font-size--large: 25px;--wp--preset--font-size--x-large: 42px;--wp--preset--font-size--normal: 16px;--wp--preset--font-size--larger: 40px;--wp--preset--spacing--20: 0.44rem;--wp--preset--spacing--30: 0.67rem;--wp--preset--spacing--40: 1rem;--wp--preset--spacing--50: 1.5rem;--wp--preset--spacing--60: 2.25rem;--wp--preset--spacing--70: 3.38rem;--wp--preset--spacing--80: 5.06rem;--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgb(255, 255, 255), 6px 6px rgb(0, 0, 0);--wp--preset--shadow--crisp: 6px 6px 0px rgb(0, 0, 0);}:where(.is-layout-flex){gap: 0.5em;}:where(.is-layout-grid){gap: 0.5em;}body .is-layout-flex{display: flex;}.is-layout-flex{flex-wrap: wrap;align-items: center;}.is-layout-flex > :is(*, div){margin: 0;}body .is-layout-grid{display: grid;}.is-layout-grid > :is(*, div){margin: 0;}:where(.wp-block-columns.is-layout-flex){gap: 2em;}:where(.wp-block-columns.is-layout-grid){gap: 2em;}:where(.wp-block-post-template.is-layout-flex){gap: 1.25em;}:where(.wp-block-post-template.is-layout-grid){gap: 1.25em;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}
-/*# sourceURL=global-styles-inline-css */
-</style>
-
-<link rel="stylesheet" id="bravada-themefonts-css" href="bravada-fonts.css" media="all">
-<link rel="stylesheet" id="bravada-main-css" href="bravada-1.2.0.css" media="all">
-<style id="bravada-main-inline-css">
- body:not(.bravada-landing-page) #container, #colophon-inside, .footer-inside, #breadcrumbs-container-inside { margin: 0 auto; max-width: 1240px; } body:not(.bravada-landing-page) #container { max-width: calc( 1240px - 4em ); } #primary { width: 320px; } #secondary { width: 320px; } #container.one-column .main { width: 100%; } #container.two-columns-right #secondary { float: right; } #container.two-columns-right .main, .two-columns-right #breadcrumbs { width: calc( 100% - 320px ); float: left; } #container.two-columns-left #primary { float: left; } #container.two-columns-left .main, .two-columns-left #breadcrumbs { width: calc( 100% - 320px ); float: right; } #container.three-columns-right #primary, #container.three-columns-left #primary, #container.three-columns-sided #primary { float: left; } #container.three-columns-right #secondary, #container.three-columns-left #secondary, #container.three-columns-sided #secondary { float: left; } #container.three-columns-right #primary, #container.three-columns-left #secondary { margin-left: 0%; margin-right: 0%; } #container.three-columns-right .main, .three-columns-right #breadcrumbs { width: calc( 100% - 640px ); float: left; } #container.three-columns-left .main, .three-columns-left #breadcrumbs { width: calc( 100% - 640px ); float: right; } #container.three-columns-sided #secondary { float: right; } #container.three-columns-sided .main, .three-columns-sided #breadcrumbs { width: calc( 100% - 640px ); float: right; } .three-columns-sided #breadcrumbs { margin: 0 calc( 0% + 320px ) 0 -1920px; } html { font-family: sans-serif; font-size: 16px; font-weight: 400; line-height: 1.8; ; } #site-title { font-family: serif; font-size: 1.3em; font-weight: 700; } #site-text { ; } nav#mobile-menu #mobile-nav a { font-family: sans-serif; font-size: 2.5em; font-weight: 700; font-size: clamp(1.3rem, 5vw, 2.5em); ; } nav#mobile-menu #mobile-nav ul.sub-menu a { font-size: clamp(1.1rem, 4vw, 2em); } nav#mobile-menu input[type=search] { font-family: sans-serif; } .widget-title, #comments-title, #reply-title, .related-posts .related-main-title, .main .author-info .page-title { font-family: sans-serif; font-size: 1.2em; font-weight: 700; line-height: 2; margin-bottom: 0.5em; ; } .widget-title::after, #comments-title::after, #reply-title::after, .related-posts .related-main-title::after { margin-bottom: 0.5em; } .widget-container { font-family: sans-serif; font-size: 1em; font-weight: 400; } .widget-container ul li { line-height: 1.8; ; } .entry-title, .main .page-title { font-family: sans-serif; font-size: 1.7em; font-weight: 700; ; } body:not(.single) .entry-meta > span { font-family: sans-serif; font-size: 1em; font-weight: 300; ; } /* single post titles/metas */ #header-page-title .entry-title, .singular-title, .lp-staticslider .staticslider-caption-title, .seriousslider-theme .seriousslider-caption-title { font-family: serif; font-size: 5em; font-weight: 700; font-size: clamp(2.5em, 5vw, 5em ); line-height: 1.3; ; } .single .entry-meta > span { font-family: sans-serif; font-size: 1.1em; font-weight: 300; ; } h1 { font-size: 2.33em; } h2 { font-size: 2.06em; } h3 { font-size: 1.79em; } h4 { font-size: 1.52em; } h5 { font-size: 1.25em; } h6 { font-size: 0.98em; } h1, h2, h3, h4 { font-family: sans-serif; font-weight: 700; ; } .entry-content h1, .entry-summary h1, .entry-content h2, .entry-summary h2, .entry-content h3, .entry-summary h3, .entry-content h4, .entry-summary h4, .entry-content h5, .entry-summary h5, .entry-content h6, .entry-summary h6 { line-height: 1.2; margin-bottom: 0.5em; } .lp-section-header .lp-section-desc, .lp-box-title, .lp-tt-title, #nav-fixed a + a, #nav-below span, .lp-blocks.lp-blocks1 .lp-block .lp-block-readmore { font-family: sans-serif; } .lp-section-header .lp-section-title { font-family: sans-serif; } blockquote cite { font-family: sans-serif; } :root { --bravada-accent-1: #e6bd66; --bravada-accent-2: #386656; } .bravada-accent-1 { color: #e6bd66; } .bravada-accent-2 { color: #386656; } .bravada-accent-1-bg { background-color: #e6bd66; } .bravada-accent-2-bg { background-color: #386656; } body { color: #4b5147; background-color: #f6f1e5; } .lp-staticslider .staticslider-caption-text a { color: #FFFFFF; } #site-header-main, .menu-search-animated .searchform input[type="search"], #access .menu-search-animated .searchform, .site-header-bottom-fixed, .bravada-over-menu .site-header-bottom.header-fixed .site-header-bottom-fixed { background-color: #FFFFFF; } .bravada-over-menu .site-header-bottom-fixed { background: transparent; } .bravada-over-menu .header-fixed.site-header-bottom #site-title a, .bravada-over-menu .header-fixed.site-header-bottom #site-description { color: #e6bd66; } .bravada-over-menu #site-title a, .bravada-over-menu #site-description, .bravada-over-menu #access > div > ul > li, .bravada-over-menu #access > div > ul > li > a, .bravada-over-menu .site-header-bottom:not(.header-fixed) #nav-toggle, #breadcrumbs-container span, #breadcrumbs-container a, #breadcrumbs-container i { color: #FFFFFF; } #bmobile #site-title a { color: #e6bd66; } #site-title a::before { background: #e6bd66; } body:not(.bravada-over-menu) .site-header-bottom #site-title a::before, .bravada-over-menu .header-fixed.site-header-bottom #site-title a::before { background: #386656; } body:not(.bravada-over-menu) .site-header-bottom #site-title a:hover { color: #e6bd66; } #site-title a:hover::before { background: #386656; } #access > div > ul > li, #access > div > ul > li > a, .bravada-over-menu .header-fixed.site-header-bottom #access > div > ul > li:not([class*='current']), .bravada-over-menu .header-fixed.site-header-bottom #access > div > ul > li:not([class*='current']) > a { color: #444444; } .hamburger span { background-color: #444444; } #mobile-menu, nav#mobile-menu #mobile-nav a { color: #FFFFFF; } nav#mobile-menu #mobile-nav > li.current_page_item > a, nav#mobile-menu #mobile-nav > li.current-menu-item > a, nav#mobile-menu #mobile-nav > li.current_page_ancestor > a, nav#mobile-menu #mobile-nav > li.current-menu-ancestor > a, nav#mobile-menu #mobile-nav a:hover { color: #e6bd66; } nav#mobile-menu { color: #FFFFFF; background-color: #315d4d; } #mobile-nav .searchform input[type="search"] { border-color: #FFFFFF; } .burgermenu-active.bravada-over-menu .site-header-bottom.header-fixed .site-header-bottom-fixed { background-color: transparent; } .burgermenu-active.bravada-over-menu .site-header-bottom .hamburger span { background-color: #FFFFFF; } .bravada-over-menu:not(.burgermenu-active) .site-header-bottom:not(.header-fixed) .hamburger span { background-color: #FFFFFF; } .bravada-over-menu .header-fixed.site-header-bottom .side-section-element.widget_cryout_socials a:hover::before, .side-section-element.widget_cryout_socials a:hover::before { color: #FFFFFF; } #access ul.sub-menu li a, #access ul.children li a, .topmenu ul li a { color: #FFFFFF; } #access ul.sub-menu li a, #access ul.children li a { background-color: #315d4d; } #access ul.sub-menu li a:hover, #access ul.children li a:hover { color: #e6bd66; } #access > div > ul > li.current_page_item > a, #access > div > ul > li.current-menu-item > a, #access > div > ul > li.current_page_ancestor > a, #access > div > ul > li.current-menu-ancestor > a, .bravada-over-menu .header-fixed.site-header-bottom #access > div > ul > li > a { color: #e6bd66; } #access ul.children > li.current_page_item > a, #access ul.sub-menu > li.current-menu-item > a, #access ul.children > li.current_page_ancestor > a, #access ul.sub-menu > li.current-menu-ancestor > a { opacity: 0.95; } #access > div > ul ul > li a:not(:only-child)::after { border-left-color: #315d4d; } #access > div > ul > li > ul::before { border-bottom-color: #315d4d; } #access ul li.special1 > a { background-color: #f0f0f0; } #access ul li.special2 > a { background-color: #444444; color: #FFFFFF; } #access ul li.accent1 > a { background-color: #e6bd66; color: #FFFFFF; } #access ul li.accent2 > a { background-color: #386656; color: #FFFFFF; } #access ul li.accent1 > a:hover, #access ul li.accent2 > a:hover { color: #FFFFFF; } #access > div > ul > li.accent1 > a > span::before, #access > div > ul > li.accent2 > a > span::before { background-color: #FFFFFF; } article.hentry, body:not(.blog):not(.page-template-template-blog):not(.archive):not(.search) #container:not(.bravada-landing-page) .main, body.bravada-boxed-layout:not(.bravada-landing-page) #container { background-color: #FFFFFF; } .pagination span { color: #386656; } .pagination a:hover { background-color: #e6bd66; color: #FFFFFF; } #header-overlay, .lp-staticslider::after, .seriousslider-theme .item::after { background-color: #25483c; background: -webkit-linear-gradient( 90deg, #25483c 0%, #172f2a 100%); background: linear-gradient( 180deg, #25483c 0%, #172f2a 100%); opacity: 0.6; pointer-events: none; } #header-page-title #header-page-title-inside, #header-page-title .entry-title, #header-page-title .entry-meta span, #header-page-title .entry-meta a, #header-page-title .entry-meta time, #header-page-title .entry-meta .icon-metas::before, #header-page-title .byline, #header-page-title #breadcrumbs-nav, .lp-staticslider .staticslider-caption-inside, .seriousslider-theme .seriousslider-caption-inside { color: #FFFFFF; } #colophon, #footer { background-color: #263a31; color: #DBDBDB; } .post-thumbnail-container .featured-image-overlay::before { background-color: #e6bd66; background: -webkit-gradient(linear, left top, left bottom, from(#e6bd66), to(#386656)); background: linear-gradient(to bottom, #e6bd66, #386656); } .post-thumbnail-container .featured-image-overlay::after { background-color: #e6bd66; background: -webkit-gradient(linear, left top, left bottom, from(#e6bd66), to(#386656)); background: linear-gradient(to bottom, #386656, #e6bd66); } .main #content-masonry .post-thumbnail-container:hover + .entry-after-image .entry-title a { color: #e6bd66; } @media (max-width: 720px) { .bravada-magazine-one .main #content-masonry .post-thumbnail-container + .entry-after-image { background-color: #FFFFFF; } } .entry-title a:active, .entry-title a:hover { color: #e6bd66; } span.entry-format { color: #e6bd66; } .main #content-masonry .format-link .entry-content a { background-color: #e6bd66; color: #FFFFFF; } .main #content-masonry .format-link::after { color: #FFFFFF; } .cryout article.hentry.format-image, .cryout article.hentry.format-audio, .cryout article.hentry.format-video { background-color: #ffffff; } .format-aside, .format-quote { border-color: #eeeeee; } .single .author-info { border-color: #eeeeee; } .entry-content h5, .entry-content h6, .lp-text-content h5, .lp-text-content h6 { color: #386656; } .entry-content blockquote::before, .entry-content blockquote::after { color: rgba(112,112,112,0.2); } .entry-content h1, .entry-content h2, .entry-content h3, .entry-content h4, .lp-text-content h1, .lp-text-content h2, .lp-text-content h3, .lp-text-content h4 { color: #27362d; } .entry-title, .page-title { color: #27362d; } a { color: #e6bd66; } a:hover, .widget-area a, .entry-meta span a:hover, .comments-link a { color: #386656; } .comments-link a:hover, .widget-area a:hover { color: #e6bd66; } .socials a::before, .socials a:hover::before { color: #e6bd66; } .socials a::after, .socials a:hover::after { color: #386656; } .bravada-normalizedtags #content .tagcloud a { color: #FFFFFF; background-color: #e6bd66; } .bravada-normalizedtags #content .tagcloud a:hover { background-color: #386656; } #nav-fixed i { background-color: #dbdbdb; } #nav-fixed .nav-next:hover i, #nav-fixed .nav-previous:hover i { background-color: #386656; } #nav-fixed a:hover + a, #nav-fixed a + a:hover { background-color: rgba(15,139,141,1); } #nav-fixed i, #nav-fixed span { color: #FFFFFF; } button#toTop i::before { color: #e6bd66; } button#toTop i::after { color: #386656; } @media (max-width: 800px) { .cryout #footer-bottom .footer-inside { padding-top: 2.5em; } .cryout .footer-inside a#toTop { background-color: #e6bd66; color: #f6f1e5; } .cryout .footer-inside a#toTop:hover { opacity: 0.8;} } .entry-meta .icon-metas:before { color: #b5b5b5; } #site-title span a::before { width: calc(100% - 1.2em); } .bravada-caption-one .main .wp-caption .wp-caption-text { border-bottom-color: #eeeeee; } .bravada-caption-two .main .wp-caption .wp-caption-text { background-color: #f5f5f5; } .bravada-image-one .entry-content img[class*="align"], .bravada-image-one .entry-summary img[class*="align"], .bravada-image-two .entry-content img[class*='align'], .bravada-image-two .entry-summary img[class*='align'] { border-color: #eeeeee; } .bravada-image-five .entry-content img[class*='align'], .bravada-image-five .entry-summary img[class*='align'] { border-color: #e6bd66; } .entry-summary .excerpt-fade { background-image: linear-gradient(to left, #FFFFFF, transparent); } /* diffs */ span.edit-link a.post-edit-link, span.edit-link a.post-edit-link:hover, span.edit-link .icon-edit:before { color: #4b5147; } .searchform { border-color: #ebebeb; } .entry-meta span, .entry-meta a, .entry-utility span, .entry-utility a, .entry-meta time, #breadcrumbs-nav { color: #a7a7a7; } .main #content-masonry .post-thumbnail-container span.bl_categ, .main #content-masonry .post-thumbnail-container .comments-link { background-color: #FFFFFF; } .footermenu ul li span.sep { color: #e6bd66; } .entry-meta a::after, .entry-utility a::after { background: #386656; } #header-page-title .category-metas a { color: #e6bd66; } .entry-meta .author:hover .avatar { border-color: #e6bd66; } .animated-title span.cry-single.animated-letter, .animated-title span.cry-double.animated-letter { color: #e6bd66; } span.entry-sticky { color: #386656; } #commentform { } code, #nav-below .nav-previous a::before, #nav-below .nav-next a::before { background-color: #eeeeee; } #nav-below .nav-previous::after, #nav-below .nav-next::after { background-color: #e6bd66; } pre, .comment-author { border-color: #eeeeee; } .commentlist .comment-area, .commentlist .pingback { border-color: #f3f3f3; } .commentlist img.avatar { background-color: #FFFFFF; } .comment-meta a { color: #bfbfbf; } .commentlist .reply a, .commentlist .author-name, .commentlist .author-name a { background-color: #e6bd66; color: #FFFFFF; } .commentlist .reply a:hover { background-color: #386656; } select, input[type], textarea { color: #4b5147; background-color: #f5f5f5; } .sidey select { background-color: #FFFFFF; } .searchform .searchsubmit { background: #e6bd66; } .searchform:hover .searchsubmit { background: #386656; } .searchform input[type="search"], .searchform input[type="search"]:hover, .searchform input[type="search"]:focus { background-color: #FFFFFF; } input[type]:hover, textarea:hover, select:hover, input[type]:focus, textarea:focus, select:focus { border-color: #dcdcdc; } button, input[type="button"], input[type="submit"], input[type="reset"] { background-color: #e6bd66; color: #FFFFFF; } button:hover, input[type="button"]:hover, input[type="submit"]:hover, input[type="reset"]:hover { background-color: #386656; } .comment-form-author input, .comment-form-email input, .comment-form-url input, .comment-form-comment textarea { background-color: #f0f0f0; } .comment-form-author input:hover, .comment-form-email input:hover, .comment-form-url input:hover, .comment-form-comment textarea:hover, .comment-form-author input:focus, .comment-form-email input:focus, .comment-form-url input:focus, .comment-form-comment textarea:focus { background-color: #e6bd66; color: #FFFFFF; } .comment-form-author, .comment-form-email { border-color: #FFFFFF; } hr { background-color: #f0f0f0; } .cryout-preloader-inside .bounce1 { background-color: #e6bd66; } .cryout-preloader-inside .bounce2 { background-color: #386656; } .page-header.pad-container { background-color: #FFFFFF; } /* gutenberg */ .wp-block-image.alignwide { margin-left: calc( ( 0% + 4em ) * -1 ); margin-right: calc( ( 0% + 4em ) * -1 ); } .wp-block-image.alignwide img { width: calc( 100% + 8em ); max-width: calc( 100% + 8em ); } .has-accent-1-color, .has-accent-1-color:hover { color: #e6bd66; } .has-accent-2-color, .has-accent-2-color:hover { color: #386656; } .has-headings-color, .has-headings-color:hover { color: #27362d; } .has-sitetext-color, .has-sitetext-color:hover { color: #4b5147; } .has-sitebg-color, .has-sitebg-color:hover { color: #FFFFFF; } .has-accent-1-background-color { background-color: #e6bd66; } .has-accent-2-background-color { background-color: #386656; } .has-headings-background-color { background-color: #27362d; } .has-sitetext-background-color { background-color: #4b5147; } .has-sitebg-background-color { background-color: #FFFFFF; } .has-small-font-size { font-size: 13px; } .has-regular-font-size { font-size: 16px; } .has-large-font-size { font-size: 19px; } .has-larger-font-size { font-size: 23px; } .has-huge-font-size { font-size: 23px; } /* woocommerce */ .woocommerce-thumbnail-container .woocommerce-buttons-container a, .woocommerce-page #respond input#submit.alt, .woocommerce a.button.alt, .woocommerce-page button.button.alt, .woocommerce input.button.alt, .woocommerce #respond input#submit, .woocommerce a.button, .woocommerce button.button, .woocommerce input.button { } .woocommerce ul.products li.product .woocommerce-loop-category__title, .woocommerce ul.products li.product .woocommerce-loop-product__title, .woocommerce ul.products li.product h3, .woocommerce div.product .product_title, .woocommerce .woocommerce-tabs h2 { font-family: sans-serif; } .woocommerce ul.products li.product .woocommerce-loop-category__title, .woocommerce ul.products li.product .woocommerce-loop-product__title, .woocommerce ul.products li.product h3, .woocommerce .star-rating { color: #386656; } .woocommerce #respond input#submit, .woocommerce a.button, .woocommerce button.button, .woocommerce input.button { background-color: #e6bd66; color: #FFFFFF; line-height: 1.8; } .woocommerce #respond input#submit:hover, .woocommerce a.button:hover, .woocommerce button.button:hover, .woocommerce input.button:hover { background-color: #386656; color: #FFFFFF; } .woocommerce-page #respond input#submit.alt, .woocommerce a.button.alt, .woocommerce-page button.button.alt, .woocommerce input.button.alt { color: #e6bd66; line-height: 1.8; } .woocommerce-page #respond input#submit.alt::after, .woocommerce a.button.alt::after, .woocommerce-page button.button.alt::after, .woocommerce input.button.alt::after { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 100%; outline: 2px solid; -webkit-transition: .3s ease all; transition: .3s ease all; } .woocommerce-page #respond input#submit.alt:hover::after, .woocommerce a.button.alt:hover::after, .woocommerce-page button.button.alt:hover::after, .woocommerce input.button.alt:hover::after { opacity: 0; -webkit-transform: scale(1.2, 1.4); transform: scale(1.2, 1.4); } .woocommerce-page #respond input#submit.alt:hover, .woocommerce a.button.alt:hover, .woocommerce-page button.button.alt:hover, .woocommerce input.button.alt:hover { color: #386656; } .woocommerce div.product .woocommerce-tabs ul.tabs li.active { border-bottom-color: #FFFFFF; } .woocommerce #respond input#submit.alt.disabled, .woocommerce #respond input#submit.alt.disabled:hover, .woocommerce #respond input#submit.alt:disabled, .woocommerce #respond input#submit.alt:disabled:hover, .woocommerce #respond input#submit.alt[disabled]:disabled, .woocommerce #respond input#submit.alt[disabled]:disabled:hover, .woocommerce a.button.alt.disabled, .woocommerce a.button.alt.disabled:hover, .woocommerce a.button.alt:disabled, .woocommerce a.button.alt:disabled:hover, .woocommerce a.button.alt[disabled]:disabled, .woocommerce a.button.alt[disabled]:disabled:hover, .woocommerce button.button.alt.disabled, .woocommerce button.button.alt.disabled:hover, .woocommerce button.button.alt:disabled, .woocommerce button.button.alt:disabled:hover, .woocommerce button.button.alt[disabled]:disabled, .woocommerce button.button.alt[disabled]:disabled:hover, .woocommerce input.button.alt.disabled, .woocommerce input.button.alt.disabled:hover, .woocommerce input.button.alt:disabled, .woocommerce input.button.alt:disabled:hover, .woocommerce input.button.alt[disabled]:disabled, .woocommerce input.button.alt[disabled]:disabled:hover { background-color: #386656; color: #fff; } .woocommerce div.product .product_title, .woocommerce ul.products li.product .price, .woocommerce div.product p.price, .woocommerce div.product span.price { color: #386656} .woocommerce .quantity .qty { background-color: #eeeeee; } .woocommerce-checkout #payment { background: #f5f5f5; } .woocommerce .widget_price_filter .ui-slider .ui-slider-handle { background: #386656; } .woocommerce div.product .products > h2, .woocommerce .cart-collaterals h2 { font-family: sans-serif; font-size: 1.2em; font-weight: 700; line-height: 2; ; } .woocommerce div.product .products > h2::after, .woocommerce .cart-collaterals h2::after { background-color: #e6bd66 ; } .main .entry-content, .main .entry-summary { text-align: inherit; } .main p, .main ul, .main ol, .main dd, .main pre, .main hr { margin-bottom: 1em; } .main .entry-content p { text-indent: 0em; } .main a.post-featured-image { background-position: center center; } #header-widget-area { width: 33%; right: 10px; } .bravada-striped-table .main thead th, .bravada-bordered-table .main thead th, .bravada-striped-table .main td, .bravada-striped-table .main th, .bravada-bordered-table .main th, .bravada-bordered-table .main td { border-color: #e9e9e9; } .bravada-clean-table .main th, .bravada-striped-table .main tr:nth-child(even) td, .bravada-striped-table .main tr:nth-child(even) th { background-color: #fbf6e9; } .bravada-cropped-featured .main .post-thumbnail-container { height: 300px; } .bravada-responsive-featured .main .post-thumbnail-container { max-height: 300px; height: auto; } article.hentry .article-inner, #content-masonry article.hentry .article-inner { padding: 0%; } .site-header-bottom { height:75px; } .site-header-bottom .site-header-inside { height:75px; } .menu-search-animated, .menu-burger, #sheader-container, .identity, #nav-toggle { height: 75px; line-height: 75px; } #access div > ul > li > a, #access ul li[class*="icon"]::before { line-height:75px; } nav#mobile-menu { padding-top: 85px; } body.admin-bar nav#mobile-menu { padding-top: 117px; } #branding { height: 75px; } .bravada-responsive-headerimage #masthead #header-image-main-inside { max-height: 1080px; } .bravada-cropped-headerimage #masthead #header-image-main-inside { height: 1080px; } #header-widget-area { top: 85px; } .bravada-landing-page .lp-blocks-inside, .bravada-landing-page .lp-boxes-inside, .bravada-landing-page .lp-text-inside, .bravada-landing-page .lp-posts-inside, .bravada-landing-page .lp-page-inside, .bravada-landing-page .lp-section-header, .bravada-landing-page .content-widget { max-width: 1240px; } @media (min-width: 960px) { .bravada-landing-page .lp-blocks.lp-blocks1 .lp-blocks-inside { max-width: calc(1240px - 5em); background-color: #FFFFFF; } } #header-page-title #header-page-title-inside, .lp-staticslider .staticslider-caption, .seriousslider.seriousslider-theme .seriousslider-caption { max-width: 1240px; max-width: 85%; padding-top: 85px; } @media (max-width: 1024px) { #header-page-title #header-page-title-inside, .lp-staticslider .staticslider-caption, .seriousslider.seriousslider-theme .seriousslider-caption { max-width: 100%; } } .bravada-landing-page .content-widget { margin: 0 auto; } a.staticslider-button, .seriousslider-theme .seriousslider-caption-buttons a { background-color: #e6bd66; } a.staticslider-button:hover, .seriousslider-theme .seriousslider-caption-buttons a:hover { background-color: #386656; } .widget-title, #comments-title, #reply-title, .related-posts .related-main-title, .main .page-title, #nav-below em, .lp-text .lp-text-title, .lp-boxes-animated .lp-box-title { background-image: linear-gradient(to bottom, rgba(233,180,76,0.4) 0%, rgba(233,180,76,0.4) 100%); } .lp-slider { background-color: #fbf7ee; } .lp-blocks { background-color: #fbf7ee; } .lp-boxes { background-color: #fbf6e9; } .lp-boxes .lp-boxes-inside::before { background-color: #e6bd66 ; } .lp-boxes ~ .lp-boxes .lp-boxes-inside::before { background-color: #386656 ; } .lp-boxes ~ .lp-boxes ~ .lp-boxes .lp-boxes-inside::before { background-color: #e6bd66 ; } .lp-text { background-color: #e9eedf; } #lp-posts, #lp-page { background-color: #f6f1e5; } .lp-block { background-color: #FFFFFF; } .lp-block i[class^="blicon"]::before { color: #386656; } .lp-block .lp-block-title, .lp-text .lp-text-title { color: #27362d; } .lp-block .lp-block-title::after { background-color: #e6bd66; } .lp-blocks1 .lp-block i[class^="blicon"] +i[class^="blicon"]::before { color: #386656; } .lp-block-readmore { color: #c0c0c0; } .lp-block-readmore:hover { color: #e6bd66; } .lp-text-title { color: #386656; } .lp-text-inside .lp-text-background { background-color: #FFFFFF; } .lp-boxes .lp-box { background-color: #FFFFFF; } .lp-boxes-animated .box-overlay { background-color: #386656; } .lp-boxes-animated .lp-box-readmore { color: #e6bd66; } .lp-boxes-static .box-overlay { background-color: #e6bd66; } .lp-box-title { color: #27362d; } .lp-box-title:hover { color: #e6bd66; } .lp-boxes-1 .lp-box .lp-box-image { height: 280px; } #cryout_ajax_more_trigger, .lp-port-readmore { color: #386656; } .lpbox-rnd1 { background-color: #c1c1c1; } .lpbox-rnd2 { background-color: #bcbcbc; } .lpbox-rnd3 { background-color: #b7b7b7; } .lpbox-rnd4 { background-color: #b2b2b2; } .lpbox-rnd5 { background-color: #adadad; } .lpbox-rnd6 { background-color: #a8a8a8; } .lpbox-rnd7 { background-color: #a3a3a3; } .lpbox-rnd8 { background-color: #9e9e9e; } 
-/*# sourceURL=bravada-main-inline-css */
-</style>
-<script src="wp-jquery.js" id="jquery-core-js"></script>
-<script>if(matchMedia("(prefers-reduced-motion: reduce)").matches && window.jQuery) jQuery.fx.off=true;</script><script src="wp-jquery-migrate.js" id="jquery-migrate-js"></script>
-
-<link rel="canonical" href="https://riververse.github.io/signal-learning-lab/start/">
-<noscript><style>.cryout .cryout-preloader {display: none;}.cryout img[loading="lazy"] {opacity: 1;}</style></noscript>
-<meta name="description" content="RIVER 工程笔记汇集算法、传感器工程、AI 现场与硬件实验四个独立学习站。"><style id="river-portal-adaptation">
-body, button, input, select, textarea {font-family:system-ui,"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}
-.staticslider-caption-title,h1,h2,h3,h4,#site-title{font-family:system-ui,"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}
-.lp-staticslider .staticslider-caption-title{font-size:clamp(2.6rem,7vw,6.4rem);font-weight:760;line-height:1.14;letter-spacing:-.042em}
-.lp-staticslider .staticslider-caption-text{font-size:clamp(1.02rem,2vw,1.43rem)}
-.lp-boxes-animated .lp-box-image::after{content:"";position:absolute;inset:0;z-index:11;pointer-events:none;background:linear-gradient(180deg,transparent 45%,#102623e8)}
-.lp-box .lp-box-title{font-size:clamp(1.17rem,2vw,1.58rem);line-height:1.35}
-.lp-box .lp-box-text-inside{font-size:.94rem;line-height:1.65}
-#lp-text-two .lp-text-content{max-width:100%;text-align:left}
-#lp-text-two .lp-text-card{width:min(100%,74rem);max-width:100%;margin-inline:auto}
-.river-directory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6rem}
-.river-directory{width:100%;margin:auto}.river-directory h4{margin:.6em 0}
-.river-directory ul{padding-inline-start:1.2em;list-style:disc}
-.river-directory li{margin:.35em 0}
-.river-directory a{text-decoration:underline;text-underline-offset:.2em}
-.river-static-search{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem .85rem;margin-bottom:.9rem}.river-static-search input{max-width:100%;min-height:42px;border:1px solid #60746d;padding:.4rem .6rem;background:white;color:#1e3231}[hidden]{display:none!important}
-.river-credits{text-align:center;margin:0;padding:1rem;color:#e1eddf;background:#263a31;font-size:.8rem}
-.river-directory-grid{clear:both}
-.river-credits a{text-decoration:underline;color:#fff}
-a:focus-visible,button:focus-visible {outline:3px solid #ffda83;outline-offset:4px}
-@media(max-width:720px){.river-directory-grid{grid-template-columns:1fr;gap:.8rem}.staticslider-caption-title{letter-spacing:-.03em}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.lp-staticslider .staticslider-caption-title span,.lp-staticslider .staticslider-caption-text span{opacity:1!important;transform:none!important}}</style><noscript><style>
-.lp-staticslider .staticslider-caption-title span,.lp-staticslider .staticslider-caption-text span,.lp-box .lp-box-title{opacity:1!important;visibility:visible!important;transform:none!important}
-</style></noscript><style id="river-night-hero">
-.lp-staticslider .lp-staticslider-image{object-position:56% 72%}
-.lp-staticslider .staticslider-caption-title{font-family:"Songti SC","Noto Serif CJK SC","Noto Serif SC","SimSun",serif;font-weight:700;letter-spacing:.015em;font-size:clamp(2.3rem,6.2vw,5.5rem);margin-inline:auto;text-wrap:balance}
-.lp-staticslider .staticslider-caption-text{letter-spacing:.07em}
-.lp-staticslider::after{background:linear-gradient(180deg,#080e1a77 0%,#080d1934 35%,#080c1938 69%,#080d1a66);opacity:1;pointer-events:none}
-.river-sky-credit{position:absolute;z-index:12;right:1rem;bottom:.75rem;color:#f4f6fb;background:#111928eb;padding:.3em .68em;margin:0;font:12px/1.5 system-ui,sans-serif;max-width:calc(100% - 2rem);text-align:right}
-.river-sky-credit a{color:#fff;text-decoration:underline;text-underline-offset:.16em}.river-sky-credit a:hover{color:#e7e3a7}
-@media(max-width:650px){.lp-staticslider .lp-staticslider-image{object-position:73% 72%}.lp-staticslider .staticslider-caption-title{max-width:5.45em}.lp-staticslider .staticslider-caption-text{letter-spacing:.035em}.river-sky-credit{font-size:10px}}</style><link rel="stylesheet" href="river-editorial.css?v=20261212-hw1"></head>
-
-<body class="home wp-singular page-template-default page page-id-4 wp-embed-responsive wp-theme-bravada bravada-landing-page bravada-image-none bravada-caption-one bravada-totop-normal bravada-stripped-table bravada-fixed-menu bravada-over-menu bravada-menu-right bravada-topsection-normal bravada-cropped-headerimage bravada-fullscreen-headerimage bravada-responsive-featured bravada-magazine-two bravada-magazine-layout bravada-comment-placeholder bravada-comment-icons bravada-normalizedtags bravada-animated-title bravada-lazy-noanimation bravada-article-animation-fade" itemscope itemtype="http://schema.org/WebPage">
-			<a class="skip-link screen-reader-text" href="#main" title="Skip to content">跳到正文</a>
-				
-		<div id="site-wrapper">
-
-	<header id="masthead" class="cryout" itemscope itemtype="http://schema.org/WPHeader">
-
-		<div id="site-header-main">
-
-			<div class="site-header-top">
-
-				<div class="site-header-inside">
-
-					<div id="header-menu" itemscope itemtype="http://schema.org/SiteNavigationElement">
-											</div><!-- #header-menu -->
-
-				</div><!-- #site-header-inside -->
-
-			</div><!--.site-header-top-->
-
-						<nav id="mobile-menu" tabindex="-1">
-				<div class="side-menu side-section"><ul id="mobile-nav" class=""><li id="menu-item-12" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-12"><a href="https://riververse.github.io/signal-learning-lab/start/"><span>首页</span></a></li>
-<li id="menu-item-13" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-13"><a href="https://riververse.github.io/signal-learning-lab/"><span>算法学习</span></a></li>
-<li id="menu-item-14" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-14"><a href="https://riververse.github.io/sensor-engineering-lab/"><span>传感器工程</span></a></li>
-<li id="menu-item-15" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-15"><a href="https://riververse.github.io/ai-fieldnotes/"><span>AI 现场</span></a></li>
-<li id="menu-item-17" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-17"><a href="../../hardware-learning-lab/index.html"><span>硬件学习</span></a></li>
-<li id="menu-item-16" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-16"><a href="#lp-text-two"><span>最近更新</span></a></li>
-</ul></div>							</nav> <!-- #mobile-menu -->
-			
-			<div class="site-header-bottom">
-
-				<div class="site-header-bottom-fixed">
-
-					<div class="site-header-inside">
-
-						<div id="branding">
-							<div id="site-text"><h1 itemprop="headline" id="site-title"><span> <a href="./" title="算法、传感器、AI 与硬件的技术笔记" rel="home">RIVER 工程笔记</a> </span></h1><span id="site-description" itemprop="description">算法、传感器、AI 与硬件的技术笔记</span></div>						</div><!-- #branding -->
-
-												<div class="menu-burger">
-							<button class="hamburger" type="button" aria-label="主菜单">
-									<span></span>
-									<span></span>
-									<span></span>
-							</button>
-						</div>
-						
-												<nav id="access" aria-label="主导航" itemscope itemtype="http://schema.org/SiteNavigationElement">
-							<div><ul id="top-nav" class=""><li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-12"><a href="https://riververse.github.io/signal-learning-lab/start/"><span>首页</span></a></li>
-<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-13"><a href="https://riververse.github.io/signal-learning-lab/"><span>算法学习</span></a></li>
-<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-14"><a href="https://riververse.github.io/sensor-engineering-lab/"><span>传感器工程</span></a></li>
-<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-15"><a href="https://riververse.github.io/ai-fieldnotes/"><span>AI 现场</span></a></li>
-<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-17"><a href="../../hardware-learning-lab/index.html"><span>硬件学习</span></a></li>
-<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-16"><a href="#lp-text-two"><span>最近更新</span></a></li>
-</ul></div>						</nav><!-- #access -->
-						
-					</div><!-- #site-header-inside -->
-
-				</div><!-- #site-header-bottom-fixed -->
-
-			</div><!--.site-header-bottom-->
-
-		</div><!-- #site-header-main -->
-
-		<div id="header-image-main">
-			<div id="header-image-main-inside">
-					<a href="#main" class="meta-arrow" tabindex="-1">
-			<i class="icon-arrow" title="往下浏览"></i>
-	</a>
-			</div><!-- #header-image-main-inside -->
-		</div><!-- #header-image-main -->
-
-	<div class="river-scroll-track" aria-hidden="true"><span></span></div></header><!-- #masthead -->
-
-	
-	<div id="content" class="cryout">
-		
-	<div id="container" class="bravada-landing-page one-column">
-		<main id="main" class="main">
-		<section class="lp-slider">
-
-	<div class="lp-staticslider river-sky">
-					<img class="lp-staticslider-image" alt="" src="alma-night.webp" fetchpriority="high" width="2200" height="958">
-				<div class="staticslider-caption">
-			<div class="staticslider-caption-inside">
-				 <p class="river-hero-label"><span></span> RIVER 工程笔记</p><h1 class="staticslider-caption-title" aria-label="万物静默，信号不息。"><span>万物静默，信号不息。</span></h1>				<span class="staticslider-sep"></span>				 <div class="staticslider-caption-text"><span>算法、传感器、AI 与硬件。四站独立，笔记在此汇合。</span></div>				<div class="staticslider-caption-buttons">
-					<a class="staticslider-button" href="#lp-boxes-1">浏览专栏</a>									<a class="river-hero-index" href="#article-index">查文章 <span aria-hidden="true">↗</span></a></div>
-			</div>
-		</div>
-			<a class="river-scroll-cue" href="#lp-boxes-1"><span aria-hidden="true">↓</span> 往下浏览</a><p class="river-sky-credit">ALMA 阵列实拍 · <a href="https://www.eso.org/public/images/uhd_img2503p_bt_cc/">ESO/B. Tafreshi</a> (<a href="https://twanight.org/">twanight.org</a>) · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 已缩放，随屏裁切</p></div><!-- .lp-staticslider -->
-
-	</section>
-			<div id="topics" aria-hidden="true"></div><section id="lp-boxes-1" class="river-sites" aria-labelledby="river-sites-title">
- <div class="river-wrap">
-  <header class="river-editor-heading"><h2 id="river-sites-title">四个学习站</h2></header>
-  <div class="river-fields">
-   <article class="river-field river-field--signal">
-    <a class="river-field-link" href="/signal-learning-lab/">
-     <div class="river-field-art" aria-hidden="true"><div class="river-photo-scroll"><img src="collection-night-signal.webp" alt="" width="724" height="724" decoding="async"></div></div>
-     <div class="river-field-copy"><p class="river-field-topic">信号处理</p><h3>算法学习实验室</h3><p class="river-field-summary">傅里叶、数字滤波与状态估计</p><span class="river-field-end" aria-hidden="true"><span>访问博客</span><span class="river-arrow">↗</span></span></div>
-    </a>
-    <p class="river-photo-credit"><a href="https://www.eso.org/public/images/uhd_img4262p_bt_cc/" aria-label="La Silla 夜空，摄影：ESO/B. Tafreshi (twanight.org)，已裁切及缩放">ESO/B. Tafreshi (twanight.org)</a><span aria-hidden="true"> · </span><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><span class="river-credit-edits"> · 裁切缩放</span></p>
-   </article>
-   <article class="river-field river-field--sensor">
-    <a class="river-field-link" href="/sensor-engineering-lab/">
-     <div class="river-field-art" aria-hidden="true"><div class="river-photo-scroll"><img src="collection-night-sensor.webp" alt="" width="724" height="724" decoding="async"></div></div>
-     <div class="river-field-copy"><p class="river-field-topic">测量技术</p><h3>传感器工程实验室</h3><p class="river-field-summary">采样时序、测量误差与标定</p><span class="river-field-end" aria-hidden="true"><span>访问博客</span><span class="river-arrow">↗</span></span></div>
-    </a>
-    <p class="river-photo-credit"><a href="https://www.eso.org/public/images/potw1222a/" aria-label="南天银河与 ALMA 阵列，摄影：ESO/B. Tafreshi (twanight.org)，已裁切、缩放及微调亮度">ESO/B. Tafreshi (twanight.org)</a><span aria-hidden="true"> · </span><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><span class="river-credit-edits"> · 裁切、提亮</span></p>
-   </article>
-   <article class="river-field river-field--ai">
-    <a class="river-field-link" href="/ai-fieldnotes/">
-     <div class="river-field-art" aria-hidden="true"><div class="river-photo-scroll"><img src="collection-night-ai.webp" alt="" width="724" height="724" decoding="async"></div></div>
-     <div class="river-field-copy"><p class="river-field-topic">AI 实践</p><h3>AI 现场</h3><p class="river-field-summary">模型进展、Agent 实践与嵌入式实验</p><span class="river-field-end" aria-hidden="true"><span>访问博客</span><span class="river-arrow">↗</span></span></div>
-    </a>
-    <p class="river-photo-credit"><a href="https://www.eso.org/public/images/uhd_img_2528_cc/" aria-label="ALMA 上空的银河，摄影：ESO/B. Tafreshi (twanight.org)，已裁切及缩放">ESO/B. Tafreshi (twanight.org)</a><span aria-hidden="true"> · </span><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><span class="river-credit-edits"> · 裁切缩放</span></p>
-   </article>
-   <article class="river-field river-field--hardware">
-    <a class="river-field-link" href="../../hardware-learning-lab/index.html">
-     <div class="river-field-art" aria-hidden="true"><div class="river-photo-scroll"><img src="alma-night.webp" alt="" width="2200" height="958" decoding="async"></div></div>
-     <div class="river-field-copy"><p class="river-field-topic">电子电路</p><h3>硬件学习实验室</h3><p class="river-field-summary">调节谐波，对照方波的时域和频域</p><span class="river-field-end" aria-hidden="true"><span>进入实验</span><span class="river-arrow">↗</span></span></div>
-    </a>
-    <p class="river-photo-credit"><a href="https://www.eso.org/public/images/uhd_img2503p_bt_cc/" aria-label="ALMA 阵列实拍，摄影 ESO/B. Tafreshi (twanight.org)，随屏裁切">ESO/B. Tafreshi (twanight.org)</a><span aria-hidden="true"> · </span><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><span class="river-credit-edits"> · 随屏裁切</span></p>
-   </article>
-  </div>
- </div>
-</section><!-- .lp-boxes -->
- 	<section id="lp-text-two" class="river-index" aria-labelledby="river-index-title">
- <div class="river-wrap">
-  <header class="river-editor-heading river-updates-head"><h2 id="river-index-title">最近更新</h2><p>各站精选三篇，点击标题直达文章或实验。</p></header>
-  <div class="river-updates"><section class="river-update-column river-update--signal" aria-labelledby="update-signal"><h3 id="update-signal">算法学习实验室</h3><ol data-feed="signal"><li data-update-date="2026-12-07" data-update-id="doppler-dsp-fir-checkpoint"><a href="/signal-learning-lab/exploration.html?category=dsp#doppler-dsp-fir-checkpoint"><span>滤波分两段跑，怎么保证接得上？</span><time datetime="2026-12-07">12/07</time></a></li><li data-update-date="2026-12-06" data-update-id="st-fmac-fir-output-age"><a href="/signal-learning-lab/engineering-cases.html#st-fmac-fir-output-age"><span>FMAC 已经算出结果，控制任务为什么还在等？</span><time datetime="2026-12-06">12/06</time></a></li><li data-update-date="2026-12-05" data-update-id="beckhoff-el5131-timestamp-epoch"><a href="/signal-learning-lab/engineering-cases.html#beckhoff-el5131-timestamp-epoch"><span>边沿时间显示只过去 60 µs，为什么也可能是四秒前？</span><time datetime="2026-12-05">12/05</time></a></li></ol></section>
-<section class="river-update-column river-update--sensor" aria-labelledby="update-sensor"><h3 id="update-sensor">传感器工程实验室</h3><ol data-feed="sensor"><li data-update-date="2026-12-10" data-update-id="beckhoff-el5131-pdo-counter-preset"><a href="/sensor-engineering-lab/#case/beckhoff-el5131-pdo-counter-preset"><span>EtherCAT 计数预置：完成位对了，为什么仍读错计数？</span><time datetime="2026-12-10">12/10</time></a></li><li data-update-date="2026-12-09" data-update-id="adi-ad4682-rolling-average-transition"><a href="/sensor-engineering-lab/#case/adi-ad4682-rolling-average-transition"><span>ADC 切到四点平均，哪一帧才没有旧样本？</span><time datetime="2026-12-09">12/09</time></a></li><li data-update-date="2026-12-08" data-update-id="beckhoff-el5031-oversampling-next-latch"><a href="/sensor-engineering-lab/#case/beckhoff-el5031-oversampling-next-latch"><span>一包 20 个位置值，哪个才是采样时间？</span><time datetime="2026-12-08">12/08</time></a></li></ol></section>
-<section class="river-update-column river-update--ai" aria-labelledby="update-ai"><h3 id="update-ai">AI 现场</h3><ol data-feed="ai"><li data-update-date="2026-12-10" data-update-id="gemini-business-mini-identity"><a href="/ai-fieldnotes/#post/gemini-business-mini-identity"><span>Gemini 企业 Agent 扩大覆盖：团队代理有自己的账号</span><time datetime="2026-12-10">12/10</time></a></li><li data-update-date="2026-12-10" data-update-id="nano-banana3-layer-delivery"><a href="/ai-fieldnotes/#post/nano-banana3-layer-delivery"><span>Nano Banana 3 开始按对象改图，交稿时别只验一张 PNG</span><time datetime="2026-12-10">12/10</time></a></li><li data-update-date="2026-12-10" data-update-id="minicpm5-active-vs-memory"><a href="/ai-fieldnotes/#post/minicpm5-active-vs-memory"><span>MiniCPM5 写着激活 2.5B，装进电脑的不是 2.5B 权重</span><time datetime="2026-12-10">12/10</time></a></li></ol></section>
-      <section class="river-update-column river-update--hardware" aria-labelledby="update-hardware"><h3 id="update-hardware">硬件学习实验室</h3><ol>
-        <li><a href="../../hardware-learning-lab/index.html#harmonics"><span>方波的棱角从哪来？</span><time datetime="2026-12-12">12/12</time></a></li>
-        <li><a href="../../hardware-learning-lab/index.html#passive"><span>无源滤波也能让电压变大？</span><time datetime="2026-12-12">12/12</time></a></li>
-        <li><a href="../../hardware-learning-lab/index.html#sampling"><span>采样后，频率为什么变了？</span><time datetime="2026-12-12">12/12</time></a></li>
-      </ol></section>
-  </div>
-  <details id="article-index" class="river-archive">
-   <summary><span>查找过往文章</span><span aria-hidden="true"></span></summary>
-   <div class="river-archive-body">
-  <div class="river-index-controls" hidden>
-   <div role="group" aria-label="按专栏筛选" class="river-filters">
-    <button type="button" aria-pressed="true" data-filter="all">全部</button>
-    <button type="button" aria-pressed="false" data-filter="signal">算法</button>
-    <button type="button" aria-pressed="false" data-filter="sensor">传感器</button>
-    <button type="button" aria-pressed="false" data-filter="ai">AI 现场</button>
-    <button type="button" aria-pressed="false" data-filter="hardware">硬件</button>
-   </div>
-   <label class="river-index-search">搜文章 <input id="river-filter" type="search" placeholder="例如 ADC、卡尔曼" autocomplete="off"></label>
-  </div>
-  <p id="river-filter-status" role="status" hidden></p>
-  <div class="river-directory-grid"><section id="signal" data-group="signal" class="river-directory-group"><h3><span>01</span> 算法学习实验室</h3><ul><li><a href="/signal-learning-lab/knowledge.html#topic-transforms"><span>傅里叶与频谱</span><span class="river-arrow" aria-hidden="true">↗</span></a></li><li><a href="/signal-learning-lab/notes-iir-fir.html"><span>FIR / IIR 滤波</span><span class="river-arrow" aria-hidden="true">↗</span></a></li><li><a href="/signal-learning-lab/notes-kalman.html"><span>卡尔曼滤波</span><span class="river-arrow" aria-hidden="true">↗</span></a></li><li><a href="/signal-learning-lab/engineering-cases.html"><span>信号处理工程案例</span><span class="river-arrow" aria-hidden="true">↗</span></a></li></ul></section><section id="sensor" data-group="sensor" class="river-directory-group"><h3><span>02</span> 传感器工程实验室</h3><ul><li><a href="/sensor-engineering-lab/#lesson/adc"><span>ADC 采样与建立时间</span><span class="river-arrow" aria-hidden="true">↗</span></a></li><li><a href="/sensor-engineering-lab/#lesson/calibration"><span>两点标定与验证</span><span class="river-arrow" aria-hidden="true">↗</span></a></li><li><a href="/sensor-engineering-lab/#timing"><span>MCU 进阶采样时序</span><span class="river-arrow" aria-hidden="true">↗</span></a></li><li><a href="/sensor-engineering-lab/#cases"><span>传感器工程案例</span><span class="river-arrow" aria-hidden="true">↗</span></a></li></ul></section><section id="ai" data-group="ai" class="river-directory-group"><h3><span>03</span> AI 现场</h3><ul><li><a href="/ai-fieldnotes/#post/qwen4-open-weights-context-budget"><span>开放权重与上下文预算</span><span class="river-arrow" aria-hidden="true">↗</span></a></li><li><a href="/ai-fieldnotes/#post/granite-docling-v2-table-column-link"><span>从 PDF 表格提取可核验的信息</span><span class="river-arrow" aria-hidden="true">↗</span></a></li><li><a href="/ai-fieldnotes/#post/segger-ozone-snapshot-known-gaps"><span>把 MCU 故障现场留给离线分析</span><span class="river-arrow" aria-hidden="true">↗</span></a></li></ul></section>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>江河奔涌 · RIVER ｜向万物追问，向山海借光</title>
+  <meta name="description" content="向万物追问，向山海借光。这里是 RIVER 的个人主页，收集我动手做的东西、读过的故事和沿途的风景。">
+  <meta name="theme-color" content="#fbf9f2">
+  <link rel="canonical" href="https://riververse.github.io/signal-learning-lab/start/">
+  <link rel="icon" type="image/svg+xml" href="river.svg">
+  <link rel="stylesheet" href="river-editorial.css?v=20261212-home3">
+  <link rel="stylesheet" href="learning-plan.css?v=20261212-home3">
+  <link rel="stylesheet" href="home.css?v=20261212-home3">
+  <link rel="stylesheet" href="motion.css?v=20261212a">
+  <script defer src="library.js?v=20261212-home3"></script>
+  <script defer src="atlas.js?v=20261212-home3"></script>
+  <script defer src="learning-plan.js?v=20261212-home3"></script>
+  <script defer src="river-editorial.js?v=20261212-home3"></script>
+  <script defer src="motion.js?v=20261212a"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">跳到正文</a>
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="magnifier" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.2"/><path d="m15.5 15.5 6 6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  </svg>
+  <header class="mast">
+    <div class="wrap">
+      <a href="./" class="brand" aria-label="RIVER 江河奔涌首页"><svg width="32" height="26" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M1 7Q6 1 16 5T31 3M1 14Q6 8 16 12T31 10M1 21Q6 15 16 19T31 17"/></svg>RIVER<span>江河奔涌</span></a>
+      <nav id="menu" aria-label="主导航">
+        <div class="site-switch">
+          <a class="site-fallback" href="#lp-boxes-1">站点导航</a>
+          <button class="site-toggle" aria-expanded="false" aria-controls="site-list" hidden>站点导航</button>
+          <div class="site-list" id="site-list" hidden></div>
+        </div>
+        <a href="#knowledge">天见其明</a>
+        <a class="plan-link" href="#learning-path"><span>学习计划</span></a>
+        <a href="#lp-text-two">最近更新</a>
+      </nav>
+      <a class="lookup" href="#article-index" data-find aria-label="搜索所有站点"><svg class="icon" aria-hidden="true"><use href="#magnifier"/></svg><span>搜索</span></a>
+      <button class="hamburger" aria-controls="menu" aria-expanded="false" aria-label="导航菜单" hidden><span></span></button>
+    </div>
+  </header>
+  <main id="main">
+    <section class="cover" aria-labelledby="title">
+      <div class="plate" aria-hidden="true"><img class="landscape" src="river-dawn.webp" width="2042" height="770" fetchpriority="high" alt=""></div>
+      <div class="dusk" aria-hidden="true"><img class="landscape" src="river-dawn.webp" width="2042" height="770" alt=""><canvas></canvas></div>
+      <button type="button" role="switch" aria-checked="false" aria-label="星夜封面" class="sky-switch" hidden>
+        <span class="sky-track"><i></i></span><span class="sky-label">看星夜</span>
+      </button>
+      <div class="wrap">
+        <h1 id="title" aria-live="polite" aria-atomic="true"><span class="verse">向万物追问，</span><span class="verse">向山海借光<span>。</span></span></h1>
+        <div class="cover-links">
+          <a class="jump" href="#lp-boxes-1">浏览站点<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="recent-link" href="#lp-text-two">最近更新<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+        <div class="frames" role="group" aria-label="切换封面场景" hidden>
+          <button type="button" aria-pressed="true"><img src="river-dawn.webp" alt="">站点</button>
+          <button type="button" aria-pressed="false"><img src="knowledge-river.svg" alt="">天见其明</button>
+          <button type="button" aria-pressed="false"><img src="plan-coast.webp" alt="">学习计划</button>
+        </div>
+      </div>
+    </section>
+    <div id="topics"></div>
+    <nav class="shelves wrap" id="lp-boxes-1" aria-label="我的站点">
+      <a class="shelf signal" data-site="signal" href="../">
+        <span class="folio">01 <i></i> <span class="site-type">交互实验</span></span>
+        <strong>信号学习实验室</strong>
+        <span>动手调波形，理解信号合成与滤波</span>
+        <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+        <img src="spectrum.svg" alt="" width="408" height="130">
+      </a>
+      <a class="shelf sensor" data-site="sensor" href="../../sensor-engineering-lab/">
+        <span class="folio">02 <i></i> <span class="site-type">工程案例</span></span>
+        <strong>传感器工程实验室</strong>
+        <span>从测量难题看工程师怎样找到解法</span>
+        <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+        <img src="silicon.svg" alt="" width="408" height="130">
+      </a>
+      <a class="shelf ai" data-site="ai" href="../../ai-fieldnotes/">
+        <span class="folio">03 <i></i> <span class="site-type">阅读笔记</span></span>
+        <strong>AI 现场</strong>
+        <span>读模型新进展和日常应用背后的故事</span>
+        <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+        <img src="network.svg" alt="" width="408" height="130">
+      </a>
+      <a class="shelf hardware" data-site="hardware" href="../../hardware-learning-lab/index.html">
+        <span class="folio">04 <i></i> <span class="site-type">交互实验</span></span>
+        <strong>硬件学习实验室</strong>
+        <span>沿信号链读电路，测电压与频率</span>
+        <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+        <img src="circuit.svg" alt="" width="408" height="130">
+      </a>
+    </nav>
+    <section id="lp-text-two" class="wrap latest" aria-labelledby="recent-title">
+      <header><h2 id="recent-title">最近更新</h2><a href="#article-index" data-find>搜索全部内容 <svg class="icon" aria-hidden="true"><use href="#magnifier"/></svg></a></header>
+      <!-- 每站保留三个静态链接。脚本按核验日期取得新数据后再替换。 -->
+      <div class="columns">
+        <section class="signal" aria-labelledby="update-signal"><h3 id="update-signal">信号学习实验室</h3><ol data-feed="signal"><li><a href="/signal-learning-lab/#lesson-2"><span>拖动时间光标，看懂滑动平均</span><time datetime="2026-12-12">12/12</time></a></li><li data-update-date="2026-12-07" data-update-id="doppler-dsp-fir-checkpoint"><a href="/signal-learning-lab/exploration.html?category=dsp#doppler-dsp-fir-checkpoint"><span>滤波分两段跑，怎么保证接得上？</span><time datetime="2026-12-07">12/07</time></a></li><li data-update-date="2026-12-06" data-update-id="st-fmac-fir-output-age"><a href="/signal-learning-lab/engineering-cases.html#st-fmac-fir-output-age"><span>FMAC 已经算出结果，控制任务为什么还在等？</span><time datetime="2026-12-06">12/06</time></a></li></ol></section>
+        <section class="sensor" aria-labelledby="update-sensor"><h3 id="update-sensor">传感器工程实验室</h3><ol data-feed="sensor"><li><a href="/sensor-engineering-lab/#case/baumer-eb260f-iolink-count-continuity"><span>A/B 不再跳变，轴真的停了吗？</span><time datetime="2026-12-12">12/12</time></a></li><li data-update-date="2026-12-10" data-update-id="beckhoff-el5131-pdo-counter-preset"><a href="/sensor-engineering-lab/#case/beckhoff-el5131-pdo-counter-preset"><span>EtherCAT 计数预置：完成位对了，为什么仍读错计数？</span><time datetime="2026-12-10">12/10</time></a></li><li data-update-date="2026-12-09" data-update-id="adi-ad4682-rolling-average-transition"><a href="/sensor-engineering-lab/#case/adi-ad4682-rolling-average-transition"><span>ADC 切到四点平均，哪一帧才没有旧样本？</span><time datetime="2026-12-09">12/09</time></a></li></ol></section>
+        <section class="ai" aria-labelledby="update-ai"><h3 id="update-ai">AI 现场</h3><ol data-feed="ai">
+          <li><a href="/ai-fieldnotes/#post/gpt63-astra-audio-video-and-ui"><span>GPT‑6.3 Astra 开始理解音画，怎么验它真看懂了？</span><time datetime="2026-12-12">12/12</time></a></li>
+          <li><a href="/ai-fieldnotes/#post/qwen-svg-editable-multimodal"><span>Qwen‑SVG 把图、字幕和声音写进代码，能单改一项吗？</span><time datetime="2026-12-12">12/12</time></a></li>
+          <li><a href="/ai-fieldnotes/#post/longcat-audiodit2-speed-vs-pronunciation"><span>美团开源 LongCat‑AudioDiT2：朗读更快，难字就一定读得更准？</span><time datetime="2026-12-12">12/12</time></a></li>
+        </ol></section>
+      <section class="hardware" aria-labelledby="update-hardware"><h3 id="update-hardware">硬件学习实验室</h3><ol data-feed="hardware">
+          <li><a href="/hardware-learning-lab/#chain"><span>沿六级信号链，比较滤波前后的电压</span><time datetime="2026-12-12">12/12</time></a></li>
+          <li><a href="/hardware-learning-lab/#path"><span>给电路实验留一组基准读数</span><time datetime="2026-12-12">12/12</time></a></li>
+          <li><a href="/hardware-learning-lab/#harmonics"><span>逐次添加谐波，拼出方波的棱角</span><time datetime="2026-12-12">12/12</time></a></li>
+        </ol></section>
+      </div>
+      <details id="article-index">
+        <summary>全部站点与常用入口</summary>
+        <div class="columns"><section id="signal" data-group="signal" class="river-directory-group"><h3><span>01</span> 信号学习实验室</h3><ul><li><a href="/signal-learning-lab/knowledge.html?topic=transforms"><span>傅里叶与频谱</span></a></li><li><a href="/signal-learning-lab/notes-iir-fir.html"><span>FIR / IIR 滤波</span></a></li><li><a href="/signal-learning-lab/notes-kalman.html"><span>卡尔曼滤波</span></a></li><li><a href="/signal-learning-lab/engineering-cases.html"><span>信号处理工程案例</span></a></li></ul></section><section id="sensor" data-group="sensor" class="river-directory-group"><h3><span>02</span> 传感器工程实验室</h3><ul><li><a href="/sensor-engineering-lab/#lesson/adc"><span>ADC 采样与建立时间</span></a></li><li><a href="/sensor-engineering-lab/#lesson/calibration"><span>两点标定与验证</span></a></li><li><a href="/sensor-engineering-lab/#timing"><span>MCU 进阶采样时序</span></a></li><li><a href="/sensor-engineering-lab/#cases"><span>传感器工程案例</span></a></li></ul></section><section id="ai" data-group="ai" class="river-directory-group"><h3><span>03</span> AI 现场</h3><ul><li><a href="/ai-fieldnotes/#post/qwen4-open-weights-context-budget"><span>开放权重与上下文预算</span></a></li><li><a href="/ai-fieldnotes/#post/granite-docling-v2-table-column-link"><span>从 PDF 表格提取可核验的信息</span></a></li><li><a href="/ai-fieldnotes/#post/segger-ozone-snapshot-known-gaps"><span>把 MCU 故障现场留给离线分析</span></a></li></ul></section>
       <section id="hardware" data-group="hardware" class="river-directory-group hardware"><h3><span>04</span> 硬件学习实验室</h3><ul>
-        <li data-keywords="硬件学习实验室 电子电路 时域 频域 谐波 频谱 低通 正弦波 1 kHz 示波器"><a href="../../hardware-learning-lab/index.html#harmonics"><span>方波的棱角从哪来？</span><span class="river-arrow" aria-hidden="true">↗</span></a></li>
-        <li data-keywords="硬件学习实验室 电子电路 分压 电阻 电流 基尔霍夫 定律 KCL"><a href="../../hardware-learning-lab/index.html#divider"><span>接上负载，分压怎么变了？</span><span class="river-arrow" aria-hidden="true">↗</span></a></li>
-        <li data-keywords="硬件学习实验室 电子电路 充电 放电 时间常数 电容 电感 RC RL 阶跃"><a href="../../hardware-learning-lab/index.html#storage"><span>电压和电流要多久才能跟上？</span><span class="river-arrow" aria-hidden="true">↗</span></a></li>
-        <li data-keywords="硬件学习实验室 电子电路 阻抗 容抗 感抗 高通 低通 交流分压 RC RL"><a href="../../hardware-learning-lab/index.html#impedance"><span>同一串元件，哪里是低通？</span><span class="river-arrow" aria-hidden="true">↗</span></a></li>
-        <li data-keywords="硬件学习实验室 电子电路 无源滤波器 谐振 RC RL LC RLC"><a href="../../hardware-learning-lab/index.html#passive"><span>无源滤波也能让电压变大？</span><span class="river-arrow" aria-hidden="true">↗</span></a></li>
-        <li data-keywords="硬件学习实验室 电子电路 运放 运算放大器 增益 放大 缓冲器 负反馈 削顶"><a href="../../hardware-learning-lab/index.html#opamp"><span>增益算对了，波峰怎么平了？</span><span class="river-arrow" aria-hidden="true">↗</span></a></li>
-        <li data-keywords="硬件学习实验室 电子电路 传递函数 波特图 截止频率 品质因数 Q"><a href="../../hardware-learning-lab/index.html#bode"><span>二阶低通的截止点在哪？</span><span class="river-arrow" aria-hidden="true">↗</span></a></li>
-        <li data-keywords="硬件学习实验室 电子电路 采样定理 混叠 ADC DAC 模数 数模"><a href="../../hardware-learning-lab/index.html#sampling"><span>采样后，频率为什么变了？</span><span class="river-arrow" aria-hidden="true">↗</span></a></li>
-        <li data-keywords="硬件学习实验室 电子电路 噪声 接地 去耦 回流 布局 PCB MCU"><a href="../../hardware-learning-lab/index.html#noise"><span>引脚翻转，采样值怎么也跳？</span><span class="river-arrow" aria-hidden="true">↗</span></a></li>
+        <li data-keywords="硬件学习实验室 电子电路 时域 频域 谐波 频谱 低通 正弦波 1 kHz 示波器"><a href="../../hardware-learning-lab/index.html#harmonics"><span>方波的棱角从哪来？</span></a></li>
+        <li data-keywords="硬件学习实验室 电子电路 分压 电阻 电流 基尔霍夫 定律 KCL"><a href="../../hardware-learning-lab/index.html#divider"><span>接上负载，分压怎么变了？</span></a></li>
+        <li data-keywords="硬件学习实验室 电子电路 充电 放电 时间常数 电容 电感 RC RL 阶跃"><a href="../../hardware-learning-lab/index.html#storage"><span>电压和电流要多久才能跟上？</span></a></li>
+        <li data-keywords="硬件学习实验室 电子电路 阻抗 容抗 感抗 高通 低通 交流分压 RC RL"><a href="../../hardware-learning-lab/index.html#impedance"><span>同一串元件，哪里是低通？</span></a></li>
+        <li data-keywords="硬件学习实验室 电子电路 无源滤波器 谐振 RC RL LC RLC"><a href="../../hardware-learning-lab/index.html#passive"><span>无源滤波也能让电压变大？</span></a></li>
+        <li data-keywords="硬件学习实验室 电子电路 运放 运算放大器 增益 放大 缓冲器 负反馈 削顶"><a href="../../hardware-learning-lab/index.html#opamp"><span>增益算对了，波峰怎么平了？</span></a></li>
+        <li data-keywords="硬件学习实验室 电子电路 传递函数 波特图 截止频率 品质因数 Q"><a href="../../hardware-learning-lab/index.html#bode"><span>二阶低通的截止点在哪？</span></a></li>
+        <li data-keywords="硬件学习实验室 电子电路 采样定理 混叠 ADC DAC 模数 数模"><a href="../../hardware-learning-lab/index.html#sampling"><span>采样后，频率为什么变了？</span></a></li>
+        <li data-keywords="硬件学习实验室 电子电路 噪声 接地 去耦 回流 布局 PCB MCU"><a href="../../hardware-learning-lab/index.html#noise"><span>引脚翻转，采样值怎么也跳？</span></a></li>
       </ul></section>
       </div>
-   </div>
-  </details>
- </div></section><!-- #lp-text-two -->
- 		</main><!-- #main -->
-			</div><!-- #container -->
+      <div id="plan" class="plan" data-group="plan">
+        <h3>学习计划</h3>
+        <ul>
+          <li data-keywords="十二周 12周 学习路线 学习方案 时间分配"><a href="#learning-path"><span>MCU 工程师的十二周学习计划</span></a></li>
+          <li data-keywords="工业通信 协议 bissc CiA 406 对象字典 PDO SDO"><a href="#protocols"><span>CANopen 与 BiSS-C 联调</span></a></li>
+          <li data-keywords="信号处理 FFT 滤波 线性回归 正余弦 插值 atan2"><a href="#algorithms"><span>测量算法与标定补偿</span></a></li>
+          <li data-keywords="电路 ADC 终端匹配 运放 示波器"><a href="#plan-hardware"><span>硬件信号链与信号完整性</span></a></li>
+          <li data-keywords="NumPy SciPy pytest python-can"><a href="#python"><span>Python 与自动化测试</span></a></li>
+          <li data-keywords="中断 DMA ARM 参数存储 故障恢复 软件架构"><a href="#firmware"><span>MCU 性能优化与可靠性</span></a></li>
+          <li data-keywords="差分 回绕 转速 速度 窗口"><a href="#practice"><span>编码器测速练习</span></a></li>
+        </ul>
+      </div>
+      </details>
+    </section>
+    <section class="wrap atlas" id="knowledge" aria-labelledby="atlas-title">
+      <div class="atlas-head">
+        <div><h2 id="atlas-title">天见其明</h2><p>地见其光，唯吾贵其全也。</p></div>
+        <div class="atlas-options" role="group" aria-label="知识浏览方式">
+          <button data-view="route" aria-pressed="true">知识脉络</button>
+          <button data-view="catalog" aria-pressed="false">全部专题</button>
+          <button data-view="saved" aria-pressed="false">我的收藏</button>
+        </div>
+      </div>
+      <div id="atlas-routes">
+        <div class="voyage">
+          <div class="voyage-text">
+            <label for="route-choice">沿一条线索回顾知识</label>
+            <div class="route-select"><select id="route-choice" aria-label="切换知识路径"></select><button type="button" id="next-route" aria-label="下一条知识路径" title="下一条知识路径"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button></div>
+            <p id="route-intro" aria-live="polite"></p>
+          </div>
+          <div class="sea">
+            <img src="knowledge-river.svg" alt="" width="840" height="270" loading="lazy">
+            <svg class="trail" aria-hidden="true" viewBox="0 0 800 240" preserveAspectRatio="none">
+              <path d="M104 140 Q192 150 300 76 T508 135 Q568 191 692 80 Q510 242 280 205 Q128 190 104 140Z"/>
+            </svg>
+            <div id="chart" aria-label="专题节点"></div>
+          </div>
+        </div>
+        <div class="stops" id="stops"></div>
+      </div>
+      <div id="atlas-catalog" hidden>
+        <div class="group-choice" role="group" aria-label="篇章"></div>
+        <div class="stops" id="chapters"></div>
+      </div>
+      <div class="atlas-foot"><span>17 个专题，51 个知识点</span><a href="#article-index" data-find data-scope="knowledge">搜索知识点 <svg class="icon" aria-hidden="true"><use href="#magnifier"/></svg></a></div>
+    </section>
+    <section class="study" id="learning-path" aria-label="学习计划">
+    <section class="wrap plan pathway" aria-labelledby="path-title">
+      <img class="path-art" src="plan-coast.webp" srcset="plan-coast-small.webp 900w, plan-coast.webp 1817w"
+           sizes="(max-width: 700px) 300px, (max-width: 1100px) 620px, 710px"
+           width="1817" height="866" alt="" decoding="async">
+      <div class="path-copy">
+        <p class="path-meta">每周 7～8 小时 <span id="path-progress" hidden></span></p>
+        <h2 id="path-title">MCU 工程师的十二周学习计划</h2>
+        <div class="path-stages" role="group" aria-label="选择学习阶段，查看该阶段的下一项练习" hidden>
+          <button type="button" aria-pressed="true"><span>第 1–4 周</span>数据与通信</button>
+          <button type="button" aria-pressed="false"><span>第 5–8 周</span>测量算法</button>
+          <button type="button" aria-pressed="false"><span>第 9–12 周</span>整机验证</button>
+        </div>
+        <div class="path-next" aria-live="polite" aria-atomic="true">
+          <a href="#week-1" class="jump" id="resume"><span>开始第 1 周</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+          <p>编写传感器数据分析脚本</p>
+        </div>
+        <nav class="path-links" aria-label="学习计划目录">
+          <a href="#weeks">每周任务</a>
+          <a href="#overview">六个方向</a>
+          <a href="#practice">编码器测速练习</a>
+        </nav>
+      </div>
+    </section>
+    <div class="wrap reading">
+      <aside>
+        <nav aria-label="计划目录">
+          <strong>学习计划</strong>
+          <a href="#weeks">十二周任务</a>
+          <a href="#overview">六个学习方向</a>
+          <a href="#protocols">工业通信协议</a>
+          <a href="#algorithms">信号处理与测量算法</a>
+          <a href="#plan-hardware">硬件与信号完整性</a>
+          <a href="#python">Python 与自动化测试</a>
+          <a href="#firmware">MCU 底层与可靠性</a>
+          <a href="#reliability">架构与可靠性</a>
+          <a href="#practice">编码器测速练习</a>
+        </nav>
+      </aside>
+      <article>
+        <section class="plan-chapter" id="weeks">
+          <div class="chapter"><h2>十二周任务</h2><span id="count" role="status" hidden></span></div>
+          <p class="lead">工作日每天 1 小时，周末再安排 2～3 小时，三个月共约 80～100 小时。</p>
+          <div class="tracker" hidden>
+            <progress value="0" max="12" aria-label="已完成周数"></progress>
+            <span id="storage-note">完成练习后勾选周次，进度保存在当前浏览器。</span>
+          </div>
+          <div class="month"><small>01</small> 数据分析与通信联调</div>
+          <ol class="weeks"><li id="week-1">
+            <div class="task">
+              <label><input type="checkbox" value="1"><span>第 1 周</span></label>
+              <div><h3>Python、NumPy、数据绘图</h3><p>编写传感器数据分析脚本</p></div>
+              <details>
+                <summary>练习步骤</summary>
+                <div>
+                  <p>用 Python 读取一份带时间戳的传感器数据，计算相邻采样间隔，分别画出读数和采样间隔随时间的变化。</p>
+                  <p>复制数据并删去中间一行，重新运行脚本。检查图中能否定位缺口，核对样本数、时间单位和平均间隔。</p>
+                  <a href="#python">查看 Python 工具与用途 ↗</a>
+                  <a href="#practice">取一组带时间戳的模拟数据 ↓</a>
+                </div>
+              </details>
+            </div>
+          </li>
+          <li id="week-2">
+            <div class="task">
+              <label><input type="checkbox" value="2"><span>第 2 周</span></label>
+              <div><h3>CANopen 深入学习</h3><p>完成对象字典自动化测试</p></div>
+              <details>
+                <summary>练习步骤</summary>
+                <div>
+                  <p>在测试节点上选一个可写参数，记录原值。用脚本依次写入合法值、上下限和越界值，每次都读回并保存报文。</p>
+                  <p>对照设备规范检查应答、错误码与读回值。确认越界写入没有改变上一合法值，结束后恢复原配置并复查。</p>
+                  <a href="#protocols">查看 CANopen 学习要点 ↗</a>
+                  <a href="#can-checks">用五个问题检查联调结果 ↗</a>
+                  <a href="#regression">编写自动回归脚本 ↗</a>
+                </div>
+              </details>
+            </div>
+          </li>
+          <li id="week-3">
+            <div class="task">
+              <label><input type="checkbox" value="3"><span>第 3 周</span></label>
+              <div><h3>BiSS-C 时序与控制通信</h3><p>独立分析一组完整通信波形</p></div>
+              <details>
+                <summary>练习步骤</summary>
+                <div>
+                  <p>同时抓取时钟和数据线，标出锁存、应答、起始、位置、校验和超时。再记录一次读寄存器操作所跨的连续帧。</p>
+                  <p>按设备位宽手工解出一帧位置并复算校验值，与主站结果对照。沿连续帧追踪控制位，核对寄存器返回值。</p>
+                  <a href="#biss">查看 BiSS-C 时序要点 ↗</a>
+                </div>
+              </details>
+            </div>
+          </li>
+          <li id="week-4">
+            <div class="task">
+              <label><input type="checkbox" value="4"><span>第 4 周</span></label>
+              <div><h3>差分通信、示波器、信号完整性</h3><p>测量通信时序及线路延迟</p></div>
+              <details>
+                <summary>练习步骤</summary>
+                <div>
+                  <p>用示波器在主站端观察 BiSS-C 时钟和返回数据。固定时钟频率与终端匹配，分别接入两种长度的线缆。</p>
+                  <p>测量时钟第二个上升沿到数据首个下降沿的间隔，比较两组波形的延迟和振铃，注明测点、线长与频率。</p>
+                  <a href="#plan-hardware">查看通信电路与信号完整性 ↗</a>
+                </div>
+              </details>
+            </div>
+          </li>
+          </ol><div class="month"><small>02</small> 测量算法与编码器解算</div><ol class="weeks" start="5"><li id="week-5">
+            <div class="task">
+              <label><input type="checkbox" value="5"><span>第 5 周</span></label>
+              <div><h3>概率统计、采样、FFT</h3><p>分析一组传感器噪声数据</p></div>
+              <details>
+                <summary>练习步骤</summary>
+                <div>
+                  <p>固定输入，采集一段等间隔数据，统计均值和标准差。去掉直流分量后做快速傅里叶变换，找出主要频谱峰值。</p>
+                  <p>记录采样率、样本数和频率分辨率。换一段相同工况的数据重复计算，检查峰值频率能否复现。</p>
+                  <a href="#algorithms">查看统计与频谱分析 ↗</a>
+                  <a href="../#wave-lab">拆开波形看频率分量 ↗</a>
+                </div>
+              </details>
+            </div>
+          </li>
+          <li id="week-6">
+            <div class="task">
+              <label><input type="checkbox" value="6"><span>第 6 周</span></label>
+              <div><h3>IIR、FIR、数字滤波</h3><p>比较滤波效果与响应延迟</p></div>
+              <details>
+                <summary>练习步骤</summary>
+                <div>
+                  <p>准备一段含静止区间和阶跃的数据，分别运行滑动平均与一阶低通。调整窗口长度和截止频率，叠加输出曲线。</p>
+                  <p>比较静止段标准差和达到阶跃幅度 90% 所需的时间。比如从 0 克加到 100 克，电子秤入门课计时到 50 克，这里各组都计时到 90 克。选一组参数，写清它降低了多少波动、增加了多少延迟。</p>
+                  <a href="#algorithms">查看数字滤波方法 ↗</a>
+                  <a href="../#lesson-2">用电子秤比较抖动和延迟 ↗</a>
+                  <a href="../simulation.html?scenario=pressure&amp;algorithm=fir">在压力实验里调滤波参数 ↗</a>
+                </div>
+              </details>
+            </div>
+          </li>
+          <li id="week-7">
+            <div class="task">
+              <label><input type="checkbox" value="7"><span>第 7 周</span></label>
+              <div><h3>最小二乘法、插值、拟合</h3><p>实现一套标定补偿算法</p></div>
+              <details>
+                <summary>练习步骤</summary>
+                <div>
+                  <p>在量程内选取多个参考点，留出一部分用于验证。对其余点分别做最小二乘直线拟合和分段线性插值。</p>
+                  <p>用留出的参考点比较补偿前后的最大绝对误差，画出误差随输入的变化，再核对 C 实现与拟合结果。</p>
+                  <a href="#calibration">查看标定与曲线拟合 ↗</a>
+                </div>
+              </details>
+            </div>
+          </li>
+          <li id="week-8">
+            <div class="task">
+              <label><input type="checkbox" value="8"><span>第 8 周</span></label>
+              <div><h3>正余弦解算、角度展开、测速</h3><p>实现编码器位置及速度计算</p></div>
+              <details>
+                <summary>练习步骤</summary>
+                <div>
+                  <p>生成已知转速的正余弦信号，用 atan2 求角度。在相邻采样转角小于半圈时展开角度，再按实际时间差计算转速。</p>
+                  <p>回放正转、反转和跨零点数据，核对方向及转速。比较两种差分窗口下的低速波动与变速响应时间。</p>
+                  <a href="#sincos">查看正余弦校正步骤 ↗</a>
+                  <a href="../motion.html?algorithm=unwrap">实验 07 · 编码器角度跨过 ±180° ↗</a>
+                  <a href="#practice">查看编码器测速练习 ↗</a>
+                </div>
+              </details>
+            </div>
+          </li>
+          </ol><div class="month"><small>03</small> 硬件、固件与产品验证</div><ol class="weeks" start="9"><li id="week-9">
+            <div class="task">
+              <label><input type="checkbox" value="9"><span>第 9 周</span></label>
+              <div><h3>运放、RC 滤波、ADC</h3><p>分析一张实际产品采样原理图</p></div>
+              <details>
+                <summary>练习步骤</summary>
+                <div>
+                  <p>沿原理图从传感元件追到模数转换器，标出放大、偏置、滤波和参考电压。估算各级信号范围与滤波截止频率。</p>
+                  <p>选取量程两端和中间点，算出预期电压及数字读数。逐级与测量或仿真结果对照，标明偏差最先出现的位置。</p>
+                  <a href="#plan-hardware">查看传感器信号链 ↗</a>
+                  <a href="../../sensor-engineering-lab/#case/adi-mux-order-memory">换通道后读数为什么偏了 ↗</a>
+                  <a href="../hardware-filters.html#alias-lab">比较采样前后滤波的效果 ↗</a>
+                </div>
+              </details>
+            </div>
+          </li>
+          <li id="week-10">
+            <div class="task">
+              <label><input type="checkbox" value="10"><span>第 10 周</span></label>
+              <div><h3>ARM 内核、中断、DMA</h3><p>测量程序执行时间与中断延迟</p></div>
+              <details>
+                <summary>练习步骤</summary>
+                <div>
+                  <p>用外部脉冲触发中断，在处理函数入口和出口翻转测试引脚。用示波器同时记录触发信号和测试引脚的波形。</p>
+                  <p>分别在空闲和 DMA 繁忙时测量触发到入口的延迟及处理脉宽，记录观测最大值，检查采样周期是否留有余量。</p>
+                  <a href="#firmware">查看 MCU 实时性与性能优化 ↗</a>
+                </div>
+              </details>
+            </div>
+          </li>
+          <li id="week-11">
+            <div class="task">
+              <label><input type="checkbox" value="11"><span>第 11 周</span></label>
+              <div><h3>状态机、异常恢复、参数存储</h3><p>完成异常场景测试</p></div>
+              <details>
+                <summary>练习步骤</summary>
+                <div>
+                  <p>画出正常、超时、恢复几个状态的切换条件。在测试环境模拟通信中断、参数写入中断和无效存储数据。</p>
+                  <p>逐项检查异常输出、诊断记录与恢复时间。重启后读回参数，确认系统不会把只写了一部分的数据当成有效配置。</p>
+                  <a href="#reliability">查看软件可靠性设计 ↗</a>
+                </div>
+              </details>
+            </div>
+          </li>
+          <li id="week-12">
+            <div class="task">
+              <label><input type="checkbox" value="12"><span>第 12 周</span></label>
+              <div><h3>综合实践</h3><p>形成一个可重复运行的产品验证方案</p></div>
+              <details>
+                <summary>练习步骤</summary>
+                <div>
+                  <p>选取编码器测速或传感器标定，整理输入数据、固件版本、测试条件和合格标准，把采集、分析和报告串成一套流程。</p>
+                  <p>按说明重新执行，检查同一组回放数据能否得出相同结论。加入一个已知异常，确认报告能指出失败项目和对应数据。</p>
+                  <a href="#practice">查看综合实践案例 ↗</a>
+                  <a href="#speed-checks">逐项验证测速结果 ↗</a>
+                  <a href="#goals">回顾产品开发目标 ↗</a>
+                </div>
+              </details>
+            </div>
+          </li></ol>
+        </section>
+        <section class="plan-chapter" id="overview">
+          <h2>六个学习方向</h2>
+          <p class="lead">用同一份编码器数据练习通信、分析与验证。下面的时间比例可根据当前项目调整，点击方向即可查看学习内容。</p>
+          <table class="shares">
+            <thead><tr><th>学习方向</th><th>优先级</th><th>建议用时</th><th>预期收益</th></tr></thead>
+            <tbody>
+              <tr><th><a href="#protocols">工业通信协议</a></th><td aria-label="五星">★★★★★</td><td>25%</td><td>独立完成工业设备通信开发和联调</td></tr>
+              <tr><th><a href="#algorithms">信号处理与测量算法</a></th><td aria-label="五星">★★★★★</td><td>25%</td><td>改善产品精度、稳定性和响应速度</td></tr>
+              <tr><th><a href="#plan-hardware">硬件电路与信号完整性</a></th><td aria-label="五星">★★★★★</td><td>20%</td><td>定位软件和硬件交叉影响的问题</td></tr>
+              <tr><th><a href="#python">Python 与自动化测试</a></th><td aria-label="五星">★★★★★</td><td>15%</td><td>提高开发、验证和排查效率</td></tr>
+              <tr><th><a href="#firmware">MCU 底层原理与性能优化</a></th><td aria-label="四星">★★★★☆</td><td>10%</td><td>解决时序、性能和资源瓶颈</td></tr>
+              <tr><th><a href="#reliability">软件架构与可靠性</a></th><td aria-label="四星">★★★★☆</td><td>5%</td><td>提高软件可维护性和产品可靠性</td></tr>
+            </tbody>
+          </table>
+          <p>架构与可靠性单独安排 5% 的时间，也贯穿其余五个方向。每周都保留输入、记录版本，写清异常发生时软件该怎么处理。</p>
+          <h3 id="goals">从联调到独立负责产品软件</h3>
+          <p><b>第一个月，先提高联调效率。</b> 把每天重复做的事交给 Python。拿到一份数据能画出波形，改完一版固件能自动检查对象字典，遇到读数异常能把报文和示波器波形对上。</p>
+          <p><b>前三个月，先把知识用起来。</b> 选一款编码器、磁栅尺或三角法位移传感器，完成一套能重复运行的验证方案。再根据实测的精度、延迟和故障，决定下一步深挖哪段理论。Linux、大型 Qt 应用开发、深度学习、复杂控制理论和其他实时操作系统（RTOS）的源码可以暂缓。</p>
+          <p><b>未来两三年，争取独立负责一款工业传感器的产品软件。</b> 拿到需求，能和硬件工程师一起判断电路方案是否合理、采样精度是否够用。再确定算法和软件模块怎么组织，实测通信时序是否达标，最后把标定、测试和异常处理落实到量产流程中。</p>
+        </section>
+        <section class="plan-chapter" id="protocols">
+          <h2>工业通信协议</h2>
+          <p class="lead">挑一次位置更新，从编码器产生数据开始，一直跟到主站读出数值。把软件里的时间戳和线上的波形对在一起。</p>
+          <h3>CANopen 编码器</h3>
+          <p>先深入掌握总线、对象字典和报文机制，再练习查规范、改协议栈和验证设备。每一项都用抓到的报文或测试结果来解释。</p>
+          <table>
+            <thead><tr><th>学习内容</th><th>练到什么程度</th></tr></thead>
+            <tbody>
+              <tr><th>CAN 总线</th><td>理解仲裁、位时序、错误处理，能结合控制器状态与总线波形定位故障。</td></tr>
+              <tr><th>对象字典（OD）</th><td>核对索引、子索引、数据类型、访问权限与默认值。</td></tr>
+              <tr><th>服务数据对象（SDO）</th><td>抓取一次读写，解出成功应答或中止码，检查越界参数的处理。</td></tr>
+              <tr><th>过程数据对象（PDO）</th><td>顺着位置更新、映射、发送触发、抑制时间和总线仲裁查找延迟。</td></tr>
+              <tr><th>网络管理（NMT）</th><td>画出上电、预操作、运行、停止和复位的状态变化，标出启动报文。</td></tr>
+              <tr><th>心跳、紧急报文与同步</th><td>区分节点失联、设备故障与同步触发，能从时间戳解释通信现象。</td></tr>
+              <tr><th>CiA 301 通信规范</th><td>独立查阅项目采用的版本，对照规定分析报文、对象属性和状态变化。</td></tr>
+              <tr><th>CiA 406 编码器规范</th><td>按目标版本独立开发和验证编码器功能，检查分辨率、方向、预设值与量程之间的关系。</td></tr>
+              <tr><th>CanFestival 协议栈</th><td>从一条收发报文追到回调、对象更新和定时处理，能定位问题、修改代码并移植协议栈。</td></tr>
+              <tr><th>设备描述文件（EDS）</th><td>独立维护文件，检查文件、固件字典和实际设备读回值是否一致。</td></tr>
+            </tbody>
+          </table>
+          <h4>台架联调时，试着独立回答五个问题</h4>
+          <ol class="steps" id="can-checks">
+            <li><b>位置已经更新，主站为什么还没收到 PDO？</b> 对齐应用写入、发送触发、报文上总线和主站接收四个时刻，找出延迟出现在哪一段。</li>
+            <li><b>修改节点 ID 后，哪些通信参数要跟着变？</b> 改动前后各抓一段报文，对照设备配置，区分随节点编号变化的默认标识符与单独配置的标识符。</li>
+            <li><b>保存参数时突然掉电，重启会读出什么？</b> 在测试环境分别模拟写入前、写入中和写入后中断，核对重启读回值、有效性检查和恢复记录。</li>
+            <li><b>修改分辨率、方向或预设值后，位置应该怎样变化？</b> 先用已知位置算出预期结果，再逐项改参数。保存预设后改变原始位置并复位，核对偏移量和输出，检查是否重复执行了预设。</li>
+            <li><b>总线报错，问题出在硬件、控制器还是协议栈？</b> 同时保留物理波形、控制器错误计数和协议栈日志，按时间顺序找出最早出现的异常。</li>
+          </ol>
+          <p>把这五个问题写成测试用例。再读一遍编码器工程的主机端边界测试，逐条核对输入、预期输出和依据。重点看预设值及其边界、量程缩小、分步配置、参数联动、双向回绕、物理极限，以及写入失败后原有参数能否保留。</p>
+          <div class="links"><a href="https://www.can-cia.org/can-knowledge/cia-406-encoder-profile">CiA 406 编码器规范导读 ↗</a></div>
+          <h3 id="biss">BiSS-C 时序与控制通信</h3>
+          <p>主站读到位置时，这个位置已经采集了多久？先按时间顺序标记一次采集、一次位置发布、一次协议锁存和一帧传输，再分别测量它们之间的间隔。</p>
+          <ul class="points">
+            <li><b>帧结构</b>　对照主站时钟和从站数据线，把锁存点（LAT）、应答（ACK）、起始（Start）、数据、停止（Stop）与超时（Timeout）逐一标在波形上。</li>
+            <li><b>数据校验</b>　按设备配置核对位置位宽、错误位、警告位和循环冗余校验（CRC）。校验通过仍需检查数据何时更新。</li>
+            <li><b>控制通信</b>　跟踪一次跨帧寄存器读写，理清请求、响应和出错恢复，同时观察位置数据是否连续。</li>
+            <li><b>时序与硬件</b>　比较差分链路的传播延迟、主从机的采样时刻，以及 MCU 写入协议芯片与主站读取的先后关系。</li>
+          </ul>
+          <p>把采样、发布、锁存和接收标在同一条时间轴上。改变采样同步方式或实时调度顺序，比较数据等待时间和通信延迟。在匀速段，用速度乘以从采样到读出的时间差，估算把旧位置当成当前位置会带来多大的位置误差。</p>
+          <h4>协议学习顺序</h4>
+          <p><b>CANopen → BiSS-C → IO-Link → EtherCAT</b>。这三个月先把前两项练到能独立开发、联调和验证，后两项等产品需要时再展开。</p>
+          <div class="links"><a href="https://biss-interface.com/wp-content/uploads/2024/07/BiSS_C_protocol_D2cn.pdf#page=6">BiSS-C 中文手册 · 第 6～8、27～30 页 ↗</a><a href="../../sensor-engineering-lab/index.html#case/beckhoff-el5031-oversampling-next-latch">案例 · 一包位置值的采样时刻 ↗</a></div>
+        </section>
+        <section class="plan-chapter" id="algorithms">
+          <h2>信号处理与测量算法</h2>
+          <p class="lead">先量出误差，再选处理方法。把相同输入交给仿真和 C 程序，对照误差、响应时间与资源消耗。</p>
+          <table class="skills">
+            <thead><tr><th>阶段</th><th>学习内容</th><th>实际应用</th></tr></thead>
+            <tbody>
+              <tr><th rowspan="4">第一阶段</th><td>均值、方差、标准差、均方根误差</td><td>分析传感器噪声和测量误差</td></tr>
+              <tr><td>采样定理、混叠、量化误差</td><td>判断采样方案是否合理</td></tr>
+              <tr><td>最小二乘法、线性回归</td><td>传感器标定</td></tr>
+              <tr><td>插值、查表、分段拟合</td><td>非线性误差补偿</td></tr>
+            </tbody>
+            <tbody>
+              <tr><th rowspan="4">第二阶段</th><td>快速傅里叶变换（FFT）、频谱分析</td><td>分析周期性干扰</td></tr>
+              <tr><td>无限冲激响应（IIR）、有限冲激响应（FIR）与陷波滤波器</td><td>抑制噪声，比较响应延迟</td></tr>
+              <tr><td>编码器测速、位置回绕</td><td>位置和速度计算</td></tr>
+              <tr><td>正余弦信号处理、atan2</td><td>磁编码器、磁栅尺角度解算</td></tr>
+            </tbody>
+            <tbody>
+              <tr><th rowspan="3">第三阶段</th><td>传递函数、拉普拉斯变换和 Z 变换</td><td>理解动态系统</td></tr>
+              <tr><td>比例积分微分控制（PID）、卡尔曼滤波</td><td>控制和状态估计</td></tr>
+              <tr><td>定点运算、数值稳定性</td><td>MCU 算法优化</td></tr>
+            </tbody>
+          </table>
+          <div class="links"><a href="../notes-iir-fir.html#filter-impulse">实验 · 看滤波影响何时结束 ↗</a><a href="../notes-kalman.html">卡尔曼滤波笔记 ↗</a></div>
+          <h3 id="calibration">最小二乘法与曲线拟合</h3>
+          <p>让 x 表示原始读数，y 表示对应的参考值。在量程内采集多组标定数据，用最小二乘法求出斜率 k 和截距 b，校正增益和零点误差。</p>
+          <div class="equations">
+            <div>线性标定 <em>y = kx + b</em></div>
+            <div>二次拟合 <em>y = ax² + bx + c</em></div>
+          </div>
+          <p>如果误差随输入呈弯曲趋势，再尝试二次拟合或分段插值。用未参与拟合的点比较误差，换几个温度复测。量产前还要验证系数的存储精度、读取方式和标定工时。</p>
+          <div class="links"><a href="../../sensor-engineering-lab/index.html#lesson/calibration">实验 · 标定点很准，还不够 ↗</a></div>
+          <h3 id="sincos">正余弦信号处理</h3>
+          <p>以磁栅尺或磁编码器为例，把余弦通道作为横轴，正弦通道作为纵轴，画出李萨如图形。理想的等幅正交信号会画出一个圆。</p>
+          <ol class="steps">
+            <li>分别引入直流偏置误差、两路幅值误差和正交相位误差，观察圆心、长短轴与倾角的变化。</li>
+            <li>用椭圆拟合估计误差，校正两路信号后，用 atan2(正弦, 余弦) 解算角度。</li>
+            <li>做角度展开，跨过零点或 ±180° 时检查连续性。与参考角度比较，分析并补偿周期误差。</li>
+          </ol>
+          <div class="links"><a href="../engineering-cases.html#ti-sincos-angle-interpolation">案例 · 角度为什么周期性摆动 ↗</a></div>
+          <h3>把数字算法放进 MCU</h3>
+          <p>先用浮点运算建立参考结果，再评估定点运算和查表优化。用极值、负数和跨零点数据检查计算误差、溢出与舍入，最后在目标板上记录每次执行时间和内存占用。</p>
+        </section>
 
-			
-		<aside id="colophon" itemscope itemtype="http://schema.org/WPSideBar">
-			<div id="colophon-inside" class="footer-all ">
-				
-			</div>
-		</aside><!-- #colophon -->
+        <section class="plan-chapter" id="plan-hardware">
+          <h2>硬件与信号完整性</h2>
+          <p class="lead">拿一张产品原理图，沿着信号传递的方向逐级标出输入范围、预期输出、可能引入的误差和可以下探头的测点。</p>
+          <ol class="chain" aria-label="传感器信号链">
+            <li>物理量</li><li>传感元件</li><li>模拟放大</li><li>模拟滤波</li><li>ADC 采样</li><li>数字信号处理</li><li>标定与补偿</li><li>通信输出</li>
+          </ol>
+          <table class="circuit">
+            <thead><tr><th>知识模块</th><th>重点内容</th><th>优先级</th></tr></thead>
+            <tbody>
+              <tr><th>基础电路</th><td>电阻、电容、电感、阻抗、分压</td><td>高</td></tr>
+              <tr><th>模拟电路</th><td>运放、差分放大、跟随器、比较器</td><td>高</td></tr>
+              <tr><th>模拟滤波</th><td>RC 低通、高通、有源滤波</td><td>高</td></tr>
+              <tr><th>模数转换（ADC）</th><td>采样保持、参考电压、有效位数、输入阻抗</td><td>高</td></tr>
+              <tr><th>通信电路</th><td>CAN、RS-422、RS-485、终端匹配</td><td>高</td></tr>
+              <tr><th>信号完整性</th><td>反射、振铃、过冲、传播延迟</td><td>高</td></tr>
+              <tr><th>电源电路</th><td>低压差稳压器（LDO）、直流变换器（DC-DC）、纹波、去耦</td><td>中高</td></tr>
+              <tr><th>电磁兼容（EMC）</th><td>共模、差模、接地、静电干扰</td><td>中高</td></tr>
+              <tr><th>印制电路板（PCB）</th><td>回流路径、差分走线、布局</td><td>中</td></tr>
+            </tbody>
+          </table>
+          <p>先配合 BiSS-C 联调，把线缆当作传输线，沿原理图找到差分收发器和终端电阻。核对终端匹配，观察反射和振铃，测量线路延迟。再回到模拟前端，比较计算值、示波器实测电压和 ADC 原始读数，练到能独立分析整条传感器信号链。</p>
+          <div class="links"><a href="../../hardware-learning-lab/index.html#sampling">实验 · 采样后频率为什么变了 ↗</a><a href="../../hardware-learning-lab/index.html#opamp">实验 · 运放削顶 ↗</a><a href="../../hardware-learning-lab/index.html#noise">实验 · 接地与噪声 ↗</a></div>
+        </section>
+        <section class="plan-chapter" id="python">
+          <h2>Python 与自动化测试</h2>
+          <p class="lead">想在一个月内提高工作效率，优先学 Python。围绕嵌入式工作写一个能反复使用的脚本，读入带时间戳的记录，画出波形，标出异常点并保存结果。需要在线采集时再接入串口或 CAN，暂时可以跳过网站开发。</p>
+          <table>
+            <thead><tr><th>工具</th><th>用途</th></tr></thead>
+            <tbody>
+              <tr><th>NumPy</th><td>数组和数学计算</td></tr>
+              <tr><th>SciPy</th><td>数字滤波、拟合、频谱分析</td></tr>
+              <tr><th>Matplotlib</th><td>绘制波形和实验数据图表</td></tr>
+              <tr><th>pandas</th><td>批量处理实验数据</td></tr>
+              <tr><th>pyserial</th><td>串口通信</td></tr>
+              <tr><th>python-can</th><td>CAN 报文收发</td></tr>
+              <tr><th>cantools</th><td>按数据库定义解析 CAN 数据</td></tr>
+              <tr><th>pytest</th><td>编写和运行自动化测试</td></tr>
+              <tr><th>PySide6</th><td>开发调试上位机</td></tr>
+            </tbody>
+          </table>
+          <h3 id="regression">给 CANopen 编码器做一次自动回归</h3>
+          <ol class="steps">
+            <li>让脚本自动读写对象字典。先备份原始配置，再对可写参数依次写入正常值、上下限和越界值，核对每次应答和读回值。</li>
+            <li>执行保存与复位，重新读回参数，核对重启前后的状态和实际位置。</li>
+            <li>从报文时间戳计算 PDO 周期和抖动，列出偏离预期的时间段。</li>
+            <li>自动生成测试报告，列出预期值、实测值和失败次数，保留原始报文、固件版本和测试条件。测试结束时恢复配置。每次修改固件后重新运行，对比两版报告。</li>
+          </ol>
+          <div class="links"><a href="../../sensor-engineering-lab/index.html#lesson/error">实验 · 读数很稳，就一定准吗 ↗</a><a href="#practice">使用测速练习的模拟数据 ↓</a></div>
+        </section>
+        <section class="plan-chapter" id="firmware">
+          <h2>MCU 底层原理与性能优化</h2>
+          <p class="lead">用一次位置采集来检查实时性。分别测量中断响应、数据搬运、位置计算和报文发送的耗时，查出时间最紧的环节。</p>
+          <table>
+            <thead><tr><th>知识点</th><th>能解决的问题</th></tr></thead>
+            <tbody>
+              <tr><th>ARM Cortex-M 内核</th><td>理解指令执行、堆栈和异常处理</td></tr>
+              <tr><th>汇编与反汇编</th><td>定位出错指令，对照源码检查编译结果</td></tr>
+              <tr><th>链接脚本与 MAP 文件</th><td>分析内存布局、段地址和空间占用</td></tr>
+              <tr><th>启动流程</th><td>跟踪从复位到进入主程序的全过程</td></tr>
+              <tr><th>中断延迟与嵌套</th><td>分析抢占、临界区和响应抖动</td></tr>
+              <tr><th>直接存储器访问（DMA）与总线仲裁</th><td>分析高速传输及并发访问瓶颈</td></tr>
+              <tr><th>高速缓存（Cache）与数据一致性</th><td>检查带缓存的 MCU 上处理器与 DMA 所读数据是否一致</td></tr>
+              <tr><th>硬故障（HardFault）分析</th><td>保留异常现场，定位崩溃原因</td></tr>
+              <tr><th>引导程序（Bootloader）</th><td>验证固件升级与失败恢复</td></tr>
+              <tr><th>编译器优化</th><td>对比不同优化等级下的程序行为、体积和耗时</td></tr>
+            </tbody>
+          </table>
+          <h3>普通 MCU 做 BiSS-C 从站，速度上限怎么测？</h3>
+          <ol class="steps">
+            <li><b>外设能跑多快？</b> 按芯片手册核对时钟树、分频和接口时序要求，实测引脚波形，记录当前配置下的时钟频率。</li>
+            <li><b>软件能多快响应？</b> 同时测量请求到中断入口、数据准备和首次有效输出的时间，加入其他中断及 DMA 负载后复测。</li>
+            <li><b>整机能稳定支持多高的通信频率？</b> 固定帧长、线缆、负载和测试时长，逐档提高时钟频率，分别统计完整帧、校验失败、超时和位置更新情况。报告中写清测试条件和实测范围。</li>
+          </ol>
+          <div class="links"><a href="../../sensor-engineering-lab/index.html#timing">实验 · MCU 采样时序 ↗</a></div>
+          <h3 id="reliability">软件架构与产品可靠性</h3>
+          <p>在裸机项目里也能用上读 FreeRTOS 源码时学过的调度、队列和事件机制。试着让采样中断只记录数据并投递事件，主循环按优先级处理计算、通信和参数保存。测一次队列积压时的响应延迟，再测试队列满了怎么恢复。</p>
+          <ul class="points">
+            <li><b>组织程序</b>　用有限状态机管理测量、配置和恢复。练习事件驱动、非阻塞处理、模块解耦与接口设计。</li>
+            <li><b>管理数据</b>　给环形缓冲区和消息队列规定读写责任，验证积压、溢出以及参数更新时的行为。</li>
+            <li><b>应对异常</b>　分别模拟参数写入时掉电、通信中断和无效数据，核对诊断记录、异常输出和恢复时间。</li>
+            <li><b>交付产品</b>　用 Git 记录版本，把修复案例加入单元测试与回归测试。检查版本兼容、生产标定和出厂测试流程。</li>
+          </ul>
+          <div class="links"><a href="../../sensor-engineering-lab/index.html#case/st-adc-overrun">案例 · 采样停流后恢复帧边界 ↗</a></div>
+        </section>
 
-	</div><!-- #main -->
-
-	<footer id="footer" class="cryout" itemscope itemtype="http://schema.org/WPFooter">
-		<button id="toTop" aria-label="回到顶部"><i class="icon-back2top"></i> </button>		<div id="footer-top">
-			<div class="footer-inside">
-				<div id="site-copyright">RIVER 工程笔记</div>			</div><!-- #footer-inside -->
-		</div><!-- #footer-top -->
-		<div id="footer-bottom">
-			<div class="footer-inside">
-				<div style="display:block; margin: 0.5em auto;">Powered by<a target="_blank" href="http://www.cryoutcreations.eu/wordpress-themes/bravada" title="Bravada WordPress Theme by Cryout Creations"> Bravada</a> &amp; <a target="_blank" href="//wordpress.org/" title="Semantic Personal Publishing Platform">  WordPress</a>.</div>			</div> <!-- #footer-inside -->
-		</div><!-- #footer-bottom -->
-	</footer>
-</div><!-- site-wrapper -->
-	
-
-
-<script id="bravada-frontend-js-extra">
-var cryout_theme_settings = {"masonry":"0","rtl":"","magazine":"2","fitvids":"0","autoscroll":"0","articleanimation":"fade","lpboxratios":[1.475,1.377],"is_mobile":"","menustyle":"1"};
-//# sourceURL=bravada-frontend-js-extra
-</script>
-<script>
-if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  document.body.classList.remove('bravada-animated-title');
-  if(window.cryout_theme_settings) cryout_theme_settings.articleanimation='';
-}
-</script><script defer src="bravada-1.2.0.js" id="bravada-frontend-js"></script>
-<p class="river-credits">主题：<a href="https://wordpress.org/themes/bravada/">Bravada 1.2.0</a> · Cryout Creations · <a href="bravada-upstream.txt">原作者、素材和第三方许可</a> · <a href="bravada-GPL-3.txt">GPLv3</a></p><script defer src="river-editorial.js?v=20261210.1"></script></body>
+        <section class="plan-chapter" id="practice">
+          <h2>综合练习 · 编码器测速</h2>
+          <p class="lead">一个匀速旋转的编码器，每帧校验都通过，主站算出的转速为什么还会忽高忽低？</p>
+          <p>以 N32 驱动 iC-MCB 的 BiSS-C 从站为例。先在主程序里找到模拟位置何时递增、何时发布，再看协议芯片何时锁存、主站何时读到新值。用下面的理想仿真预判波形，再按实机配置测量更新周期，检查是否重复读到旧值。</p>
+          <p>假设 13 位单圈编码器每圈 8192 个计数，位置每 1 ms 增加一个计数。主站每 250 μs 读一次，位置没更新时读到上一值。两边同时开始计时，恰好碰到更新时读新值。</p>
+          <div class="experiment">
+            <div class="controls" hidden>
+              <fieldset>
+                <legend>选择测速窗口</legend>
+                <input id="span-1" type="radio" name="span" value="1" checked><label for="span-1">相邻两帧</label>
+                <input id="span-4" type="radio" name="span" value="4"><label for="span-4">跨四个间隔</label>
+              </fieldset>
+              <output id="speed-result" aria-live="polite"></output>
+            </div>
+            <table id="samples">
+              <thead><tr><th>时间 / μs</th><th>单圈位置</th><th>转速 / rpm</th></tr></thead>
+              <tbody>
+                <tr><td>0</td><td>8190</td><td>—</td></tr>
+                <tr><td>250</td><td>8190</td><td>0</td></tr>
+                <tr><td>500</td><td>8190</td><td>0</td></tr>
+                <tr><td>750</td><td>8190</td><td>0</td></tr>
+                <tr><td>1000</td><td>8191</td><td>29.30</td></tr>
+                <tr><td>1250</td><td>8191</td><td>0</td></tr>
+                <tr><td>1500</td><td>8191</td><td>0</td></tr>
+                <tr><td>1750</td><td>8191</td><td>0</td></tr>
+                <tr><td>2000</td><td>0</td><td>29.30</td></tr>
+              </tbody>
+            </table>
+            <div class="caption">理想模拟数据，非硬件实测。破折号表示样本暂时不足。<a id="download" hidden download="encoder-samples.csv">下载模拟数据 CSV ↓</a></div>
+          </div>
+          <h3>用时间差计算转速</h3>
+          <p class="formula">n = 60 × ΔP / (8192 × Δt)</p>
+          <p>ΔP 是两个位置之间带方向的计数差，Δt 以秒为单位，n 的单位为转每分钟（rpm）。假设所选窗口内实际转角小于半圈，取最短有向差。正转从 8191 到 0 时，计数差为 +1。</p>
+          <p>相邻两帧相差 0.25 ms，转速按 <b>0、0、0、29.30 rpm</b> 的顺序重复。跨四个间隔正好覆盖一次位置更新，每次都得到约 <b>7.32 rpm</b>。这个结果取决于示例中的匀速、周期和时间对齐条件。</p>
+          <h3>从仿真到实机的七个问题</h3>
+          <ol class="steps" id="speed-checks">
+            <li><b>为什么位置通信正常，速度却剧烈波动？</b> 圈出连续相同的位置值。相邻帧差分会把一整次位置变化算在最后一个很短的读取间隔里。</li>
+            <li><b>主站读取周期和传感器更新周期有什么关系？</b> 这里主站读四次，位置才更新一次。试着改变读取周期或初始相位，观察每次更新之间有多少重复读数。</li>
+            <li><b>怎样处理单圈位置回绕？</b> 用 8191 → 0 和 0 → 8191 分别验证正反转。检查窗口内转角是否小于半圈，超过这个范围时仅凭两个单圈读数无法确定实际位移。</li>
+            <li><b>增大测速窗口会增加多少响应延迟？</b> 回放静止、低速和突然变速的轨迹，比较两种窗口的速度波动和达到速度变化量 90% 所需的时间。没有独立转速基准时，先用已知轨迹验证。</li>
+            <li><b>怎样处理丢帧和不均匀采样？</b> 人为删去一帧，再改变一帧的时间戳。标出间隔异常，用实际时间差重算，重新检查半圈条件。只有接收时间时，在报告中注明时间戳来源。</li>
+            <li><b>怎样用示波器测出实际更新时间？</b> 用两个测试引脚分别标记采样完成和位置发布，同时抓取主站时钟与返回数据。量相邻发布脉冲的间隔，再看新位置首次出现在哪一帧，和主站接收记录核对。</li>
+            <li><b>如何在 MCU 上实现并验证计算开销？</b> 把同一份数据交给 Python 和板上的 C 程序，逐点核对。用计时器或引脚脉宽测执行时间，保存参数、异常样本和测试结论。</li>
+          </ol>
+          <h4>配套实验 · 编码器角度跨过 ±180°</h4>
+          <p>打开运动控制滤波实验室的第 7 个实验，观察角度从 +179° 变到 −179° 时，直接低通与先展开角度再低通的输出。回到上表，解释为什么 8191 → 0 也要先处理回绕，再做差分测速。</p>
+          <div class="links"><a href="../motion.html?algorithm=unwrap">打开实验 07 · 对比两条角度曲线 ↗</a><a href="#samples">回到测速数据 ↑</a></div>
+          <div class="links"><a href="../engineering-cases.html#ti-eqep-speed-freshness">案例 · 电机停下，转速为什么还有读数 ↗</a><a href="#week-12">回到第 12 周 ↑</a></div>
+        </section>
+      </article>
+    </div>
+      </section>
+  </main>
+  <footer class="wrap"><a href="./" class="brand"><svg width="32" height="26" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M1 7Q6 1 16 5T31 3M1 14Q6 8 16 12T31 10M1 21Q6 15 16 19T31 17"/></svg>RIVER<span>江河奔涌</span></a><a class="top" href="#top">回到顶部 ↑</a></footer>
+  <dialog id="search" aria-labelledby="search-title">
+    <header><h2 id="search-title">站内搜索</h2><button class="close" aria-label="关闭搜索">×</button></header>
+    <div class="search-box"><svg class="icon" aria-hidden="true"><use href="#magnifier"/></svg><input type="search" id="river-filter" aria-label="输入标题或关键词" maxlength="100" placeholder="输入标题、站点类型或关键词" autocomplete="off" enterkeyhint="search"></div>
+    <div class="filters" role="group" aria-label="筛选站点">
+      <button data-filter="all" aria-pressed="true">全部</button>
+      <button data-filter="signal" aria-pressed="false">信号</button>
+      <button data-filter="sensor" aria-pressed="false">传感器</button>
+      <button data-filter="ai" aria-pressed="false">AI 现场</button>
+      <button data-filter="hardware" aria-pressed="false">硬件</button>
+      <button data-filter="knowledge" aria-pressed="false">知识</button>
+      <button data-filter="plan" aria-pressed="false">计划</button>
+    </div>
+    <p id="river-filter-status" role="status"></p>
+    <div class="results">
+      <ul></ul>
+      <button class="more" hidden>查看更多</button>
+      <button class="clear" hidden>清除筛选</button>
+    </div>
+  </dialog>
+</body>
 </html>

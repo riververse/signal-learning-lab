@@ -1,0 +1,273 @@
+/* 顶栏将总封面和本站首页分成两个独立链接，窄屏第二行仍然保留四个栏目。 */
+@media screen {
+  body.river-v2.math-studio.lab-shell .lab-site-header .architecture-bar.studio-bar {
+    min-height:76px; max-width:1400px; padding:8px clamp(22px,5vw,80px); gap:clamp(16px,2.2vw,36px)
+  }
+  .river-v2 .river-brand-lockup, .river-v2 .river-start {display:flex; align-items:center}
+  body.river-v2 .river-start {
+    min-height:44px; gap:9px; color:#1b2f42; font:800 23px/1 Arial,sans-serif;
+    letter-spacing:1.2px; text-decoration:none;
+  }
+  .river-v2 .river-start svg {color:#285885}
+  body.river-v2.math-studio.lab-shell .river-brand-lockup a.studio-brand {
+    font-size:16px; line-height:1.3; min-height:44px; font-weight:650; color:#1b2f42; letter-spacing:.04em;
+    gap:0; white-space:nowrap; margin:0
+  }
+  .river-v2 .river-brand-lockup .studio-brand:before {
+    content:""; width:1px; height:18px; background:#d5dce8; margin:0 18px
+  }
+  body.river-v2 .river-start:hover,body.river-v2.lab-shell.math-studio .river-brand-lockup a.studio-brand:hover {color:#285885}
+  body.river-v2.lab-shell.math-studio .lab-site-header .studio-nav a {
+    font-size:15px; font-weight:550; display:flex; align-items:center; min-height:44px;
+    color:#425570; text-decoration:none; padding:6px 0
+  }
+  body.river-v2.lab-shell.math-studio .lab-site-header .studio-nav a:is([aria-current=page],:hover) {color:#285885;text-decoration:none}
+  body.river-v2.lab-shell.math-studio .lab-site-header .studio-nav a[aria-current=page]:after {
+    background:#285885; height:3px; bottom:0; border-radius:2px
+  }
+}
+@media(max-width:990px) {
+  body.river-v2.math-studio.lab-shell .lab-site-header .architecture-bar.studio-bar {gap:14px; padding-inline:20px}
+  body.river-v2.math-studio.lab-shell .lab-site-header .architecture-nav.studio-nav {gap:18px}
+}
+@media(max-width:760px) {
+  body.river-v2.math-studio.lab-shell .lab-site-header .architecture-bar.studio-bar {
+    display:grid; grid-template-columns:minmax(0,1fr); gap:0;
+    padding:5px clamp(14px,4.6vw,32px) 0; min-height:0
+  }
+  body.river-v2 .lab-site-header .river-brand-lockup {justify-self:center}
+  body.river-v2.math-studio.lab-shell .lab-site-header .architecture-nav.studio-nav {
+    grid-row:2; grid-column:1/-1; justify-content:space-between; gap:6px; width:100%
+  }
+  body.river-v2.lab-shell.math-studio .lab-site-header .studio-nav a {
+    font-size:14px; min-width:44px; justify-content:center; padding:4px clamp(2px,1vw,8px)
+  }
+  body.river-v2 .river-start {font-size:19px;gap:6px}
+  .river-v2 .river-start svg {width:24px}
+  .river-v2 .river-brand-lockup .studio-brand:before {margin:0 10px}
+  body.river-v2.math-studio.lab-shell .river-brand-lockup a.studio-brand {font-size:14px;letter-spacing:0}
+}
+
+
+/* 读本的题图和实验共用一道线，题图展示参数曲面，下面可以逐点核对求和。 */
+@media screen {
+  body.river-v2 {
+    --book-serif:Georgia,"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,SimSun,serif;
+    --book-ink:#182947; --book-paper:#faf9f4; --book-blue:#354e8c; --book-rule:#c6cbd2; --book-copper:#9d492c
+  }
+  body.river-v2.lab-shell.math-studio .lab-site-header.architecture-header {
+    background:var(--book-paper);border-bottom:1px solid var(--book-rule);box-shadow:none
+  }
+  body.river-v2.lab-shell.math-studio .river-brand-lockup a.studio-brand {
+    font-family:var(--book-serif);font-weight:700;color:var(--book-ink)
+  }
+  body.river-v2.lab-shell.math-studio .lab-site-header .studio-nav a[aria-current=page]:after {height:2px;background:var(--book-blue)}
+  body.lab-shell.math-studio.river-v2 #knowledge-overview {
+    --atlas-ink:var(--book-ink); --atlas-blue:var(--book-blue); --atlas-muted:#485568;
+    color:var(--atlas-ink); font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--book-paper)
+  }
+  body.river-v2 #knowledge-overview .wrap {max-width:1400px;padding-inline:clamp(22px,5vw,80px)}
+  .wave-background {color:var(--atlas-ink)}
+  .wave-intro {
+    display:grid;grid-template-columns:minmax(0,.79fr) minmax(0,1.21fr);align-items:center;
+    gap:clamp(21px,2.2vw,32px) 12px;padding-block:clamp(24px,2.3vw,36px) 0
+  }
+  .wave-engraving {aspect-ratio:840 / 328;min-width:0;position:relative}
+  #knowledge-overview .wave-engraving :is(canvas,svg) {position:absolute;inset:0;display:block;width:100%;height:100%;background:none}
+  body.river-v2 #knowledge-overview #wave-title {
+    font:700 clamp(31px,3.42vw,52px)/1.33 var(--book-serif);
+    color:var(--atlas-ink);letter-spacing:.035em;margin:0 0 14px
+  }
+  body.river-v2 #knowledge-overview .wave-copy>p {
+    color:#3c465a;font-size:clamp(16px,1.2vw,18px);line-height:1.9;max-width:25em;
+    text-wrap:pretty;margin:0
+  }
+  body.river-v2 #knowledge-overview .wave-copy p.wave-equation {
+    color:var(--book-copper);font:19px/1.2 Georgia,"Times New Roman",serif;
+    margin:0 0 15px;word-spacing:.12em
+  }
+  .wave-equation sub {font-size:65%}
+  .wave-links {display:flex;align-items:center;gap:29px;margin-top:14px;flex-wrap:wrap}
+  body.river-v2 #knowledge-overview .wave-links a{
+    min-height:44px;font-size:15px;color:var(--atlas-blue);display:inline-flex;align-items:center;gap:10px;
+    text-decoration:underline;text-underline-offset:6px;text-decoration-color:#96a3bd;font-weight:550;
+  }
+  .wave-links span {font:18px/1 Georgia,serif}
+  body.river-v2 #knowledge-overview .wave-links a[href="#wave-lab"] {color:var(--book-copper);text-decoration-color:#bb8c76}
+  body.river-v2 #knowledge-overview .wave-links a:hover {color:var(--book-copper);text-decoration-color:currentColor}
+  body.river-v2 #knowledge-overview .wave-background :focus-visible{outline-color:var(--atlas-blue);outline-offset:2px}
+  /* 外部深链接会让整个实验区获得焦点。只标出章节顶边，内部控件仍保留完整键盘焦点框。 */
+  body.river-v2 #knowledge-overview #wave-lab:focus-visible{outline:none;box-shadow:inset 0 2px var(--atlas-blue)}
+  body.river-v2 #knowledge-overview .mix-desk {
+    grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(326px,.43fr);align-items:center;
+    gap:8px clamp(20px,3vw,48px);min-width:0;width:100%;background:none;color:var(--atlas-ink);
+    border-block:1px solid #94a0b0;margin:0;padding:17px 0 24px;box-shadow:none;font-variant-numeric:tabular-nums
+  }
+  body.river-v2 #knowledge-overview .mix-bar,.mix-control,.mix-tabs {display:flex;align-items:center}
+  body.river-v2 #knowledge-overview .mix-bar {
+    color:var(--atlas-ink);justify-content:space-between;margin:0;line-height:1.4;gap:4px
+  }
+  body.river-v2 #knowledge-overview .mix-bar strong {color:var(--atlas-ink);font:700 23px/1.4 var(--book-serif)}
+  .mix-bar strong i {font:italic 22px/1 Georgia,serif;color:var(--book-copper);margin-right:14px}
+  .mix-tabs {gap:7px}
+  body.river-v2 #knowledge-overview .mix-desk button {
+    border:0;border-bottom:2px solid transparent;box-shadow:none;background:none;color:#485568;
+    min-height:42px;padding:0 12px;font-family:inherit;line-height:1.4;font-size:14px;
+    font-weight:520;cursor:pointer;border-radius:0;white-space:nowrap
+  }
+  body.river-v2 #knowledge-overview .mix-desk button:hover {background:#e9edf4;color:var(--atlas-ink)}
+  body.river-v2 #knowledge-overview .mix-desk button[aria-pressed=true] {border-color:var(--atlas-blue);color:var(--atlas-blue);font-weight:650}
+  .mix-plot {touch-action:pan-y pinch-zoom;cursor:crosshair;user-select:none;min-width:0}
+  .mix-plot:active {cursor:ew-resize}
+  #river-signal-art {display:block;max-width:100%;height:auto;width:100%;font-family:Consolas,"Noto Sans SC","Microsoft YaHei",sans-serif}
+  .mix-desk:not(.mix-ready) :is(.mix-bottom,.mix-tabs,.wave-readings) {display:none}
+  .mix-bottom {
+    grid-column:2;grid-row:1/4;align-self:stretch;min-width:0;display:flex;flex-direction:column;align-items:stretch;
+    border-left:1px solid var(--book-rule);padding:0 0 0 clamp(20px,2.5vw,36px)
+  }
+  .mix-control {gap:10px;line-height:1.4;font-size:14px;font-weight:550;min-height:44px}
+  .mix-control label {white-space:nowrap}
+  body.river-v2 #knowledge-overview .mix-control #river-amplitude {
+    flex:1;min-width:45px;width:100%;cursor:pointer;appearance:none;box-shadow:none;border:0;padding:0;margin:0;
+    height:44px;accent-color:var(--atlas-blue);background:none
+  }
+  #knowledge-overview #river-amplitude::-webkit-slider-runnable-track {height:4px;background:linear-gradient(to right,#354e8c var(--position),#c6d2df var(--position));border-radius:4px}
+  #knowledge-overview #river-amplitude::-webkit-slider-thumb {appearance:none;width:19px;height:19px;margin-top:-7.5px;border:3px solid #354e8c;border-radius:50%;background:white}
+  #knowledge-overview #river-amplitude::-moz-range-track {height:4px;background:#c6d2df;border-radius:4px}
+  #knowledge-overview #river-amplitude::-moz-range-progress {height:4px;background:#354e8c}
+  #knowledge-overview #river-amplitude::-moz-range-thumb {width:14px;height:14px;border:3px solid #354e8c;border-radius:50%;background:white}
+  body.river-v2 #knowledge-overview .mix-control output {color:var(--atlas-blue);font:600 17px/1.5 Consolas,monospace;min-width:4.3ch}
+  body.river-v2 #knowledge-overview .mix-control .mix-reset {
+    display:flex;align-items:center;gap:5px;padding:0 5px;min-height:44px
+  }
+  .mix-reset svg {width:17px;height:17px}
+  .wave-readings {display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;grid-column:1}
+  body.river-v2 #knowledge-overview .mix-hint {color:var(--book-ink);font:600 15px/1.5 Consolas,monospace;white-space:nowrap}
+  .mix-hint:before {content:"拖动光标";font:14px/1.6 "Microsoft YaHei",sans-serif;color:var(--atlas-muted);margin-right:12px}
+  .wave-readout {font:clamp(20px,1.58vw,24px)/1.55 "Times New Roman",serif;white-space:nowrap;word-spacing:.1em}
+  /* 观察任务和单步按钮共享当前曲线，三题的反馈都排在同一处。 */
+  .wave-lessons {display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--book-rule)}
+  body.river-v2 #knowledge-overview .mix-desk .wave-lessons button {
+    padding:0 7px;margin-bottom:-1px;font:700 16px/1.6 var(--book-serif);min-height:44px
+  }
+  body.river-v2 #knowledge-overview .mix-desk .wave-lessons button[aria-pressed=true] {
+    color:var(--book-copper);border-color:currentColor
+  }
+  body.river-v2 #knowledge-overview .mix-bottom :is(.wave-try,.wave-feedback) {
+    font-size:15px;color:#3c465a;line-height:1.75;margin:15px 0 4px;text-wrap:pretty
+  }
+  body.river-v2 #knowledge-overview .mix-bottom .wave-try {font-size:16px;color:var(--book-ink);min-height:3.5em}
+  body.river-v2 #knowledge-overview .mix-bottom .wave-feedback {min-height:5.25em}
+  body.river-v2 #knowledge-overview .mix-desk button.wave-step {
+    display:block;color:var(--atlas-blue);border:1px solid #abb5c8;background:none;
+    border-radius:3px;margin-top:9px;min-height:44px;font-size:15px;font-weight:600
+  }
+  body.river-v2 #knowledge-overview .mix-desk button.wave-step:hover {background:#e7ebf2;border-color:var(--atlas-blue)}
+  body.river-v2 #knowledge-overview .mix-desk button:active {background:#dfe6f2}
+  body.river-v2 #knowledge-overview .mix-desk[aria-busy] .wave-step {border-color:var(--atlas-blue);background:#e7ebf2}
+  body.river-v2 #knowledge-overview .wave-deeper {
+    display:flex;align-items:center;align-self:start;color:var(--atlas-blue);font-size:14px;min-height:44px;
+    font-weight:550;text-underline-offset:5px;text-decoration-color:#96a3bd
+  }
+  body.river-v2 #knowledge-overview .wave-deeper:hover {color:var(--book-copper)}
+  /* 无脚本时，静态波形直接排在解释右边。 */
+  body.river-v2 #knowledge-overview .wave-copy+.mix-desk {display:block;grid-column:auto;border:none}
+  body.river-v2 #knowledge-overview .wave-copy .wave-try {margin-top:14px}
+
+  /* 一行一道入口。左边的章节和引导问题，右边的链接、内容提要与状态各自对齐。 */
+  body.river-v2 #knowledge-overview .river-knowledge {padding-block:clamp(34px,3.6vw,58px) 14px;counter-reset:theme}
+  body.river-v2 #knowledge-overview .river-section-heading {display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 24px}
+  body.river-v2 #knowledge-overview :is(.river-section-heading,.featured) h2 {
+    font:700 clamp(26px,2.25vw,34px)/1.45 var(--book-serif);letter-spacing:.03em;color:var(--atlas-ink)
+  }
+  body.river-v2 #knowledge-overview .river-section-heading p {margin-top:9px;line-height:1.65;font-size:16px;color:var(--atlas-muted)}
+  body.river-v2 #knowledge-overview .wave-continue {
+    font-size:15px;font-weight:600;min-height:44px;text-decoration:none;color:var(--atlas-blue);display:flex;align-items:center;gap:10px;
+  }
+  body.river-v2 #knowledge-overview .wave-continue:hover {text-decoration:underline}
+  body.river-v2 #knowledge-overview .river-knowledge-row {
+    counter-increment:theme;border-top:1px solid var(--book-rule);display:grid;align-items:start;
+    grid-template-columns:minmax(225px,.53fr) minmax(0,1.47fr);grid-template-rows:auto 1fr;padding:24px 0;gap:7px clamp(20px,3vw,48px)
+  }
+  .river-knowledge-row>div {display:contents}
+  body.river-v2 #knowledge-overview .river-knowledge-row h3 {
+    font:700 22px/1.5 var(--book-serif);display:flex;align-items:center;gap:14px;letter-spacing:.02em;color:var(--atlas-ink)
+  }
+  .river-knowledge-row h3:before {content:counter(theme,decimal-leading-zero);font:italic 21px/1.2 Georgia,serif;color:var(--book-copper)}
+  body.river-v2 #knowledge-overview .river-question {font-size:15px;line-height:1.8;color:var(--atlas-muted);margin:0}
+  body.river-v2 #knowledge-overview .river-topic-links {display:block;grid-column:2;grid-row:1/3;align-self:center}
+  body.river-v2 #knowledge-overview .studio-topic.river-topic-link {
+    width:100%;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.35fr) minmax(0,.9fr) 18px;align-items:center;
+    text-decoration:none;padding:15px 0;gap:14px;border:0;border-radius:0;box-shadow:none;background:none;transform:none
+  }
+  body.river-v2 #knowledge-overview .studio-topic.river-topic-link+.river-topic-link {border-top:1px dotted var(--book-rule)}
+  body.river-v2 #knowledge-overview .river-topic-link strong {font:700 18px/1.55 var(--book-serif);color:var(--atlas-blue);letter-spacing:0}
+  body.river-v2 #knowledge-overview .river-topic-link:after {content:"↗";color:var(--atlas-blue);font-size:18px}
+  body.river-v2 #knowledge-overview .river-topic-link:hover :is(strong,.river-topic-summary) {color:var(--book-copper);text-decoration:underline;text-underline-offset:5px}
+  body.river-v2 #knowledge-overview .river-topic-summary {font-size:15px;color:#38465b;line-height:1.75;margin:0}
+  body.river-v2 #knowledge-overview .river-topic-status {font-size:13px;color:#526077;line-height:1.6;margin:0}
+  body.river-v2 #knowledge-overview .featured {border-top:1px solid var(--book-rule);padding-block:46px;gap:5%}
+}
+@media(max-width:1080px) {
+  body.river-v2 #knowledge-overview .river-knowledge-row {grid-template-columns:1fr;gap:8px}
+  body.river-v2 #knowledge-overview .river-topic-links {grid-column:auto;grid-row:auto}
+  body.river-v2 #knowledge-overview .mix-desk {grid-template-columns:minmax(0,1fr) 315px;column-gap:18px}
+  .mix-control {gap:7px}
+}
+@media(max-width:900px) {
+  body.river-v2 #knowledge-overview .wrap {padding-inline:clamp(15px,4.6vw,32px)}
+  body.river-v2 #knowledge-overview .mix-desk {grid-template-columns:minmax(0,1fr);padding:9px 0 18px}
+  .mix-bottom {display:contents}
+  .mix-bottom .wave-lessons {grid-row:1}
+  body.river-v2 #knowledge-overview .mix-bottom .wave-try {grid-row:2;min-height:0;margin:5px 0 0;font-size:15px}
+  .mix-bottom .mix-control {gap:14px}
+  body.river-v2 #knowledge-overview .mix-desk button.wave-step {margin-top:0}
+  body.river-v2 #knowledge-overview .mix-bottom .wave-feedback {margin:4px 0 0;font-size:15px;min-height:0}
+  body.river-v2 #knowledge-overview #wave-title {font-size:clamp(26px,3.6vw,32px)}
+  body.river-v2 #knowledge-overview .wave-copy>p {font-size:15px;line-height:1.75}
+  .wave-links {margin-top:8px;gap:18px}
+  body.river-v2 #knowledge-overview .wave-links a {font-size:14px;gap:7px}
+}
+@media(min-width:741px) and (max-width:1040px) {
+  .wave-links {gap:11px}
+  body.river-v2 #knowledge-overview .wave-links a {gap:4px;font-size:13px}
+}
+@media(max-width:740px) {
+  .wave-intro {grid-template-columns:minmax(0,1fr);gap:10px;padding-top:22px}
+  body.river-v2 #knowledge-overview #wave-title {font-size:clamp(27px,7.4vw,36px);margin-bottom:9px}
+  body.river-v2 #knowledge-overview .wave-copy>p {max-width:none}
+  body.river-v2 #knowledge-overview .wave-copy p.wave-equation {font-size:16px;margin-bottom:8px}
+  body.river-v2 #knowledge-overview .mix-desk {gap:6px}
+  body.river-v2 #knowledge-overview .mix-bar strong {font-size:18px}
+  .mix-bar strong i {margin-right:8px;font-size:18px}
+  .mix-tabs {gap:2px}
+  body.river-v2 #knowledge-overview .mix-desk button {font-size:13px;padding-inline:9px}
+  .mix-bottom .mix-control {gap:9px}
+  body.river-v2 #knowledge-overview .mix-control .mix-reset {padding-inline:4px;gap:4px;margin-right:0}
+  body.river-v2 #knowledge-overview .mix-hint {font-size:14px}
+  .wave-readout {font-size:19px;text-align:right}
+  body.river-v2 #knowledge-overview .river-section-heading {display:block;margin:0 0 8px}
+  body.river-v2 #knowledge-overview .river-section-heading p {font-size:15px}
+  body.river-v2 #knowledge-overview .river-knowledge-row {padding:20px 0 10px;gap:4px}
+  body.river-v2 #knowledge-overview .studio-topic.river-topic-link {
+    position:relative;display:flex;flex-direction:column;align-items:start;gap:2px;padding:13px 0 13px 28px
+  }
+  body.river-v2 #knowledge-overview .river-topic-link:after {position:absolute;left:0;top:14px}
+}
+@media(max-width:470px) {
+  .mix-hint:before {content:"拖动";margin-right:6px;font-size:13px}
+  /* 题目在一、两行之间切换时，图表和调节区保持在同一高度。 */
+  body.river-v2 #knowledge-overview .mix-bottom .wave-try {min-height:3.5em}
+  body.river-v2 #knowledge-overview .mix-bottom .wave-feedback {min-height:5.25em}
+  .wave-intro {gap:6px}
+  body.river-v2 #knowledge-overview .mix-desk .wave-lessons button {font-size:15px}
+}
+@media(max-width:365px) {
+  body.river-v2 #knowledge-overview .wave-copy>p {font-size:14px}
+  .wave-links {gap:14px}
+  .mix-bottom .mix-control {gap:6px;font-size:13px}
+  .wave-readout {font-size:17px;word-spacing:0}
+  .mix-hint:before {content:none}
+  body.river-v2 #knowledge-overview #wave-title {font-size:25px}
+}

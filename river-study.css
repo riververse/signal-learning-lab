@@ -1,0 +1,522 @@
+/* 信号学习页。保留波形内部颜色、公式与窄屏原图的滚动容器，
+   只统一阅读层次、导航和实验控件。知识图谱首页由 river-atlas.css 负责。 */
+@media screen {
+  body.river-v2.math-studio.lab-shell :is(main:not(.knowledge-main),.topic-panel,.reading-layout,.rs-picker) {
+    --river-ink:var(--book-ink);
+    --river-blue:var(--book-blue);
+    --river-violet:var(--book-blue);
+    --river-bg:var(--book-paper);
+    --river-ice:#edf0f6;
+    --river-rule:var(--book-rule);
+    --river-text:#1b2f42;
+    --river-muted:#516477;
+    --folio-deep:#1b2f42;
+    --folio-ink:#1b2f42;
+    --folio-display:var(--book-serif);
+  }
+  /* 大标题用宋体，说明、坐标刻度、操作控件和较小的标题沿用无衬线字体。 */
+  body.river-v2.math-studio.lab-shell :is(.topic-panel,.reading-main,.exploration-main,.cases-main,.nl-main,.hw-main,.simulation-intro) :is(h1,h2) {
+    font-family:var(--book-serif); font-weight:700;
+  }
+  body.river-v2.math-studio.lab-shell :is(.topic-panel,.reading-main,.exploration-main,.cases-main,.nl-main) :is(h1,h2,h3,h4) {
+    color:var(--river-ink); letter-spacing:0; text-wrap:pretty;
+  }
+  body.river-v2.math-studio.lab-shell .reading-main .notebook > section > h2,
+  body.river-v2.math-studio.lab-shell.page--knowledge .knowledge-body > div.topic-lead > h2,
+  body.river-v2.math-studio.lab-shell.page--knowledge .future-module-heading h2,
+  body.river-v2.math-studio.lab-shell .nl-main .nl-section-heading h2,
+  body.river-v2.math-studio.lab-shell.exploration-page .radar-guide-heading h2 {
+    font-size:clamp(21px,2vw,26px); line-height:1.5;
+  }
+  body.river-v2.math-studio.lab-shell :is(.topic-panel,.reading-main,.exploration-main,.cases-main,.nl-main) :is(p,li,dd) {
+    text-wrap:pretty;
+  }
+  body.river-v2.math-studio.lab-shell :is(.knowledge-body,.reading-main,.cases-main,.nl-main,.exploration-main) :is(p,li,dd) a {
+    text-decoration:underline; text-decoration-thickness:1px; text-decoration-color:#a7b8c7;
+    text-underline-offset:.22em;
+  }
+  body.river-v2.math-studio.lab-shell :is(.knowledge-body,.reading-main,.cases-main,.nl-main,.exploration-main) :is(p,li,dd) a:hover {
+    color:#183f60; text-decoration-color:currentColor;
+  }
+  body.river-v2.math-studio.lab-shell :is(.cases-main,.exploration-main,.nl-main,.reading-layout,.topic-panel) {
+    max-width:1400px; padding-inline:clamp(22px,5vw,80px);
+  }
+  body.river-v2.math-studio.lab-shell.page--next-learning main.nl-main,
+  body.river-v2.math-studio.lab-shell.exploration-page main.exploration-main,
+  body.river-v2.math-studio.lab-shell.engineering-cases-page main.cases-main,
+  body.river-v2.math-studio.lab-shell.page--knowledge .topic-panel {
+    max-width:1400px; padding:clamp(20px,2.25vw,34px) clamp(22px,5vw,80px) 80px;
+  }
+  body.river-v2.math-studio.lab-shell :is(.cases-intro,.nl-heading,.exploration-intro,.page-heading) h1 {
+    text-wrap:balance; letter-spacing:-.015em;
+  }
+  body.river-v2.math-studio.lab-shell :is(.nl-kicker,.exploration-state,.cases-intro .case-kicker,.reading-main .eyebrow) {
+    display:flex; align-items:center; gap:10px; color:var(--book-copper); font-size:14px; font-weight:650;
+    margin:0 0 12px; line-height:1.6; letter-spacing:.02em;
+  }
+  body.river-v2.math-studio.lab-shell :is(.nl-kicker,.exploration-state,.cases-intro .case-kicker,.reading-main .eyebrow)::before {
+    content:none;
+  }
+
+  /* 长页的章节游标。横线表达滚动位置，不计为学习记录。 */
+  .river-v2 .rs-indexed {--rs-buffer:70px}
+  body.river-v2.math-studio.lab-shell .rs-indexed :is([id],h2,h3,.nl-plan,.nl-recommend,.nl-route-controls,.nl-evidence,.nl-cases,.future-route,.lab,.plotpanel,.lesson,.explain,.radar-case) {
+    scroll-margin-top:calc(var(--rs-top,0px) + var(--rs-buffer));
+  }
+  body.river-v2.math-studio.lab-shell .rs-contents {
+    position:sticky; top:var(--rs-top,0px); z-index:12; min-width:0;
+    margin-block:0 24px; padding:0; background:#fff;
+    border:0; align-self:start; display:block; overflow:visible;
+  }
+  .river-v2 .rs-bar {
+    display:flex; align-items:center; min-width:0; gap:4px; position:relative;
+    background:#fff; border-block:1px solid #d9e0e6; padding-block:4px;
+  }
+  .river-v2 .rs-bar::after {
+    content:''; position:absolute; bottom:-1px; inset-inline:0; height:2px;
+    transform-origin:0 0; transform:scaleX(var(--rs-read,0)); background:#285885;
+  }
+  .river-v2 .rs-count {
+    margin-inline:12px; flex:none; color:#285885;
+    font:600 13px/1.4 ui-monospace,Consolas,monospace;
+  }
+  .river-v2 .rs-heading {
+    flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+    font-size:15px; color:#1b2f42; font-weight:550; letter-spacing:0;
+  }
+  body.river-v2.math-studio.lab-shell :is(.rs-contents,.rs-picker) button {
+    display:inline-flex; align-items:center; justify-content:center; flex:none; width:44px; min-width:44px;
+    height:auto; min-height:44px; margin:0; padding:0; color:#1b2f42; background:transparent;
+    font:500 21px/1 Arial,sans-serif; cursor:pointer; border:0; border-radius:4px; box-shadow:none;
+  }
+  body.river-v2.math-studio.lab-shell .rs-bar button.rs-menu {
+    width:auto; gap:9px; padding:0 13px; background:#ecf2f6; color:#285885;
+    font-family:inherit; font-size:14px; font-weight:650; line-height:1.6;
+  }
+  .river-v2 .rs-menu::before {
+    content:''; width:15px; height:2px; background:currentColor;
+    box-shadow:0 5px,0 -5px; border-radius:2px;
+  }
+  body.river-v2.math-studio.lab-shell :is(.rs-contents,.rs-picker) button:disabled {
+    color:#a7b8c7; cursor:default; opacity:1;
+  }
+  .river-v2 .rs-rail {display:none}
+  body.river-v2.math-studio.lab-shell .rs-picker {
+    box-sizing:border-box; width:min(580px,calc(100vw - 28px)); padding:18px;
+    max-height:min(80vh,720px); max-height:min(80dvh,720px); border:1px solid #d9e0e6;
+    background:#fff; color:var(--river-ink); border-radius:6px; box-shadow:none;
+    overflow:auto; overscroll-behavior:contain;
+  }
+  .river-v2 .rs-picker[open] {display:flex; flex-direction:column}
+  .river-v2 .rs-picker::backdrop {background:rgb(14 34 70 / 42%)}
+  .river-v2 .rs-picker-head {
+    display:flex; align-items:center; justify-content:space-between; font-size:21px;
+    margin-bottom:10px; padding-left:4px;
+  }
+  .river-v2 .rs-search-status {font-size:14px; color:#516477; padding:10px 4px}
+  body.river-v2.math-studio.lab-shell .rs-picker input {
+    width:100%; min-height:46px; padding:8px 12px; margin:0; background:#f5f7f9; color:#1b2f42;
+    font:inherit; font-size:16px; border:1px solid #d9e0e6; border-radius:4px;
+  }
+  body.river-v2.math-studio.lab-shell .rs-picker [hidden] {display:none}
+  .river-v2 .rs-list {overflow-y:auto; overscroll-behavior:contain; min-height:54px; padding:4px}
+  body.river-v2.math-studio.lab-shell :is(.rs-rail,.rs-list) button {
+    display:grid; grid-template-columns:24px 1fr; gap:10px; width:100%; text-align:left;
+    justify-content:stretch; align-items:baseline; font:inherit; line-height:1.6; color:#3b5064;
+    font-size:15px; padding:12px; overflow-wrap:anywhere; white-space:normal;
+  }
+  .river-v2 :is(.rs-rail,.rs-list) button span:first-child {
+    font:italic 15px/1.6 Georgia,serif; color:var(--book-copper);
+  }
+  body.river-v2.math-studio.lab-shell :is(.rs-contents,.rs-picker) button:is(:enabled:hover,[aria-current=location]) {
+    background:var(--book-paper); color:var(--book-blue);
+  }
+  body.river-v2.math-studio.lab-shell :is(.rs-contents,.rs-picker) button[aria-current=location] {
+    font-weight:650; box-shadow:inset 2px 0 var(--book-copper);
+  }
+  body.river-v2.math-studio.lab-shell :is(.rs-contents,.rs-picker) :is(input,button):focus-visible {
+    outline:2px solid #285885; outline-offset:1px;
+  }
+  body.river-v2.math-studio.lab-shell .reading-main.rs-indexed .mobile-toc {display:none}
+  body.river-v2.math-studio.lab-shell .reading-main .page-heading {border-bottom:0; margin-bottom:0}
+  body.river-v2.math-studio.lab-shell .reading-main.rs-indexed .notebook > section:first-child {border-top:0; padding-top:4px}
+
+  /* 专题以标题、导语和原图为主，阅读区与目录对齐。 */
+  body.river-v2.math-studio.lab-shell.page--knowledge .topic-panel .back-to-map,
+  body.river-v2.math-studio.lab-shell .cases-main .cases-back {
+    display:inline-flex; align-items:center; min-height:44px; gap:8px; margin:0 0 10px;
+    padding:0; line-height:1.5; color:#285885; font-weight:550; text-decoration:none; font-size:14px;
+  }
+  .river-v2 :is(.topic-panel .back-to-map,.cases-main .cases-back)::before {content:'←'; font-size:18px}
+  body.river-v2.math-studio.lab-shell.page--knowledge .topic-panel .topic-heading {
+    margin:0; padding:8px 0; background:none; border:0; border-radius:0;
+    display:flex; align-items:center; gap:28px; box-shadow:none;
+  }
+  body.river-v2.math-studio.lab-shell.page--knowledge .topic-panel .topic-heading-diagram {
+    width:clamp(200px,22%,270px); max-width:100%; margin:0; padding:0; background:transparent;
+  }
+  body.river-v2.math-studio.lab-shell.page--knowledge .topic-panel .topic-heading h1 {
+    margin-bottom:10px; font:700 clamp(27px,2.75vw,40px)/1.35 var(--book-serif); letter-spacing:.015em;
+  }
+  body.river-v2.math-studio.lab-shell.page--knowledge .topic-panel .topic-heading p {margin:0; color:#516477}
+  body.river-v2.math-studio.lab-shell.page--knowledge .topic-panel .topic-view-nav {
+    gap:24px; margin:10px 0 28px;
+  }
+  body.river-v2.math-studio.lab-shell.page--knowledge .topic-panel .topic-view-nav a {
+    min-height:46px; font-size:16px; padding-inline:6px; font-weight:550;
+  }
+  body.river-v2.math-studio.lab-shell.page--knowledge .topic-panel .topic-view-nav a[aria-current=page] {
+    border-bottom:2px solid var(--river-blue); color:var(--river-blue); font-weight:650;
+  }
+  body.river-v2.math-studio.lab-shell.page--knowledge .topic-panel .knowledge-body {
+    min-width:0; width:100%; max-width:940px;
+  }
+  body.river-v2.math-studio.lab-shell.page--knowledge .knowledge-body > aside.topic-lead {
+    padding:16px 20px; margin-block:22px; border-radius:0; border-left:2px solid #bf9881;
+  }
+  body.river-v2.math-studio.lab-shell :is(.topic-panel,.notebook) :is(.formula,.equation) {
+    font-variant-numeric:tabular-nums; background:var(--river-bg); border-left:2px solid #a7b8c7;
+  }
+
+  /* 接着学与探索页。让当前任务、目录、项目首选操作早于大段参考材料出现。 */
+  body.river-v2.math-studio.lab-shell.page--next-learning .nl-heading,
+  body.river-v2.math-studio.lab-shell.exploration-page .exploration-intro,
+  body.river-v2.math-studio.lab-shell .cases-main .cases-intro {
+    margin:0 0 18px; padding:12px 0 10px; border:0;
+  }
+  body.river-v2.math-studio.lab-shell.page--next-learning .nl-heading h1,
+  body.river-v2.math-studio.lab-shell.exploration-page .exploration-intro h1,
+  body.river-v2.math-studio.lab-shell .cases-main .cases-intro h1,
+  body.river-v2.math-studio.lab-shell .reading-main .page-heading h1 {
+    margin:0 0 14px; font:700 clamp(26px,2.6vw,36px)/1.4 var(--book-serif);
+  }
+  body.river-v2.math-studio.lab-shell.page--next-learning .nl-main section.nl-recommend {
+    border:0; border-radius:0; padding:8px 0 0; background:#fff;
+  }
+  body.river-v2.math-studio.lab-shell.page--next-learning .nl-main .nl-check {
+    background:var(--river-bg); border-left:2px solid #a7b8c7; margin:20px 0; border-radius:0;
+  }
+  body.river-v2.math-studio.lab-shell.page--next-learning .nl-recommend h2 {
+    font-size:clamp(22px,2vw,28px); margin:14px 0; line-height:1.45;
+  }
+  body.river-v2.math-studio.lab-shell.exploration-page .exploration-route {
+    background:var(--river-bg); border-radius:4px; counter-reset:phase; padding:22px 24px;
+  }
+  body.river-v2.math-studio.lab-shell.exploration-page .exploration-route li {
+    counter-increment:phase; display:block; padding-left:34px; position:relative;
+  }
+  body.river-v2.math-studio.lab-shell.exploration-page .exploration-route li::before {
+    content:counter(phase,decimal-leading-zero); position:absolute; left:0; top:4px;
+    font:italic 18px/1.45 Georgia,serif; color:var(--book-copper);
+  }
+  body.river-v2.math-studio.lab-shell.exploration-page .exploration-route li strong {margin-right:14px}
+  body.river-v2.math-studio.lab-shell.exploration-page .rs-filter-jump {
+    display:inline-flex; align-items:center; min-height:44px; padding:8px 18px;
+    font:inherit; font-size:15px; font-weight:600; color:white;
+    border:0; border-radius:4px; background:var(--river-blue); cursor:pointer;
+  }
+  body.river-v2.math-studio.lab-shell.exploration-page .rs-filter-jump:hover {background:#183f60}
+  body.river-v2.math-studio.lab-shell.exploration-page .radar-jump {
+    margin:0; border-radius:0; background:none; padding:0; border-top:1px solid var(--river-rule);
+  }
+  body.river-v2.math-studio.lab-shell.exploration-page .radar-jump a {
+    display:flex; justify-content:space-between; align-items:center; gap:14px;
+    padding:10px 6px; min-height:48px; font-size:15px; text-decoration:none;
+  }
+  body.river-v2.math-studio.lab-shell.exploration-page .radar-jump a:hover {background:#f5f7f9}
+  body.river-v2.math-studio.lab-shell.exploration-page .exploration-toolbar {
+    border:1px solid #d9e0e6; padding:20px; background:#f5f7f9; border-radius:4px;
+  }
+  body.river-v2.math-studio.lab-shell.exploration-page .radar-case h3 {line-height:1.5; color:#1b2f42}
+  body.river-v2.math-studio.lab-shell .cases-main .rs-overview {border:0; padding:0; background:transparent}
+  .river-v2 .rs-overview summary {cursor:pointer; min-height:44px; padding-block:10px; color:#285885; font-size:15px}
+  body.river-v2.math-studio.lab-shell .cases-main .case-index-card {
+    padding:22px 12px; color:#1b2f42; gap:7px; text-decoration:none;
+  }
+  body.river-v2.math-studio.lab-shell .cases-main .case-index-card:hover {background:#f5f7f9}
+  body.river-v2.math-studio.lab-shell .cases-main .case-index-card span {color:#285885; font-weight:600}
+  body.river-v2.math-studio.lab-shell .cases-main .case-study {
+    margin:64px auto 0; max-width:900px; padding-top:32px;
+  }
+  body.river-v2.math-studio.lab-shell .cases-main .case-heading {
+    max-width:none; padding:0; border:0; border-radius:0; background:none;
+  }
+  body.river-v2.math-studio.lab-shell .cases-main .case-heading h2 {font-size:clamp(23px,2.3vw,30px)}
+  body.river-v2.math-studio.lab-shell .cases-main .rs-case-map {
+    margin:14px 0 24px; border:1px solid #d9e0e6; padding:0 16px; background:#fff; border-radius:4px;
+  }
+  body.river-v2.math-studio.lab-shell .rs-case-map summary {
+    color:#285885; font-size:15px; font-weight:600; padding:12px 0; line-height:1.6; cursor:pointer;
+  }
+  body.river-v2.math-studio.lab-shell .rs-case-map nav {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));
+    gap:4px 12px; padding:0 0 12px;
+  }
+  body.river-v2.math-studio.lab-shell .rs-case-map a {
+    display:flex; align-items:center; padding:6px 10px; min-height:44px; border-radius:5px;
+    font-size:14px; color:#285885; background:#f5f7f9; text-decoration:none;
+  }
+  body.river-v2.math-studio.lab-shell .rs-case-map a:hover {background:#ecf2f6}
+  body.river-v2.math-studio.lab-shell .case-study h3:target {color:#285885}
+}
+@media screen and (min-width:861px) {
+  body.river-v2.math-studio.lab-shell .reading-main .rs-contents {display:none}
+  .river-v2 .reading-main.rs-indexed {--rs-buffer:32px}
+  body.river-v2.math-studio.lab-shell .reading-layout {grid-template-columns:220px minmax(0,1fr); column-gap:clamp(32px,4vw,64px)}
+  body.river-v2.math-studio.lab-shell .reading-layout .toc a {font-size:14px}
+  body.river-v2.math-studio.lab-shell .reading-layout .toc a[aria-current=location] {
+    background:#ecf2f6; color:#285885; border-left-color:#285885; font-weight:650;
+  }
+  body.river-v2.math-studio.lab-shell.page--knowledge .knowledge-body :is(.topic-lead,article,.notebook-entry,.notebook-pending) > p:not(.source-context),
+  body.river-v2.math-studio.lab-shell .notebook > section > p,
+  body.river-v2.math-studio.lab-shell .case-study :is(.case-block p,.case-section > p) {
+    font-size:17px; line-height:1.95; max-width:39em;
+  }
+}
+@media screen and (min-width:1080px) {
+  body.river-v2.math-studio.lab-shell.page--knowledge .topic-panel.rs-indexed:not([hidden]) {
+    display:grid; grid-template-columns:minmax(0,1fr) clamp(246px,22vw,300px);
+    column-gap:clamp(30px,4vw,60px); align-items:start;
+  }
+  .river-v2 .topic-panel.rs-indexed > :is(.back-to-map,.topic-heading,.topic-view-nav) {grid-column:1/-1}
+  .river-v2 .topic-panel.rs-indexed > .back-to-map {justify-self:start}
+  .river-v2 .topic-panel.rs-indexed > .knowledge-body {grid-column:1; grid-row:4}
+  body.river-v2.math-studio.lab-shell .topic-panel .rs-contents {
+    grid-column:2; grid-row:4; top:calc(var(--rs-top) + 18px);
+    max-height:calc(100dvh - var(--rs-top) - 100px); overflow-y:auto; scrollbar-width:thin; padding:0 4px;
+  }
+  .river-v2 .topic-panel .rs-heading {display:none}
+  .river-v2 .topic-panel .rs-count {margin:0 auto 0 4px; font-size:12px}
+  .river-v2 .topic-panel .rs-bar {gap:0}
+  .river-v2 .topic-panel .rs-rail {display:grid; padding:12px 2px; gap:5px}
+  body.river-v2.math-studio.lab-shell .rs-rail button {font-size:14px; padding:10px; gap:6px}
+  body.river-v2.math-studio.lab-shell .topic-panel .rs-bar button.rs-menu {padding:0 8px}
+  .river-v2 .topic-panel .rs-menu::before {display:none}
+}
+@media screen and (max-width:760px) {
+  body.river-v2.math-studio.lab-shell.page--knowledge .topic-panel .topic-heading {padding:8px 0; gap:14px}
+  body.river-v2.math-studio.lab-shell.page--knowledge .topic-panel .topic-heading h1 {font-size:clamp(24px,6.6vw,29px)}
+  body.river-v2.math-studio.lab-shell.page--knowledge .topic-panel .topic-heading p {font-size:15px; line-height:1.75}
+  body.river-v2.math-studio.lab-shell.page--knowledge .topic-panel .topic-heading-diagram {width:34%}
+  body.river-v2.math-studio.lab-shell.page--knowledge .topic-panel .topic-view-nav {margin:4px 0 0; border-bottom:0}
+  body.river-v2.math-studio.lab-shell.page--knowledge .topic-panel .topic-view-nav a {font-size:15px}
+  body.river-v2.math-studio.lab-shell.page--knowledge .topic-panel .knowledge-body h2 {font-size:23px}
+  body.river-v2.math-studio.lab-shell.page--knowledge .topic-panel .knowledge-body > aside.topic-lead {padding:16px}
+  body.river-v2.math-studio.lab-shell.page--knowledge .topic-panel .knowledge-body > aside.topic-lead h2 {font-size:19px}
+  body.river-v2.math-studio.lab-shell.page--next-learning .nl-heading {gap:12px}
+  body.river-v2.math-studio.lab-shell.page--next-learning .nl-main .nl-review-stamp {
+    display:flex; flex-direction:row; flex-wrap:wrap; align-items:center; column-gap:8px; font-size:12px;
+  }
+  body.river-v2.math-studio.lab-shell.page--next-learning .nl-review-stamp > * {margin:0; font-size:12px}
+  body.river-v2.math-studio.lab-shell.exploration-page .exploration-route {padding:15px 12px; gap:12px}
+  body.river-v2.math-studio.lab-shell.exploration-page .exploration-route li {padding-left:24px}
+  body.river-v2.math-studio.lab-shell.exploration-page .exploration-route li strong {display:block; margin:0}
+  .river-v2 .rs-bar {gap:1px}
+  .river-v2 .rs-count {margin-inline:8px; font-size:12px}
+  .river-v2 .rs-heading {font-size:13px}
+  body.river-v2.math-studio.lab-shell .rs-bar button.rs-menu {padding:0 9px}
+  .river-v2 .rs-menu::before {width:12px}
+}
+@media screen and (max-width:500px) {
+  .river-v2 .rs-heading {display:none}
+  .river-v2 .rs-count {margin-right:auto; margin-left:14px; font-size:14px}
+}
+@media print {
+  .rs-contents,.rs-filter-jump,.rs-picker,.rs-mini {display:none!important}
+}
+
+/* 读者查找概念时保留章节结构，键盘可直接进入首条匹配。*/
+@media screen {
+  .river-v2 #knowledge-map .rs-finder {
+    display:flex;align-items:center;gap:14px;margin:0 0 20px;padding-top:0;
+    font-size:14px;color:#40536b;
+  }
+  .river-v2 #knowledge-map .rs-finder input {
+    appearance:none;width:min(460px,60%);min-width:0;min-height:46px;margin:0;
+    padding:9px 14px;border-radius:4px;border:1px solid #a3b0be;
+    font:400 16px/1.6 "Microsoft YaHei",sans-serif;color:#20354d;background:white;
+  }
+  .river-v2 #knowledge-map .rs-finder input::placeholder {color:#5d7185}
+  .river-v2 #knowledge-map .rs-finder button {
+    min-height:44px;min-width:44px;font:inherit;cursor:pointer;
+    color:var(--book-blue);padding:4px;background:none;border:0;text-decoration:underline;text-underline-offset:4px;
+  }
+  body.river-v2 #knowledge-overview .river-knowledge [hidden] {display:none!important}
+  body.river-v2.math-studio.lab-shell .rs-picker .rs-fragment {
+    grid-column:2;font:400 14px/1.6 "Microsoft YaHei",sans-serif;color:#50667b;overflow-wrap:anywhere;min-width:0;
+  }
+  .river-v2 :is(.rs-picker,.rs-finder,.rs-contents) :is(input,button):focus-visible {outline:2px solid #285885;outline-offset:2px}
+  .river-v2 :is(.topic-panel,.reading-main,.cases-main,.exploration-main,.nl-main,.hw-main) :is(p,li,dd,h1,h2,h3) {line-break:strict}
+  body.river-v2.math-studio.lab-shell .rs-heading {min-width:0}
+  @media(max-width:640px) {
+    .river-v2 #knowledge-map .rs-finder {flex-wrap:wrap;gap:0 12px;margin:0 0 6px}
+    .river-v2 #knowledge-map .rs-finder input {width:100%;font-size:16px;padding:9px 10px}
+    .river-v2 #knowledge-map .rs-finder span {line-height:44px}
+    .river-v2 #knowledge-map .rs-finder button {margin-left:auto}
+  }
+  @media(max-width:500px) {
+    .river-v2 .rs-bar .rs-heading {display:block;font-size:13px}
+    .river-v2 .rs-bar .rs-count {margin-inline:5px;font-size:12px}
+    body.river-v2.math-studio.lab-shell .rs-bar .rs-menu {padding-inline:5px}
+  }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .river-v2 .rs-picker[open] {animation:rs-enter 250ms cubic-bezier(.16,1,.3,1)}
+  .river-v2 :is(.rs-list,.rs-rail,.rs-bar) button {transition:background-color 150ms,color 150ms}
+  .river-v2 :is(.rs-list,.rs-rail,.rs-bar) button:active {background:#e5edf5}
+  @keyframes rs-enter {from {opacity:0;translate:0 8px} to {opacity:1;translate:0 0}}
+}
+
+/* 实验区的层次从场景到参数，再到图表。嵌入和独立打开的实验使用同一套读数与控件。 */
+@media screen {
+  body.river-v2.math-studio.lab-shell.page--simulation > main.simulation-main {
+    max-width:1400px; padding:26px clamp(18px,5vw,80px) 70px;
+  }
+  body.river-v2.math-studio.lab-shell.hardware-page .hw-main .hw-intro {
+    margin-block:10px 28px; padding:0; background:none; border:0; border-radius:0;
+  }
+  body.river-v2.math-studio.lab-shell.hardware-page .hw-main .hw-hero-diagram {background:var(--river-bg)}
+  body.river-v2.math-studio.lab-shell.hardware-page .hw-main :is(.hw-jumps,.hw-next,.hw-intro) a {
+    color:var(--river-blue); text-underline-offset:3px;
+  }
+  body.river-v2.math-studio.lab-shell.hardware-page .hw-main .hw-back {
+    min-height:44px; display:inline-flex; align-items:center; color:#285885;
+    padding:0; margin:0; text-decoration:none; gap:8px;
+  }
+  body.river-v2.math-studio.lab-shell.hardware-page .hw-back::before {content:'←'; font-size:18px}
+  body.river-v2.math-studio.lab-shell.page--engineering main nav.modes {gap:8px 12px; border:0}
+  body.river-v2.math-studio.lab-shell.page--engineering main nav.modes a {
+    padding:8px 12px; border:0; background:#ecf2f6; color:#285885; border-radius:6px;
+  }
+  body.river-v2.math-studio.lab-shell.page--simulation main .simulation-intro {
+    margin:0 0 22px; padding:0; gap:10px;
+  }
+  body.river-v2.math-studio.lab-shell.page--simulation main .simulation-intro h1,
+  body.river-v2.math-studio.lab-shell.hardware-page .hw-main .hw-intro h1,
+  body.river-v2.math-studio.lab-shell:is(.page--index,.page--frequency,.page--kalman,.page--transforms,.page--engineering) > main > h1,
+  body.river-v2.math-studio.lab-shell.page--motion main :is(.hero,.tab-header) h1 {
+    font-size:clamp(26px,2.6vw,36px); line-height:1.4; letter-spacing:0; font-family:var(--book-serif);
+  }
+  body.river-v2.math-studio.lab-shell.page--simulation main .simulation-intro h1 {margin:3px 0 8px}
+  body.river-v2.math-studio.lab-shell.page--simulation main .simulation-intro p {margin:0; color:#516477}
+  body.river-v2.math-studio.lab-shell.page--simulation main .simulation-workspace {
+    border:1px solid var(--river-rule); border-radius:5px; background:var(--river-bg); box-shadow:none;
+  }
+  body.river-v2.math-studio.lab-shell.page--simulation main .simulation-scenarios {
+    padding:0; gap:0; background:#fff; border-bottom:1px solid var(--river-rule);
+  }
+  body.river-v2.math-studio.lab-shell.page--simulation main .simulation-scenarios a {
+    padding:10px 20px; border:0; border-bottom:2px solid transparent; border-radius:0; color:var(--river-muted); gap:14px;
+  }
+  body.river-v2.math-studio.lab-shell.page--simulation main .simulation-scenarios a:hover {background:#f5f7f9}
+  body.river-v2.math-studio.lab-shell.page--simulation main .simulation-scenarios a[aria-current=page] {
+    background:var(--river-ice); color:var(--river-blue); border-color:var(--river-blue);
+  }
+  body.river-v2.math-studio.lab-shell.page--simulation main .simulation-scenarios a[aria-current=page] small {color:#3a5871}
+  body.river-v2.math-studio.lab-shell.page--simulation main .scenario-glyph svg {
+    display:block; width:100%; fill:none; stroke:currentColor; stroke-width:2px; stroke-linejoin:round;
+  }
+  body.river-v2.math-studio.lab-shell.page--simulation main .simulation-controls {
+    border:0; border-radius:0; background:#f5f7f9; padding:14px 22px 8px;
+  }
+  body.river-v2.math-studio.lab-shell.page--simulation main .simulation-algorithm select {
+    padding-block:8px; border:1px solid #a7b8c7;
+  }
+  body.river-v2.math-studio.lab-shell.page--simulation main .rs-classics {
+    margin:0; padding:0; border:0; background:none; box-shadow:none; border-radius:0;
+  }
+  body.river-v2.math-studio.lab-shell.page--simulation main .rs-classics > summary {display:none}
+  body.river-v2.math-studio.lab-shell.page--simulation main .simulation-classics {padding:2px 22px 12px; border:0}
+  body.river-v2.math-studio.lab-shell.page--simulation main .simulation-classics a {
+    padding:6px 13px; color:#183f60; background:#fff; border:1px solid #d9e0e6;
+  }
+  body.river-v2.math-studio.lab-shell.page--simulation main .simulation-classics a:is([aria-current=true],:hover) {
+    background:#ecf2f6; color:#285885; border-color:#a7b8c7;
+  }
+  body.river-v2.math-studio.lab-shell.page--simulation main .simulation-frame-shell {
+    border:0; border-top:1px solid #d9e0e6; border-radius:0;
+  }
+  html.lab-embedded body.river-v2.math-studio.lab-shell:is(.page--index,.page--motion,.page--frequency) > main {background:white}
+  html.lab-embedded body.river-v2.math-studio.lab-shell main .embedded-lab-jumps a {
+    display:inline-flex; align-items:center; min-height:36px; font-size:14px; font-weight:600;
+    color:#285885; text-decoration:none;
+  }
+  html.lab-embedded body.river-v2.math-studio.lab-shell main .embedded-lab-jumps a::after {
+    content:'↓'; margin-left:4px; font-weight:400;
+  }
+  html.lab-embedded body.river-v2.math-studio.lab-shell.page--index .workspace > aside {
+    border:0; border-radius:4px; background:#f5f7f9; padding:20px;
+  }
+  body.river-v2.math-studio.lab-shell :is(.workspace,.workbench,.lab,.hw-lab,.knowledge-body) input[type=range] {
+    min-height:38px; cursor:pointer; accent-color:#285885;
+  }
+  .river-v2 .rs-mini:not([hidden]) {
+    position:fixed; z-index:1190; top:max(10px,env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
+    background:white; padding:10px 16px; width:min(92vw,440px); box-sizing:border-box;
+    border-radius:5px; border:1px solid #a7b8c7;
+    color:#285885; pointer-events:none; font:600 13px/1.5 system-ui,sans-serif;
+  }
+  .river-v2 .rs-mini.rs-bottom {top:auto; bottom:max(10px,env(safe-area-inset-bottom))}
+  .river-v2 .rs-mini-caption {display:block;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;margin-bottom:5px}
+  .river-v2 .rs-mini:not([hidden]) {box-shadow:0 4px 20px #172d4421}
+  @media(prefers-reduced-motion:no-preference) {
+    .river-v2 .rs-mini:not([hidden]) {animation:rs-scope 150ms ease-out}
+    @keyframes rs-scope {from{opacity:0}to{opacity:1}}
+  }
+  body.river-v2.math-studio.lab-shell .rs-mini canvas {
+    display:block; margin:0 auto; width:100%; height:auto; max-height:28vh; object-fit:contain;
+    background:#fff; border:0;
+  }
+}
+@media screen and (max-width:760px) {
+  body.river-v2.math-studio.lab-shell.page--simulation > main.simulation-main {padding:18px 12px 50px}
+  body.river-v2.math-studio.lab-shell.page--simulation main .simulation-intro {margin:0 8px 16px}
+  body.river-v2.math-studio.lab-shell.page--simulation main .simulation-intro p {font-size:15px; text-wrap:balance}
+  body.river-v2.math-studio.lab-shell.page--simulation main .simulation-workspace {margin-inline:-5px}
+  body.river-v2.math-studio.lab-shell.page--simulation main .simulation-scenarios {padding:0; gap:0}
+  body.river-v2.math-studio.lab-shell.page--simulation main .simulation-scenarios a {
+    padding:10px 2px; min-height:62px; line-height:1.55;
+  }
+  body.river-v2.math-studio.lab-shell.page--simulation main .simulation-controls {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 8px; padding:8px 14px 0;
+  }
+  body.river-v2.math-studio.lab-shell.page--simulation main .simulation-algorithm {display:contents}
+  body.river-v2.math-studio.lab-shell.page--simulation main .simulation-algorithm select {grid-column:1/-1}
+  body.river-v2.math-studio.lab-shell.page--simulation main #simulation-scenario-note {
+    grid-column:1/-1; margin-top:4px; font-size:13px; line-height:1.65;
+  }
+  body.river-v2.math-studio.lab-shell.page--simulation main #simulation-standalone {
+    grid-column:2; grid-row:1; font-size:13px; min-height:42px; padding:10px 0;
+  }
+  body.river-v2.math-studio.lab-shell.page--simulation main .rs-classics > summary {
+    display:list-item; cursor:pointer; font-size:14px; line-height:24px;
+    padding:10px 14px; color:#285885;
+  }
+  body.river-v2.math-studio.lab-shell.page--simulation main .rs-classics .simulation-classics {padding:0 14px 12px}
+  body.river-v2.math-studio.lab-shell.page--simulation main .rs-classics .simulation-classics > span {display:none}
+  body.river-v2.math-studio.lab-shell.page--simulation main .simulation-classics a {padding:6px 9px}
+  html.lab-embedded body.river-v2.math-studio.lab-shell main .embedded-lab-jumps {gap:5px 15px}
+  html.lab-embedded body.river-v2.math-studio.lab-shell main .embedded-lab-jumps a {min-height:44px; font-size:13px}
+  html.lab-embedded body.river-v2.math-studio.lab-shell.page--index .workspace > aside {padding:15px}
+  html.lab-embedded body.river-v2.math-studio.lab-shell.page--index .plotpanel > .legend {margin:4px 0; gap:0 12px}
+  body.river-v2.math-studio.lab-shell :is(.workspace,.workbench,.lab,.hw-lab,.knowledge-body) input[type=range] {min-height:44px}
+  body.river-v2.math-studio.lab-shell main:not(.knowledge-main) :is(input[type=search],select) {font-size:16px}
+}
+
+/* 实验触控只给按压和选择反馈。曲线、数字与滑杆沿用实际取样时序。 */
+@media screen {
+  body.river-v2.math-studio.lab-shell :is(.workspace,.workbench,.lab,.hw-lab,.knowledge-body,.tab-page,.simulation-workspace,.page--transforms main) :is(input[type=range],select,button,summary):focus-visible {
+    outline:2px solid #285885;outline-offset:3px;
+  }
+  body.river-v2.math-studio.lab-shell :is(.workspace,.workbench,.lab,.hw-lab,.knowledge-body,.tab-page,.page--transforms main) output {
+    font-variant-numeric:tabular-nums;
+  }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  body.river-v2.math-studio.lab-shell :is(.workspace,.workbench,.lab,.hw-lab,.tab-page,.simulation-workspace,.page--transforms main) button:not(:disabled) {
+    transition:transform 250ms cubic-bezier(.2,1.3,.34,1),background-color 150ms;
+  }
+  body.river-v2.math-studio.lab-shell :is(.workspace,.workbench,.lab,.hw-lab,.tab-page,.simulation-workspace,.page--transforms main) button:not(:disabled):active {
+    transform:scale(.98);transition-duration:80ms;
+  }
+}

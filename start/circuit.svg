@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 408 130" fill="none" stroke="#72468e" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r=".85" fill="#72468e" stroke="none"/></pattern>
+    <path id="edge" d="M-10 92H42V32H124V92H206V32H288V92H370V32H426"/>
+    <path id="cap" d="M-10 92H42C49 40 69 32 124 32C131 84 151 92 206 92C213 40 233 32 288 32C295 84 315 92 370 92C377 40 397 32 426 32"/>
+  </defs>
+  <rect width="408" height="130" fill="url(#dots)" stroke="none" opacity=".4"/>
+  <path opacity=".35" d="M0 62H408M42 4V128M124 4V128M206 4V128M288 4V128M370 4V128" stroke-dasharray="2 5"/>
+  <g opacity=".3" stroke-width="1.2">
+    <use href="#edge" transform="translate(-12 12)"/><use href="#edge" transform="translate(-8 8)"/><use href="#edge" transform="translate(-4 4)"/>
+    <use href="#cap" transform="translate(4 -4)"/><use href="#cap" transform="translate(8 -8)"/><use href="#cap" transform="translate(12 -12)"/>
+  </g>
+  <use href="#edge" stroke-width="2.8"/><use href="#cap" stroke-width="2.8" stroke="#9c578f"/>
+  <g fill="#f0e9f6" stroke-width="2.4"><circle cx="42" cy="92" r="4"/><circle cx="124" cy="32" r="4"/><circle cx="206" cy="92" r="4"/><circle cx="288" cy="32" r="4"/><circle cx="370" cy="92" r="4"/></g>
+</svg>

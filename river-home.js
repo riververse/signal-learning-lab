@@ -1,58 +1,645 @@
-/* Signal decomposition: actual samples, user-driven updates only; no progress/storage changes. */
-(()=>{
-'use strict';
-const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
-const M={signal:(t,a)=>a*Math.sin(4*Math.PI*t)+.35*Math.sin(12*Math.PI*t)+.18*Math.sin(28*Math.PI*t)};
-const pal={blue:'#3361d8',violet:'#6c4fce',cyan:'#2d7391',ink:'#192c43',muted:'#586b82',rule:'#d9e1ec'};
-const points=(arr)=>arr.map((p,i)=>(i?'L':'M')+p.map(v=>v.toFixed(2)).join(',')).join(' ');
-const svgPath=(ps,color,width=2,extras='')=>`<path d="${points(ps)}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round" ${extras}/>`;
-const text=(x,y,t,size=12,fill=pal.muted,extras='')=>`<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" ${extras}>${t}</text>`;
-const line=(x1,y1,x2,y2,color=pal.rule,extras='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" ${extras}/>`;
-const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
-if($('#river-signal-art')){
- let split=true;
- function draw(){
-  const amplitude=Number($('#river-amplitude').value);$('#river-amplitude-output').textContent=amplitude.toFixed(2);
-  let b='<title>2、6、14 Hz 的分量与合成波形；分量共用幅值比例，合成图独立缩放</title>';
-  // The component and output panels share a time axis, not their amplitude scales.
-  // Straight lanes keep phase aligned; no perspective or decorative signal is drawn.
-  const mobile=window.innerWidth<=760;
-  const w=mobile?380:660,h=mobile?270:336;
-  const left=mobile?50:74,right=w-(mobile?15:26),width=right-left;
-  const top=mobile?27:28, lanes=mobile?[45,86,127]:[53,104,155];
-  const labelY=mobile?170:211,sumY=mobile?207:255,bottom=mobile?244:303;
-  const scale=mobile?12.7:16, sumScale=mobile?16:23;
-  const labels=mobile?12:14;
-  const font='font-family="system-ui,sans-serif"';
-  const fig=$('#river-signal-art');
-  fig.setAttribute('viewBox',`0 0 ${w} ${h}`);
-  fig.setAttribute('width',w);fig.setAttribute('height',h);
-  // The abscissa is seconds for every trace, including the summed output.
-  for(let i=0;i<=4;i++){
-   const x=left+i*width/4;
-   b+=line(x,top,x,lanes[2]+17,'#dce1eb','stroke-dasharray="2 4"');
-   b+=line(x,labelY+7,x,bottom,'#dce1eb','stroke-dasharray="2 4"');
-   b+=text(x,bottom+15,['0','0.25','0.5','0.75','1 秒'][i],labels-1,pal.muted,
-    font+' text-anchor="'+(i===0?'start':i===4?'end':'middle')+'"');
-  }
-  const sample=(fn,y,k)=>Array.from({length:421},(_,i)=>[left+width*i/420,y-k*fn(i/420)]);
-  [[14,.18,pal.cyan],[6,.35,pal.violet],[2,amplitude,pal.blue]].forEach(([f,a,col],i)=>{
-   const yy=split?lanes[i]:lanes[1];
-   if(split||i===0)b+=line(left,yy,right,yy,'#cbd2e0');
-   b+=svgPath(sample(t=>a*Math.sin(2*Math.PI*f*t),yy,scale),col,mobile?1.7:2.1);
-   if(split)b+=text(left-8,lanes[i]+4,f+' Hz',labels,col,font+' text-anchor="end" font-weight="650"');
-   else {const legendX=left+i*(width/3);b+=line(legendX,top+4,legendX+12,top+4,col,'stroke-width="3"')+text(legendX+16,top+8,f+' Hz',labels,col,font+' font-weight="650"');}
-   if(split&&!mobile)b+=text(left-8,lanes[i]+18,a.toFixed(2)+' A',10,pal.muted,font+' text-anchor="end"');
-  });
-  b+=text(left,labelY,split?'三种频率，组成同一条信号':'相同时刻，把三个分量相加',labels,pal.ink,font);
-  b+=text(right,labelY,'合成图独立缩放',labels-1,pal.muted,font+' text-anchor="end"');
-  b+=line(left,sumY,right,sumY,'#b9c4d5')+text(left-8,sumY+4,'x(t)',labels+2,pal.ink,'font-family="Georgia,serif" font-style="italic" text-anchor="end"');
-  const sum=sample(t=>M.signal(t,amplitude),sumY,sumScale);
-  b+=`<path d="${points([...sum,[right,sumY],[left,sumY],sum[0]])}" fill="#445bc9" opacity=".075"/>`+svgPath(sum,pal.ink,mobile?2.1:2.7);
-  $('#river-signal-art').innerHTML=b;
- }
- $$('[data-river-view]').forEach(b=>b.addEventListener('click',()=>{split=b.dataset.riverView==='split';$$('[data-river-view]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));draw();}));
- $('#river-amplitude').addEventListener('input',draw);window.addEventListener('resize',draw);draw();
-}
+/* 首页合成实验。仅在用户操作时重绘，独立于学习记录与各实验引擎。 */
+(() => {
+  'use strict';
+  const desk = document.querySelector('.mix-desk');
+  if (!desk) return;
+  const svg = desk.querySelector('#river-signal-art');
+  const plot = desk.querySelector('.mix-plot');
+  const slider = desk.querySelector('#river-amplitude');
+  const output = desk.querySelector('output');
+  const views = [...desk.querySelectorAll('[data-river-view]')];
+  const colors = ['#3f716a','#a0522f','#354e8c','#182947'];
+  const initialTime = 125;
+  const initialAmplitude = Number(slider.defaultValue);
+  let split = true, time = initialTime, layout, lesson = 0;
+  const rowNames = ['14 Hz','6 Hz','2 Hz','合成'];
+  const round = n => n.toFixed(2);
+  const label = (x,y,s,fill,size=13,align='start',extra='') =>
+    '<text x="'+x+'" y="'+y+'" fill="'+fill+'" font-size="'+size+'" text-anchor="'+align+'" '+extra+'>'+s+'</text>';
 
+  /** 参数 t 的单位为秒。光标直接代入公式，避免把显示折线的插值当成精确读数。 */
+  function sample(t, amplitude = Number(slider.value)) {
+    const angle = 2 * Math.PI * t;
+    const a = .18 * Math.sin(14 * angle);
+    const b = .35 * Math.sin(6 * angle);
+    const c = amplitude * Math.sin(2 * angle);
+    return [a, b, c, a + b + c];
+  }
+
+  // 题图和读数共用同一条波形。没有脚本时，正文、静态图和原来的入口仍可直接访问。
+  const intro = desk.closest('.wave-intro');
+  const engraving = document.createElement('div');
+  engraving.className = 'wave-engraving';
+  engraving.setAttribute('role','img');
+  engraving.setAttribute('aria-label','每一条曲线对应一种 2 Hz 幅度 A。橙线标出当前合成波，圆点与时域光标同步。');
+  const plate = document.createElement('canvas');
+  const overlay = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  overlay.setAttribute('viewBox','0 0 840 328');
+  engraving.append(plate,overlay);
+  desk.before(engraving);
+  const copy = intro.querySelector('.wave-copy');
+  // 直达整组控件。窄屏也能让题目、波形、调节区同时出现在视野内。
+  desk.id='wave-lab';
+  desk.tabIndex=-1;
+  const practice = copy.querySelector('.wave-try');
+  const margin = desk.querySelector('.mix-bottom');
+  const control = desk.querySelector('.mix-control');
+  const reset = desk.querySelector('.mix-reset');
+  const home = document.querySelector('.course-wave');
+  const quick = home.querySelector('.course-slow');
+  const referenceLabel = home.querySelector('.mix-reference');
+  const actions = home.querySelector('.course-wave-actions');
+  let compact = false;
+  const equation = document.createElement('p');
+  equation.className = 'wave-equation';
+  const readout = document.createElement('div');
+  readout.className = 'wave-readout';
+  const hint = desk.querySelector('.mix-hint');
+  const readings = document.createElement('div');
+  readings.className = 'wave-readings';
+  readings.append(hint, readout);
+  plot.after(readings);
+  copy.prepend(equation);
+  desk.querySelector('.mix-bar strong').insertAdjacentHTML('afterbegin','<i>01</i>');
+  const equationText = '<i>x</i>(<i>t</i>) = <i>x</i><sub>2</sub>(<i>t</i>) + <i>x</i><sub>6</sub>(<i>t</i>) + <i>x</i><sub>14</sub>(<i>t</i>)';
+  equation.innerHTML = equationText;
+  equation.setAttribute('aria-label','合成信号等于三个频率分量之和');
+
+  // 三个观察点共用同一套参数和读数。下游实验用自己的输入，不传递或覆盖学习记录。
+  const lessons = [
+    {name:'去掉慢波', prompt:practice.textContent, link:'看高通怎样削弱慢波', url:'simulation.html?scenario=frequency&algorithm=high'},
+    {name:'让波抵消', prompt:'停在 125 ms，调节 2 Hz 幅度，让此刻的合成值恰好为零。', link:'看滑动平均怎样抵消起伏', url:'simulation.html?scenario=pressure&algorithm=fir'},
+    {name:'找周期', prompt:'从 125 ms 开始，每次前进 250 ms。走几步，三项读数会一起回到原值？', link:'用 3 Hz 余弦再数一遍', url:'transforms.html#fourier'}
+  ];
+  const chooser = document.createElement('div');
+  chooser.className = 'wave-lessons';
+  chooser.setAttribute('role','group');
+  chooser.setAttribute('aria-label','选择波形小实验，切换后从初始值开始');
+  const choices = lessons.map((item,index)=>{
+    const button = document.createElement('button');
+    button.type='button';
+    button.textContent=item.name;
+    button.addEventListener('click',()=>{ if (index!==lesson) { startLesson(index); rememberWave(); } });
+    chooser.append(button);
+    return button;
+  });
+  const feedback = document.createElement('p');
+  feedback.className = 'wave-feedback';
+  feedback.setAttribute('role','status');
+  const action = document.createElement('button');
+  action.type = 'button';
+  action.className = 'wave-step';
+  const deeper = document.createElement('a');
+  deeper.className = 'wave-deeper';
+  margin.prepend(chooser,practice);
+  margin.append(action,feedback,deeper);
+  // 125 ms 时两条快波的和是 −0.53，使用百分之一的步长才能用滑杆准确抵消。
+  const cancellation = Number(round(-sample(initialTime/1000,0)[3]));
+  slider.step = '0.01';
+  // 禁止浏览器单独还原滑杆，避免旧幅度和重新初始化的题目、曲线混用。
+  slider.autocomplete = 'off';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let transition = null;
+  function startLesson(index, saved) {
+    endMotion(false);
+    lesson = index;
+    choices.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===lesson)));
+    desk.querySelector('.mix-bar strong i').textContent = '0'+(index+1);
+    practice.textContent = lessons[index].prompt;
+    deeper.textContent = lessons[index].link+' →';
+    deeper.href = lessons[index].url;
+    slider.value = saved?.amplitude ?? slider.defaultValue;
+    time = saved?.time ?? initialTime;
+    changeView(saved?.split ?? true);
+  }
+
+  /** 单步演示只推进实验变量，图形和读数始终用同一个采样函数。
+   * 直接接管滑杆或光标时从当前画面继续。连按两次则先完成上一步，
+   * 再读取下一个目标。没有循环动画，系统要求减弱动态时直接落到终点。
+   */
+  function endMotion(finish) {
+    if (!transition) return;
+    const target = transition;
+    transition = null;
+    cancelAnimationFrame(target.frame);
+    desk.removeAttribute('aria-busy');
+    if (finish) {
+      time = target.time;
+      slider.value = target.amplitude;
+    }
+    drawAmplitude();
+    if (finish) rememberWave();
+  }
+  function demonstrate(nextTime, nextAmplitude = Number(slider.value)) {
+    const start = performance.now(), fromTime = time, fromAmp = Number(slider.value);
+    const movingTime = nextTime !== fromTime;
+    const duration = movingTime ? Math.min(650, 210 + Math.abs(nextTime - time) * 1.35) : 360;
+    transition = {time:nextTime, amplitude:nextAmplitude, frame:0};
+    if (reduced.matches || document.hidden) return endMotion(true);
+    desk.setAttribute('aria-busy','true');
+    function step(now) {
+      const f = Math.max(0, (now - start) / duration);
+      if (f >= 1) return endMotion(true);
+      const progress = f*f*(3 - 2*f);
+      if (movingTime) readTime(fromTime + (nextTime - fromTime)*progress);
+      else {
+        slider.value = round(fromAmp + (nextAmplitude - fromAmp)*progress);
+        drawAmplitude();
+      }
+      transition.frame = requestAnimationFrame(step);
+    }
+    transition.frame = requestAnimationFrame(step);
+  }
+  reduced.addEventListener?.('change', () => { if (reduced.matches) endMotion(true); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) endMotion(true); });
+
+  // 光标离开观察点后允许自由探索。再次按单步键回到参照时刻，保留已调好的幅度。
+  const periodStops = [initialTime,initialTime+250,initialTime+500];
+  action.addEventListener('click',()=>{
+    endMotion(true);
+    if (lesson===2) {
+      const step = periodStops.indexOf(time);
+      demonstrate(step===0 || step===1 ? periodStops[step+1] : initialTime);
+    } else if (lesson===1 && time!==initialTime) {
+      demonstrate(initialTime);
+    } else if (lesson===1 && Number(slider.value)===cancellation) {
+      demonstrate(initialTime+25);
+    } else {
+      demonstrate(time, lesson===1 ? cancellation : (Number(slider.value)===0 ? initialAmplitude : 0));
+    }
+  });
+
+  /**
+   * 将当前幅度、光标与真实采样结果连起来。文字变化时才更新读屏反馈。
+   * 是否抵消用原值判断，避免把读数舍入后的 0.00 当成正好为零。
+   */
+  function explain(values) {
+    const amplitude = Number(slider.value);
+    const sum = round(Math.abs(values[3])<.005?0:values[3]);
+    let instruction,why;
+    if (lesson===0) {
+      instruction = amplitude===0 ? '恢复慢波' : '去掉 2 Hz';
+      if (amplitude===0) why = '蓝线变平了。和初始虚线相比，合成波少了每秒两次的慢起伏，仍有 6 Hz 和 14 Hz 的细波。';
+      else if (amplitude===initialAmplitude) why = '蓝线每秒起伏两次。试着向左拖动滑杆，留意合成波的大起伏和细小波纹。';
+      else why = '对照虚线，2 Hz 幅度比初始值'+(amplitude>initialAmplitude?'增加':'减少')+'了 '+round(Math.abs(amplitude-initialAmplitude))+'。另两条快波的幅度没有变。';
+    } else if (lesson===1) {
+      if (time!==initialTime) {
+        instruction = '回到 125 ms';
+        why = '光标在 '+time+' ms，合成值约为 '+sum+'。抵消取决于各分量此刻的读数，回到 125 ms 再比较。';
+      } else if (Math.abs(values[3])<1e-10) {
+        instruction = '再走 25 ms';
+        why = '此刻正好抵消！蓝线的 '+round(cancellation)+' 补上了两条快波的负值。向右再走一点，合成波还会是零吗？';
+      } else {
+        instruction = '演示抵消';
+        why = '两条快波合计 −'+round(cancellation)+'，蓝线为 '+round(values[2])+'。把幅度再调'+(values[3]>0?'低':'高')+' '+round(Math.abs(values[3]))+'，就能让合成值归零。';
+      }
+    } else {
+      const step = periodStops.indexOf(time);
+      instruction = step===0 || step===1 ? '前进 250 ms' : '回到起点';
+      if (step===0) why = '起点的合成值是 '+sum+'。记下各分量的读数，再前进一步，看看正负号有没有变。';
+      else if (step===1) why = '合成值为 '+sum+'。对照虚线，非零读数都反了号。2、6、14 Hz 分别走过半圈、一圈半和三圈半。';
+      else if (step===2) why = '两步共半秒，合成值回到 '+sum+'。2、6、14 Hz 分别走完 1、3、7 圈，整段波形开始重复。';
+      else why = '光标距起点 '+Math.abs(time-initialTime)+' ms。虚线标出 125 ms 的位置，回到那里再逐步比较。';
+    }
+    if (action.textContent!==instruction) action.textContent=instruction;
+    if (feedback.textContent!==why) feedback.textContent=why;
+  }
+
+  /**
+   * 把时刻 t（0–1 秒）和 2 Hz 幅度 a（0–1.5）投影到纸面。
+   * 每条横线都是按对应幅度重新计算的合成曲线，纵线连接同一时刻。
+   * 底图与光标分层，移动光标、切换显示时无需反复绘制整张曲面。
+   */
+  function project(t, a) {
+    const z = a / 1.5;
+    return [214 + 578 * t - 183 * z, 104 - 49 * t + 137 * z - 60 * sample(t,a)[3]];
+  }
+  function printPlate() {
+    const density = 2;
+    plate.width = 840 * density;
+    plate.height = 328 * density;
+    const ctx = plate.getContext('2d');
+    ctx.scale(density,density);
+    ctx.strokeStyle = '#9ba8bd';
+    ctx.lineWidth = .85;
+    ctx.setLineDash([3,4]);
+    ctx.beginPath();
+    ctx.moveTo(214,104); ctx.lineTo(31,241); ctx.lineTo(609,192);
+    ctx.moveTo(214,104); ctx.lineTo(792,55); ctx.lineTo(609,192);
+    ctx.moveTo(20,249); ctx.lineTo(225,96);
+    ctx.moveTo(792,55); ctx.lineTo(808,53.64);
+    ctx.moveTo(214,104); ctx.lineTo(214,31);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // 按远近逐层盖住背面线条。浅色填充只用于消隐，不编码额外数值。
+    const depth = 72, steps = 360;
+    let prior;
+    for (let j=0; j<=depth; j++) {
+      const a = j * 1.5 / depth;
+      const row = Array.from({length:steps+1},(_,i)=>project(i/steps,a));
+      if (prior) {
+        ctx.beginPath();
+        row.forEach(([x,y])=>ctx.lineTo(x,y));
+        for (let i=steps;i>=0;i--) ctx.lineTo(...prior[i]);
+        ctx.closePath();
+        ctx.fillStyle = '#faf9f4';
+        ctx.fill();
+        ctx.beginPath();
+        for (let i=0; i<=steps; i+=4) {
+          ctx.moveTo(...prior[i]); ctx.lineTo(...row[i]);
+        }
+        ctx.strokeStyle = '#4f6380';
+        ctx.lineWidth = .58;
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      row.forEach(([x,y])=>ctx.lineTo(x,y));
+      ctx.strokeStyle = '#192e56';
+      ctx.lineWidth = j===0 || j===depth ? 1.7 : (j%6 ? .73 : 1.05);
+      ctx.stroke();
+      prior = row;
+    }
+    const type = 'font-style="italic" font-family="Georgia,serif"';
+    overlay.innerHTML = '<g class="plate-history" aria-hidden="true" fill="none" stroke="#b54d1c" stroke-width="2.5"></g>'+
+      '<g class="plate-curve" fill="none" stroke="#a64a28" stroke-linejoin="round"><path stroke-width="4" stroke="#faf9f4"/><path stroke-width="2.3"/></g>'+
+      '<circle r="5.5" fill="#a64a28" stroke="#faf9f4" stroke-width="2"/>'+
+      label(817,60,'t',colors[3],22,'start',type)+label(214,23,'x(t)',colors[3],20,'middle',type)+
+      label(21,273,'A',colors[3],22,'middle',type)+
+      '<line x1="617" y1="298" x2="647" y2="298" stroke="#a64a28" stroke-width="2.3"/>'+
+      label(656,305,'',colors[1],22,'start',type+' class="wave-key"');
+  }
+
+  // 每次只保留最近几条真实的曲面切线。沿深度轴调节时，旧位置逐层退去，
+  // 不把余迹画进下方的读数图，也不平滑手动设置的数值。
+  const ghosts=[];
+  let trailFrame=0, sweep=null, lastCurve=null;
+  function clearTrace(){
+    cancelAnimationFrame(trailFrame);
+    trailFrame=0;
+    for(const ghost of ghosts)ghost.path.remove();
+    ghosts.length=0;
+    if(sweep)for(const item of sweep.bands)item.remove();
+    sweep=null;
+  }
+  function queueTrace(){
+    if(!trailFrame)trailFrame=requestAnimationFrame(paintTrace);
+  }
+  function paintTrace(now){
+    trailFrame=0;
+    if(!compact||reduced.matches||document.hidden||!layout)return clearTrace();
+    while(ghosts.length && now-ghosts[0].at>=290)ghosts.shift().path.remove();
+    for(const ghost of ghosts){
+      const age=Math.max(0,now-ghost.at)/290;
+      ghost.path.setAttribute('opacity',.46*(1-age)*(1-age));
+    }
+    // 两幅图的弧长不同，按同一横轴时刻扫过一段高亮，才能看出二者的对应关系。
+    // 读数的实心点始终留在用户选中的毫秒位置。扫迹只出现一次。
+    if(sweep){
+      const u=Math.max(0,(now-sweep.start)/860);
+      if(u>=1)return clearTrace();
+      const end=1.19*u;
+      const {left,span,lanes,scale}=layout, a=Number(slider.value);
+      const coords=['',''];
+      const lo=Math.max(0,Math.floor((end-.19)*360)),hi=Math.min(360,Math.ceil(end*360));
+      for(let i=lo;i<=hi;i++){
+        const t=i/360,[x,y]=project(t,a);
+        const cmd=i===lo?'M':'L';
+        coords[0]+=cmd+round(x)+' '+round(y);
+        coords[1]+=cmd+round(left+t*span)+' '+round(lanes[3]-scale*sample(t,a)[3]);
+      }
+      sweep.bands.forEach((g,k)=>g.querySelectorAll('path').forEach(p=>p.setAttribute('d',coords[k])));
+    }
+    if(ghosts.length||sweep)queueTrace();
+  }
+  function illuminate(){
+    if(!compact||!layout||reduced.matches||document.hidden)return;
+    clearTrace();
+    const bands=[overlay,svg].map((el,i)=>{
+      const g=document.createElementNS(el.namespaceURI,'g');
+      g.setAttribute('aria-hidden','true');
+      g.setAttribute('pointer-events','none');
+      g.innerHTML='<path fill="none" stroke="#ff9a43" stroke-width="'+(i?9:17)+'" stroke-opacity=".25" stroke-linecap="round" stroke-linejoin="round"/>'+
+        '<path fill="none" stroke="#ed742e" stroke-width="'+(i?2.8:5)+'" stroke-linecap="round" stroke-linejoin="round"/>';
+      el.insertBefore(g,el.querySelector(i?'.mix-marker':'circle'));
+      return g;
+    });
+    sweep={start:performance.now(),bands};
+    queueTrace();
+  }
+  function tracePlate() {
+    const amplitude=Number(slider.value);
+    if(compact && !reduced.matches && !document.hidden && lastCurve && Math.abs(lastCurve.a-amplitude)>.002){
+      if(ghosts.length>=7)ghosts.shift().path.remove();
+      const path=document.createElementNS(overlay.namespaceURI,'path');
+      path.setAttribute('d',lastCurve.d);
+      path.setAttribute('opacity','.42');
+      overlay.querySelector('.plate-history').append(path);
+      ghosts.push({path,at:performance.now()});
+      queueTrace();
+    }
+    const d = Array.from({length:361},(_,i)=>{
+      const [x,y]=project(i/360,amplitude);
+      return (i?'L':'M')+round(x)+' '+round(y);
+    }).join('');
+    lastCurve={a:amplitude,d};
+    overlay.querySelectorAll('.plate-curve path').forEach(path=>path.setAttribute('d',d));
+    overlay.querySelector('.wave-key').textContent='2 Hz · A = '+round(Number(slider.value));
+  }
+  printPlate();
+  reduced.addEventListener?.('change',()=>{if(reduced.matches)clearTrace()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTrace()});
+  window.addEventListener('pagehide',clearTrace);
+
+  // 两个入口共用同一块画布、时间光标和滑杆。切换时只挪动节点，幅度、
+  // 时刻和题目保持原值。首页只呈现合成线，进入完整实验后再展示各分量。
+  function placeWave() {
+    const onHome = !home.closest('[hidden]');
+    if (onHome === compact) return;
+    clearTrace();
+    lastCurve=null;
+    compact = onHome;
+    layout = null;
+    if (compact) {
+      home.querySelector('.course-print').append(engraving);
+      actions.before(plot,control);
+      quick.hidden = false;
+    } else {
+      desk.before(engraving);
+      readings.before(plot);
+      action.before(control);
+    }
+  }
+  quick.addEventListener('click',()=>{
+    clearTrace();
+    endMotion(true);
+    const target=Number(slider.value)===0 ? initialAmplitude : 0;
+    demonstrate(time,target);
+    quick.classList.toggle('slow-muted',target===0);
+    illuminate();
+  });
+
+  // 缓存每条分量在单位幅度下的采样。拖动时只修改受 2 Hz 幅度影响的两条路径。
+  const samples = Array.from({length:601},(_,i)=>sample(i/600,1));
+  function pathData(k,amplitude) {
+    const {left,span,lanes,scale} = layout;
+    return samples.map((row,i)=>{
+      const value = k===3 ? row[0]+row[1]+row[2]*amplitude : (k===2 ? row[2]*amplitude : row[k]);
+      return (i?'L':'M')+round(left+i*span/600)+' '+round(lanes[k]-value*scale);
+    }).join('');
+  }
+  function drawAmplitude() {
+    if (!layout) return;
+    const amplitude = Number(slider.value);
+    output.value = round(amplitude);
+    slider.style.setProperty('--position',(100 * amplitude / slider.max)+'%');
+    const sum = pathData(3,amplitude);
+    svg.querySelector('.mix-fill').setAttribute('d',sum+'Z');
+    svg.querySelector('.mix-original').setAttribute('visibility',(compact || lesson===0) && amplitude!==initialAmplitude?'visible':'hidden');
+    if (compact) {
+      const muted=(transition?.amplitude??amplitude)===0;
+      const instruction=muted ? '恢复慢波' : '去掉慢波';
+      if(quick.textContent!==instruction)quick.textContent=instruction;
+      quick.classList.toggle('slow-muted',muted);
+      referenceLabel.textContent = amplitude===initialAmplitude ? '橙线为当前波形' : '虚线为初始波形';
+      referenceLabel.classList.toggle('comparing',amplitude!==initialAmplitude);
+    }
+    else svg.querySelector('.mix-slow').setAttribute('d',pathData(2,amplitude));
+    svg.querySelector('.mix-sum').setAttribute('d',sum);
+    tracePlate();
+    readTime(time);
+  }
+
+  // 屏宽、实验或显示方式变化时才重建坐标。各分量及总和共用同一纵向刻度。
+  function draw() {
+    const width = Math.round(plot.clientWidth);
+    if (!width) return;
+    clearTrace();
+    if (compact) {
+      const left = 64, height = width<480 ? 74 : 88, mid = height/2;
+      const span = width-left-6;
+      layout = {left,span,lanes:[mid,mid,mid,mid],scale:(mid-5)/2.03};
+      svg.setAttribute('viewBox','0 0 '+width+' '+height);
+      svg.setAttribute('width',width);
+      svg.setAttribute('height',height);
+      svg.innerHTML = '<title>合成波形，横向拖动查看每一时刻的读数</title>'+
+        label(1,mid-6,'',colors[3],15,'start','data-value="3" font-weight="600"')+
+        label(1,mid+14,'','#526076',12,'start','class="course-time"')+
+        '<path d="M'+left+' '+mid+'h'+span+'" stroke="#b9c1cb"/>'+
+        '<path class="mix-fill" fill="#e6e9ee"/>'+
+        '<path class="mix-original" d="'+pathData(3,initialAmplitude)+'" stroke="#727f92" stroke-width="1.3" stroke-dasharray="4 4" fill="none"/>'+
+        '<path class="mix-sum" fill="none" stroke="#a64a28" stroke-linejoin="round" stroke-width="2"/>'+
+        '<g class="mix-marker"><path stroke="#687486" d="M0 5V'+(height-5)+'" stroke-dasharray="3 3"/>'+
+        '<circle r="4.5" fill="#a64a28" stroke="#faf9f4" stroke-width="1.6"/></g>';
+      drawAmplitude();
+      return;
+    }
+    const small = width < 480, left = small ? 52 : 72, right = width - (small ? 8 : 14);
+    const span = right-left, scale = small ? 18 : 22;
+    const lanes = small ? [27,68,123,207] : [26,75,133,231];
+    if (!split) lanes.fill(lanes[1]+8,0,3);
+    const height = small ? 281 : 317;
+    const bottom = height-33;
+    const axis = '#a3acb9', tick = '#536173';
+    layout = {left,right,span,scale,lanes,small};
+    svg.setAttribute('viewBox','0 0 '+width+' '+height);
+    svg.setAttribute('width',width);
+    svg.setAttribute('height',height);
+    let html = '<title>14、6、2 Hz 正弦分量与瞬时合成值，共用纵轴比例</title>';
+    for(let i=0;i<=20;i++){
+      const x = left + span*i/20;
+      html += '<path d="M'+x+' 7V'+bottom+'" stroke="'+axis+'" opacity="'+(i%5 ? .24 : .6)+'" stroke-dasharray="'+(i%5 ? '2 4' : '0')+'"/>';
+      if (!(i%5)) html += label(x,height-10,['0','0.25','0.5','0.75','1 秒'][i/5],tick,small?12:13,i===20?'end':i===0?'start':'middle');
+    }
+    for (const [k,y] of lanes.entries()) {
+      if (k===3 || k===0 || split) html += '<path d="M'+left+' '+y+'H'+right+'" stroke="'+axis+'"/>';
+      const textY = !split && k<3 ? (small?39:55)+k*(small?42:50) : y;
+      html += label(1,textY-2,rowNames[k],colors[k],small?12:14,'start','font-weight="650"');
+      html += label(1,textY+14,'',tick,small?12:13,'start','data-value="'+k+'"');
+      if (k===3) html+='<path class="mix-fill" fill="#e4e8ef"/>'+
+        '<path class="mix-original" d="'+pathData(k,initialAmplitude)+'" stroke="#96614d" stroke-width="1.45" stroke-dasharray="5 4" fill="none"/>';
+      const curve = k<2 ? 'd="'+pathData(k,1)+'"' : 'class="'+(k===2?'mix-slow':'mix-sum')+'"';
+      html+='<path '+curve+(k<3?' data-component="'+k+'"':'')+' fill="none" stroke="'+colors[k]+'" stroke-width="'+(k===3?2.35:1.8)+'" stroke-linejoin="round"/>';
+    }
+    if (lesson===2) html+='<g class="mix-origin" transform="translate('+(left+span*initialTime/1000)+' 0)">'+
+      '<path d="M0 6V'+bottom+'" stroke="#a0522f" stroke-width="1.4" stroke-dasharray="5 4"/>'+
+      lanes.map(()=>'<circle r="3.5" stroke="#a0522f" stroke-width="1.6" fill="#faf9f4"/>').join('')+'</g>';
+    html+='<g class="mix-marker"><path stroke="#6b7480" stroke-width="1.2" stroke-dasharray="4 3" d="M0 6V'+bottom+'"/>'+
+      colors.map(c=>'<circle r="4.1" fill="'+c+'" stroke="white" stroke-width="1.6"/>').join('')+'</g>';
+    svg.innerHTML = html;
+    desk.classList.add('mix-ready');
+    drawAmplitude();
+  }
+
+  // 指针、触摸和键盘共用毫秒坐标。单独移动光标时保留所有曲线，避免频繁创建路径。
+  function readTime(ms) {
+    time = Math.max(0,Math.min(1000,Math.round(ms)));
+    if (!layout) return;
+    const {left,span,scale,lanes} = layout;
+    const values = sample(time/1000);
+    const marker = svg.querySelector('.mix-marker');
+    marker.setAttribute('transform','translate('+(left+span*time/1000)+' 0)');
+    marker.querySelectorAll('circle').forEach((point,i)=>point.setAttribute('cy',lanes[i]-scale*values[compact?3:i]));
+    if (!compact && lesson===2) {
+      const origin = svg.querySelector('.mix-origin');
+      const reference = sample(initialTime/1000);
+      origin.setAttribute('visibility',time===initialTime?'hidden':'visible');
+      origin.querySelectorAll('circle').forEach((point,i)=>point.setAttribute('cy',lanes[i]-scale*reference[i]));
+    }
+    const formatted = values.map(v=>round(Math.abs(v)<.005?0:v));
+    svg.querySelectorAll('[data-value]').forEach(el=>{el.textContent=formatted[el.dataset.value];});
+    plot.setAttribute('aria-valuenow',time);
+    plot.setAttribute('aria-valuetext',time+' 毫秒，'+formatted.map((v,i)=>rowNames[i]+' '+v).join('，'));
+    const [x,y] = project(time/1000,Number(slider.value));
+    const dot = overlay.querySelector('circle');
+    dot.setAttribute('cx',x);
+    dot.setAttribute('cy',y);
+    if (compact) {
+      svg.querySelector('.course-time').textContent=time+' ms';
+      return;
+    }
+    hint.textContent = time+' ms';
+    // 各项独立四舍五入，末位不一致时用近似号，避免误读成精确等式。
+    const exact = Math.abs(formatted.slice(0,3).reduce((n,v)=>n+Number(v),0)-Number(formatted[3]))<.001;
+    const terms = [2,1,0].map((k,i)=>{
+      const value = formatted[k];
+      const sign = value.startsWith('-') ? '−' : (i ? '+' : '');
+      return '<span style="color:'+colors[k]+'">'+sign+value.replace('-','')+'</span>';
+    });
+    readout.innerHTML = terms.join(' ')+' <b>'+(exact?'=':'≈')+' '+formatted[3].replace('-','−')+'</b>';
+    // 解释区为读屏状态消息，避免每一帧都宣读一个临时答案。
+    if (!transition) explain(values);
+  }
+  function changeView(isSplit) {
+    split = isSplit;
+    for (const button of views) button.setAttribute('aria-pressed',String((button.dataset.riverView==='split') === split));
+    draw();
+  }
+  plot.tabIndex=0;
+  plot.setAttribute('role','slider');
+  plot.setAttribute('aria-label','波形时间光标，方向键移动，按住 Shift 粗调');
+  plot.setAttribute('aria-valuemin','0');
+  plot.setAttribute('aria-valuemax','1000');
+  plot.addEventListener('keydown',e=>{
+    const delta=e.shiftKey?25:1;
+    const next={Home:0,End:1000,PageUp:time+100,PageDown:time-100,ArrowLeft:time-delta,ArrowDown:time-delta,ArrowUp:time+delta,ArrowRight:time+delta};
+    if (Object.hasOwn(next,e.key)) { e.preventDefault(); endMotion(false); readTime(next[e.key]); rememberWave(); }
+  });
+  // 横向拖动题图或时域图时，用各自的坐标逆变换找到同一个采样时刻。
+  // 橙线起点随幅度沿深度轴移动，不能直接把整张题图宽度当作一秒。
+  function enableCursor(surface) {
+    function point(e) {
+      if (!layout) return;
+      if (surface===engraving) {
+        const rect=overlay.getBoundingClientRect();
+        const x=840*(e.clientX-rect.left)/rect.width;
+        readTime((x-project(0,Number(slider.value))[0])*1000/578);
+      } else {
+        const rect=svg.getBoundingClientRect();
+        readTime((e.clientX-rect.left-layout.left)*1000/layout.span);
+      }
+    }
+    // 触摸时区分轻点、横向读数和沿页面上下滚动，手指滚过图表不会打乱当前一步。
+    let touchOrigin,dragging=false;
+    surface.addEventListener('pointerdown',e=>{
+      if (!e.isPrimary || e.button!==0) return;
+      surface.setPointerCapture(e.pointerId);
+      if (e.pointerType==='touch') {
+        touchOrigin={id:e.pointerId,x:e.clientX,y:e.clientY};
+        dragging=false;
+      }
+      else { endMotion(false); point(e); }
+    });
+    surface.addEventListener('pointermove',e=>{
+      if (!e.isPrimary) return;
+      if (touchOrigin?.id===e.pointerId) {
+        const dx = Math.abs(e.clientX-touchOrigin.x);
+        if (dx<5 || dx<Math.abs(e.clientY-touchOrigin.y)) return;
+        touchOrigin=null;
+        dragging=true;
+        endMotion(false);
+      }
+      // 鼠标路过图表或滚动页面时，保留刚才选中的时刻。
+      if (surface.hasPointerCapture(e.pointerId)) point(e);
+    });
+    // 部分触屏浏览器会把快拖后的第一次轻触当作停止惯性滚动。只接管已经识别的横拖。
+    surface.addEventListener('touchmove',e=>{
+      if (dragging && e.touches.length===1 && e.cancelable) e.preventDefault();
+    },{passive:false});
+    surface.addEventListener('pointerup',e=>{
+      if (!e.isPrimary) return;
+      dragging=false;
+      if (touchOrigin?.id!==e.pointerId) { rememberWave(); return; }
+      if (Math.hypot(e.clientX-touchOrigin.x,e.clientY-touchOrigin.y)<9) { endMotion(false); point(e); }
+      touchOrigin=null;
+      rememberWave();
+    });
+    for (const type of ['pointercancel','lostpointercapture']) {
+      surface.addEventListener(type,()=>{touchOrigin=null;dragging=false;});
+    }
+  }
+  enableCursor(plot);
+  enableCursor(engraving);
+  views.forEach(b=>b.addEventListener('click',()=>{
+    const next = b.dataset.riverView==='split';
+    if (split===next) return;
+    endMotion(true);
+    const old = layout.lanes;
+    changeView(next);
+    rememberWave();
+    // 叠合只沿纵向移动各行，曲线和对应采样点使用同一位移，横轴、幅度和总和不变。
+    if (reduced.matches || !svg.animate) return;
+    const curves = svg.querySelectorAll('[data-component]');
+    const points = svg.querySelectorAll('.mix-marker circle');
+    const origin = svg.querySelectorAll('.mix-origin circle');
+    curves.forEach((path,i)=>{
+      const shift = old[i] - layout.lanes[i];
+      for (const el of [path, points[i], origin[i]]) {
+        el?.animate([{transform:'translateY('+shift+'px)'},{transform:'translateY(0)'}],
+          {duration:260,easing:'cubic-bezier(.2,.7,.3,1)'});
+      }
+    });
+  }));
+  slider.addEventListener('pointerdown',()=>{clearTrace();endMotion(false)});
+  slider.addEventListener('input',()=>{endMotion(false); drawAmplitude();});
+  slider.addEventListener('change',rememberWave);
+  slider.addEventListener('change',illuminate);
+  reset.addEventListener('click',()=>{ startLesson(compact ? 0 : lesson); rememberWave(); illuminate(); });
+  if ('ResizeObserver' in window) new ResizeObserver(draw).observe(plot);
+  else window.addEventListener('resize',draw);
+  document.addEventListener('learning-topic-change',()=>{
+    endMotion(false);
+    placeWave();
+    draw();
+  });
+
+  // 只随当前浏览历史项保留实验快照，不写入长期学习进度。不在 pointermove 或动画帧中
+  // 频繁写历史。导航前先提交当前目标，冷加载返回也能一次恢复题目、幅度、时刻与视图。
+  function saveWave() {
+    if (transition) endMotion(true);
+    else rememberWave();
+  }
+  function rememberWave() {
+    if (plot.closest('[hidden]')) return;
+    const riverWave = {lesson,time,split,amplitude:Number(slider.value)};
+    try { history.replaceState({...history.state, riverWave}, ''); } catch { /* 本地文件可禁用历史写入 */ }
+  }
+  function restoreWave() {
+    const saved = history.state?.riverWave;
+    if (saved && Number.isInteger(saved.lesson) && lessons[saved.lesson] &&
+        Number.isInteger(saved.time) && saved.time>=0 && saved.time<=1000 &&
+        typeof saved.split==='boolean' && Number.isFinite(saved.amplitude) &&
+        saved.amplitude>=0 && saved.amplitude<=Number(slider.max)) {
+      startLesson(saved.lesson,saved);
+    } else startLesson(0);
+  }
+  document.addEventListener('click',e=>{ if (e.target.closest('a[href]')) saveWave(); },true);
+  // 浏览器后退切换同一文档的路由时不会触发 pageshow。路由先把控件放好，
+  // 再按本条历史记录恢复，防止两次访问同一个实验时读到另一条记录的幅度。
+  window.addEventListener('popstate',()=>{ if (!plot.closest('[hidden]')) restoreWave(); });
+  window.addEventListener('pagehide',saveWave);
+  window.addEventListener('pageshow',event=>{ if (!event.persisted && history.state?.riverWave) restoreWave(); });
+  placeWave();
+  restoreWave();
+  // 首次进入时仅描亮一遍当前波形，不改变任何实验参数。
+  if(compact)requestAnimationFrame(()=>requestAnimationFrame(illuminate));
 })();

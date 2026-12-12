@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; worker-src 'none';">
+<title>天见其明 · 江河奔涌</title>
+<link rel="icon" href="river.svg" type="image/svg+xml">
+<link rel="stylesheet" href="note.css?v=20261212-home3">
+<script defer src="library.js?v=20261212-home3"></script>
+<script defer src="note.js?v=20261212-home3"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header><div class="wrap header-inner">
+  <a href="./index.html" class="brand"><img src="river.svg" width="37" height="37" alt="">江河奔涌</a>
+  <nav aria-label="主导航">
+    <a href="./index.html#chapter-0" data-tab="home">知识总览</a>
+    <a href="./index.html#knowledge" data-tab="index">知识脉络</a>
+    <a href="./index.html#bookmarks" data-tab="saved">我的收藏</a>
+  </nav>
+  <div class="actions">
+    <button type="button" id="find" aria-label="搜索知识点" aria-keyshortcuts="Control+k Meta+k /"><i data-icon="search"></i><span>搜索专题、知识点</span><kbd>Ctrl K</kbd></button>
+    <button type="button" id="theme" class="square" aria-label="切换深色模式"></button>
+
+  </div>
+</div></header>
+<main id="main" tabindex="-1"></main>
+<footer class="wrap"><span>天见其明</span><a href="./index.html#knowledge">返回首页知识脉络 <i data-icon="arrow"></i></a></footer>
+<dialog id="search" aria-label="搜索知识库">
+  <div class="search-box"><i data-icon="search"></i><input type="search" id="query" autocomplete="off" placeholder="搜索专题和知识点…" aria-label="搜索专题和知识点"><button data-close aria-label="关闭搜索">Esc</button></div>
+  <div id="hits"></div>
+</dialog>
+
+<div id="toast" role="status"></div>
+<noscript>请在浏览器中启用 JavaScript，以查看专题与知识脉络。</noscript>
+</body>
+</html>

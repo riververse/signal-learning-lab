@@ -159,7 +159,8 @@ def build(directory, check=False):
         print("PASS: learning profile and page fallbacks are up to date.")
     else:
         for path in changed:
-            path.write_text(outputs[path], encoding="utf-8")
+            # 模板读取时换行已统一为 LF，按原样写入，避免改动推荐区以外的页面内容。
+            path.write_bytes(outputs[path].encode("utf-8"))
         print("Built " + ", ".join(path.name for path in outputs) + f" ({len(changed)} changed).")
     return outputs
 
