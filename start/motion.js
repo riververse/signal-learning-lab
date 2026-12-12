@@ -93,157 +93,11 @@ function sizeCanvas(c){
   return ctx;
 }
 
-const cover=$('.cover'),sky=$('.sky-switch'),dusk=$('.dusk'),stars=$('.dusk canvas');
-const tabs=all('.frames button'),links=all('.cover-links a'),verse=all('.verse');
-const scenes=[
-  ['向万物追问，','向山海借光','浏览站点','#lp-boxes-1','最近更新','#lp-text-two'],
-  ['天见其明，','知途亦知返','沿线索回顾','#knowledge','我的收藏','#bookmarks'],
-  ['十二周，','从读数到整机','查看计划','#learning-path','测速练习','#practice']
-];
-let plate=$('.plate'),active=0,night=false;
-plate.append(dusk);
-// 以封面本身为坐标系。静态星图只在换景或尺寸变化时重绘，夜间也不常驻动画循环。
-function drawSky(){
-  const ctx=sizeCanvas(stars);
-  if(!ctx)return;
-  const w=stars.clientWidth,h=stars.clientHeight,mobile=w<=620;
-  let seed=71;
-  const rand=()=>((seed=seed*16807%2147483647)/2147483647);
-  for(let n=0;n<w/4;n++){
-    const x=rand()*w,y=rand()*h*(mobile ? .72 : .64);
-    ctx.fillStyle='rgba(255,248,221,'+(.23+rand()*.76)+')';
-    ctx.beginPath();ctx.arc(x,y,.25+rand()*1.24,0,2*Math.PI);ctx.fill();
-    if(n%18===0){ctx.fillRect(x-3,y,7,.8);ctx.fillRect(x,y-3,.8,7)}
-  }
-  const x=w*.69,y=h*(mobile ? .57 : .25),r=Math.min(w,h)*.073;
-  const glow=ctx.createRadialGradient(x,y,r,x,y,r*3.5);
-  glow.addColorStop(0,'#fff4ce42');glow.addColorStop(1,'#fff4ce00');
-  ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
-  ctx.fillStyle='#ffefb9';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
-}
-const shiftSun=follow(0,(x,v)=>{
-  $('.sky-track i').style.transform='translateX('+x*29+'px) scaleX('+(1+Math.min(.24,Math.abs(v)*.02))+')';
-});
-function setNight(value,instant=false){
-  night=value;
-  const rect=sky.getBoundingClientRect(),outer=cover.getBoundingClientRect();
-  const point=(rect.left+rect.width/2-outer.left)+'px '+(rect.top+rect.height/2-outer.top)+'px';
-  if(night)drawSky();
-  cover.classList.toggle('night',night);
-  sky.setAttribute('aria-checked',String(night));
-  $('.sky-label').textContent=night?'看日出':'看星夜';
-  shiftSun(+night,instant);
-  if(!instant){
-    const wipe=['0px',Math.ceil(Math.hypot(outer.width,outer.height))+'px'].map(r=>({opacity:1,clipPath:'circle('+r+' at '+point+')'}));
-    play(dusk,night?wipe:wipe.reverse(),960);
-    play(stars,[{transform:'translateY('+(night?45:0)+'px)'},{transform:'translateY('+(night?0:45)+'px)'}],1200);
-    try{localStorage.setItem('river.night.v1',String(night))}catch{}
-  }
-}
-sky.onclick=()=>setNight(!night);
-sky.hidden=$('.frames').hidden=false;
-try{setNight(localStorage.getItem('river.night.v1')==='true',true)}catch{}
-if(window.ResizeObserver)new ResizeObserver(()=>{if(night)drawSky()}).observe(cover);
-
-// 点击的画幅先从原位置浮起，再穿过画面中心。旧景后退，新景里的远山慢半拍停下。
-// 不克隆正文或交互控件，切换过程中标题、目的地与读屏状态同步更新。
-function travel(i){
-  if(active===i)return;
-  const old=plate,dir=i>active?1:-1,thumb=tabs[i].querySelector('img');
-  active=i;
-  cover.querySelectorAll('.plate').forEach(el=>{if(el!==old)el.remove()});
-  const b=thumb.getBoundingClientRect(),a=cover.getBoundingClientRect();
-  const x=b.left-a.left,y=b.top-a.top;
-  plate=document.createElement('div');
-  plate.className='plate';plate.dataset.scene=i;plate.setAttribute('aria-hidden','true');
-  const art=thumb.cloneNode();art.className='landscape';
-  const copy=dusk.cloneNode(true);
-  old.append(copy);
-  dusk.querySelector('img').src=thumb.src;
-  plate.append(art,dusk);
-  old.after(plate);
-  if(night){
-    const canvas=copy.querySelector('canvas');
-    canvas.getContext('2d')?.drawImage(stars,0,0);
-    drawSky();
-  }
-  const [first,last,label,href,secondary,target]=scenes[i];
-  verse[0].textContent=first;verse[1].firstChild.nodeValue=last;
-  links[0].firstChild.nodeValue=label;links[0].setAttribute('href',href);
-  links[1].firstChild.nodeValue=secondary;links[1].setAttribute('href',target);
-  tabs.forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)));
-  const opening=play(plate,[
-    {clipPath:'inset('+y+'px '+(a.width-x-b.width)+'px '+(a.height-y-b.height)+'px '+x+'px round 8px)'},
-    {clipPath:'inset(13% 10% 12% 20% round 24px)',offset:.46},
-    {clipPath:'inset(0px 0px 0px 0px round 0px)'}
-  ],920);
-  play(old,[{transform:'scale(1)'},{transform:'scale(1.16) translateX('+(-4*dir)+'%)',filter:'blur(5px)'}],970);
-  const drift=[{transform:'scale(1.42) translateX('+(dir*6)+'%)'},{transform:'none'}];
-  play(art,drift,1390);if(night)play(dusk.querySelector('img'),drift,1390);
-  if(opening)opening.finished.then(()=>old.remove(),()=>old.remove());else old.remove();
-  [...verse,$('.cover-links')].forEach((el,j)=>play(el,[
-    {opacity:0,clipPath:'inset(0 0 100% 0)',transform:'translateY(28px)'},
-    {opacity:1,clipPath:'inset(-8px)',transform:'none'}
-  ],650,175+j*91));
-}
-tabs.forEach((tab,i)=>{
-  tab.onclick=()=>travel(i);
-  tab.onkeydown=e=>{
-    if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
-    e.preventDefault();
-    const next=(i+(e.key==='ArrowLeft'?2:1))%3;
-    tabs[next].focus({preventScroll:true});travel(next);
-  };
-});
-let start;
-cover.addEventListener('touchstart',e=>{
-  start=e.touches.length===1&&!e.target.closest('button,a')?e.touches[0]:null;
-},{passive:true});
-cover.addEventListener('touchend',e=>{
-  if(!start)return;
-  const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
-  if(Math.abs(dx)>55&&Math.abs(dx)>2*Math.abs(dy))travel((active+(dx>0?2:1))%3);
-  start=null;
-},{passive:true});
-cover.addEventListener('touchcancel',()=>{start=null});
-
-
-// 用真实路线的弧长定位光点，布局缩放后仍然依次经过四个知识节点。
-const select=$('#route-choice'),trail=$('.trail'),track=trail.querySelector('path');
+const select=$('#route-choice');
 $('#next-route').onclick=()=>{
   select.selectedIndex=(select.selectedIndex+1)%select.options.length;
   select.dispatchEvent(new Event('change',{bubbles:true}));
 };
-const arc=track.cloneNode(false),dot=document.createElementNS(trail.namespaceURI,'circle');
-arc.classList.add('passage');arc.setAttribute('pathLength','1');
-dot.classList.add('beacon');dot.setAttribute('r','7');trail.append(arc,dot);
-let ticker;
-function trace(){
-  cancelAnimationFrame(ticker);
-  dot.style.display='none';arc.style.strokeDashoffset=1;
-  if(reduced.matches||!trail.getClientRects().length)return;
-  const length=track.getTotalLength(),begin=performance.now();
-  all('.pin b').forEach((el,i)=>play(el,[{transform:'scale(.55)'},{transform:'scale(1.24)',offset:.6},{transform:'scale(1)'}],400,i*207));
-  all('#stops .stop').forEach((el,i)=>play(el,[{opacity:.28,transform:'translateY(18px)'},{opacity:1,transform:'none'}],460,45*i));
-  dot.style.display='';
-  function update(t){
-    const f=Math.max(0,Math.min(1,(t-begin)/1670)),pt=track.getPointAtLength(f*length);
-    dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);
-    arc.style.strokeDashoffset=1-f;
-    dot.style.opacity=arc.style.opacity=Math.min(1,(1-f)*6);
-    if(f<1&&!reduced.matches)ticker=requestAnimationFrame(update);
-    else{dot.style.display='none';arc.style.strokeDashoffset=1}
-  }
-  update(begin);
-}
-dot.style.display='none';
-new MutationObserver(trace).observe($('#chart'),{childList:true});
-if(window.IntersectionObserver){
-  const observer=new IntersectionObserver(([entry])=>{
-    if(entry.isIntersecting){trace();observer.disconnect()}
-  },{threshold:.3});
-  observer.observe($('.sea'));
-}
 new MutationObserver(()=>{
   all('#chapters .stop').forEach((el,i)=>play(el,[{transform:'translateX(20px)',opacity:.2},{transform:'none',opacity:1}],370,Math.min(i,4)*45));
 }).observe($('#chapters'),{childList:true});
@@ -260,7 +114,7 @@ function markStage(instant){
   if(!instant){
     const way=previous&&button.offsetLeft<previous.offsetLeft?-1:1;
     play($('.path-next'),[{opacity:.3,transform:'translateX('+way*24+'px)'},{opacity:1,transform:'none'}],450);
-    play($('.path-art'),[{transform:'scale(1.1) translateX('+way*3+'%)'},{transform:'none'}],900);
+    stages.dispatchEvent(new CustomEvent('river-stage',{detail:way}));
     const weeks=$('.weeks:not([hidden])');
     if(weeks)[...weeks.children].forEach((el,i)=>play(el,[{opacity:.3,transform:'translateY(14px)'},{opacity:1,transform:'none'}],400,46*i));
   }
@@ -290,7 +144,7 @@ $('.study').addEventListener('change',e=>{
   play($('#path-progress'),[{transform:'translateY(-6px)',opacity:.45},{transform:'none',opacity:1}],400);
 });
 
-dusk.append(document.createElement('i'),document.createElement('i'));
+
 // 从被点击的航点推入知识页。只处理普通同页点击，复制链接、新开标签与减少动态仍按原生链接执行。
 let journey;
 $('#chart').addEventListener('click',e=>{
@@ -300,11 +154,11 @@ $('#chart').addEventListener('click',e=>{
   if(journey)return;
   const r=pin.querySelector('b').getBoundingClientRect();
   const center=(r.x+r.width/2)+'px '+(r.y+r.height/2)+'px';
-  const overlay=document.createElement('div'),art=$('.sea img').cloneNode(),name=document.createElement('strong');
+  const overlay=document.createElement('div'),art=$('.sea canvas')?.cloneNode()||$('.sea img').cloneNode(),name=document.createElement('strong');
   overlay.className='pin-zoom';overlay.setAttribute('aria-hidden','true');
   overlay.style.setProperty('--port',pin.style.getPropertyValue('--x'));
   name.textContent=pin.getAttribute('aria-label').split('，').slice(1).join('，');
-  art.loading='eager';
+  if(art.tagName==='CANVAS')art.getContext('2d').drawImage($('.sea canvas'),0,0);
   overlay.append(art,name);document.body.append(overlay);
   journey=overlay;
   play(art,[{transform:'scale(1.05)'},{transform:'scale(1.67)',opacity:.37}],560);

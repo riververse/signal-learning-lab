@@ -34,6 +34,12 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const readout = field('sample');
   const detail = field('math');
+  const transport=document.createElement('div');
+  transport.className='lesson-transport';
+  transport.innerHTML='<button type="button" class="lesson-play">逐点播放</button>'+
+    '<span class="lesson-window"></span><button type="button" class="lesson-advance">下一笔 →</button>';
+  readout.after(transport);
+  const play=field('play'), advance=field('advance'), windowLabel=field('window');
   let geometry, pulse;
   let active = -1;
   const ink = '#29497d', copper = '#a44f2b', muted = '#657483';
@@ -97,6 +103,7 @@
     }
     chart.innerHTML = '<svg viewBox="0 0 '+width+' '+height+'" aria-hidden="true">'+
       '<rect class="sample-window" fill="#315692" opacity=".085" y="'+top+'" height="'+(bottom-top)+'"/>'+svg+
+      '<g class="window-dots" stroke="white" stroke-width="1.2" fill="'+copper+'"></g>'+
       '<line class="sample-mark" stroke="'+ink+'" opacity=".75" y1="'+top+'" y2="'+bottom+'"/>'+
       '<circle class="sample-point" r="5.5" fill="'+ink+'" stroke="#fff" stroke-width="2"/></svg>';
     geometry = {data,left,right,x,y};
@@ -114,6 +121,25 @@
     cursorMs[active] = p.time;
     const cx = x(p.time);
     const start = p.time-(p.count-1)*10;
+    // 只标出实际参与运算的原始点，空秤时间和图外更早的样本仍计入窗口。
+    // 相邻两帧重叠的点复用原来的节点，撤去最老的一笔，单独强调新读数。
+    const dots=chart.querySelector('.window-dots');
+    const included=active===0?[]:data.slice(Math.max(0,pos-p.count+1),pos+1);
+    const known=new Map([...dots.children].map(dot=>[+dot.dataset.ms,dot]));
+    for(const item of included){
+      if(known.delete(item.time))continue;
+      const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      dot.dataset.ms=item.time;
+      dot.setAttribute('cx',x(item.time));dot.setAttribute('cy',y(item.raw));
+      dot.setAttribute('r','4');dots.append(dot);
+      if(!reduced.matches && p.count>1 && item===p){
+        dot.animate?.([{r:'7px'},{r:'4px'}],{duration:255,easing:'ease-out'});
+      }
+    }
+    for(const old of known.values())old.remove();
+    windowLabel.textContent=active===0?'每笔间隔 10 ms':p.count===1?'只取当前读数':
+      '取最近 '+p.count+' 笔'+(included.length<p.count?'（含图外）':'');
+    advance.textContent=pos===data.length-1?'回到起点':'下一笔 →';
     const band = chart.querySelector('.sample-window');
     band.setAttribute('x',Math.max(left,x(start)));
     band.setAttribute('width',Math.max(0,cx-Math.max(left,x(start))));
@@ -142,6 +168,34 @@
         (start<data[0].time?' 窗口包含图外更早的读数。':'');
     }
   }
+  // 播放是放慢后的采样过程。每次只推进真实的 10 毫秒，抵达末点即停。
+  // 用户改参数或接手拖动时立即让出控制，不对离屏时间补帧。
+  let timer=0;
+  function pause(){
+    clearTimeout(timer);
+    timer=0;
+    play.textContent='逐点播放';
+  }
+  function nextSample(){
+    const {data}=geometry;
+    const t=cursorMs[active];
+    inspect(t===data.at(-1).time?data[0].time:t+10);
+  }
+  function tick(){
+    if(active<0||document.hidden||root.closest('[hidden]'))return pause();
+    nextSample();
+    if(cursorMs[active]===geometry.data.at(-1).time)return pause();
+    timer=setTimeout(tick,360);
+    play.textContent='暂停播放';
+  }
+  play.addEventListener('click',()=>timer?pause():tick());
+  advance.addEventListener('click',()=>{pause();nextSample()});
+  root.addEventListener('focusout',event=>{if(!root.contains(event.relatedTarget))pause()});
+  document.addEventListener('visibilitychange',pause);
+  window.addEventListener('pagehide',pause);
+  if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
+    if(!entry.isIntersecting)pause();
+  }).observe(chart);
   // 普通点按与横拖均能选中样本。纵向手势留给页面，避免滚动时改动课堂读数。
   let contact;
   function atPointer(event) {
@@ -152,6 +206,7 @@
   }
   chart.addEventListener('pointerdown',event=>{
     if (!event.isPrimary || event.button!==0) return;
+    pause();
     chart.setPointerCapture(event.pointerId);
     contact={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false};
     if (event.pointerType!=='touch') atPointer(event);
@@ -173,7 +228,7 @@
     if (active < 0) return;
     const t=cursorMs[active];
     const keys={ArrowLeft:t-10,ArrowDown:t-10,ArrowRight:t+10,ArrowUp:t+10,Home:-40,End:300,PageUp:t+50,PageDown:t-50};
-    if (Object.hasOwn(keys,event.key)) {event.preventDefault();inspect(keys[event.key]);}
+    if (Object.hasOwn(keys,event.key)) {event.preventDefault();pause();inspect(keys[event.key]);}
   });
 
   // 数字和图都从同一组点计算。第三课用“第一次达到 50 克”的时刻，
@@ -209,6 +264,7 @@
     draw();
   }
   function openLesson() {
+    pause();
     if (root.closest('[hidden]')) { active = -1; return; }
     active = Number(location.hash.slice(-1))-1;
     const item = lessons[active];
@@ -243,8 +299,16 @@
   options.addEventListener('click',event=>{
     const button = event.target.closest('button');
     if (!button || active < 0 || selections[active] === Number(button.value)) return;
+    pause();
     selections[active] = Number(button.value);
     explain();
+    if(!reduced.matches) {
+      // 扩展窗口时以当前读数为锚点，原有数据和时间轴保持原位。
+      const band=chart.querySelector('.sample-window');
+      const cx=geometry.x(cursorMs[active]);
+      band.style.transformOrigin=cx+'px 0';
+      band.animate?.([{transform:'scaleX(.1)'},{transform:'scaleX(1)'}],{duration:360,easing:'cubic-bezier(.22,.78,.3,1)'});
+    }
     pulse?.cancel();
     if (!reduced.matches) {
       pulse = field('result').animate?.([{opacity:.65,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],

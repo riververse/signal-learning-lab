@@ -1,0 +1,468 @@
+/* 三幅画共享天体的投影位置。场景转场与时间、手势均以浏览器本机为准，不请求位置。 */
+(() => {
+'use strict';
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
+const cover=$('.cover'),box=$('.panorama'),button=$('.advance'),line=$('.scene-line');
+const tabs=all('.scene-line button'),ink=all('.verse'),actions=all('.cover-links a');
+const [paper,air]=all('.panorama canvas');
+if(!paper.getContext('2d')||!window.ResizeObserver)return;
+const reduce=matchMedia('(prefers-reduced-motion:reduce)');
+const pi=Math.PI,tau=2*pi,clamp=t=>Math.max(0,Math.min(1,t));
+const mix=(a,b,t)=>a+(b-a)*t;
+function ramp(a,b,p){const u=clamp((p-a)/(b-a));return u*u*(3-2*u)}
+function random(i){const x=Math.sin(i*73.123+4.1)*48194.22;return x-Math.floor(x)}
+const mod=n=>(n%3+3)%3;
+const data=[
+  ['向万物追问，','向山海借光','浏览站点','#lp-boxes-1','最近更新','#lp-text-two'],
+  ['天见其明，','知途亦知返','沿线索回顾','#knowledge','我的收藏','#bookmarks'],
+  ['十二周，','从读数到整机','查看计划','#learning-path','测速练习','#practice']
+];
+// 在原画的坐标系中标定日轮中心、半径、画面宽高和裁切基点。换屏时重新投影。
+const views=[
+  [2042,770,1349,195,107,.58,.83,.39],
+  [840,270,493,76,31,.53,.63,.43],
+  [1817,866,1156,294,103,.58,.65,.41]
+];
+const images=[$('.panorama img'),new Image(),new Image()];
+images[1].src='knowledge-river.svg';images[2].src='plan-coast.webp';
+function fit(canvas,w,h){
+  const d=Math.min(2,devicePixelRatio||1,2100/w);
+  canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);
+  const ctx=canvas.getContext('2d');ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
+  return ctx;
+}
+function circle(c,x,y,r,color){
+  c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,tau);c.fill();
+}
+function glow(c,x,y,r,hot,cold){
+  const g=c.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,hot);g.addColorStop(1,cold);circle(c,x,y,r,g);
+}
+function frame(i,w,h,phone){
+  const [iw,ih,x,y,r,ax,bx,ay]=views[i];
+  const scale=Math.max(w/iw,h/ih);
+  const top=Math.min(0,Math.max(h-ih*scale,(h-ih*scale)*ay,(r-y)*scale+h*.042));
+  return {x:x*scale+(w-iw*scale)*(phone?bx:ax),y:y*scale+top,r:r*scale};
+}
+// 原画中两组小鸟的中心。用邻近的天空作小块羽化衬底，新飞鸟从原来的方向飞出。
+// 所有图层都在浏览器内合成，原图和下载资源不变。
+const flightZones=[
+  [[1524,154,38,19],[1564,133,38,19]],
+  [[409,76,24,11],[382,83,22,11],[360,72,18,10],[438,60,18,10]],
+  [[655,358,54,21],[725,310,80,26]]
+];
+const feathers=[];
+function prepareSky(){
+  for(let i=0;i<3;i++){
+    feathers[i]=flightZones[i].map(([x,y,b,h])=>{
+      const patch=document.createElement('canvas');patch.width=b;patch.height=h;
+      const c=patch.getContext('2d');
+      c.drawImage(images[i],x-b/2,y-h*1.55,b,h,0,0,b,h);
+      c.globalCompositeOperation='destination-in';
+      c.scale(b,h);
+      const fade=c.createRadialGradient(.5,.5,.37,.5,.5,.5);
+      fade.addColorStop(0,'#fff');fade.addColorStop(1,'#fff0');c.fillStyle=fade;c.fillRect(0,0,1,1);
+      return patch;
+    });
+  }
+}
+function clearSky(c,i){
+  if(!feathers[i])return;
+  flightZones[i].forEach(([x,y,b,h],j)=>c.drawImage(feathers[i][j],x-b/2,y-h/2,b,h));
+}
+// 近处海浪以视距投影，靠近地平线时波距、振幅、线宽同时变小。
+// 叠加风浪与涌浪的相位，在向光坡面画出反射，右侧海岸线以内不绘制水波。
+function sea(c,w,h,t,glint,night,power=0){
+  c.save();c.lineCap='round';
+  c.beginPath();c.moveTo(0,h*.62);c.lineTo(w*.73,h*.62);c.lineTo(w*.69,h*.74);
+  c.lineTo(w*.81,h*.74);c.lineTo(w*.74,h*.85);c.lineTo(w*.64,h);c.lineTo(0,h);c.closePath();c.clip();
+  const wind=t*.053;
+  for(let i=0;i<136;i++){
+    const seed=random(i+6);
+    const d=(seed+wind*(.5+.28*random(i+241)))%1;
+    const z=d*d,y=h*(.621+.389*z);
+    const center=glint? .637+Math.sin(12*d+t)*.009:.35;
+    const x=w*((i%3?center+(random(i+24)-.5)*(.09+.23*z):random(i+24)*.8)+.015*Math.sin(i+t*.65));
+    const width=(.003+random(i+89)*.028)*w*(.42+z);
+    const l=Math.abs(x/w-center),light=glint&&l<.039+.07*z;
+    const pulse=Math.pow(.5+.5*Math.cos(i*1.83+2.2*t+Math.sin(i+.7*t)),2);
+    c.globalAlpha=(.22+.76*pulse)*ramp(0,.18,d)*(1-ramp(.89,1,d))*(light?.76:.52);
+    c.strokeStyle=light?(night?'#edf9ff':'#fffbdc'):(i%2?'#eaf5dd':'#27696a');
+    c.lineWidth=Math.max(.52,h*(.0014+z*.0028))*(.75+pulse*.55);
+    c.beginPath();c.moveTo(x-width,y);
+    c.quadraticCurveTo(x,y-(.2+z)*h*.014,x+width,y+.4*Math.cos(i+t));c.stroke();
+  }
+  // 延展的碎浪从左下方滚过，每一条都有自己的波峰与消散区间。
+  for(let j=0;j<6;j++){
+    const a=(j/6+wind*1.34)%1;
+    c.globalAlpha=(.29+power*.16)*Math.sin(pi*a);
+    c.beginPath();
+    for(let n=0;n<=56;n++){
+      const u=n/56,x=w*u*.76;
+      const y=h*(.72+.33*a+.018*Math.sin(u*15-t*1.5+j)+.011*Math.cos(u*28-1.7*t)-.10*u);
+      n?c.lineTo(x,y):c.moveTo(x,y);
+    }
+    c.strokeStyle=night?'#accdda':'#fbf4d5';c.lineWidth=h*(.002+.005*a);c.stroke();
+  }
+  c.restore();
+}
+// 三只鸟错开滑翔和拍翼时刻，近侧翼略大，腕部相位落后肩部。
+function flock(c,w,h,t,night,offset=0){
+  c.save();
+  for(let i=0;i<3;i++){
+    const p=(t/(20+i*2)+.29+i*.067+offset)%1;
+    const x=w*(.88-.54*p),y=h*(.28+.06*Math.sin(p*6+i*.88)+.029*Math.cos(t*.65+i)+i*.02);
+    const span=Math.max(6,Math.min(17,h*.038))*(1-i*.165);
+    const beat=t*(6.2+i*.25)+i*1.73,flap=.2+.8*ramp(-.25,.65,Math.cos(t*1.35+i));
+    c.globalAlpha=.91*ramp(.05,.16,p)*(1-ramp(.73,.95,p));
+    c.fillStyle=night?'#cadbe1':'#244845';
+    c.save();c.translate(x,y);c.rotate(.17*Math.cos(p*tau+i));
+    for(const side of [-1,1]){
+      const v=side*span*(side<0?.79:1),joint=span*(-.21+flap*.34*Math.sin(beat));
+      const end=span*(-.28+flap*.67*Math.sin(beat-.48));
+      c.beginPath();c.moveTo(0,.10*span);
+      c.quadraticCurveTo(.36*v,joint,.52*v,joint);
+      c.quadraticCurveTo(.84*v,end-.03*span,v,end);
+      c.quadraticCurveTo(.6*v,end-.09*span,.43*v,joint-.10*span);
+      c.quadraticCurveTo(.25*v,joint-.12*span,0,-.03*span);c.fill();
+    }
+    circle(c,0,.04*span,span*.09,c.fillStyle);c.restore();
+  }
+  c.restore();
+}
+// 所有可见场景共享一只动画时钟，离屏暂停。静止的山水层只在换景或尺寸变化时重绘。
+let visible=false,coastVisible=false,raf=0,last=0,w=0,h=0,g,f,ready=false,night=false,darkness=-1;
+const transfer=document.createElement('canvas');
+let layer;
+let active=0,shown=-1,trip=null,grab=null,queued=null,now=0,still=null;
+const coast=$('.path-art'),waves=document.createElement('canvas');
+waves.className='path-art living-coast';waves.setAttribute('aria-hidden','true');coast.after(waves);
+let cw,ch,water,boost=-10,seaTime=0,previousTime=0;
+const ripples=[];
+let proximity=0,ring=0;
+function drawCoast(t){
+  if(!cw||!ch)return;
+  const a=Math.max(cw/1817,ch/866);
+  const [ax,ay]=getComputedStyle(coast).objectPosition.split(' ').map(s=>parseFloat(s)/100);
+  const x=(cw-1817*a)*ax,y=(ch-866*a)*ay;
+  const extra=reduce.matches?0:Math.exp(-(t-boost)*1.45);
+  // 变速只改变相位增量。连续换周时，浪峰和飞鸟不会跳回先前位置。
+  seaTime+=Math.min(.09,t-previousTime)*(1+extra*1.8);previousTime=t;
+  water.clearRect(0,0,cw,ch);water.save();water.translate(x,y);
+  water.save();water.scale(a,a);clearSky(water,2);water.restore();
+  sea(water,1817*a,866*a,seaTime,true,false,extra);
+  flock(water,1817*a,866*a,seaTime,false,.11);
+  water.restore();
+  while(ripples.length&&t-ripples[0].time>1.8)ripples.shift();
+  for(const ripple of ripples){
+    for(let j=0;j<3;j++){
+      const k=clamp((t-ripple.time-.17*j)/1.24);
+      if(k<=0||k>=1)continue;
+      water.strokeStyle='rgba(255,249,209,'+(.82*(1-k))+')';
+      water.lineWidth=1.55-k*.76;water.beginPath();
+      water.ellipse(ripple.x,ripple.y,k*cw*.165,k*ch*.071,0,0,tau);water.stroke();
+    }
+  }
+}
+$('.pathway').addEventListener('pointerdown',e=>{
+  if(reduce.matches||e.target.closest('button,a'))return;
+  const r=waves.getBoundingClientRect(),x=e.clientX-r.x,y=e.clientY-r.y;
+  if(x<=0||x>=cw||y<=0||y>=ch)return;
+  boost=now;
+  if(y>ch*.61&&x<cw*.76)ripples.push({x,y,time:now});
+  wake();
+});
+$('.path-stages').addEventListener('river-stage',()=>{boost=now;wake()});
+function write(i){
+  if(i===shown)return;
+  shown=i;
+  const [a,b,label,link,secondary,target]=data[i];
+  ink[0].textContent=a;ink[1].firstChild.nodeValue=b;
+  actions[0].firstChild.nodeValue=label;actions[0].setAttribute('href',link);
+  actions[1].firstChild.nodeValue=secondary;actions[1].setAttribute('href',target);
+  cover.dataset.scene=i;
+  button.setAttribute('aria-label','下一景，'+tabs[mod(i+1)].textContent);
+  tabs.forEach((tab,j)=>tab.setAttribute('aria-pressed',String(i===j)));
+}
+// 一条连续的光路贯穿两幅原画。将各自日轮锁在同一屏幕坐标，中段推近，退回时展开新景。
+function paint(){
+  if(!ready||!w||!h)return;
+  const small=innerWidth<=620;
+  const a=trip?trip.from:active,b=trip?trip.to:active,d=trip?trip.sign:1;
+  const p=trip?clamp(trip.p):0;
+  const u=ramp(.02,.99,p),z=Math.sin(pi*u)**2;
+  const from=frame(a,w,h,small),to=frame(b,w,h,small);
+  const x=mix(from.x,to.x,u)+d*w*.032*Math.sin(tau*u);
+  const y=mix(from.y,to.y,u)+h*.14*z;
+  const r=mix(from.r,to.r,u)+Math.max(from.r,to.r)*1.08*z;
+  const blend=ramp(.28,.73,p);
+  const show=p<.39?a:b;
+  write(show);
+  const slider=line.querySelector('i');
+  slider.style.transform='translateX('+mix(tabs[a].offsetLeft,tabs[b].offsetLeft,u)+'px)';
+  slider.style.width=mix(tabs[a].offsetWidth,tabs[b].offsetWidth,u)+'px';
+  [...ink,$('.cover-links')].forEach((el,n)=>{
+    const fade=p<.39?ramp(.06+.025*n,.355+.015*n,p):1-ramp(.415+.045*n,.81+.046*n,p);
+    el.style.opacity=1-fade;
+    el.style.transform='translate('+(p<.39?1:-1)*d*fade*34+'px,'+(p<.39?-1:1)*fade*9+'px)';
+  });
+  // 大屏幕左边留出排版空间。超宽屏下日轮附近的天空优先留在画框内。
+  g.fillStyle=night?'#162c45':'#ffe8c8';g.fillRect(0,0,w,h);
+  function draw(c,i){
+    const [iw,ih,cx,cy,radius]=views[i],s=r/radius;
+    c.save();c.translate(x-cx*s,y-cy*s);c.scale(s,s);
+    c.drawImage(images[i],0,0,iw,ih);clearSky(c,i);c.restore();
+  }
+  if(blend<1)draw(g,a);
+  if(blend===1)draw(g,b);
+  else if(blend>0){
+    // 天空先穿过太阳，近岸最后离屏。只在交接的窄带允许两个场景同时出现。
+    layer.clearRect(0,0,w,h);draw(layer,b);
+    layer.save();
+    layer.globalCompositeOperation='destination-in';
+    const edge=-.51+blend*2.02;
+    const veil=layer.createLinearGradient(x,h*(edge-.34),x-d*h*.102,h*(edge+.34));
+    veil.addColorStop(0,'#fff');veil.addColorStop(.5,'#ffffffb0');veil.addColorStop(1,'#fff0');
+    layer.fillStyle=veil;layer.fillRect(0,0,w,h);layer.restore();
+    g.drawImage(transfer,0,0,w,h);
+  }
+  if(darkness>0){
+    g.save();
+    g.globalAlpha=darkness;
+    g.globalCompositeOperation='color';
+    g.fillStyle='#173b60';g.fillRect(0,0,w,h);
+    g.globalCompositeOperation='source-over';
+    const shade=g.createLinearGradient(0,0,0,h);
+    shade.addColorStop(0,'#06192ded');shade.addColorStop(.47,'#0b2a49bd');shade.addColorStop(1,'#04243b73');
+    g.fillStyle=shade;g.fillRect(0,0,w,h);g.restore();
+    glow(g,x,y,r*2.4,'#fff7dba6','#f7e1ad00');
+    const moon=g.createRadialGradient(x-r*.3,y-r*.36,r*.2,x,y,r*1.06);
+    moon.addColorStop(0,'#fffbe0');moon.addColorStop(.86,'#f8e5b4');moon.addColorStop(1,'#efd197');
+    circle(g,x,y,r*1.03,moon);
+    g.save();g.clip();
+    for(let j=0;j<65;j++){
+      const k=random(j)*tau,l=r*Math.sqrt(random(j+65));
+      circle(g,x+l*Math.cos(k),y+l*Math.sin(k),r*(.018+.114*random(410+j)),'#8063450b');
+    }
+    g.restore();
+  }
+  if(z>0){
+    g.globalAlpha=z*.63;
+    glow(g,x,y,r*2.35,night?'#fff0c6b8':'#fff6d8ca',night?'#92afec00':'#ffcca000');
+    g.globalAlpha=1;
+  }
+  still={x,y,r,z,u,i:show,d,p};
+}
+function animate(t){
+  if(!still)return;
+  const {x,y,r,z,u,i,d,p}=still;
+  f.clearRect(0,0,w,h);
+  ring+=((trip||reduce.matches?0:proximity)-ring)*.23;
+  if(ring>.01){
+    f.save();
+    f.strokeStyle=night?'#fbebbd':'#ce5e2a';f.lineWidth=1.1;
+    for(let n=0;n<2;n++){
+      const phase=(t*.49+n/2)%1;
+      f.globalAlpha=.58*ring*Math.sin(phase*pi);
+      f.beginPath();f.arc(x,y,r*(1.05+.37*phase),0,tau);f.stroke();
+    }
+    f.restore();
+  }
+  if(night){
+    for(let j=0;j<Math.round(w*.16);j++){
+      const sx=w*random(j+28),sy=h*random(j+326)*.46;
+      if((sx-x)**2+(sy-y)**2<(r*1.08)**2)continue;
+      f.globalAlpha=(.4+.34*Math.sin(j+t*(1+random(j))))*(1-.78*z);
+      circle(f,sx,sy,.45+random(j+62)*.86,'#fff9dd');
+    }
+    f.globalAlpha=1;
+  }
+  if(i===2&&z<.97){
+    const [iw,ih,cx,cy,radius]=views[i],s=r/radius;
+    f.save();f.translate(x-cx*s,y-cy*s);
+    sea(f,iw*s,ih*s,t,true,night);f.restore();
+  }
+  if(i===1&&z<.58){
+    const s=r/31,ox=x-493*s,oy=y-76*s;
+    f.save();f.translate(ox,oy);f.scale(s,s);
+    f.lineWidth=.86;
+    for(let j=0;j<36;j++){
+      const a=(random(70+j)+t*.11)%1;
+      const cx=491+Math.sin(j*14)*a*122;
+      f.strokeStyle=(j%2?'#fbf8d7':'#397f792e');
+      f.globalAlpha=Math.sin(pi*a)*.77;
+      f.beginPath();f.moveTo(cx-10,228+41*a);f.lineTo(cx+10,228+41*a);f.stroke();
+    }
+    f.restore();
+  }
+  // 越过岸边时，近景云丝比天体移动得更快。在共同的圆心附近完成山线交接。
+  if(z>0)mist(f,w,h,u,z,d,night);
+  flock(f,w,h,t,night);
+}
+function mist(c,w,h,u,z,d,dark){
+  c.save();
+  for(let layer=0;layer<3;layer++){
+    const depth=(layer+1)/3;
+    const v=mix(.1,1.15,depth),travel=(u-.5)*d*v;
+    for(let j=0;j<23;j++){
+      const sx=(random(41+j*5+layer)*2.2-.6-travel)*w;
+      const sy=h*(.61+layer*.166+.107*Math.sin(j*4+u)-.13*z);
+      const rw=w*(.115+.22*random(j)),rh=h*(.042+.096*random(j+7));
+      c.globalAlpha=z*(.4+.22*depth);
+      c.save();c.translate(sx,sy);c.scale(rw,rh);
+      glow(c,0,0,1,dark?'#acc5d6ad':'#fff8dfef',dark?'#658cb500':'#fffbf400');c.restore();
+    }
+  }
+  c.restore();
+}
+
+// 一次手势只控制一段旅程。中途反向时沿当前路径返回，不换图或清空天空。
+function end(next){
+  active=next;trip=null;paint();animate(now);
+  if(queued!==null){
+    const index=queued;queued=null;
+    if(index!==active)travel(index);
+  }
+}
+function leg(i,sign){
+  return {from:active,to:i,p:0,sign,going:0};
+}
+function continueTo(goal){
+  trip.going=goal?1:-1;
+  trip.last=performance.now();trip.elapsed=0;
+  trip.origin=trip.p;
+  trip.ms=Math.max(260,Math.abs(goal-trip.p)*1560);
+  wake();
+}
+function travel(i){
+  if(!ready)return;
+  if(reduce.matches){queued=null;end(i);return}
+  if(trip){
+    if(i===trip.from||i===trip.to){
+      queued=null;
+      if((trip.going===1)!==(i===trip.to))continueTo(i===trip.to);
+    }else queued=i;
+    return;
+  }
+  if(i===active)return;
+  trip=leg(i,mod(active+1)===i?1:-1);
+  continueTo(1);
+}
+function wake(){
+  if(!raf&&!document.hidden&&(visible||coastVisible||trip))raf=requestAnimationFrame(tick);
+}
+function tick(ms){
+  raf=0;
+  if(document.hidden)return;
+  const delta=ms-last;
+  if(!trip&&delta<1000/26){wake();return}
+  now+=Math.min(.08,Math.max(0,delta*.001));last=ms;
+  if(trip?.going){
+    // 首次绘制、切后台造成的长帧只推进少量相位，避免直接跳过山线交接。
+    trip.elapsed+=Math.max(0,Math.min(36,ms-trip.last));trip.last=ms;
+    const k=clamp(trip.elapsed/trip.ms);
+    trip.p=mix(trip.origin,trip.going>0?1:0,k);
+    if(k>=1)end(trip.going>0?trip.to:trip.from);
+  }
+  if(trip)paint();
+  if(visible||trip)animate(now);
+  if(coastVisible)drawCoast(now);
+  if(!reduce.matches)wake();
+}
+let swallow=false;
+button.onclick=e=>{
+  if(swallow&&e.detail){swallow=false;return}
+  travel(mod((queued??trip?.to??active)+1));
+};
+button.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  swallow=false;
+  if(trip||!ready)return;
+  grab={x:e.clientX,y:e.clientY,claimed:false};button.setPointerCapture(e.pointerId);
+};
+button.onpointerleave=()=>{proximity=0};
+button.onpointermove=e=>{
+  if(!grab||!e.isPrimary){
+    if(still&&e.pointerType==='mouse'){
+      const dist=Math.hypot(e.offsetX-still.x,e.offsetY-still.y);
+      proximity=1-ramp(1,2.4,dist/still.r);
+    }
+    return;
+  }
+  const dx=grab.x-e.clientX,dy=e.clientY-grab.y;
+  if(!grab.claimed){
+    if(Math.abs(dy)>7&&Math.abs(dy)>Math.abs(dx)){grab=null;return}
+    if(Math.abs(dx)<9)return;
+    grab.claimed=swallow=true;
+  }
+  grab.dist=dx;
+  if(reduce.matches)return;
+  const sign=dx>=0?1:-1;
+  if(!trip||trip.sign!==sign)trip=leg(mod(active+sign),sign);
+  trip.p=clamp(Math.abs(dx)/Math.min(w*.68,475));
+  wake();
+};
+button.onpointerup=button.onpointercancel=e=>{
+  if(!grab||!e.isPrimary)return;
+  const complete=e.type==='pointerup'&&Math.abs(grab.dist)>Math.min(58,w*.13);
+  const dir=grab.dist>0?1:-1;
+  grab=null;
+  if(trip)continueTo(complete);
+  else if(complete)travel(mod(active+dir));
+};
+tabs.forEach((tab,i)=>{
+  tab.onclick=()=>travel(i);
+  tab.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+    e.preventDefault();
+    const idx=e.key==='Home'?0:e.key==='End'?2:mod(i+(e.key==='ArrowLeft'?-1:1));
+    tabs[idx].focus({preventScroll:true});travel(idx);
+  };
+});
+function resize(){
+  w=box.clientWidth;h=box.clientHeight;
+  cw=coast.clientWidth;ch=coast.clientHeight;
+  if(w&&h){g=fit(paper,w,h);f=fit(air,w,h);layer=fit(transfer,w,h);paint();animate(now)}
+  if(cw&&ch){water=fit(waves,cw,ch);drawCoast(now)}
+}
+function clock(){
+  const stamp=new Date(),minutes=stamp.getHours()*60+stamp.getMinutes();
+  const shade=minutes<720?1-ramp(360,380,minutes):ramp(1060,1080,minutes);
+  if(darkness!==shade){
+    darkness=shade;night=shade>=.5;cover.classList.toggle('night',night);
+    paint();animate(now);
+  }
+}
+clock();
+setInterval(clock,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){clock();wake()}});
+addEventListener('pageshow',clock);
+reduce.addEventListener('change',()=>{
+  if(trip){queued=null;end(trip.to)}
+  wake();
+});
+const observer=new IntersectionObserver(rows=>{
+  for(const row of rows){
+    if(row.target===cover)visible=row.isIntersecting;
+    else coastVisible=row.isIntersecting;
+  }
+  wake();
+});
+observer.observe(cover);observer.observe(coast);
+const resizer=new ResizeObserver(resize);
+resizer.observe(box);resizer.observe(coast);
+Promise.all(images.map(image=>image.decode())).then(()=>{
+  prepareSky();
+  ready=true;line.hidden=button.hidden=false;
+  resize();images[0].style.visibility='hidden';wake();
+  // 解码完成后在不可见的交接层提前绘制图像和薄雾，减少第一次点按时的纹理上传。
+  if(!reduce.matches&&w&&h){
+    for(const img of images)layer.drawImage(img,0,0,w,h);
+    mist(layer,w,h,.5,.8,1,night);
+    layer.clearRect(0,0,w,h);
+  }
+}).catch(()=>{
+  // 失败时保留默认原画、站点和导航，避免按钮指向尚未解码的图。
+  line.hidden=button.hidden=true;images[0].style.visibility='';
+});
+})();

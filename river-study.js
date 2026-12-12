@@ -133,8 +133,17 @@
     const clear=action('清空','清空筛选条件',()=>{reset();input.focus()});
     box.append(input,count,clear);
     map.querySelector('.river-section-heading').after(box);
+    const finderMotion=matchMedia('(prefers-reduced-motion: reduce)');
+    const paths=groups.flatMap(({items})=>items.map(item=>item.link));
+    const shifts=new Map();
     function filter() {
       const words=normalize(input.value).split(/\s+/).filter(Boolean);
+      // 保留每个入口的身份。连续输入时从上一帧可见位置接管，避免重排后焦点跳动。
+      const animate=!finderMotion.matches && !document.hidden && input===document.activeElement;
+      const from=new Map();
+      if(animate)for(const link of paths)if(!link.hidden)from.set(link,link.getBoundingClientRect().top);
+      for(const motion of shifts.values())motion.cancel();
+      shifts.clear();
       let n=0;
       for (const {group,items} of groups) {
         for (const {link,terms} of items) {
@@ -145,6 +154,20 @@
       }
       count.textContent=n ? '共 '+n+' 个专题' : '没有找到，试试更短的关键词';
       clear.hidden=!input.value;
+      if(!animate)return;
+      for(const link of paths){
+        if(link.hidden || !link.animate)continue;
+        const rect=link.getBoundingClientRect();
+        if(rect.bottom<0 || rect.top>innerHeight)continue;
+        const offset=from.has(link)?Math.min(28,Math.max(-28,from.get(link)-rect.top)):14;
+        if(Math.abs(offset)<1)continue;
+        const motion=link.animate([
+          {transform:'translateY('+offset+'px)',opacity:from.has(link) ? .72 : .2},
+          {transform:'translateY(0)',opacity:1}
+        ],{duration:290,easing:'cubic-bezier(.22,.8,.25,1)'});
+        shifts.set(link,motion);
+        motion.onfinish=()=>{if(shifts.get(link)===motion)shifts.delete(link)};
+      }
     }
     function reset() {input.value='';filter();}
     input.addEventListener('input',filter);

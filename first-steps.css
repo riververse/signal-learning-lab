@@ -32,7 +32,41 @@ body.river-v2 #knowledge-overview > [hidden] {display:none!important}
 /* 题图上的橙线和下方时域图是同一条曲线。两者允许横拖，也保留手机纵向翻页。 */
 .course-wave {width:100%;max-width:650px;min-width:0;justify-self:end;letter-spacing:0}
 .wave-engraving {touch-action:pan-y pinch-zoom;cursor:ew-resize;user-select:none}
-.course-print {width:91%;margin-inline:auto}
+.course-print {width:91%;margin-inline:auto;position:relative}
+#knowledge-overview .course-print svg.course-harmonics {
+  position:absolute;top:0;z-index:1;height:100%;max-width:none;pointer-events:none;
+  font-variant-numeric:tabular-nums;overflow:visible
+}
+.course-print svg.course-harmonics text {display:block}
+.course-print svg.course-harmonics circle {r:4px}
+#knowledge-overview .course-wave .course-unfold {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;min-height:44px;
+  background:none;border:none;box-shadow:none;color:var(--book-blue);font:550 15px/1.5 "Microsoft YaHei",sans-serif;cursor:pointer
+}
+#knowledge-overview .course-wave .course-unfold:before {
+  content:"";width:15px;height:2px;background:currentColor;box-shadow:0 -5px,0 5px
+}
+#knowledge-overview .course-wave .course-unfold[aria-pressed=true] {color:var(--book-copper)}
+#knowledge-overview .course-wave .course-unfold[aria-pressed=true]:before {box-shadow:0 -2px,0 2px}
+#knowledge-overview .mix-reference.aligned:before {display:none}
+.course-resolved .mix-caption span:first-child {font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(min-width:721px) and (max-width:850px) {
+  #knowledge-overview .course-resolved .mix-reference {display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  .course-unfold:before {transition:box-shadow .34s ease}
+}
+@media(max-width:900px){
+  #knowledge-overview .course-wave .course-unfold {font-size:14px;padding:0 3px}
+}
+@media(max-width:410px){
+  #knowledge-overview .course-wave .course-unfold:before {display:none}
+  #knowledge-overview .course-resolved .mix-reference {display:none}
+}
+@media(max-width:360px){
+  #knowledge-overview .course-wave .course-wave-actions :is(button,a) {font-size:13px;gap:4px}
+  .course-wave-actions a span {display:none}
+}
 .course-print svg :is(text,line) {display:none}
 .course-print svg circle {r:7px}
 .course-print svg .plate-curve path:last-child {stroke-width:2.9}
@@ -203,6 +237,20 @@ body.river-v2 #knowledge-overview .studio-topic.river-topic-link {grid-template-
 }
 #knowledge-overview .lesson-cap .lesson-position a[aria-current] {color:var(--book-copper);border-color:currentColor;font-weight:650}
 .lesson-chart {touch-action:pan-y pinch-zoom;cursor:ew-resize;user-select:none}
+.lesson-transport {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;color:#5b6470;font-size:13px}
+#knowledge-overview .lesson-transport button {
+  font:550 14px/1.4 "Microsoft YaHei",sans-serif;min-height:44px;padding:0 3px;
+  color:var(--book-blue);background:none;border:0;box-shadow:none;cursor:pointer
+}
+#knowledge-overview .lesson-transport button:hover {text-decoration:underline;text-underline-offset:4px}
+.lesson-window:not(:empty){display:inline-flex;align-items:center;gap:6px}
+#knowledge-overview:is([data-screen=lesson-2],[data-screen=lesson-3]) .lesson-window:before {
+  content:"";height:7px;width:7px;border-radius:50%;background:var(--book-copper)
+}
+@media(max-width:365px) {
+  .lesson-transport {font-size:12px}
+  #knowledge-overview .lesson-transport button {font-size:13px}
+}
 .lesson-chart:focus-visible,.lesson-method summary:focus-visible {outline:2px solid #315692;outline-offset:4px}
 .lesson-sample {
   display:flex;justify-content:space-between;align-items:center;gap:3px;margin:8px 0;
