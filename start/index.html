@@ -11,16 +11,16 @@
   <link rel="stylesheet" href="river-editorial.css?v=20261212-home3">
   <link rel="stylesheet" href="learning-plan.css?v=20261212-home3">
   <link rel="stylesheet" href="home.css?v=20261212-home3">
-  <link rel="stylesheet" href="motion.css?v=voyage1">
+  <link rel="stylesheet" href="motion.css?v=ridge3">
   <script defer src="library.js?v=20261212-home3"></script>
   <script defer src="atlas.js?v=20261212-home3"></script>
   <script defer src="learning-plan.js?v=20261212-home3"></script>
-  <script defer src="river-editorial.js?v=20261212-reader1"></script>
-  <script defer src="motion.js?v=20261212-reader1"></script>
-  <script defer src="bridge.js?v=voyage1"></script>
-  <script defer src="junk.js?v=voyage1"></script>
-  <script defer src="passage.js?v=voyage1"></script>
-  <script defer src="panorama.js?v=voyage1"></script>
+  <script defer src="river-editorial.js?v=ridge3"></script>
+  <script defer src="motion.js?v=ridge3"></script>
+  <script defer src="bridge.js?v=ridge3"></script>
+  <script defer src="junk.js?v=ridge3"></script>
+  <script defer src="passage.js?v=ridge3"></script>
+  <script defer src="panorama.js?v=ridge3"></script>
   <script defer src="routes.js?v=20261212-reader1"></script>
   <link rel="stylesheet" href="reader.css?v=1">
   <script defer src="reader.js?v=1"></script>
@@ -41,8 +41,8 @@
           <button class="site-toggle" aria-expanded="false" aria-controls="site-list" hidden>站点导航</button>
           <div class="site-list" id="site-list" hidden></div>
         </div>
-        <a href="#knowledge">天见其明</a>
         <a class="plan-link" href="#learning-path"><span>学习计划</span></a>
+        <a href="#knowledge">天见其明</a>
         <a href="#lp-text-two">最近更新</a>
       </nav>
       <a class="lookup" href="#article-index" data-find aria-label="搜索所有站点"><svg class="icon" aria-hidden="true"><use href="#magnifier"/></svg><span>搜索</span></a>
@@ -60,8 +60,8 @@
       <div class="wrap">
         <div class="scene-line" role="group" aria-label="选择画卷，也可在山水上左右滑动" hidden>
           <button type="button" aria-pressed="true">万物追问</button>
-          <button type="button" aria-pressed="false">天见其明</button>
           <button type="button" aria-pressed="false">学习计划</button>
+          <button type="button" aria-pressed="false">天见其明</button>
           <i aria-hidden="true"></i>
         </div>
         <h1 id="title" aria-live="polite" aria-atomic="true"><span class="verse">向万物追问，</span><span class="verse">向山海借光<span>。</span></span></h1>
@@ -159,38 +159,6 @@
         </ul>
       </div>
       </details>
-    </section>
-    <section class="wrap atlas" id="knowledge" aria-labelledby="atlas-title">
-      <div class="atlas-head">
-        <div><h2 id="atlas-title">天见其明</h2><p>地见其光，唯吾贵其全也。</p></div>
-        <div class="atlas-options" role="group" aria-label="知识浏览方式">
-          <button data-view="route" aria-pressed="true">知识脉络</button>
-          <button data-view="catalog" aria-pressed="false">全部专题</button>
-          <button data-view="saved" aria-pressed="false">我的收藏</button>
-        </div>
-      </div>
-      <div id="atlas-routes">
-        <div class="voyage">
-          <div class="voyage-text">
-            <label for="route-choice">沿一条线索回顾知识</label>
-            <div class="route-select"><select id="route-choice" aria-label="切换知识路径"></select><button type="button" id="next-route" aria-label="下一条知识路径" title="下一条知识路径"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button></div>
-            <p id="route-intro" aria-live="polite"></p>
-          </div>
-          <div class="sea">
-            <img src="knowledge-river.svg" alt="" width="840" height="270" loading="lazy">
-            <svg class="trail" aria-hidden="true" viewBox="0 0 800 240" preserveAspectRatio="none">
-              <path d="M104 140 Q192 150 300 76 T508 135 Q568 191 692 80 Q510 242 280 205 Q128 190 104 140Z"/>
-            </svg>
-            <div id="chart" aria-label="专题节点"></div>
-          </div>
-        </div>
-        <div class="stops" id="stops"></div>
-      </div>
-      <div id="atlas-catalog" hidden>
-        <div class="group-choice" role="group" aria-label="篇章"></div>
-        <div class="stops" id="chapters"></div>
-      </div>
-      <div class="atlas-foot"><span>17 个专题，51 个知识点</span><a href="#article-index" data-find data-scope="knowledge">搜索知识点 <svg class="icon" aria-hidden="true"><use href="#magnifier"/></svg></a></div>
     </section>
     <section class="study" id="learning-path" aria-label="学习计划">
     <section class="wrap plan pathway" aria-labelledby="path-title">
@@ -665,6 +633,38 @@
       </article>
     </div>
       </section>
+    <section class="wrap atlas" id="knowledge" aria-labelledby="atlas-title">
+      <div class="atlas-head">
+        <div><h2 id="atlas-title">天见其明</h2><p>地见其光，唯吾贵其全也。</p></div>
+        <div class="atlas-options" role="group" aria-label="知识浏览方式">
+          <button data-view="route" aria-pressed="true">知识脉络</button>
+          <button data-view="catalog" aria-pressed="false">全部专题</button>
+          <button data-view="saved" aria-pressed="false">我的收藏</button>
+        </div>
+      </div>
+      <div id="atlas-routes">
+        <div class="voyage">
+          <div class="voyage-text">
+            <label for="route-choice">沿一条线索回顾知识</label>
+            <div class="route-select"><select id="route-choice" aria-label="切换知识路径"></select><button type="button" id="next-route" aria-label="下一条知识路径" title="下一条知识路径"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button></div>
+            <p id="route-intro" aria-live="polite"></p>
+          </div>
+          <div class="sea">
+            <img src="knowledge-river.svg" alt="" width="840" height="270" loading="lazy">
+            <svg class="trail" aria-hidden="true" viewBox="0 0 800 240" preserveAspectRatio="none">
+              <path d="M104 140 Q192 150 300 76 T508 135 Q568 191 692 80 Q510 242 280 205 Q128 190 104 140Z"/>
+            </svg>
+            <div id="chart" aria-label="专题节点"></div>
+          </div>
+        </div>
+        <div class="stops" id="stops"></div>
+      </div>
+      <div id="atlas-catalog" hidden>
+        <div class="group-choice" role="group" aria-label="篇章"></div>
+        <div class="stops" id="chapters"></div>
+      </div>
+      <div class="atlas-foot"><span>17 个专题，51 个知识点</span><a href="#article-index" data-find data-scope="knowledge">搜索知识点 <svg class="icon" aria-hidden="true"><use href="#magnifier"/></svg></a></div>
+    </section>
   </main>
   <footer class="wrap"><a href="./" class="brand"><svg width="32" height="26" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M1 7Q6 1 16 5T31 3M1 14Q6 8 16 12T31 10M1 21Q6 15 16 19T31 17"/></svg>RIVER<span>江河奔涌</span></a><a class="top" href="#top">回到顶部 ↑</a></footer>
   <dialog id="search" aria-labelledby="search-title">
@@ -676,8 +676,8 @@
       <button data-filter="sensor" aria-pressed="false">传感器</button>
       <button data-filter="ai" aria-pressed="false">AI 现场</button>
       <button data-filter="hardware" aria-pressed="false">硬件</button>
-      <button data-filter="knowledge" aria-pressed="false">知识</button>
       <button data-filter="plan" aria-pressed="false">计划</button>
+      <button data-filter="knowledge" aria-pressed="false">知识</button>
     </div>
     <p id="river-filter-status" role="status"></p>
     <div class="results">

@@ -96,6 +96,9 @@
 #knowledge-overview .es-presets button{background:#e9edf1}
 #knowledge-overview .encoder-bench button[aria-pressed=true],#knowledge-overview .es-presets button:hover{color:#fff;background:#29497d}
 .es-topline{padding-top:22px;border-top:1px solid var(--book-rule);margin-top:18px}
+.es-routes{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 15px;margin-top:8px;color:#566475;font-size:13px}
+.es-routes span:first-child{color:#244779}
+.es-routes span:nth-child(2){color:#9e4622}
 #knowledge-overview .es-topline strong{font-size:16px}
 #knowledge-overview svg.es-trace{display:block;width:100%;height:auto;overflow:visible;margin:10px auto 0}
 .es-times{grid-template-columns:repeat(5,minmax(0,1fr));gap:0}

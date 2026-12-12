@@ -11,7 +11,10 @@ const pi=Math.PI,tau=2*pi,clamp=t=>Math.max(0,Math.min(1,t));
 const mix=(a,b,t)=>a+(b-a)*t;
 function ramp(a,b,p){const u=clamp((p-a)/(b-a));return u*u*(3-2*u)}
 function random(i){const x=Math.sin(i*73.123+4.1)*48194.22;return x-Math.floor(x)}
-const mod=n=>(n%3+3)%3;
+// 保留原画编号 0 观测台、1 江面、2 海岸，画卷顺序和手势只从这里读取。
+const order=[0,2,1],mod=n=>(n+order.length)%order.length;
+const neighbor=(i,step)=>order[mod(order.indexOf(i)+step)];
+const tabFor=i=>tabs[order.indexOf(i)];
 const data=[
   ['向万物追问，','向山海借光','浏览站点','#lp-boxes-1','最近更新','#lp-text-two'],
   ['天见其明，','知途亦知返','沿线索回顾','#knowledge','我的收藏','#bookmarks'],
@@ -196,8 +199,8 @@ function write(i){
   actions[0].firstChild.nodeValue=label;actions[0].setAttribute('href',link);
   actions[1].firstChild.nodeValue=secondary;actions[1].setAttribute('href',target);
   cover.dataset.scene=i;
-  button.setAttribute('aria-label','下一景，'+tabs[mod(i+1)].textContent);
-  tabs.forEach((tab,j)=>tab.setAttribute('aria-pressed',String(i===j)));
+  button.setAttribute('aria-label','下一景，'+tabFor(neighbor(i,1)).textContent);
+  tabs.forEach((tab,j)=>tab.setAttribute('aria-pressed',String(i===order[j])));
 }
 // 三对场景分别沿山谷、潮线、岬角交接。遮罩按手势的绝对进度重建，手指逆行时原路退回。
 // 近处山脚与远处云层的交接错开，保留地平线作为参照。逆向时直接取同一遮罩的补集。
@@ -243,27 +246,33 @@ function paint(){
   const p=trip?clamp(trip.p):0;
   const u=ramp(.02,.99,p),z=Math.sin(pi*u)**2;
   const from=frame(a,w,h,small),to=frame(b,w,h,small);
-  // 天体始终在两端真实尺寸之间。入谷光色先变、临海倒影先起、返江时云纹先行。
-  const phase=a+b===1?ramp(d===1?.14:.07,d===1?.93:.86,p):a+b===3?ramp(d===1?.03:.28,d===1?.72:.97,p):u;
+  // 海岸到江面沿船边通过。另两条路的物理进度统一定义为水面 0、山顶 1，
+  // 这让下山和上山在相同地点看到相同的景物，画卷排序变化也不会倒置地理关系。
+  const pair=a+b,forward=pair===3?a===2:b===0;
+  const route=forward?p:1-p;
+  const arrival=pair===3?ramp(.12,.86,route):ramp(.28,.94,route);
+  const phase=forward?arrival:1-arrival;
   const x=mix(from.x,to.x,phase),y=mix(from.y,to.y,phase),r=mix(from.r,to.r,phase);
-  // 天际线留在桥孔、帆侧和廊柱之后。逆向旅程也从同一帧经过相同的景物。
-  const pair=a+b,journey=d===1?p:1-p;
-  const origin=pair===1?.25:pair===2?.31:.23;
-  const revealTime=ramp(origin,.77,journey);
-  const blend=d===1?revealTime:1-revealTime;
-  const show=p<.47?a:b;
-  cover.style.setProperty('--crossing',String(ramp(.28,.45,p)*(1-ramp(.53,.72,p))));
+  const revealTime=pair===3?ramp(.25,.81,route):ramp(.43,.914,route);
+  const blend=forward?revealTime:1-revealTime;
+  const show=p<.5?a:b;
+  // 窄屏上半部独立于画布，随山谷的色温连续过渡，避免更换标题时整块跳色。
+  if(small)cover.style.setProperty('--valley',String(mix(+(a===1),+(b===1),u)));
+  cover.style.setProperty('--crossing',String(ramp(.22,.44,p)*(1-ramp(.54,.77,p))));
   cover.classList.toggle('in-transit',!!trip);
   write(show);
   const slider=line.querySelector('i');
-  slider.style.transform='translateX('+mix(tabs[a].offsetLeft,tabs[b].offsetLeft,u)+'px)';
-  slider.style.width=mix(tabs[a].offsetWidth,tabs[b].offsetWidth,u)+'px';
+  slider.style.transform='translateX('+mix(tabFor(a).offsetLeft,tabFor(b).offsetLeft,u)+'px)';
+  slider.style.width=mix(tabFor(a).offsetWidth,tabFor(b).offsetWidth,u)+'px';
   [...ink,$('.cover-links')].forEach((el,n)=>{
-    const fade=small?(p<.47?ramp(.38,.47,p):1-ramp(.47,.57,p)):
-      (p<.47?ramp(.215+.012*n,.399,p):1-ramp(.565+.014*n,.764+.032*n,p));
-    el.style.opacity=1-fade*(small?.38:1);
-    if(n===2)el.inert=!small&&fade>.84;
-    el.style.transform='translateY('+(p<.45?-1:1)*fade*5+'px)';
+    // 两行标题与入口依次交接。反向拖动也只在文字完全透明时换行，避免半透明硬切。
+    const leaving=p<.5;
+    const fade=small
+      ?(leaving?ramp(.335+n*.019,.494,p):1-ramp(.505+n*.014,.65+n*.023,p))
+      :(leaving?ramp(.205+.018*n,.421+.013*n,p):1-ramp((pair===3?.57:.617)+.017*n,.81+.029*n,p));
+    el.style.opacity=1-fade;
+    if(n===2)el.inert=fade>.84;
+    el.style.transform='translateY('+(leaving?-d:d)*fade*(small?3:6)+'px)';
   });
   // 大屏幕左边留出排版空间。超宽屏下日轮附近的天空优先留在画框内。
   g.fillStyle=night?'#162c45':'#ffe8c8';g.fillRect(0,0,w,h);
@@ -323,11 +332,11 @@ function paint(){
     }
     g.restore();g.restore();
   }
-  still={x,y,r,z,u,i:show,d,p,pair:a+b,base:show===a?from:to};
+  still={x,y,r,z,u,i:show,d,p,pair:a+b,route,base:show===a?from:to};
 }
 function animate(t){
   if(!still)return;
-  const {x,y,r,z,u,i,d,p,pair,base}=still;
+  const {x,y,r,z,u,i,d,p,pair,route,base}=still;
   f.clearRect(0,0,w,h);
   ring+=((trip||reduce.matches?0:proximity)-ring)*.23;
   if(ring>.01){
@@ -372,7 +381,17 @@ function animate(t){
   // 越过岸边时，近景云丝比天体移动得更快。在共同的圆心附近完成山线交接。
   if(z>0&&pair===1)mist(f,w,h,u,z,d,night);
   flock(f,w,h,t,night);
-  if(trip&&!reduce.matches)window.RiverPassage?.draw(f,w,h,d===1?p:1-p,pair,night);
+  if(trip&&!reduce.matches&&window.RiverPassage){
+    // 先在已用完的遮罩画布内遮挡、叠合，再整层入雾，避免梁、栏杆和水反射互相透出。
+    const alpha=ramp(0,pair===3?.29:.211,route)*(1-ramp(pair===3?.68:.885,1,route));
+    if(alpha>0){
+      if(alpha<1)layer.clearRect(0,0,w,h);
+      window.RiverPassage.draw(alpha<1?layer:f,w,h,route,pair,night);
+      if(alpha<1){
+        f.save();f.globalAlpha=alpha;f.drawImage(transfer,0,0,w,h);f.restore();
+      }
+    }
+  }
 }
 function mist(c,w,h,u,z,d,dark){
   c.save();
@@ -402,12 +421,23 @@ function end(next){
 function leg(i,sign){
   return {from:active,to:i,p:0,sign,going:0};
 }
-function continueTo(goal){
-  trip.going=goal?1:-1;
+// phase 是同一条路径的时间进度，velocity 是每毫秒推进的进度。
+// 按钮完整换景时由投影曲线控制节奏，拖放时用三次插值接住松手速度。
+// 若朝反方向点按，先用短切线消掉惯性。相位上限防止镜头越过端点再弹回。
+function continueTo(goal,shortcut=false){
+  const target=Number(goal),distance=Math.abs(target-trip.p);
+  const duration=[0,3890,4060,3180][trip.from+trip.to];
+  const drift=performance.now()-(trip.last||0);
+  const speed=(trip.velocity||0)*(1-ramp(40,145,drift));
+  const full=trip.p===0&&target===1;
+  trip.going=target?1:-1;
   trip.last=performance.now();trip.elapsed=0;
   trip.origin=trip.p;
-  // 拖动松手只走剩余路程。中途指定新目标时缩短离场，防止点两次需要等待两段动画。
-  trip.ms=Math.max(120,Math.abs(goal-trip.p)*[0,1850,1750,1720][trip.from+trip.to]);
+  trip.ms=Math.max(96,distance*duration*(shortcut?.72:1));
+  const initial=speed*trip.going*trip.ms;
+  const limit=Math.min(.105,(1-distance)*2);
+  trip.slope=full?distance:Math.max(-limit,Math.min(1.65*distance,initial));
+  trip.arrival=full?distance:Math.min(distance,trip.ms/duration)*ramp(.015,.28,distance);
   wake();
 }
 function travel(i){
@@ -418,16 +448,16 @@ function travel(i){
     if(i===trip.from||i===trip.to){
       queued=null;
       if(!trip.going||(trip.going===1)!==(i===trip.to))continueTo(i===trip.to);
+      else end(i); // 再次选择正在前往的站点，直接抵达。
     }else{
       queued=i;
       const towards=trip.p>=.5;
-      continueTo(towards);
-      trip.ms=Math.min(360,trip.ms);
+      continueTo(towards,true);
     }
     return;
   }
   if(i===active)return;
-  trip=leg(i,mod(active+1)===i?1:-1);
+  trip=leg(i,neighbor(active,1)===i?1:-1);
   continueTo(1);
 }
 function wake(){
@@ -443,7 +473,10 @@ function tick(ms){
     // 首次绘制、切后台造成的长帧只推进少量相位，避免直接跳过山线交接。
     trip.elapsed+=Math.max(0,Math.min(36,ms-trip.last));trip.last=ms;
     const k=clamp(trip.elapsed/trip.ms);
-    trip.p=mix(trip.origin,trip.going>0?1:0,k);
+    const distance=trip.going>0?1-trip.origin:trip.origin;
+    const a=trip.slope,b=3*distance-2*a-trip.arrival,c=a+trip.arrival-2*distance;
+    trip.p=clamp(trip.origin+trip.going*k*(a+k*(b+k*c)));
+    trip.velocity=trip.going*(a+k*(2*b+3*c*k))/trip.ms;
     if(k>=1)end(trip.going>0?trip.to:trip.from);
   }
   if(trip?.going||grab?.claimed)paint();
@@ -455,7 +488,7 @@ let swallow=false;
 button.onclick=e=>{
   if(swallow&&e.detail){swallow=false;return}
   const pending=queued??(trip?(trip.going===-1?trip.from:trip.to):active);
-  travel(mod(pending+1));
+  travel(neighbor(pending,1));
 };
 button.onpointerdown=e=>{
   if(!e.isPrimary||e.button!==0)return;
@@ -481,8 +514,11 @@ button.onpointermove=e=>{
   grab.dist=dx;
   if(reduce.matches)return;
   const sign=dx>=0?1:-1;
-  if(!trip||trip.sign!==sign)trip=leg(mod(active+sign),sign);
-  trip.p=clamp(Math.abs(dx)/Math.min(w*.68,475));
+  if(!trip||trip.sign!==sign)trip=leg(neighbor(active,sign),sign);
+  const instant=performance.now(),next=clamp(Math.abs(dx)/Math.min(w*.68,475));
+  const dt=instant-trip.last;
+  if(dt>0)trip.velocity=mix(trip.velocity||0,(next-trip.p)/dt,clamp(dt/32));
+  trip.last=instant;trip.p=next;
   wake();
 };
 button.onpointerup=button.onpointercancel=e=>{
@@ -491,15 +527,15 @@ button.onpointerup=button.onpointercancel=e=>{
   const dir=grab.dist>0?1:-1;
   grab=null;
   if(trip)continueTo(complete);
-  else if(complete)travel(mod(active+dir));
+  else if(complete)travel(neighbor(active,dir));
 };
 tabs.forEach((tab,i)=>{
-  tab.onclick=()=>travel(i);
+  tab.onclick=()=>travel(order[i]);
   tab.onkeydown=e=>{
     if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
     e.preventDefault();
     const idx=e.key==='Home'?0:e.key==='End'?2:mod(i+(e.key==='ArrowLeft'?-1:1));
-    tabs[idx].focus({preventScroll:true});travel(idx);
+    tabs[idx].focus({preventScroll:true});travel(order[idx]);
   };
 });
 function resize(){

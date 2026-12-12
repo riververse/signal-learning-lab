@@ -293,7 +293,7 @@
     trailFrame=0;
     for(const ghost of ghosts)ghost.path.remove();
     ghosts.length=0;
-    if(sweep)for(const item of sweep.bands)item.remove();
+    if(sweep)for(const item of sweep.bands)item.group.remove();
     sweep=null;
   }
   function queueTrace(){
@@ -301,7 +301,7 @@
   }
   function paintTrace(now){
     trailFrame=0;
-    if(!compact||reduced.matches||document.hidden||!layout)return clearTrace();
+    if(reduced.matches||document.hidden||!layout)return clearTrace();
     while(ghosts.length && now-ghosts[0].at>=290)ghosts.shift().path.remove();
     for(const ghost of ghosts){
       const age=Math.max(0,now-ghost.at)/290;
@@ -314,36 +314,61 @@
       if(u>=1)return clearTrace();
       const end=1.19*u;
       const {left,span,lanes,scale}=layout, a=Number(slider.value);
-      const coords=['',''];
+      const coords={plate:'',slow:'',sum:''};
       const lo=Math.max(0,Math.floor((end-.19)*360)),hi=Math.min(360,Math.ceil(end*360));
       for(let i=lo;i<=hi;i++){
-        const t=i/360,[x,y]=project(t,a);
+        const t=i/360,values=sample(t,a);
         const cmd=i===lo?'M':'L';
-        coords[0]+=cmd+round(x)+' '+round(y);
-        coords[1]+=cmd+round(left+t*span)+' '+round(lanes[3]-scale*sample(t,a)[3]);
+        const horizontal=cmd+round(left+t*span)+' ';
+        if(!compact || !expanded){
+          const [x,y]=project(t,a,values[3]);
+          coords.plate+=cmd+round(x)+' '+round(y);
+        }
+        if(!compact || expanded){
+          const slow=compact?box.height*2.5/3-box.scale*values[2]:lanes[2]-scale*values[2];
+          coords.slow+=horizontal+round(slow);
+        }
+        coords.sum+=horizontal+round(lanes[3]-scale*values[3]);
       }
-      sweep.bands.forEach((g,k)=>g.querySelectorAll('path').forEach(p=>p.setAttribute('d',coords[k])));
+      for(const {key,group} of sweep.bands){
+        for(const path of group.children)path.setAttribute('d',coords[key]);
+      }
     }
     if(ghosts.length||sweep)queueTrace();
   }
+  // 松开调幅滑杆后，在同一时刻标亮受影响的 2 Hz 分量与合成值。
+  // 分解图和完整实验的纵轴不同，直接用各自的投影。两条快波始终保持原色。
   function illuminate(){
-    if(!compact||!layout||reduced.matches||document.hidden)return;
+    if(!layout||reduced.matches||document.hidden||plot.closest('[hidden]'))return;
     clearTrace();
-    const bands=[overlay,svg].map((el,i)=>{
+    const bands=[];
+    function add(key,el,before,color){
       const g=document.createElementNS(el.namespaceURI,'g');
       g.setAttribute('aria-hidden','true');
       g.setAttribute('pointer-events','none');
-      g.innerHTML='<path fill="none" stroke="#ff9a43" stroke-width="'+(i?9:17)+'" stroke-opacity=".25" stroke-linecap="round" stroke-linejoin="round"/>'+
-        '<path fill="none" stroke="#ed742e" stroke-width="'+(i?2.8:5)+'" stroke-linecap="round" stroke-linejoin="round"/>';
-      el.insertBefore(g,el.querySelector(i?'.mix-marker':'circle'));
-      return g;
-    });
+      g.dataset.highlight=key;
+      g.setAttribute('stroke',color);
+      g.setAttribute('fill','none');
+      g.setAttribute('stroke-linecap','round');
+      g.setAttribute('stroke-linejoin','round');
+      g.innerHTML='<path stroke-width="'+(key==='plate'?17:9)+'" stroke-opacity=".23"/>'+
+        '<path stroke-width="'+(key==='plate'?5:2.8)+'"/>';
+      el.insertBefore(g,before);
+      bands.push({key,group:g});
+    }
+    if(!compact || !expanded)add('plate',overlay,overlay.querySelector('circle'),'#ed742e');
+    if(compact && expanded){
+      // 放入慢波自己的组，轴线和光标的排列不变。
+      const slow=rows.children[2];
+      add('slow',slow,slow.lastElementChild,'#5278ca');
+    }else if(!compact)add('slow',svg,svg.querySelector('.mix-marker'),'#5278ca');
+    add('sum',svg,svg.querySelector('.mix-marker'),'#df702d');
     sweep={start:performance.now(),bands};
     queueTrace();
   }
   function tracePlate() {
     const amplitude=Number(slider.value);
-    if(compact && !reduced.matches && !document.hidden && lastCurve && Math.abs(lastCurve.a-amplitude)>.002){
+    if(compact && !expanded && !reduced.matches && !document.hidden && lastCurve && Math.abs(lastCurve.a-amplitude)>.002){
       if(ghosts.length>=7)ghosts.shift().path.remove();
       const path=document.createElementNS(overlay.namespaceURI,'path');
       path.setAttribute('d',lastCurve.d);
@@ -369,6 +394,8 @@
   // 时刻和题目保持原值。首页只呈现合成线，进入完整实验后再展示各分量。
   function placeWave() {
     const onHome = !home.closest('[hidden]');
+    // 先让右侧控件参与布局，再取绘图区宽度。首次进入时也能直接对齐目标曲线。
+    if(!onHome)desk.classList.add('mix-ready');
     if (onHome === compact) return;
     clearTrace();
     cancelAnimationFrame(flight);
@@ -390,6 +417,7 @@
     }
   }
   quick.addEventListener('click',()=>{
+    settleRows();
     clearTrace();
     endMotion(true);
     const target=Number(slider.value)===0 ? initialAmplitude : 0;
@@ -582,7 +610,6 @@
     html+='<g class="mix-marker"><path stroke="#6b7480" stroke-width="1.2" stroke-dasharray="4 3" d="M0 6V'+bottom+'"/>'+
       colors.map(c=>'<circle r="4.1" fill="'+c+'" stroke="white" stroke-width="1.6"/>').join('')+'</g>';
     svg.innerHTML = html;
-    desk.classList.add('mix-ready');
     drawAmplitude();
   }
 
@@ -645,7 +672,7 @@
   plot.addEventListener('keydown',e=>{
     const delta=e.shiftKey?25:1;
     const next={Home:0,End:1000,PageUp:time+100,PageDown:time-100,ArrowLeft:time-delta,ArrowDown:time-delta,ArrowUp:time+delta,ArrowRight:time+delta};
-    if (Object.hasOwn(next,e.key)) { e.preventDefault(); endMotion(false); readTime(next[e.key]); rememberWave(); }
+    if (Object.hasOwn(next,e.key)) { e.preventDefault(); clearTrace(); endMotion(false); readTime(next[e.key]); rememberWave(); }
   });
   // 横向拖动题图或时域图时，用各自的坐标逆变换找到同一个采样时刻。
   // 橙线起点随幅度沿深度轴移动，不能直接把整张题图宽度当作一秒。
@@ -665,6 +692,7 @@
     let touchOrigin,dragging=false;
     surface.addEventListener('pointerdown',e=>{
       if (!e.isPrimary || e.button!==0) return;
+      clearTrace();
       settleRows();
       surface.setPointerCapture(e.pointerId);
       if (e.pointerType==='touch') {
@@ -703,11 +731,35 @@
   }
   enableCursor(plot);
   enableCursor(engraving);
+  // 分量叠合途中再次切换时，沿用当前屏幕位置。只在点击时读取矩阵，不在动画帧里测量布局。
+  const laneMoves=new Set();
+  function settleLanes(){
+    for(const motion of laneMoves)motion.cancel();
+    laneMoves.clear();
+  }
+  reduced.addEventListener?.('change',()=>{if(reduced.matches)settleLanes()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)settleLanes()});
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(([entry])=>{
+      if(entry.isIntersecting)return;
+      settleRows();
+      settleLanes();
+      endMotion(true);
+      clearTrace();
+    }).observe(plot);
+  }
   views.forEach(b=>b.addEventListener('click',()=>{
     const next = b.dataset.riverView==='split';
     if (split===next) return;
     endMotion(true);
-    const old = layout.lanes;
+    const old = layout.lanes.slice();
+    if(laneMoves.size){
+      svg.querySelectorAll('[data-component]').forEach((curve,i)=>{
+        const matrix=getComputedStyle(curve).transform;
+        if(matrix!=='none')old[i]+=new DOMMatrixReadOnly(matrix).m42;
+      });
+      settleLanes();
+    }
     changeView(next);
     rememberWave();
     // 叠合只沿纵向移动各行，曲线和对应采样点使用同一位移，横轴、幅度和总和不变。
@@ -718,19 +770,23 @@
     curves.forEach((path,i)=>{
       const shift = old[i] - layout.lanes[i];
       for (const el of [path, points[i], origin[i]]) {
-        el?.animate([{transform:'translateY('+shift+'px)'},{transform:'translateY(0)'}],
+        if(!el)continue;
+        const motion=el.animate([{transform:'translateY('+shift+'px)'},{transform:'translateY(0)'}],
           {duration:260,easing:'cubic-bezier(.2,.7,.3,1)'});
+        laneMoves.add(motion);
+        motion.onfinish=motion.oncancel=()=>laneMoves.delete(motion);
       }
     });
   }));
-  slider.addEventListener('pointerdown',()=>{clearTrace();endMotion(false)});
-  slider.addEventListener('input',()=>{endMotion(false); drawAmplitude();});
+  slider.addEventListener('pointerdown',()=>{settleRows();settleLanes();clearTrace();endMotion(false)});
+  slider.addEventListener('input',()=>{settleRows();settleLanes();if(sweep)clearTrace();endMotion(false); drawAmplitude();});
   slider.addEventListener('change',rememberWave);
   slider.addEventListener('change',illuminate);
   reset.addEventListener('click',()=>{ startLesson(compact ? 0 : lesson); rememberWave(); illuminate(); });
   if ('ResizeObserver' in window) new ResizeObserver(draw).observe(plot);
   else window.addEventListener('resize',draw);
   document.addEventListener('learning-topic-change',()=>{
+    clearTrace();
     endMotion(false);
     placeWave();
     draw();

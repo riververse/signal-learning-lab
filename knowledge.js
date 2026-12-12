@@ -52,9 +52,11 @@
  // 不复制交互控件，快速前后切换时取消上一轮的动画与临时图层。
  const calm=window.matchMedia('(prefers-reduced-motion: reduce)');
  let flights=[];
+ let waveMoving=false;
  function stopFlights(){
   flights.forEach(a=>a.cancel());
   flights=[];
+  waveMoving=false;
   document.querySelector('.course-trace-transition')?.remove();
  }
  function play(node,keys,duration,delay=0){
@@ -63,8 +65,65 @@
   flights.push(a);
   return a;
  }
+ // 首页和整页实验共享一条真实的合成线。只在两者之间采集绘图区边界，
+ // 排除两侧的文字、刻度与留白，否则手机上 125 ms 的光标会错开一截。
+ function waveOrigin(from,to){
+  if(calm.matches || document.hidden || overview.hidden ||
+     !((from==='course-title' && to==='wave-lab') || (from==='wave-lab' && to==='course-title')))return null;
+  const line=overview.querySelector('.mix-sum');
+  if(!line)return null;
+  const rect=line.getBoundingClientRect();
+  if(!rect.width || !rect.height || rect.bottom<0 || rect.top>innerHeight)return null;
+  const plate=overview.querySelector('.wave-engraving');
+  return {rect,plate:plate && getComputedStyle(plate).opacity==='1'?plate.getBoundingClientRect():null};
+ }
+ /** 路由已就位、图表已按新尺寸重画后执行。临时层只带合成线和选中点，坐标来自
+  * 新图的绘图区，起止两端映射到同一采样范围。控件、焦点和数据始终归真实页面所有。
+  */
+ function carryWave(origin,screen){
+  const sum=overview.querySelector('.mix-sum');
+  const to=sum?.getBoundingClientRect();
+  if(!to?.width || !to.height || to.top>=innerHeight || to.bottom<=0)return false;
+  const svg=sum.ownerSVGElement, bounds=sum.getBBox();
+  const layer=document.createElementNS(svg.namespaceURI,'svg');
+  layer.classList.add('course-trace-transition');
+  layer.setAttribute('aria-hidden','true');
+  layer.setAttribute('viewBox',[bounds.x,bounds.y,bounds.width,bounds.height].join(' '));
+  layer.setAttribute('preserveAspectRatio','none');
+  Object.assign(layer.style,{position:'fixed',pointerEvents:'none',zIndex:8,overflow:'visible',
+    transformOrigin:'0 0',left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px'});
+  const trace=sum.cloneNode(false);
+  trace.setAttribute('vector-effect','non-scaling-stroke');
+  const dot=svg.querySelector('.mix-marker circle:last-child').cloneNode(false);
+  dot.setAttribute('transform',svg.querySelector('.mix-marker').getAttribute('transform'));
+  layer.append(svg.querySelector('.mix-fill').cloneNode(false),trace,dot);
+  document.body.append(layer);
+  waveMoving=true;
+  const shift=(a,b)=>'translate('+(a.x-b.x)+'px,'+(a.y-b.y)+'px) scale('+(a.width/b.width)+','+(a.height/b.height)+')';
+  const moving=layer.animate([{transform:shift(origin.rect,to)},{transform:'none'}],
+    {duration:550,easing:'cubic-bezier(.32,.06,.2,1)'});
+  moving.onfinish=()=>{layer.remove();waveMoving=false};
+  flights.push(moving);
+  const entering=screen==='wave-lab';
+  const sourceColor=entering?'#a64a28':'#182947', finalColor=sum.getAttribute('stroke');
+  play(trace,[{stroke:sourceColor},{stroke:finalColor}],500);
+  play(dot,[{fill:sourceColor},{fill:finalColor}],500);
+  // 图线落稳时补齐网格、分量和读数。上方曲面沿自己的边界移动，文字不参与缩放。
+  play(svg,[{opacity:0},{opacity:1}],235,350);
+  const plate=overview.querySelector('.wave-engraving');
+  const frame=plate?.getBoundingClientRect();
+  if(origin.plate?.width && frame?.width && getComputedStyle(plate).opacity==='1'){
+   play(plate,[{transformOrigin:'0 0',transform:shift(origin.plate,frame)},{transformOrigin:'0 0',transform:'none'}],530);
+  }else if(entering)play(plate,[{opacity:0},{opacity:1}],350,90);
+  // 窄屏用 display:contents 把练习控件排进同一网格，需逐个处理，避免曲面经过时盖住题干。
+  const parts=entering?['.wave-copy','.mix-bar','.mix-bottom > *','.wave-readings']:['.course-copy','.course-wave-actions','.course-choices','.course-wave .mix-control','.course-wave .mix-caption'];
+  parts.forEach((selector,i)=>overview.querySelectorAll(selector).forEach(node=>play(node,
+    [{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'none'}],280,(innerWidth<900?280:170)+i*28)));
+  return true;
+ }
  function enter(screen,oldScreen,anchor){
   if (calm.matches || !overview.animate || document.hidden || !screen) return;
+  if(anchor?.wave && carryWave(anchor.wave,screen))return;
   const lesson=screen.startsWith('lesson-');
   const sameDesk=lesson && oldScreen?.startsWith('lesson-');
   const step=sameDesk && screen<oldScreen?-1:1;
@@ -101,6 +160,8 @@
  function render(moveFocus, origin, anchor) {
   stopFlights();
   const previous=overview.hidden?'':overview.dataset.screen;
+  const wave=moveFocus && waveOrigin(previous,decodedHash());
+  if(wave)anchor={wave};
   const previousTopic=document.body.dataset.learningTopic;
   const params = new URLSearchParams(location.search);
   let topic = params.get('topic');
@@ -199,6 +260,10 @@
  });
  window.addEventListener('popstate',() => render(false));
  window.addEventListener('pagehide',stopFlights);
+ // 拖动、滚动和旋屏都让出临时层，不等转场结束，也不拦截用户的原始事件。
+ for(const type of ['pointerdown','keydown','resize','scroll','visibilitychange']){
+  window.addEventListener(type,()=>{if(waveMoving)stopFlights()},{capture:true,passive:true});
+ }
  calm.addEventListener?.('change',stopFlights);
  render(false);
 })();

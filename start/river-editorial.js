@@ -108,7 +108,7 @@
   const viewport = $('.results');
   const results = $('.results ul');
   const more = $('.results .more');
-  const labels = {signal:'信号',sensor:'传感器',ai:'AI 现场',hardware:'硬件',knowledge:'天见其明',plan:'学习计划'};
+  const labels = {signal:'信号',sensor:'传感器',ai:'AI 现场',hardware:'硬件',plan:'学习计划',knowledge:'天见其明'};
   const directory = new Map();
   const normalize = text => text.normalize('NFKC').trim().toLowerCase();
   const valid = id => typeof id === 'string' && /^[a-z0-9][a-z0-9-]{1,100}$/.test(id);
@@ -178,13 +178,6 @@
   }
 
   // 首页源数据同时供专题、搜索与进度使用，无需再加载第二个站点。
-  for (const item of window.LIBRARY.topics) {
-    const address = 'note.html#topic/' + item.key;
-    register('knowledge',address,item.label,'',[item.alias,item.summary,item.question].join(' '));
-    item.points.forEach(([title,question,answer],i)=>{
-      register('knowledge',address+'/'+i,title,'',[item.label,item.alias,question,answer].join(' '));
-    });
-  }
   for (const week of $$('.weeks > li')) {
     const task = week.querySelector('h3').textContent;
     const number=week.id.split('-')[1];
@@ -192,6 +185,13 @@
   }
   for (const chapter of $$('.plan-chapter')) {
     register('plan','#'+chapter.id,chapter.querySelector('h2').textContent,'',chapter.textContent);
+  }
+  for (const item of window.LIBRARY.topics) {
+    const address = 'note.html#topic/' + item.key;
+    register('knowledge',address,item.label,'',[item.alias,item.summary,item.question].join(' '));
+    item.points.forEach(([title,question,answer],i)=>{
+      register('knowledge',address+'/'+i,title,'',[item.label,item.alias,question,answer].join(' '));
+    });
   }
 
   // 传感器站早期条目为单引号对象，后续为 JSON。仅读取顶层目录字段，不执行远端脚本。

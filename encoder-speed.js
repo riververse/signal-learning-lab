@@ -28,6 +28,10 @@
     return {codes,increments,direct,sum,toRPM};
   }
   let k=n, timer=0, oldCodes;
+  const legend=document.createElement('div');
+  legend.className='es-routes';
+  legend.innerHTML='<span>内弧 · 逐帧</span><span>外弧 · 首尾</span><span>顺时针为正</span>';
+  plot.before(legend);
   const buttons=[];
   for(let i=0;i<=n;i++){
     const el=document.createElement(i?'button':'span');
@@ -39,12 +43,28 @@
     }
     field('times').append(el);
   }
+  /** 画出短弧算法的判断。from 与 to 都是已折回的格码，不借用给定转速。
+   * 由 12 点起顺时针为正。半圈平局时两侧都用虚线，绝不画有方向的箭头。
+   * 箭头放在弧线末端，沿切线旋转。位移很小时缩小箭头，避免它反过来盖住起点。
+   */
+  function route(from,to,r,color,current){
+    const delta=shorter(to-from);
+    if(delta===0)return '';
+    if(delta===null)return '<circle r="'+r+'" fill="none" stroke="'+color+'" stroke-dasharray="2 3" stroke-width="2"/>';
+    const start=360*from/period, turn=360*delta/period;
+    const angle=turn*Math.PI/180;
+    const size=Math.min(1,Math.abs(angle)*r/8);
+    return '<g transform="rotate('+start+')" fill="'+color+'">'+
+      '<path class="'+(current?'es-arc':'')+'" pathLength="1" fill="none" stroke="'+color+'" stroke-width="2.6" '+
+        'd="M0 '+(-r)+' A'+r+' '+r+' 0 0 '+Number(turn>0)+' '+(r*Math.sin(angle))+' '+(-r*Math.cos(angle))+'"/>'+
+      '<path transform="rotate('+turn+') translate(0 '+(-r)+') scale('+(Math.sign(turn)*size)+' '+size+')" d="M1 0L-5 -3.6V3.6Z"/></g>';
+  }
   // 位置表盘始终显示折回后的原始码。变色线段仅标识选中的区间，
   // 读者切换终点时保留所有时间刻度和起点，便于比较同一次运动。
   function trace(codes,animate){
     const width=plot.clientWidth;
     if(!width)return;
-    const h=width<435?176:209, r=width<435?16:22;
+    const h=width<435?184:217, r=width<435?16:22;
     const x=i=>width*(i+.5)/(n+1),y=v=>h-16-v/period*(h-2*r-63);
     plot.setAttribute('viewBox','0 0 '+width+' '+h);
     let svg='';
@@ -54,18 +74,23 @@
     for(let i=0;i<=n;i++){
       const active=i<=k, current=i===k, color=current?'#9e4622':active?'#244779':'#778293';
       if(i)svg+='<path class="'+(current?'es-edge':'')+'" stroke="'+(active?'#244779':'#b6c0cb')+'" stroke-width="2" pathLength="1" d="M'+x(i-1)+' '+y(codes[i-1])+'L'+x(i)+' '+y(codes[i])+'"/>';
-      svg+='<g transform="translate('+x(i)+' '+(r+5)+')">'+
+      svg+='<g transform="translate('+x(i)+' '+(r+9)+')">'+
         '<circle r="'+r+'" fill="none" stroke="'+color+'" stroke-opacity=".6"/>'+
         '<path stroke="'+color+'" d="M0 '+(-r-3)+'v7"/>'+
+        (i&&active?route(codes[i-1],codes[i],r,'#244779',current):'')+
+        (current?route(codes[0],codes[i],r+5,'#a44f2b',true):'')+
         '<g transform="rotate('+(360*codes[i]/period)+')">'+
         '<path stroke="'+color+'" stroke-width="2" d="M0 0V-'+(r-3)+'"/>'+
         '<circle r="3.5" cy="-'+(r-2)+'" fill="'+color+'"/></g></g>'+
-        '<text x="'+x(i)+'" text-anchor="middle" y="'+(r*2+24)+'" fill="'+color+'" font-weight="600" font-size="'+(width<435?13:15)+'">'+codes[i]+'</text>';
+        '<text x="'+x(i)+'" text-anchor="middle" y="'+(r*2+32)+'" fill="'+color+'" font-weight="600" font-size="'+(width<435?13:15)+'">'+codes[i]+'</text>';
     }
     for(let i=0;i<=n;i++)svg+='<circle cx="'+x(i)+'" cy="'+y(codes[i])+'" stroke="white" stroke-width="1.5" r="'+(i===k?6:4.5)+'" fill="'+(i===k?'#9e4622':i<k?'#244779':'#778293')+'"/>';
     plot.innerHTML=svg;
     if(animate&&!reduced.matches&&!document.hidden){
-      plot.querySelector('.es-edge').animate?.([{strokeDasharray:'0 1'},{strokeDasharray:'1 0'}],{duration:270,easing:'ease-out'});
+      // 只描当前这一步。滑杆连续输入同步重画终态，切换时上一帧的 SVG 会直接撤掉。
+      for(const part of plot.querySelectorAll('.es-arc,.es-edge')){
+        part.animate?.([{strokeDasharray:'0 1'},{strokeDasharray:'1 0'}],{duration:320,easing:'cubic-bezier(.24,.72,.34,1)'});
+      }
     }
   }
   function paint(animate=false){

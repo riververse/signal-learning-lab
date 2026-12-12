@@ -141,6 +141,21 @@ body.river-v2 #knowledge-overview .studio-topic.river-topic-link {grid-template-
 .lesson-key span:before {content:"";width:22px;border-top:2px solid #29497d}
 .lesson-key span+span:before {border-top:2px dashed #657483}
 [data-screen="lesson-1"] .lesson-key span+span:before {border-color:#a44f2b}
+/* 再次切换时只保留上一组参数作对照。小屏给数值独立一行，避免来回拖动时图例换行。 */
+.lesson-key{gap:5px 15px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+#knowledge-overview .lesson-key .lesson-prior {color:#35685f}
+#knowledge-overview .lesson-key .lesson-prior:empty {display:none}
+#knowledge-overview .lesson-key .lesson-prior:before {border-top:2px dotted #447a71}
+@media(max-width:480px){
+  .lesson-key .lesson-prior{flex-basis:100%;justify-content:center}
+  #knowledge-overview .lesson-key .lesson-prior:empty {display:inline-flex;color:#677383}
+  #knowledge-overview .lesson-key .lesson-prior:empty:before {display:none}
+  .lesson-key .lesson-prior:empty:after {content:"切换设置，对比同一时刻的读数"}
+}
+@media(prefers-reduced-motion:no-preference){
+  .sample-compare path {stroke-dasharray:1;animation:sample-link 255ms cubic-bezier(.22,.74,.35,1)}
+  @keyframes sample-link {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+}
 .lesson-panel {border-left:1px solid var(--book-rule);padding:9px 0 0 clamp(22px,3.4vw,54px)}
 #knowledge-overview .lesson-panel h2 {font-size:clamp(21px,1.7vw,26px);line-height:1.55}
 .lesson-picks {display:flex;gap:10px;margin:22px 0 28px}

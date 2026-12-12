@@ -78,7 +78,7 @@
 }
 @media(max-width:620px){
  .cover{background:linear-gradient(#fff0d3,#ffe5c2 56%,#ebcf9e)}
- .cover[data-scene="1"]{background:linear-gradient(#faf8ee,#f9f5e9 65%,#ded8bd)}
+ .cover:not(.night)::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;background:linear-gradient(#faf8ee,#f9f5e9 65%,#ded8bd);opacity:var(--valley,0)}
  .cover.night{background:linear-gradient(#0d223b,#1b3654 68%,#254764)}
  .cover .wrap:has(.scene-line:not([hidden])){min-height:0;padding:12px 0 clamp(222px,60vw,285px)}
  .cover .wrap{width:90%}
@@ -134,6 +134,15 @@
 /* 正文保留在画框之外。进入水路时淡去标题的衬纸，底部选景始终可以操作。 */
 .cover.in-transit::after{opacity:calc(1 - .82 * var(--crossing,0))}
 @media(min-width:621px){
- .cover.in-transit .scene-line::after{content:"";position:absolute;inset:-15px -28px -21px;z-index:-1;border-radius:28px;background:#fff2db;filter:blur(12px);opacity:var(--crossing,0);pointer-events:none}
- .cover.night.in-transit .scene-line::after{background:#0d2238}
+ .cover.in-transit .scene-line::after{content:"";position:absolute;inset:-55px -83px -56px;z-index:-1;background:radial-gradient(ellipse,#fff2db 26%,#fff2dbed 46%,transparent 73%);opacity:var(--crossing,0);pointer-events:none}
+ .cover.night.in-transit .scene-line::after{background:radial-gradient(ellipse,#0d2238 26%,#0d2238ed 46%,transparent 73%)}
+}
+
+/* 保留原图的占位。芯片只叠加引脚电流，其他三张在首帧就绪后换成等大的动态图版。 */
+.shelf .shelf-motion{display:none;pointer-events:none;position:absolute;z-index:-1}
+@media screen and (prefers-reduced-motion:no-preference){
+ .shelf.live-print .shelf-motion{display:block}
+ .shelf.live-print:not(.sensor) img{visibility:hidden}
+ .shelf.live-print:is(:hover,:focus-visible) img{transform:none}
+ .shelf.live-print img{transition:none}
 }

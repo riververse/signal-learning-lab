@@ -72,7 +72,7 @@
     '<span class="lesson-window"></span><button type="button" class="lesson-advance">下一笔 →</button>';
   readout.after(transport);
   const play=field('play'), advance=field('advance'), windowLabel=field('window');
-  let geometry, pulse;
+  let geometry, comparison, pulse;
   let active = -1;
   const ink = '#29497d', copper = '#a44f2b', muted = '#657483';
   const format = n => String(+n.toFixed(1));
@@ -124,6 +124,9 @@
     const ticks = timed ? [-40,0,40,80,120] : width < 430 ? [0,100,200,300] : [0,50,100,150,200,250,300];
     for (const t of ticks) svg += text(x(t),bottom+20,t);
     const raw = path(data,'raw',x,y,timed), shown = path(data,'y',x,y,timed);
+    // 只在同一课内做对照。上一组设置仍由原始采样计算，保证时间、刻度与本次完全一致。
+    const prior=comparison ? series(active,comparison[0]) : null;
+    if(prior)svg+='<path stroke="#447a71" stroke-width="1.7" stroke-dasharray="2 3" fill="none" d="'+path(prior,'y',x,y,timed)+'"/>';
     svg += '<path stroke="'+(active===0 ? copper : muted)+'" stroke-width="1.6" stroke-dasharray="5 4" fill="none" d="'+raw+'"/>'+
       '<path stroke="'+ink+'" stroke-width="2.4" stroke-linejoin="round" fill="none" d="'+shown+'"/>';
     for (const p of data) svg += '<circle cx="'+x(p.time)+'" cy="'+y(p.y)+'" r="2.4" fill="'+ink+'"/>';
@@ -131,14 +134,16 @@
       const first = data.find(p=>p.y>=50);
       svg += line(left,y(50),right,y(50),copper,'4 4') + line(x(first.time),y(first.y),x(first.time),bottom,copper,'4 4')+
         '<circle cx="'+x(first.time)+'" cy="'+y(first.y)+'" r="5" fill="'+copper+'" stroke="#fff"/>'+
-        text(x(first.time)+9,y(50)+18,first.time+' 毫秒','start',copper);
+        text(right-4,y(50)+18,'过半 '+first.time+' 毫秒','end',copper);
     }
     chart.innerHTML = '<svg viewBox="0 0 '+width+' '+height+'" aria-hidden="true">'+
       '<rect class="sample-window" fill="#315692" opacity=".085" y="'+top+'" height="'+(bottom-top)+'"/>'+svg+
       '<g class="window-dots" stroke="white" stroke-width="1.2" fill="'+copper+'"></g>'+
       '<line class="sample-mark" stroke="'+ink+'" opacity=".75" y1="'+top+'" y2="'+bottom+'"/>'+
+      (prior?'<g class="sample-compare" stroke="#447a71" stroke-width="2.5">'+
+        '<path pathLength="1"/><circle r="4.5" fill="white"/></g>':'')+
       '<circle class="sample-point" r="5.5" fill="'+ink+'" stroke="#fff" stroke-width="2"/></svg>';
-    geometry = {data,left,right,x,y};
+    geometry = {data,left,right,x,y,prior};
     inspect(cursorMs[active]);
   }
 
@@ -150,6 +155,8 @@
     const {data,left,x,y} = geometry;
     const pos = Math.max(0,Math.min(data.length-1,Math.round((ms-data[0].time)/10)));
     const p = data[pos];
+    if(geometry.position===pos)return;
+    geometry.position=pos;
     cursorMs[active] = p.time;
     const cx = x(p.time);
     const start = p.time-(p.count-1)*10;
@@ -185,6 +192,18 @@
     const display = active===0 ? '读数' : '显示';
     const labels = [p.time+' ms',rawLabel+' '+format(p.raw)+' g',display+' '+format(p.y)+' g'];
     [...readout.children].forEach((span,i)=>{span.textContent = labels[i];});
+    if(geometry.prior){
+      const old=geometry.prior[pos].y;
+      const guide=chart.querySelector('.sample-compare');
+      // 光标移动时不播放过渡，始终指向同一毫秒的两笔结果。重合时让蓝色实心点优先。
+      guide.setAttribute('transform','translate('+cx+' 0)');
+      guide.setAttribute('visibility',Math.abs(old-p.y)<1e-8?'hidden':'visible');
+      guide.firstElementChild.setAttribute('d','M0 '+y(old)+'V'+y(p.y));
+      guide.lastElementChild.setAttribute('cy',y(old));
+      const note='上次 · '+comparison[1]+' '+format(old)+' g';
+      field('key').lastElementChild.textContent=note;
+      labels.push(note);
+    }
     chart.setAttribute('aria-valuenow',p.time);
     chart.setAttribute('aria-valuetext',labels.join('，').replace(' ms',' 毫秒').replaceAll(' g',' 克'));
     if (active===0) {
@@ -301,6 +320,7 @@
     pause();
     if (root.closest('[hidden]')) { active = -1; offerResume();return; }
     active = Number(location.hash.slice(-1))-1;
+    comparison=null;
     const item = lessons[active];
     if (!item) { active = -1; return; }
     document.title = item.title+' · 信号处理入门 · RIVER';
@@ -312,7 +332,8 @@
     field('title').textContent = item.title;
     field('scene').textContent = item.scene;
     field('unit').textContent = '克 / 毫秒 · 拖动逐点读数';
-    field('key').innerHTML = '<span>'+(active === 0 ? '电子秤读数' : '显示值')+'</span><span>'+(active === 0 ? '砝码重量' : '原始读数')+'</span>';
+    field('key').innerHTML = '<span>'+(active === 0 ? '电子秤读数' : '显示值')+'</span><span>'+(active === 0 ? '砝码重量' : '原始读数')+'</span>'+
+      '<span class="lesson-prior"></span>';
     field('prompt').textContent = item.prompt;
     const choices = item.choices || windows;
     options.replaceChildren(...choices.map(([value,name]) => {
@@ -335,16 +356,10 @@
     const button = event.target.closest('button');
     if (!button || active < 0 || selections[active] === Number(button.value)) return;
     pause();
+    comparison=(lessons[active].choices||windows).find(([value])=>value===selections[active]);
     selections[active] = Number(button.value);
     explain();
     saveLesson();
-    if(!reduced.matches) {
-      // 扩展窗口时以当前读数为锚点，原有数据和时间轴保持原位。
-      const band=chart.querySelector('.sample-window');
-      const cx=geometry.x(cursorMs[active]);
-      band.style.transformOrigin=cx+'px 0';
-      band.animate?.([{transform:'scaleX(.1)'},{transform:'scaleX(1)'}],{duration:360,easing:'cubic-bezier(.22,.78,.3,1)'});
-    }
     pulse?.cancel();
     if (!reduced.matches) {
       pulse = field('result').animate?.([{opacity:.65,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],
