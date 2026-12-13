@@ -11,22 +11,29 @@
   <link rel="stylesheet" href="river-editorial.css?v=20261212-home3">
   <link rel="stylesheet" href="learning-plan.css?v=20261212-home3">
   <link rel="stylesheet" href="home.css?v=20261212-home3">
-  <link rel="stylesheet" href="motion.css?v=ridge3">
+  <link rel="stylesheet" href="motion.css?v=river1213d">
   <script defer src="library.js?v=20261212-home3"></script>
   <script defer src="atlas.js?v=20261212-home3"></script>
-  <script defer src="learning-plan.js?v=20261212-home3"></script>
-  <script defer src="river-editorial.js?v=20261213"></script>
-  <script defer src="motion.js?v=ridge3"></script>
-  <script defer src="bridge.js?v=ridge3"></script>
-  <script defer src="junk.js?v=ridge3"></script>
-  <script defer src="passage.js?v=ridge3"></script>
-  <script defer src="panorama.js?v=ridge3"></script>
+  <script defer src="learning-plan.js?v=weekly1"></script>
+  <script defer src="river-editorial.js?v=weekly1"></script>
+  <script defer src="motion.js?v=river1213d"></script>
+  <script defer src="bridge.js?v=river1213d"></script>
+  <script defer src="junk.js?v=river1213d"></script>
+  <script defer src="passage.js?v=river1213d"></script>
+  <script defer src="panorama.js?v=river1213d" blocking="render"></script>
   <script defer src="routes.js?v=20261212-reader1"></script>
   <link rel="stylesheet" href="reader.css?v=1">
-  <script defer src="reader.js?v=20261213"></script>
+  <link rel="stylesheet" href="learning-now.css?v=weekly1">
+  <link rel="stylesheet" href="biss-lab.css?v=weekly1">
+  <script defer src="learning-week.js?v=weekly1"></script>
+  <script defer src="learning-now.js?v=weekly1"></script>
+  <script defer src="reader.js?v=weekly1"></script>
+  <script defer src="biss-model.js?v=weekly1"></script>
+  <script defer src="biss-lab.js?v=weekly1"></script>
   <link rel="stylesheet" href="daily.css?v=20261213">
-  <script defer src="daily.js?v=20261213"></script>
+  <script defer src="daily.js?v=weekly1"></script>
   <script defer src="seasons.js?v=1"></script>
+  <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 </head>
 <body id="top">
   <a class="skip" href="#main">跳到正文</a>
@@ -61,9 +68,9 @@
       </div>
       <div class="wrap">
         <div class="scene-line" role="group" aria-label="选择画卷，也可在山水上左右滑动" hidden>
-          <button type="button" aria-pressed="true">万物追问</button>
-          <button type="button" aria-pressed="false">学习计划</button>
-          <button type="button" aria-pressed="false">天见其明</button>
+          <button type="button" data-order="01" aria-pressed="true">万物追问</button>
+          <button type="button" data-order="02" aria-pressed="false">学习计划</button>
+          <button type="button" data-order="03" aria-pressed="false">天见其明</button>
           <i aria-hidden="true"></i>
         </div>
         <h1 id="title" aria-live="polite" aria-atomic="true"><span class="verse">向万物追问，</span><span class="verse">向山海借光<span>。</span></span></h1>
@@ -78,32 +85,81 @@
       <a class="shelf signal" data-site="signal" href="../">
         <span class="folio">01 <i></i> <span class="site-type">交互实验</span></span>
         <strong>信号学习实验室</strong>
-        <span>调波形、学滤波、用编码器测速</span>
+        <span>调波形，试滤波与测速</span>
         <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
         <img src="spectrum.svg" alt="" width="408" height="130">
       </a>
       <a class="shelf sensor" data-site="sensor" href="../../sensor-engineering-lab/">
         <span class="folio">02 <i></i> <span class="site-type">工程案例</span></span>
         <strong>传感器工程实验室</strong>
-        <span>拆解编码器，按故障查工程案例</span>
+        <span>拆解编码器，按故障查案例</span>
         <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
         <img src="silicon.svg" alt="" width="408" height="130">
       </a>
       <a class="shelf ai" data-site="ai" href="../../ai-fieldnotes/">
         <span class="folio">03 <i></i> <span class="site-type">阅读笔记</span></span>
         <strong>AI 现场</strong>
-        <span>读 AI 新闻、智能体用法与工程实验</span>
+        <span>读新闻、智能体方法与实验</span>
         <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
         <img src="network.svg" alt="" width="408" height="130">
       </a>
       <a class="shelf hardware" data-site="hardware" href="../../hardware-learning-lab/index.html">
         <span class="folio">04 <i></i> <span class="site-type">交互实验</span></span>
         <strong>硬件学习实验室</strong>
-        <span>沿信号链读电路，测电压与频率</span>
+        <span>沿信号链测电压与频率</span>
         <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
         <img src="circuit.svg" alt="" width="408" height="130">
       </a>
     </nav>
+    <section class="wrap week-paper" id="learning-now" aria-labelledby="weekly-title">
+      <header class="week-head">
+        <h2 id="weekly-title">近期学习动态</h2>
+        <span lang="en">LATEST LEARNING <b>·</b> <time id="issue-date" datetime="2026-12">2026.12</time></span>
+        <small>每周更新</small>
+      </header>
+      <details class="interests" id="week-interests">
+        <summary>调整选题</summary>
+        <div class="week-preferences">
+          <p>选几个方向，或贴一个最近的问题。这里和下方的「猜你想问」都会参考你的选择、站内阅读和练习记录。</p>
+          <div class="interest-choices" role="group" aria-label="优先推荐的主题"></div>
+          <form autocomplete="off">
+            <label for="extract">从问题里找主题</label>
+            <textarea id="extract" rows="2" maxlength="12000" spellcheck="false" autocomplete="off" placeholder="例如，怎样判断 BiSS-C 收到了旧位置？"></textarea>
+            <div><button type="submit">更新推荐</button><button type="button" class="forget">重置推荐</button></div>
+            <p class="privacy">只在本机提取主题，提交后清空原文。不会自动读取其他对话，重置推荐不影响学习进度。</p>
+            <p class="result" role="status"></p>
+          </form>
+        </div>
+      </details>
+      <div class="week-spread">
+        <section class="week-leads" aria-labelledby="week-research">
+          <h3 id="week-research"><i>01</i>本周值得研究</h3>
+          <ol id="week-picks">
+            <li><a href="#biss">BiSS-C · 从协议位流到 MCU 状态机</a></li>
+            <li><a href="../../sensor-engineering-lab/encoder/#mns">绝对值编码器 · M/N/S 游标解算</a></li>
+            <li><a href="../../sensor-engineering-lab/encoder/magnetic.html#principle">磁传感器 · 多像素如何抑制杂散磁场</a></li>
+          </ol>
+        </section>
+        <section class="week-industry" aria-labelledby="week-news">
+          <h3 id="week-news"><i>02</i>行业前沿</h3>
+          <a class="week-cover" id="week-story" href="../../sensor-engineering-lab/encoder/magnetic.html#news">
+            <span class="week-meta"><span>Melexis</span><time datetime="2026-12-10">2026.12.10</time></span>
+            <strong>多像素磁传感器，位置交给谁算？</strong>
+            <span class="week-deck">两款芯片，一款交出原始数据，另一款直接算出位置。单片机各要做什么？</span>
+            <span class="week-read">阅读工程解读 <span aria-hidden="true">↗</span></span>
+          </a>
+        </section>
+        <section class="week-project" aria-labelledby="week-do">
+          <h3 id="week-do"><i>03</i>本周动手实验</h3>
+          <a class="week-cover" id="week-lab-link" href="#biss-lab">
+            <span class="week-meta">十二周计划 · 第 3 周</span>
+            <strong>从一帧 BiSS-C 数据到通信闭环</strong>
+            <span class="week-deck">模拟数据、校验 CRC，再注入故障，观察状态机如何恢复。</span>
+            <span class="week-read">开始实验 <span aria-hidden="true">→</span></span>
+          </a>
+        </section>
+      </div>
+    </section>
     <section id="lp-text-two" class="wrap latest" aria-labelledby="recent-title">
       <header><h2 id="recent-title">最近更新</h2><a href="#article-index" data-find>搜索全部内容 <svg class="icon" aria-hidden="true"><use href="#magnifier"/></svg></a></header>
       <!-- 每站保留三个静态链接。脚本按核验日期取得新数据后再替换。 -->
@@ -127,18 +183,7 @@
         <label hidden>查看往期 <select aria-label="选择每日一问的日期"></select></label>
       </details>
       <p class="daily-status" role="status" hidden></p>
-      <details class="interests">
-        <summary>调整「猜你想问」</summary>
-        <p>每天轮换问题，也会参考这个浏览器里的阅读、收藏和练习进度。可以点选兴趣，或贴一段最近的问题。</p>
-        <div class="interest-choices" role="group" aria-label="优先推荐的主题"></div>
-        <form autocomplete="off">
-          <label for="extract">从问题里找主题</label>
-          <textarea id="extract" rows="2" maxlength="12000" spellcheck="false" autocomplete="off" placeholder="例如，磁编码器过零时，为什么会算出反向速度？"></textarea>
-          <div><button type="submit">提取主题</button><button type="button" class="forget">重置推荐</button></div>
-          <p class="privacy">只在浏览器里匹配关键词，提取后清空原文。仅保存选中的主题和最近点过的问题编号。重置不会删除学习记录。</p>
-          <p class="result" role="status"></p>
-        </form>
-      </details>
+      <a class="edit-topics" href="#week-interests">调整「猜你想问」 ↗</a>
       <details id="article-index">
         <summary>全部站点与常用入口</summary>
         <div class="columns"><section id="signal" data-group="signal" class="river-directory-group"><h3><span>01</span> 信号学习实验室</h3><ul><li><a href="/signal-learning-lab/knowledge.html?topic=transforms"><span>傅里叶与频谱</span></a></li><li><a href="/signal-learning-lab/notes-iir-fir.html"><span>FIR / IIR 滤波</span></a></li><li><a href="/signal-learning-lab/notes-kalman.html"><span>卡尔曼滤波</span></a></li><li><a href="/signal-learning-lab/engineering-cases.html"><span>信号处理工程案例</span></a></li></ul></section><section id="sensor" data-group="sensor" class="river-directory-group"><h3><span>02</span> 传感器工程实验室</h3><ul><li><a href="/sensor-engineering-lab/encoder/"><span>编码器工程 · 从读头到解算</span></a></li><li><a href="/sensor-engineering-lab/#lesson/adc"><span>ADC 采样与建立时间</span></a></li><li><a href="/sensor-engineering-lab/#lesson/calibration"><span>两点标定与验证</span></a></li><li><a href="/sensor-engineering-lab/#timing"><span>MCU 进阶采样时序</span></a></li><li><a href="/sensor-engineering-lab/#cases"><span>传感器工程案例</span></a></li></ul></section><section id="ai" data-group="ai" class="river-directory-group"><h3><span>03</span> AI 现场</h3><ul><li><a href="/ai-fieldnotes/#post/qwen4-open-weights-context-budget"><span>开放权重与上下文预算</span></a></li><li><a href="/ai-fieldnotes/#post/granite-docling-v2-table-column-link"><span>从 PDF 表格提取可核验的信息</span></a></li><li><a href="/ai-fieldnotes/#post/segger-ozone-snapshot-known-gaps"><span>把 MCU 故障现场留给离线分析</span></a></li></ul></section>
@@ -258,6 +303,7 @@
                   <p>按设备位宽手工解出一帧位置并复算校验值，与主站结果对照。沿连续帧追踪控制位，核对寄存器返回值。</p>
                   <a href="#biss">查看 BiSS-C 时序要点 ↗</a>
                 </div>
+                <section id="biss-lab" class="biss-lab" aria-label="BiSS-C 帧与控制实验" tabindex="-1"></section>
               </details>
             </div>
           </li>
@@ -456,9 +502,13 @@
             <li><b>时序与硬件</b>　比较差分链路的传播延迟、主从机的采样时刻，以及 MCU 写入协议芯片与主站读取的先后关系。</li>
           </ul>
           <p>把采样、发布、锁存和接收标在同一条时间轴上。改变采样同步方式或实时调度顺序，比较数据等待时间和通信延迟。在匀速段，用速度乘以从采样到读出的时间差，估算把旧位置当成当前位置会带来多大的位置误差。</p>
+          <h4>从位流到 MCU 状态机</h4>
+          <p>把一次读数拆成两层。主站在总线上接收一帧位置，先看帧是否完整，再算 CRC、判断错误位，最后决定是否交给控制任务。读寄存器还要把多帧中的控制位按顺序拼起来，不能把一次位置校验通过当成整次寄存器读取成功。</p>
+          <p>如果板上使用带 SPI 接口的协议桥，单片机还要分别确认 SPI 传输结束、桥接芯片完成协议操作和结果有效。试着让其中一步超时，记录何时放弃旧请求、何时接纳下一帧，再复查上次有效位置有没有被坏数据覆盖。</p>
+          <div class="links"><a href="#biss-lab">进入第 3 周帧与故障恢复实验 →</a></div>
           <h4>协议学习顺序</h4>
           <p><b>CANopen → BiSS-C → IO-Link → EtherCAT</b>。这三个月先把前两项练到能独立开发、联调和验证，后两项等产品需要时再展开。</p>
-          <div class="links"><a href="https://biss-interface.com/wp-content/uploads/2024/07/BiSS_C_protocol_D2cn.pdf#page=6">BiSS-C 中文手册 · 第 6～8、27～30 页 ↗</a><a href="../../sensor-engineering-lab/index.html#case/beckhoff-el5031-oversampling-next-latch">案例 · 一包位置值的采样时刻 ↗</a></div>
+          <div class="links"><a href="https://biss-interface.com/wp-content/uploads/2024/07/BiSS_C_protocol_D2cn.pdf#page=6">BiSS-C 中文手册 · 第 6～8、27～30 页 ↗</a><a href="https://biss-interface.com/wp-content/uploads/2025/07/BiSS_AN11_appnote_BiSS_C_REGISTER_ACCESS_DETAILS_A3en.pdf#page=6">寄存器访问示例 · AN11 ↗</a><a href="../../sensor-engineering-lab/index.html#case/beckhoff-el5031-oversampling-next-latch">案例 · 一包位置值的采样时刻 ↗</a></div>
         </section>
         <section class="plan-chapter" id="algorithms">
           <h2>信号处理与测量算法</h2>
@@ -671,6 +721,11 @@
         <div class="group-choice" role="group" aria-label="篇章"></div>
         <div class="stops" id="chapters"></div>
       </div>
+      <details id="field-notes" class="field-notes" hidden>
+        <summary>我的实验结论 <span></span></summary>
+        <p>只保存在当前浏览器。记录时请注明实验条件和仍需实测的部分。</p>
+        <ol></ol>
+      </details>
       <div class="atlas-foot"><span>17 个专题，51 个知识点</span><a href="#article-index" data-find data-scope="knowledge">搜索知识点 <svg class="icon" aria-hidden="true"><use href="#magnifier"/></svg></a></div>
     </section>
   </main>

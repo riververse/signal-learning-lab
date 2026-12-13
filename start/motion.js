@@ -172,7 +172,7 @@ addEventListener('pagehide',clearJourney);
 addEventListener('pageshow',clearJourney);
 })();
 
-// 四个站点的图版共用一只时钟。原 SVG 负责排版、无脚本、打印与减少动态；
+// 四个站点的图版共用一只时钟。原 SVG 负责排版、无脚本与打印；
 // 画布只覆盖插画，不参与命中测试，键盘和长按链接仍由浏览器处理。
 (() => {
   'use strict';
@@ -200,87 +200,67 @@ addEventListener('pageshow',clearJourney);
     }
   }
 
-  // silicon.svg 左半侧走线的实际拐点。入射信号从接点走到引脚，右侧按原图
-  // 镜像输出。预先以总弧长归一化，过弯和长短线交接都不改变每条线上的速度。
-  function trace(points){
-    let length=0;
-    const marks=points.map(([x,y],i)=>{
-      if(i)length+=Math.hypot(x-points[i-1][0],y-points[i-1][1]);
-      return length;
-    });
-    const path=new Path2D();
-    points.forEach(([x,y],i)=>i?path.lineTo(x,y):path.moveTo(x,y));
-    return {path,length,at(u){
-      const d=u*length;
-      let k=1;
-      while(k<marks.length-1&&marks[k]<d)k++;
-      const f=(d-marks[k-1])/(marks[k]-marks[k-1]);
-      const [x,y]=points[k-1], [a,b]=points[k];
-      return [x+(a-x)*f,y+(b-y)*f];
-    }};
+  // 工程入口使用与专题同一倾角的三道码盘。刻纹表示结构，数量经过缩绘。
+  // 读头固定、指示标记与码道绕同一轴运动，铜色的短弧指向被照亮的位置。
+  function dial(c,t,focus){
+    const ink='#14554d',copper='#b05a28',paper='#fbf8ec';
+    const spin=.45*t+.33*sin(t*.76);
+    c.save(); c.translate(201,85);
+    function path(points,color=ink,width=1){
+      c.strokeStyle=color;c.lineWidth=width;c.beginPath();
+      for(const [x,y] of points)c.lineTo(x,y);
+      c.stroke();
+    }
+    c.setLineDash([4,5]);path([[-226,4],[218,4]],'#35605866');
+    path([[0,-85],[0,66]],'#35605888');c.setLineDash([]);
+    c.save();c.scale(1,.403);
+    function circle(r,y,fill,stroke=ink){
+      c.beginPath();c.arc(0,y,r,0,tau);c.fillStyle=fill;c.fill();c.strokeStyle=stroke;c.lineWidth=1.8;c.stroke();
+    }
+    circle(133,16,'#99baaa');circle(133,9,'#cadbcb');circle(133,0,paper);
+    c.rotate(spin);
+    for(const [r,n,tone] of [[121,120,ink],[109,115,copper],[97,98,ink]]){
+      c.lineWidth=8;c.strokeStyle=tone;c.setLineDash([Math.PI*r/n,Math.PI*r/n]);c.beginPath();c.arc(0,0,r,0,tau);c.stroke();
+    }
+    c.setLineDash([]);circle(89,0,'#d5e4d3');circle(84,0,paper);
+    c.fillStyle='#42756b';
+    for(let i=0;i<8;i++){
+      c.rotate(tau/8);c.beginPath();c.arc(0,0,74,-.21,.21);c.arc(0,0,51,.21,-.21,true);c.closePath();c.fill();
+    }
+    path([[0,-133],[0,-84]],'#cf551e',6);
+    circle(45,0,'#daac71');circle(39,0,'#fcf7df');c.restore();
+    const steel=c.createLinearGradient(-32,0,32,0);
+    for(const [x,col] of [[0,'#658c7c'],[.32,'#f9f5d8'],[.64,'#bdd1bd'],[1,'#477267']])steel.addColorStop(x,col);
+    c.beginPath();c.moveTo(-32,-35);c.lineTo(-32,0);c.ellipse(0,0,32,13,0,Math.PI,0,true);
+    c.lineTo(32,-35);c.fillStyle=steel;c.fill();c.strokeStyle=ink;c.stroke();
+    for(const [rad,col] of [[32,'#eef4de'],[25,'#345c57']]){
+      c.beginPath();c.ellipse(0,-35,rad,rad*.41,0,0,tau);c.fillStyle=col;c.fill();c.stroke();
+    }
+    c.translate(85,-27);
+    const lift=-31-focus*11;
+    c.fillStyle='rgba(241,134,33,'+(.28+.18*sin(t*4))+')';c.beginPath();
+    c.moveTo(-10,lift);c.lineTo(-15,0);c.lineTo(14,0);c.lineTo(9,lift);c.closePath();c.fill();
+    c.save();c.translate(0,lift);c.fillStyle=ink;c.fillRect(-18,-13,36,15);
+    c.fillStyle='#d9974f';c.fillRect(-12,-3,24,4);path([[18,-7],[38,-7],[55,-22],[125,-22]],ink,1.2);
+    c.restore();dot(c,0,0,3.3,'#e57728');c.restore();
   }
-  const wires=[1,4,7,0,3].map((i,j)=>{
-    // 上排线路的一段藏在芯片背面，截到与封装轮廓的交点，不让光点穿过外壳。
-    const end=123.5+7*i;
-    return trace(j<3?
-      [[-5,76.5-5*i],[59-7*i,76.5-5*i],[87-7*i,62.5-5*i],[122+4*i,62.5-5*i],[end,125-end*.5]]:
-      [[21+5*i,121+3*i],[91+i,86+5*i],[113+4*i,86+5*i],[133+7*i,76+3.5*i]]);
-  });
-  function silicon(c,t,focus){
-    const elapsed=(t+.22)%3.4;
-    for(const out of [false,true]){
-      c.save();
-      if(out){c.translate(408,0);c.scale(-1,1);}
-      wires.forEach((wire,i)=>{
-        const p=(elapsed-(out?1.52:0)-i*.126)/1.12;
-        if(p<0||p>1)return;
-        const u=out?1-p:p, [x,y]=wire.at(u);
-        c.globalAlpha=Math.min(1,p*7,(1-p)*7);
-        c.lineWidth=2.8+focus;c.strokeStyle='#008071';c.lineCap='round';
-        c.setLineDash([wire.length*p,wire.length]);
-        c.lineDashOffset=out?-wire.length*u:0;c.stroke(wire.path);
-        c.setLineDash([]);
-        dot(c,x,y,7+focus,'#07948130');dot(c,x,y,3.5,'#005a52');dot(c,x,y,1.85,'#ffffda');
-      });
-      c.restore();
+  // 选读入口的曲面与 AI 现场刊头呼应。前景曲线和经线共用采样函数。
+  function journal(c,t,focus){
+    const blue='#383733', phase=t*.87;
+    const top=u=>94-37*sin(u*8.9-.88+sin(phase)*.28)-11*sin(u*14+phase*.58)-u*42;
+    const low=u=>154-18*sin(u*8+phase*.24);
+    const pt=(u,v)=>[408*u+v*14*sin(u*6),top(u)*(1-v)+low(u)*v];
+    dot(c,245,60+9*sin(t*.54),48+focus*4,'#dc542f');
+    c.save();c.translate(243,52);c.rotate(-.26);
+    c.strokeStyle='#7048359e';c.lineWidth=.85;c.beginPath();c.ellipse(0,0,136,31,0,0,tau);c.stroke();
+    dot(c,136*cos(phase),31*sin(phase),3,blue);c.restore();
+    for(let j=0;j<=29;j++){
+      c.beginPath();for(let k=-3;k<=90;k++)c.lineTo(...pt(k/86,j/29));
+      if(!j){c.save();c.lineTo(430,155);c.lineTo(-20,155);c.closePath();c.fillStyle='#f9efe2';c.fill();c.restore()}
+      c.lineWidth=j?.74:1.45;c.strokeStyle=blue;c.stroke();
     }
-    const hit=(elapsed-.97)/1.15;
-    if(hit>0&&hit<1){
-      c.globalAlpha=sin(hit*Math.PI);
-      c.translate(204,61);c.scale(1,.5);
-      c.beginPath();c.arc(0,0,14+hit*49,0,tau);
-      c.lineWidth=3.8;c.strokeStyle='#168a75';c.stroke();
-      dot(c,0,0,15,'#00846e');dot(c,0,0,9,'#eaffda');
-    }
+    for(let j=-3;j<=77;j++){c.beginPath();c.moveTo(...pt(j/74,0));c.lineTo(...pt(j/74,1));c.lineWidth=.76;c.stroke()}
   }
-
-  // 线网由 63 个连续扭转的椭圆截面组成。沿倾斜圆环取三维中心，再按深度
-  // 缩放并绘制远近两侧，几个锚点跟随截面运动，避免把整幅图当平面匀速转动。
-  function network(c,t,focus){
-    for(let i=0;i<20;i++){
-      const x=15+(43*i)%408,y=61+35*sin(4*i+t*.46);
-      dot(c,x,y,i%4===0?1.75:1,'#c85432');
-    }
-    c.translate(217,90);c.rotate(-.332+.09*sin(t*.6));
-    const angle=t*.33, tilt=.42+.095*sin(t*.59), twist=.78+.93*sin(t*.83);
-    c.strokeStyle='#b64020';
-    for(let i=0;i<63;i++){
-      // 从环的背面向前画，同一深度的两个截面从左右两边同时展开。
-      const a=-Math.PI/2+(i%2?-1:1)*Math.ceil(i/2)*tau/63;
-      const z=sin(a),d=820/(820-85*z);
-      const x=100*cos(a)*d,y=100*tilt*z*d;
-      const r=a+twist+.19*cos(2*a-angle*5);
-      c.globalAlpha=.64+.16*z+.1*focus;c.lineWidth=d*(.98+.15*focus);
-      c.beginPath();c.ellipse(x,y,61*d,(39+6*cos(a*3-angle*4))*d,r,0,tau);c.stroke();
-    }
-    for(let i=0;i<4;i++){
-      const a=i*tau/4+angle,z=sin(a),d=820/(820-85*z);
-      c.globalAlpha=.67+.32*z;dot(c,100*cos(a)*d,100*tilt*z*d,3*d,'#ae3415');
-    }
-  }
-
-  // 一阶 RC 的周期稳态响应。横轴每 82 个单位翻转一次，采样标记和尾迹
-  // 使用同一个解析式。在边沿处电容电压连续，方波电平立即跳变。
   const square=new Path2D('M-10 92H42V32H124V92H206V32H288V92H370V32H426');
   const guides=new Path2D('M0 62H408M42 4V128M124 4V128M206 4V128M288 4V128M370 4V128');
   const rc=new Path2D(), grid=new Path2D();
@@ -317,7 +297,7 @@ addEventListener('pageshow',clearJourney);
     dot(c,x,y,5.5,'#ac245b');dot(c,x,y,2.6,'#fff6e9');
   }
 
-  const draw={signal:spectrum,sensor:silicon,ai:network,hardware:circuit};
+  const draw={signal:spectrum,sensor:dial,ai:journal,hardware:circuit};
   const cards=new Map();
   let frame=0;
   function wake(){
@@ -360,7 +340,7 @@ addEventListener('pageshow',clearJourney);
     if(canvas.width!==width)canvas.width=width;
     if(canvas.height!==height)canvas.height=height;
     s.scale=(style.objectFit==='cover'?Math.max:Math.min)(canvas.width/408,canvas.height/130);
-    if(s.visible&&!quiet.matches&&!document.hidden)paint(s);
+    if(!s.ready||quiet.matches||s.visible&&!document.hidden)paint(s);
     s.last=0;wake();
   }
   const observe=new IntersectionObserver(entries=>{
@@ -379,6 +359,8 @@ addEventListener('pageshow',clearJourney);
     canvas.className='shelf-motion';canvas.setAttribute('aria-hidden','true');img.after(canvas);
     const s={card,img,canvas,c,paint,time:i*.49,emphasis:0,hover:false,focus:false};
     cards.set(card,s);
+    // 在浏览器取得返回画面之前绘制静帧，减少动态效果模式也能看到同一组插画。
+    layout(s);
     card.addEventListener('pointerenter',e=>{s.hover=e.pointerType!=='touch';});
     card.addEventListener('pointerleave',()=>{s.hover=false;});
     card.addEventListener('focus',()=>{s.focus=true;});
@@ -387,4 +369,34 @@ addEventListener('pageshow',clearJourney);
   });
   document.addEventListener('visibilitychange',wake);
   quiet.addEventListener('change',wake);
+})();
+
+// 浏览器在跨文档快照前给出另一端的地址，只给这次要去的画面命名。
+// 不提前跳页也不等待额外资源。由浏览器沿用原来的滚动与后退记录。
+(() => {
+  const cards=[...document.querySelectorAll('.shelves a[data-site]')];
+  const canonical=url=>new URL(url,location.href).pathname.replace(/index\.html$/,'');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  function linkScene(ev,other){
+    const transition=ev.viewTransition;
+    if(!other||!transition||reduced.matches)return;
+    const card=cards.find(a=>canonical(a.href)===canonical(other));
+    const art=card?.querySelector('.shelf-motion');
+    if(!art || !art.offsetWidth)return;
+    const rect=art.getBoundingClientRect();
+    if(rect.top>=innerHeight||rect.bottom<0)return;
+    art.style.viewTransitionName='river-plate';
+    transition.finished.finally(()=>art.style.removeProperty('view-transition-name')).catch(()=>{});
+  }
+  addEventListener('pageswap',e=>linkScene(e,e.activation?.entry?.url));
+  addEventListener('pagereveal',e=>linkScene(e,window.navigation?.activation?.from?.url));
+  // 主按钮把四幅版画依次揭开。键盘、触屏或用户接管滚动时都无需等待。
+  document.querySelector('.cover-links .jump').addEventListener('click',e=>{
+    if(e.currentTarget.hash!=='#lp-boxes-1'||reduced.matches||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    cards.forEach((card,i)=>{
+      const art=card.querySelector('.shelf-motion');
+      art?.animate?.([{clipPath:'inset(0 95% 0 0)',opacity:.2},{clipPath:'inset(0)',opacity:1}],
+        {duration:665,delay:80+i*80,easing:'cubic-bezier(.23,.7,.25,1)',fill:'backwards'});
+    });
+  });
 })();

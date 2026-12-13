@@ -4,6 +4,9 @@
   const settings=document.querySelector('.interests');
   if(!settings)return;
   const tags={
+    biss:['BiSS-C',/bi[ -]?ss[ -]?c|crc[46]?|控制通信|协议桥/i],
+    mns:['多码道解算',/M[\/、 ]?N[\/、 ]?S|三码道|多码道|游标|vernier/i],
+    magnet:['多像素测磁',/磁传感|杂散磁|测磁|磁场|多像素|melexis|mlx90|magnetic/i],
     encoder:['编码器',/编码器|磁栅|光栅|码盘|测速|游标|M[\/、 ]?N[\/、 ]?S|vernier|encoder|biss|canopen|转速|正交/i],
     signal:['滤波与波形',/数字信号|滤波|抖动|波形|频谱|噪声|谐波|低通|高通|FFT|FIR|IIR|dsp|spectrum|filter/i],
     analog:['模拟电路',/运放|电路|电容|分压|阻抗|RC\b|opamp|divider|impedance|bode/i],
@@ -81,7 +84,7 @@
     const favorites=read('ai-fieldnotes-bookmarks-v1');
     const text=[sensor?.route,algorithm?.preferredTopic,seen?.chapter,
       ...Object.keys(algorithm?.completed||{}).slice(-5),
-      ...validEntries(favorites,x=>typeof x==='string').slice(-4)];
+      sensor?.chapter,...validEntries(favorites,x=>typeof x==='string').slice(-4)];
     for(const k of extract(text.join(' ')))add(k,1);
     if(read('river.mcu-plan.completed.v1')?.length)add('mcu',1);
     recent.slice(0,4).forEach((id,n)=>rows.find(r=>r.id===id)?.labels.forEach(k=>add(k,1.5-n*.3)));
@@ -137,13 +140,19 @@
   function refresh(){
     for(const el of choices.children)el.setAttribute('aria-pressed',String(chosen.has(el.value)));
     groups.forEach(render=>render());
+    // 只转交匹配后的兴趣标签和已读路径，不把问题、收藏或笔记交给任何远端服务。
+    const {score,sensor,seen}=interests();
+    const visited=recent.slice(0,4).map(id=>rows.find(r=>r.id===id)?.url);
+    if(sensor?.route==='encoder')visited.push(roots.sensor+'encoder/#'+sensor.chapter);
+    if(seen?.chapter)visited.push(roots.hardware+'#'+seen.chapter);
+    document.dispatchEvent(new CustomEvent('river-learning-signals',{detail:{score,pinned:[...chosen],seen:visited}}));
   }
   for(const [id,[label]] of Object.entries(tags)){
     const button=document.createElement('button');
     button.value=id;button.type='button';button.textContent=label;
     button.onclick=()=>{
       if(chosen.has(id))chosen.delete(id);else chosen.add(id);
-      message.textContent='已更新四站的问题。';persist();refresh();
+      message.textContent='已更新本周选题和四站问题。';persist();refresh();
     };
     choices.append(button);
   }
@@ -152,7 +161,7 @@
     e.preventDefault();
     const found=extract(field.value);
     field.value='';
-    found.forEach(k=>chosen.add(k));
+    if(found.length)chosen=new Set(found);
     message.textContent=found.length?'已优先推荐'+found.map(k=>tags[k][0]).join('、')+'。':'没有匹配到主题，可直接点选上方兴趣。';
     persist();refresh();
   };

@@ -1,4 +1,4 @@
-/* 首页合成实验。仅在用户操作时重绘，独立于学习记录与各实验引擎。 */
+/* 合成实验的幅度与时间光标由一个数据源驱动。开场和视角变化不改读数。 */
 (() => {
   'use strict';
   const desk = document.querySelector('.mix-desk');
@@ -356,7 +356,7 @@
       el.insertBefore(g,before);
       bands.push({key,group:g});
     }
-    if(!compact || !expanded)add('plate',overlay,overlay.querySelector('circle'),'#ed742e');
+    if(mesh.mode===2)add('plate',overlay,overlay.querySelector('circle'),'#ed742e');
     if(compact && expanded){
       // 放入慢波自己的组，轴线和光标的排列不变。
       const slow=rows.children[2];
@@ -368,7 +368,7 @@
   }
   function tracePlate() {
     const amplitude=Number(slider.value);
-    if(compact && !expanded && !reduced.matches && !document.hidden && lastCurve && Math.abs(lastCurve.a-amplitude)>.002){
+    if(mesh.mode===2 && !reduced.matches && !document.hidden && lastCurve && Math.abs(lastCurve.a-amplitude)>.002){
       if(ghosts.length>=7)ghosts.shift().path.remove();
       const path=document.createElementNS(overlay.namespaceURI,'path');
       path.setAttribute('d',lastCurve.d);
@@ -386,6 +386,71 @@
     overlay.querySelector('.wave-key').textContent='2 Hz · A = '+round(Number(slider.value));
   }
   printPlate();
+  const mesh=window.riverHarmonics({engraving,home,copy,sample,reduced,onMode:showMode});
+  // 逐点演示复用键盘、鼠标、触控共用的时间光标，严格按函数值相加。
+  // 演示只播放到当前一秒末尾，导航和任何实际测量都优先接管；不发散写入学习进度。
+  const follow=document.createElement('button');
+  follow.type='button';
+  follow.className='sum-follow';
+  home.querySelector('.mix-caption').append(follow);
+  let tracking=0;
+  function stopTracking(){
+    const playing=!!tracking;
+    cancelAnimationFrame(tracking);
+    tracking=0;
+    follow.setAttribute('aria-pressed','false');
+    follow.textContent=reduced.matches?'下一点':'逐点播放';
+    if(playing)rememberWave();
+  }
+  stopTracking();
+  follow.addEventListener('click',()=>{
+    if(tracking)return stopTracking();
+    mesh.stop();settleRows();endMotion(true);clearTrace();
+    const start=time>=990?0:time;
+    if(reduced.matches){readTime(Math.min(1000,start+25));rememberWave();return}
+    const t0=performance.now();
+    follow.setAttribute('aria-pressed','true');
+    follow.textContent='停止读数';
+    function tick(now){
+      if(document.hidden||!compact||!layout)return stopTracking();
+      readTime(Math.max(start,start+(now-t0)/8));
+      if(time>=1000)return stopTracking();
+      tracking=requestAnimationFrame(tick);
+    }
+    tracking=requestAnimationFrame(tick);
+  });
+  for(const name of ['pointerdown','keydown','click']){
+    document.addEventListener(name,e=>{if(tracking&&e.target!==follow)stopTracking()},true);
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTracking()});
+  window.addEventListener('pagehide',stopTracking);
+  window.addEventListener('popstate',stopTracking);
+  reduced.addEventListener('change',stopTracking);
+  const sumTerms=colors.map(()=>document.createElement('b'));
+  caption.classList.add('live-sum');
+  const initialLabel='立体分量图。横拖任意曲线，与下图同一时刻对齐。';
+  function describe(){
+    const value=Number(slider.value);
+    const text=expanded&&compact?'14、6、2 Hz 三条分量与下方合成波共用时间光标':
+      mesh.mode===1?'单边幅度谱。2 Hz 峰值 '+round(value)+'，6 Hz 峰值 0.35，14 Hz 峰值 0.18。可用下方滑杆调节 2 Hz 峰值。':
+      mesh.mode===2?'三维幅度曲面。橙线为当前合成波。':initialLabel;
+    engraving.setAttribute('aria-label',text);
+  }
+  // 立体图、频谱和幅度曲面观察同一秒波形，不重新初始化题目、幅度或采样时刻。
+  function showMode(next){
+    if(mesh.mode===next&&!expanded)return;
+    clearTrace();endMotion(false);
+    if(compact&&expanded){
+      // 已经摊平的三行可直接收至谱峰，不穿插一帧立体图。
+      mesh.setMode(next,true);
+      setRows(false);
+    }else{
+      expanded=false;
+      mesh.setMode(next,false);
+    }
+    describe();drawAmplitude();rememberWave();
+  }
+  mesh.setMode(0,true);describe();
   reduced.addEventListener?.('change',()=>{if(reduced.matches)clearTrace()});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTrace()});
   window.addEventListener('pagehide',clearTrace);
@@ -405,6 +470,9 @@
     box=null;
     lastCurve=null;
     compact = onHome;
+    // 首屏的分解行由下方大图接续。窄屏和后退时也要恢复曲面的可见性。
+    if(compact&&mesh.mode===2)mesh.setMode(0,true);
+    describe();
     layout = null;
     if (compact) {
       home.querySelector('.course-print').append(engraving);
@@ -417,7 +485,7 @@
     }
   }
   quick.addEventListener('click',()=>{
-    settleRows();
+    mesh.stop();settleRows();
     clearTrace();
     endMotion(true);
     const target=Number(slider.value)===0 ? initialAmplitude : 0;
@@ -429,7 +497,7 @@
   // 缓存每条分量在单位幅度下的采样。拖动时只修改受 2 Hz 幅度影响的两条路径。
   const samples = Array.from({length:601},(_,i)=>sample(i/600,1));
 
-  // 橙线散成三行时，始终使用同一个时间参数。起点来自曲面投影，终点横坐标
+  // 立体图或谱线散成三行时，始终使用同一个时间参数。起点来自当前投影，终点横坐标
   // 与下图的采样点对齐。过渡中的折线只表示展开动作，数值始终读自原始函数。
   function sizeRows(width) {
     const h=cover.clientHeight, w=cover.clientWidth;
@@ -466,7 +534,7 @@
         // 展开的最后一帧不再计算曲面。
         const x=left+span*t, y=lane-scale*component;
         if(p===1)return [x,y];
-        const [px,py]=project(t,a,total);
+        const [px,py]=mesh.point(i,t,component,total);
         return [x*p+(1-p)*(origin+unit*px),y*p+(1-p)*unit*py];
       };
       if(redraw) {
@@ -493,10 +561,10 @@
     expanded=next;
     home.classList.toggle('course-resolved',next);
     if(!next)caption.textContent=captionDefault;
-    unfold.textContent=next?'回到曲面':'分解波形';
+    unfold.textContent=next?'回到立体图':'分解波形';
     unfold.setAttribute('aria-pressed',String(next));
-    unfold.setAttribute('aria-label',next?'回到曲面':'分解波形，查看三条正弦分量');
-    engraving.setAttribute('aria-label',next?'14、6、2 Hz 三条分量与下方合成波共用时间光标':'每一条曲线对应一种 2 Hz 幅度 A。橙线标出当前合成波，圆点与时域光标同步。');
+    unfold.setAttribute('aria-label',next?'回到立体图':'分解波形，查看三条正弦分量');
+    describe();
     if(!compact || !layout)return;
     const previous=progress, delta=Number(next)-previous;
     const start=performance.now();
@@ -505,12 +573,16 @@
         Math.min(1,Math.max(0,t-start)/(630*Math.abs(delta)));
       progress=p===1?Number(next):previous+delta*p;
       drawRows(true);
+      // 从谱线展开时一直使用谱峰作为路径起点，完全摊开后再切换后台的立体画布。
+      if(p===1&&next&&mesh.mode===1)mesh.setMode(0,true);
       flight=p===1?0:requestAnimationFrame(step);
     }
     step(start);
   }
   unfold.addEventListener('click',()=>{
     clearTrace();
+    mesh.stop();
+    if(expanded&&mesh.mode!==0)mesh.setMode(0,true);
     setRows(!expanded);
     drawAmplitude();
     rememberWave();
@@ -541,14 +613,21 @@
       const instruction=muted ? '恢复慢波' : '去掉慢波';
       if(quick.textContent!==instruction)quick.textContent=instruction;
       quick.classList.toggle('slow-muted',muted);
-      referenceLabel.textContent = amplitude===initialAmplitude ? (expanded?'横拖对齐读数':'橙线为当前波形') : '虚线为初始波形';
-      referenceLabel.classList.toggle('aligned',expanded && amplitude===initialAmplitude);
+      referenceLabel.textContent = amplitude===initialAmplitude ? (expanded?'横拖对齐读数':'橙线为合成波形') : '虚线为初始波形';
+      if(mesh.mode===1 && !expanded){
+        caption.classList.remove('live-sum');
+        caption.textContent=layout.span<390?'幅度谱 · 纵拖 2 Hz':'单边幅度谱 · 峰值';
+        referenceLabel.textContent='纵拖 2 Hz 谱线';
+      }
+      if(!expanded)describe();
+      referenceLabel.classList.toggle('aligned',mesh.mode===1||expanded&&amplitude===initialAmplitude);
       drawRows(true);
       referenceLabel.classList.toggle('comparing',amplitude!==initialAmplitude);
     }
     else svg.querySelector('.mix-slow').setAttribute('d',pathData(2,amplitude));
     svg.querySelector('.mix-sum').setAttribute('d',sum);
-    tracePlate();
+    if(mesh.mode===2)tracePlate();
+    if(!compact&&mesh.mode===1)describe();
     readTime(time);
   }
 
@@ -628,6 +707,7 @@
       origin.setAttribute('visibility',time===initialTime?'hidden':'visible');
       origin.querySelectorAll('circle').forEach((point,i)=>point.setAttribute('cy',lanes[i]-scale*reference[i]));
     }
+    mesh.update(Number(slider.value),time,compact,compact&&expanded);
     const formatted = values.map(v=>round(Math.abs(v)<.005?0:v));
     svg.querySelectorAll('[data-value]').forEach(el=>{el.textContent=formatted[el.dataset.value];});
     plot.setAttribute('aria-valuenow',time);
@@ -639,11 +719,16 @@
     if (compact) {
       svg.querySelector('.course-time').textContent=time+' ms';
       drawRows(false);
-      if(expanded){
+      if(expanded||mesh.mode===0){
         // 按图上从高频到低频的顺序求和，独立舍入引起的末位差用近似号提示。
         const same=Math.abs(formatted.slice(0,3).reduce((sum,v)=>sum+Number(v),0)-Number(formatted[3]))<.001;
         const terms=formatted.slice(0,3).map((v,i)=>(v.startsWith('-')?'− ':(i?'+ ':''))+v.replace('-',''));
-        caption.textContent=terms.join(' ')+(same?' = ':' ≈ ')+formatted[3].replace('-','−');
+        if(caption.firstChild!==sumTerms[0]){
+          caption.classList.add('live-sum');
+          caption.replaceChildren(...sumTerms);
+        }
+        terms.push((same?'= ':'≈ ')+formatted[3].replace('-','−'));
+        sumTerms.forEach((el,i)=>{if(el.textContent!==terms[i])el.textContent=terms[i]});
       }
       return;
     }
@@ -672,17 +757,29 @@
   plot.addEventListener('keydown',e=>{
     const delta=e.shiftKey?25:1;
     const next={Home:0,End:1000,PageUp:time+100,PageDown:time-100,ArrowLeft:time-delta,ArrowDown:time-delta,ArrowUp:time+delta,ArrowRight:time+delta};
-    if (Object.hasOwn(next,e.key)) { e.preventDefault(); clearTrace(); endMotion(false); readTime(next[e.key]); rememberWave(); }
+    if (Object.hasOwn(next,e.key)) { e.preventDefault(); mesh.stop(); clearTrace(); endMotion(false); readTime(next[e.key]); rememberWave(); }
   });
   // 横向拖动题图或时域图时，用各自的坐标逆变换找到同一个采样时刻。
   // 橙线起点随幅度沿深度轴移动，不能直接把整张题图宽度当作一秒。
   function enableCursor(surface) {
+    let lane=0, stem=false;
+    // 频谱横轴是频率，只有左边的谱线代表可变振幅，不能把横拖误当读时间。
+    function coords(e){
+      const b=engraving.getBoundingClientRect();
+      return [840*(e.clientX-b.left)/b.width,328*(e.clientY-b.top)/b.height];
+    }
     function point(e) {
       if (!layout) return;
       if (surface===engraving && !(compact && expanded)) {
-        const rect=overlay.getBoundingClientRect();
-        const x=840*(e.clientX-rect.left)/rect.width;
-        readTime((x-project(0,Number(slider.value))[0])*1000/578);
+        const [x,y]=coords(e);
+        if(mesh.mode===1){
+          if(stem){
+            slider.value=round(Math.min(1.5,Math.max(0,(266-y)/147)));
+            drawAmplitude();
+          }
+          return;
+        }
+        readTime(mesh.mode===0?mesh.timeAt(x,lane):(x-project(0,Number(slider.value))[0])*1000/578);
       } else {
         const rect=svg.getBoundingClientRect();
         readTime((e.clientX-rect.left-layout.left)*1000/layout.span);
@@ -694,6 +791,15 @@
       if (!e.isPrimary || e.button!==0) return;
       clearTrace();
       settleRows();
+      mesh.stop();
+      stem=false;
+      if(surface===engraving&&!(compact&&expanded)){
+        const [x,y]=coords(e);
+        if(mesh.mode===1){
+          if(Math.abs(x-175)>60||y>290)return;
+          stem=true;
+        }else if(mesh.mode===0)lane=mesh.lane(x,y);
+      }
       surface.setPointerCapture(e.pointerId);
       if (e.pointerType==='touch') {
         touchOrigin={id:e.pointerId,x:e.clientX,y:e.clientY};
@@ -705,7 +811,8 @@
       if (!e.isPrimary) return;
       if (touchOrigin?.id===e.pointerId) {
         const dx = Math.abs(e.clientX-touchOrigin.x);
-        if (dx<5 || dx<Math.abs(e.clientY-touchOrigin.y)) return;
+        const dy=Math.abs(e.clientY-touchOrigin.y);
+        if(stem?dy<5||dy<dx:dx<5||dx<dy)return;
         touchOrigin=null;
         dragging=true;
         endMotion(false);
@@ -742,6 +849,7 @@
   if('IntersectionObserver' in window){
     new IntersectionObserver(([entry])=>{
       if(entry.isIntersecting)return;
+      stopTracking();
       settleRows();
       settleLanes();
       endMotion(true);
@@ -778,8 +886,8 @@
       }
     });
   }));
-  slider.addEventListener('pointerdown',()=>{settleRows();settleLanes();clearTrace();endMotion(false)});
-  slider.addEventListener('input',()=>{settleRows();settleLanes();if(sweep)clearTrace();endMotion(false); drawAmplitude();});
+  slider.addEventListener('pointerdown',()=>{mesh.stop();settleRows();settleLanes();clearTrace();endMotion(false)});
+  slider.addEventListener('input',()=>{mesh.stop();settleRows();settleLanes();if(sweep)clearTrace();endMotion(false); drawAmplitude();});
   slider.addEventListener('change',rememberWave);
   slider.addEventListener('change',illuminate);
   reset.addEventListener('click',()=>{ startLesson(compact ? 0 : lesson); rememberWave(); illuminate(); });
@@ -800,7 +908,7 @@
   }
   function rememberWave() {
     if (plot.closest('[hidden]')) return;
-    const riverWave = {lesson,time,split,expanded,amplitude:Number(slider.value)};
+    const riverWave = {lesson,time,split,expanded,projection:mesh.mode,amplitude:Number(slider.value)};
     try { history.replaceState({...history.state, riverWave}, ''); } catch { /* 本地文件可禁用历史写入 */ }
   }
   function restoreWave() {
@@ -809,9 +917,14 @@
         Number.isInteger(saved.time) && saved.time>=0 && saved.time<=1000 &&
         typeof saved.split==='boolean' && Number.isFinite(saved.amplitude) &&
         saved.amplitude>=0 && saved.amplitude<=Number(slider.max)) {
-      setRows(saved.expanded===true,true);
+      mesh.setMode(saved.projection===1?1:saved.projection===2&&!compact?2:0,true);
+      setRows(saved.expanded===true&&mesh.mode===0,true);
       startLesson(saved.lesson,saved);
-    } else startLesson(0);
+    } else {
+      mesh.setMode(0,true);
+      setRows(false,true);
+      startLesson(0);
+    }
   }
   document.addEventListener('click',e=>{ if (e.target.closest('a[href]')) saveWave(); },true);
   // 浏览器后退切换同一文档的路由时不会触发 pageshow。路由先把控件放好，
@@ -821,6 +934,18 @@
   window.addEventListener('pageshow',event=>{ if (!event.persisted && history.state?.riverWave) restoreWave(); });
   placeWave();
   restoreWave();
-  // 首次进入时仅描亮一遍当前波形，不改变任何实验参数。
-  if(compact)requestAnimationFrame(()=>requestAnimationFrame(illuminate));
+  // 首屏合成线与立体分量图同步显影，首个操作接管时立即停止。
+  if(compact&&!reduced.matches&&!history.state?.riverWave){
+    requestAnimationFrame(()=>{
+      if(!compact||document.hidden)return;
+      const curve=svg.querySelector('.mix-sum');
+      if(!curve)return;
+      const len=curve.getTotalLength();
+      const reveal=curve.animate([{strokeDasharray:String(len),strokeDashoffset:String(len)},{strokeDasharray:String(len),strokeDashoffset:'0'}],
+        {duration:1320,easing:'cubic-bezier(.2,.2,.27,1)'});
+      const finish=()=>{mesh.stop(); reveal.cancel()};
+      home.addEventListener('pointerdown',finish,{once:true});
+      home.addEventListener('keydown',finish,{once:true});
+    });
+  }
 })();

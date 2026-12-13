@@ -1,0 +1,62 @@
+/* 行内工作台共享学习计划的版心。缩放依据第三周的可用宽度，平板分栏时也能读清。 */
+.task details .biss-lab{container-type:inline-size;min-width:0;margin:20px 0 0;padding:0 0 8px;border-top:1px solid #8fa9a2;scroll-margin-top:20px;color:var(--ink);line-height:1.62}
+.task details .biss-lab:focus:not(:focus-visible){outline:none}
+.task details .biss-lab div{padding:0;border:0;margin:0;background:none;animation:none}
+.task details .biss-lab h4{font:700 clamp(20px,3.2cqi,26px)/1.4 var(--serif);margin:18px 0 8px}
+.task details .biss-lab p{margin:9px 0;font-size:14px;line-height:1.75}
+.task details .biss-lab p+p:before{content:none}
+.task details .biss-lab a{margin:0}
+.task details .biss-lab nav,.biss-lab .bl-scenarios,.biss-lab .bl-buttons,.biss-lab .bl-test,.biss-lab .bl-refs{display:flex;align-items:center;gap:4px 18px;flex-wrap:wrap}
+.task details .biss-lab nav{border-bottom:1px solid var(--rule)}
+.biss-lab button{min-height:44px;padding:6px 0;line-height:1.45;font-size:14px;font-weight:600;color:var(--muted)}
+.biss-lab button:disabled{opacity:.5;cursor:default}
+.biss-lab button[aria-pressed=true]{color:var(--green);box-shadow:inset 0 -2px var(--green)}
+.task details .biss-lab .bl-trace{padding:15px clamp(10px,3cqi,28px);margin-top:12px;color:#e5f4ea;background:#102f38;border-radius:6px;font-size:13px}
+.biss-lab .bl-head,.biss-lab .bl-fields{display:flex;gap:4px 12px;flex-wrap:wrap;align-items:baseline;justify-content:space-between}
+.biss-lab .bl-head b{color:#ffcb88;font-weight:550}
+.biss-lab .bl-fields{color:#c4dfd8}
+.biss-lab .bl-fields b,.biss-lab code{font-family:Consolas,monospace;overflow-wrap:anywhere;font-weight:500}
+.biss-lab .bl-trace svg{display:block;width:100%;margin:12px 0}
+.biss-lab .bl-trace text{fill:#fff6df;text-anchor:middle;font:500 17px/1 Consolas,monospace}
+.biss-lab .bl-signal{fill:none;stroke:#74ebcd;stroke-width:2.2;stroke-linejoin:round}
+.task details .biss-lab .bl-scenarios{gap:3px clamp(8px,2.5cqi,24px);margin:5px 0 10px}
+.biss-lab .bl-scenarios [aria-pressed=true]:not([data-fault=normal]){color:var(--orange);box-shadow:inset 0 -2px var(--orange)}
+.task details .biss-lab .bl-path{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;color:var(--muted);font-size:13px}
+.biss-lab .bl-path span{border-top:3px solid #c9d5cc;padding-top:5px;text-align:center}
+.biss-lab .bl-path :is(.bl-active,.bl-past){border-color:#207365}
+.biss-lab .bl-path .bl-active{font-weight:700;color:var(--green)}
+.biss-lab .bl-path .bl-skipped{border-top-style:dashed;border-color:#b3bdbd;text-decoration:line-through}
+.biss-lab[data-outcome=bad] .bl-path .bl-active{border-color:var(--orange);color:var(--orange)}
+.task details .biss-lab .bl-result{margin:14px 0 10px;min-height:3.3em;color:#193a40;font-variant-numeric:tabular-nums}
+.biss-lab .bl-result b{color:var(--green);margin-right:10px}
+.biss-lab[data-outcome=bad] .bl-result b{color:var(--orange)}
+.biss-lab .bl-buttons button:first-child{background:var(--ink);color:#fffdf5;min-width:88px;padding-inline:13px;border-radius:4px}
+.biss-lab .bl-buttons [data-act=run],.biss-lab .bl-test button{color:var(--green)}
+.task details .biss-lab .bl-notes{margin:17px 0 3px;border-block:1px solid var(--rule);padding:0}
+.task details .biss-lab .bl-notes summary{position:static;display:flex;align-items:center;justify-content:space-between;padding:8px 0}
+.task details .biss-lab .bl-notes:not([open]) summary:after{transform:rotate(45deg);margin-bottom:3px}
+.biss-lab .bl-notes code{display:block;font-size:13px;padding-block:4px;color:var(--green)}
+.task details .biss-lab .bl-refs{margin-bottom:12px}
+.biss-lab .bl-test a{min-height:44px;display:inline-flex;align-items:center}
+.task details .biss-lab .bl-check{color:var(--green);font-weight:600;margin:2px 0 6px}
+.biss-lab .bl-check:empty{display:none}
+.biss-lab small{font-size:13px;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){
+  .biss-lab .bl-path span{transition:border-color .2s,color .2s}
+  .biss-lab .bl-read svg{animation:bl-scan .53s cubic-bezier(.35,.6,.26,1)}
+  @keyframes bl-scan{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+}
+@media (hover:hover){
+  .biss-lab button:not(:disabled):hover{color:var(--orange)}
+  .biss-lab .bl-buttons button:first-child:not(:disabled):hover{background:var(--green);color:white}
+}
+@container (max-width:425px){
+  .task details .biss-lab .bl-scenarios{justify-content:space-between}
+  .biss-lab .bl-scenarios button{font-size:13px}
+  .biss-lab .bl-fields,.biss-lab .bl-head{font-size:12px;gap:3px 9px}
+  .biss-lab .bl-trace text{font-size:19px}
+  .task details .biss-lab .bl-fields{justify-content:flex-start}
+  .task details .biss-lab .bl-path{font-size:12px}
+  .task details .biss-lab .bl-result{min-height:4.9em}
+  .task details .biss-lab .bl-test{gap:1px 13px}
+}

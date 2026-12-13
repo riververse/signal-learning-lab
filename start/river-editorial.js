@@ -156,6 +156,10 @@
   }
   const signalRoot = '/signal-learning-lab/';
   const sensorRoot = '/sensor-engineering-lab/';
+  register('plan','#biss','BiSS-C · 从协议位流到 MCU 状态机','','帧结构 控制通信 SPI 桥接');
+  register('plan','#biss-lab','第 3 周 · BiSS-C 帧与故障恢复实验','','CRC 校验 状态机 自动验证');
+  register('sensor',sensorRoot+'encoder/magnetic.html#principle','多像素测磁与杂散磁场抑制','','差分 磁传感器 原理');
+  register('sensor',sensorRoot+'encoder/magnetic.html#news','Melexis 多像素磁传感器的工程取舍','','MLX90396 MLX90429 行业前沿');
   for (const [topic,title] of Object.entries({
     spectrum:'频谱分析、窗与分辨率', 'filter-families':'巴特沃斯与切比雪夫',
     transfer:'传递函数',control:'自动控制与反馈',pll:'数字锁相环 PLL',

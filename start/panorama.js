@@ -150,7 +150,20 @@ function flock(c,w,h,t,night,offset=0){
 let visible=false,coastVisible=false,raf=0,last=0,w=0,h=0,g,f,ready=false,night=false,darkness=-1;
 const transfer=document.createElement('canvas');
 let layer;
-let active=0,shown=-1,trip=null,grab=null,queued=null,now=0,still=null;
+// 画卷会改变下方章节顺序。与当前历史条目一起保留场景，后退时能在恢复滚动前排好原版面。
+// 外部分享的普通首页链接没有这项状态，仍从观测台进入。
+const savedScene=history.state?.riverScene;
+let active=order.includes(savedScene)?savedScene:0,shown=-1,trip=null,grab=null,queued=null,now=0,still=null;
+function rememberScene(){
+  if(history.state?.riverScene===active)return;
+  try{history.replaceState({...history.state,riverScene:active},'')}catch{/* 内嵌预览可能禁用历史写入，正常链接仍可使用。 */}
+}
+addEventListener('hashchange',rememberScene);
+addEventListener('popstate',event=>{
+  const scene=event.state?.riverScene;
+  if(!order.includes(scene)||!ready||(!trip&&scene===active))return;
+  queued=grab=null;end(scene);
+});
 const coast=$('.path-art'),waves=document.createElement('canvas');
 waves.className='path-art living-coast';waves.setAttribute('aria-hidden','true');coast.after(waves);
 let cw,ch,water,boost=-10,seaTime=0,previousTime=0;
@@ -191,6 +204,43 @@ $('.pathway').addEventListener('pointerdown',e=>{
   wake();
 });
 $('.path-stages').addEventListener('river-stage',()=>{boost=now;wake()});
+// 画卷下直接安放真实章节，所有输入、收藏和练习沿用同一份 DOM。
+// 从中途反向拖回时按原来的两个占位点复原，原有书签也始终指向同一节点。
+const plan=$('#learning-path'),atlas=$('#knowledge'),shelf=$('#lp-boxes-1'),resume=$('#resume');
+const shelfHome=document.createComment('路线起点'),planHome=document.createComment('计划原位'),atlasHome=document.createComment('图谱原位');
+shelf.before(shelfHome);plan.before(planHome);atlas.before(atlasHome);
+let entered;
+const main=$('#main');
+const nextStop=document.createElement('button');
+nextStop.type='button';nextStop.className='shore-stop';nextStop.hidden=true;
+nextStop.innerHTML='<i aria-hidden="true"></i><span></span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>';
+box.append(nextStop);
+function nextWeek(){
+  if(shown!==2)return;
+  actions[0].firstChild.nodeValue=resume.querySelector('span').textContent;
+  actions[0].setAttribute('href',resume.getAttribute('href'));
+}
+new MutationObserver(nextWeek).observe(resume,{subtree:true,childList:true,attributes:true,attributeFilter:['href']});
+function dock(i){
+  const incoming=[shelf,atlas,plan][i];
+  if(entered!==incoming){
+    // 同一画卷内的角度/手势更新不重排页面。读者已离开封面时保持眼前内容稳定。
+    const marker=cover.getBoundingClientRect().bottom<0 ? document.elementFromPoint(22,Math.min(80,innerHeight/3)) : null;
+    const top=marker?.getBoundingClientRect().top;
+    if(entered===plan)planHome.after(plan);
+    if(entered===atlas)atlasHome.after(atlas);
+    if(i)shelfHome.before(incoming);
+    main.dataset.landing=['sites','atlas','plan'][i];
+    if(marker&&marker.isConnected)window.scrollBy({top:marker.getBoundingClientRect().top-top,behavior:'instant'});
+    entered=incoming;
+  }
+  nextWeek();
+  nextStop.querySelector('span').textContent=['沿江入海','登临山巅','扬帆溯流'][i];
+  nextStop.setAttribute('aria-label',nextStop.textContent+'，前往'+tabFor(neighbor(i,1)).textContent);
+  nextStop.hidden=false;
+}
+nextStop.onclick=()=>{travel(neighbor(active,1))};
+// 首屏浮标既能指明画面可进入，也可用键盘直接选择。用户点选同一画卷则留在当前位置。
 function write(i){
   if(i===shown)return;
   shown=i;
@@ -199,6 +249,7 @@ function write(i){
   actions[0].firstChild.nodeValue=label;actions[0].setAttribute('href',link);
   actions[1].firstChild.nodeValue=secondary;actions[1].setAttribute('href',target);
   cover.dataset.scene=i;
+  dock(i);
   button.setAttribute('aria-label','下一景，'+tabFor(neighbor(i,1)).textContent);
   tabs.forEach((tab,j)=>tab.setAttribute('aria-pressed',String(i===order[j])));
 }
@@ -261,6 +312,17 @@ function paint(){
   cover.style.setProperty('--crossing',String(ramp(.22,.44,p)*(1-ramp(.54,.77,p))));
   cover.classList.toggle('in-transit',!!trip);
   write(show);
+  // 岸边的章节与手势共用同一进度。两边都在交接点隐去，反向拖回时不再重播入场动画。
+  // 只处理紧贴封面的部分，避免长篇计划跟着位移或额外占用整页合成层。
+  if(trip && visible && !reduce.matches){
+    const light=ramp(0,.145,Math.abs(p-.5));
+    main.style.setProperty('--shore-light',String(light));
+    main.style.setProperty('--shore-rise',((p<.5?-1:1)*(1-light)*13)+'px');
+  }else if(main.style.getPropertyValue('--shore-light')){
+    main.style.removeProperty('--shore-light');
+    main.style.removeProperty('--shore-rise');
+  }
+  nextStop.inert=!!trip;
   const slider=line.querySelector('i');
   slider.style.transform='translateX('+mix(tabFor(a).offsetLeft,tabFor(b).offsetLeft,u)+'px)';
   slider.style.width=mix(tabFor(a).offsetWidth,tabFor(b).offsetWidth,u)+'px';
@@ -334,10 +396,80 @@ function paint(){
   }
   still={x,y,r,z,u,i:show,d,p,pair:a+b,route,base:show===a?from:to};
 }
+// 山谷原画上使用自己的地形坐标。近水的波峰更宽，沿河道向画面前端展开；
+// 雾层在不同山腰上独立平移。雾的噪声纹理只在需要时生成一次，逐帧复用。
+let driftX=0,driftY=0,aimX=0,aimY=0;
+const fogBank=new Map();
+function vapour(dark){
+  if(fogBank.has(dark))return fogBank.get(dark);
+  const tile=document.createElement('canvas');tile.width=540;tile.height=90;
+  const c=tile.getContext('2d');
+  for(let i=1;i<270;i++){
+    const x=random(71+i), radius=24+60*random(i+33);
+    c.save();c.translate(540*x,44+13*sinus(x*13)+24*(random(i+108)-.5));
+    c.scale(1,.16+random(i+64)*.27);
+    c.globalAlpha=.024+.077*random(i+181);
+    glow(c,0,0,radius,dark?'#abd2ea':'#fffae8',dark?'#aac9ec00':'#fff9e500');c.restore();
+  }
+  fogBank.set(dark,tile);return tile;
+}
+const sinus=Math.sin;
+function valley(c,t,base,alpha){
+  const scale=base.r/53.5;
+  const scroll=clamp(-cover.getBoundingClientRect().top/Math.max(h,1));
+  const arrival=reduce.matches?0:Math.pow(1-clamp(t/2.4),3);
+  c.save();c.translate(base.x-674.5*scale,base.y-97.5*scale);c.scale(scale,scale);
+  const mist=vapour(night);
+  for(const [k,cx,cy,span,rate] of [[0,675,236,303,1],[1,512,272,351,-1],[2,410,320,372,1]]){
+    const d=rate*(sinus(t*(.24+.048*k)+k*2.7)*(34+k*15)+driftX*(9+11*k)+arrival*91);
+    c.globalAlpha=(.58+arrival*.4)*alpha;
+    c.drawImage(mist,cx+d-span*.5,cy-16+6*sinus(t*.36+k)+driftY*(3+k*3)-scroll*17,span,32+10*k);
+  }
+  // 俯视河谷两条岸线，滑动的亮片限定在水道内。
+  const banks=[[276,545,561],[285,530,568],[292,544,590],[300,502,547],[307,488,527],[314,508,552],[322,531,580],[330,554,607],[336,550,626],[344,524,593],[352,463,594],[361,439,564],[373,454,540],[385,470,531]];
+  for(let n=0;n<96;n++){
+    const z=(random(n+332)+t*(.049+random(n+22)*.03))%1;
+    const pos=z*(banks.length-1),j=Math.floor(pos),u=pos-j;
+    const lerp=k=>mix(banks[j][k],banks[j+1][k],u);
+    const x=mix(lerp(1),lerp(2),random(n+52)),y=lerp(0);
+    c.globalAlpha=alpha*.89*(.5+.5*sinus(t*3.4+n*17))**2*sinus(z*pi);
+    c.fillStyle=night?'#dcf3ff':(n%4?'#fffef1':'#d69449');c.fillRect(x,y,2+z*random(n+5)*9,.6+z*.94);
+  }
+  // 观测站的信号从馈源向山口传播。与飞鸟和反光共用时钟，换景时主动退出。
+  c.save();c.translate(803,119);c.rotate(-2.33);
+  for(let j=0;j<3;j++){
+    const p=(t*.18+j*.13)%1;
+    if(p>.65)continue;
+    c.globalAlpha=alpha*.78*sinus(pi*p/.65);
+    c.lineWidth=1.15-p*.68;c.strokeStyle=night?'#ffdfaa':'#a64a28';
+    c.beginPath();c.arc(0,0,9+p*115,-.405,.405);c.stroke();
+  }
+  c.restore();
+  // 右侧山石与松枝是单独的近景遮挡面，只移动山线之下的原画，天空和日轮保持稳定。
+  if(!night&&feathers[0]&&darkness===0&&alpha>.02){
+    const sx=.018+driftX*.017+arrival*.068,sy=.035+driftY*.026+arrival*.105+scroll*.047;
+    c.save();c.translate(-1021*sx,-385*sy);c.scale(1+sx,1+sy);c.globalAlpha=alpha;
+    c.beginPath();c.moveTo(606,398);c.lineTo(626,368);c.lineTo(712,345);c.lineTo(765,295);
+    c.lineTo(804,285);c.lineTo(849,282);c.lineTo(921,267);c.lineTo(971,276);c.lineTo(1021,257);
+    c.lineTo(1021,400);c.closePath();c.clip();
+    c.drawImage(images[0],0,0,1021,385);
+    c.restore();
+  }
+  c.restore();
+}
+cover.addEventListener('pointermove',ev=>{
+  if(ev.pointerType!=='mouse'||reduce.matches)return;
+  const r=box.getBoundingClientRect();
+  aimX=clamp((ev.clientX-r.left)/w)*2-1;aimY=clamp((ev.clientY-r.top)/h)*2-1;
+});
+cover.addEventListener('pointerleave',()=>{aimX=aimY=0});
 function animate(t){
   if(!still)return;
   const {x,y,r,z,u,i,d,p,pair,route,base}=still;
   f.clearRect(0,0,w,h);
+  driftX+=((trip||reduce.matches?0:aimX)-driftX)*.09;
+  driftY+=((trip||reduce.matches?0:aimY)-driftY)*.09;
+  if(i===0&&z<1)valley(f,t,base,1-ramp(.01,.64,z));
   ring+=((trip||reduce.matches?0:proximity)-ring)*.23;
   if(ring>.01){
     f.save();
@@ -412,7 +544,7 @@ function mist(c,w,h,u,z,d,dark){
 
 // 一次手势只控制一段旅程。中途反向时沿当前路径返回，不换图或清空天空。
 function end(next){
-  active=next;trip=null;paint();animate(now);
+  active=next;trip=null;rememberScene();paint();animate(now);
   if(queued!==null){
     const index=queued;queued=null;
     if(index!==active)travel(index);

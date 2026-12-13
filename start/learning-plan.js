@@ -88,11 +88,15 @@
     const section=target?.closest('.plan-chapter');
     if(!section)return;
     chapter=section;
-    if(/^#week-/.test(hash)){
-      stage=Math.floor((Number(hash.slice(6))-1)/4);
-      target.querySelector('details').open=true;
+    // 深链接可指向某周内部的模拟器和复盘表。先切换到所属阶段，再展开外层步骤。
+    const week=target.closest('.weeks > li[id^="week-"]');
+    if(week){
+      stage=Math.floor((Number(week.id.slice(5))-1)/4);
+      week.querySelector('details').open=true;
     }
     paint();
+    // pushState 不会发送 hashchange。等步骤展开后，通知具体的复盘入口先恢复表单高度。
+    if(target.classList.contains('week-reflection'))target.dispatchEvent(new Event('river-plan-target'));
     if(scroll)requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'instant'}));
   }
   document.addEventListener('click',ev=>{
@@ -101,12 +105,16 @@
     const target=document.getElementById(a.hash.slice(1));
     if(!target?.closest('.plan-chapter'))return;
     ev.preventDefault();
-    if(a.hash!==location.hash)history.pushState({planStage:stage},'',a.hash);
+    if(a.hash!==location.hash)history.pushState({riverScene:history.state?.riverScene,planStage:stage},'',a.hash);
     reveal(a.hash,true);
     target.setAttribute('tabindex','-1');target.focus({preventScroll:true});
   });
   addEventListener('hashchange',()=>reveal(location.hash,true));
   reveal(location.hash,true);
+  // 复盘表由后加载的脚本生成，刷新收藏链接时需要等它进入所属周次。
+  document.addEventListener('DOMContentLoaded',()=>{
+    if(/^#reflection-\d+$/.test(location.hash))reveal(location.hash,true);
+  },{once:true});
   // 时间与原始位置取自读者看到的同一张表。窗口以内实际位移小于半圈。
   const rows = [...document.querySelectorAll('#samples tbody tr')];
   const data = rows.map(row => [Number(row.cells[0].textContent),Number(row.cells[1].textContent)]);

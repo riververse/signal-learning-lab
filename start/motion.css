@@ -138,11 +138,123 @@
  .cover.night.in-transit .scene-line::after{background:radial-gradient(ellipse,#0d2238 26%,#0d2238ed 46%,transparent 73%)}
 }
 
-/* 保留原图的占位。芯片只叠加引脚电流，其他三张在首帧就绪后换成等大的动态图版。 */
+/* 保留原图的占位。四张均在首帧就绪后换成等大的动态图版。 */
 .shelf .shelf-motion{display:none;pointer-events:none;position:absolute;z-index:-1}
-@media screen and (prefers-reduced-motion:no-preference){
+@media screen{
  .shelf.live-print .shelf-motion{display:block}
- .shelf.live-print:not(.sensor) img{visibility:hidden}
+ .shelf.live-print img{visibility:hidden}
  .shelf.live-print:is(:hover,:focus-visible) img{transform:none}
  .shelf.live-print img{transition:none}
+}
+
+/* 画卷与书架共用一套版心。画面保持一个可发现的下一站，文字永远是实链接。 */
+.cover .wrap:has(.scene-line:not([hidden])){min-height:clamp(440px,37.65vw,760px);padding-block:48px 104px}
+.cover h1{font-size:clamp(51px,5.1vw,104px);letter-spacing:.052em;line-height:1.27}
+.cover .scene-line{bottom:23px;gap:clamp(23px,3.25vw,54px)}
+.scene-line button::before{content:attr(data-order);font:italic .84em Georgia,serif;letter-spacing:.02em;margin-right:.43em}
+.cover .shore-stop{position:absolute;overflow:visible;top:74%;left:55%;min-height:46px;display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;cursor:pointer;color:#192f32;border-radius:40px;isolation:isolate;font:600 14px/1.4 var(--serif);letter-spacing:.08em;touch-action:manipulation}
+.cover .shore-stop::before{content:'';position:absolute;inset:4px 0;z-index:-1;border-radius:40px;background:#fff9ede8;box-shadow:0 3px 12px #172b361f;border:1px solid #fff8}
+.shore-stop i{display:grid;place-items:center;border-radius:50%;width:29px;height:29px;background:#c44c24;color:#fff8e4}
+.shore-stop i:before{content:'';width:7px;height:7px;border:1px solid currentColor;transform:rotate(45deg)}
+.shore-stop i::after{content:'';position:absolute;width:32px;height:32px;border:1px solid #fff5d6;border-radius:50%}
+.shore-stop svg{width:16px;height:16px}
+.cover .shore-stop:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.cover.in-transit .shore-stop{opacity:0;pointer-events:none}
+.cover[data-scene="1"] .shore-stop{left:67%;top:63%}
+.cover[data-scene="2"] .shore-stop{left:71%;top:66%}
+.cover.night .shore-stop{color:#fef3df}
+.cover.night .shore-stop:before{background:#163347d9;border-color:#fffae37a}
+.cover.night .shore-stop i{background:#efaf66;color:#153744}
+@media(prefers-reduced-motion:no-preference){
+ .cover .shore-stop{transition:opacity .36s ease,transform .48s var(--ease-out)}
+ .cover.in-transit .shore-stop{transition:opacity .15s}
+ .shore-stop i::after{animation:shore-pulse 3.4s infinite ease-out}
+ .cover:not(.in-transit) .shore-stop:is(:hover,:focus-visible){transform:translateX(6px)}
+ @keyframes shore-pulse{0%{transform:scale(.95);opacity:.95}60%,100%{transform:scale(2.12);opacity:0}}
+}
+/* 四幅版画共用同一张纸，让各自的内容形状承担识别。 */
+.shelves{padding-block:clamp(24px,2.45vw,40px) 4px;gap:0}
+.shelf{background:none;border-radius:0;padding:0 clamp(15px,1.75vw,32px);min-width:0}
+.shelf+.shelf{border-left:1px solid #16364b30}
+.shelf .folio{font-size:12px;letter-spacing:.11em}
+.shelf .icon{top:0;right:8%;width:20px;height:20px}
+.shelf strong{margin:13px 0 4px;font-size:clamp(19px,1.78vw,29px)}
+.shelf strong+span{color:#425458}
+.shelf img{width:114%;margin:14px -7% 0;object-fit:contain}
+.shelf.live-print .shelf-motion{mask-image:linear-gradient(to right,transparent,#000 8%,#000 92%,transparent)}
+
+.shelf::before{content:'';position:absolute;z-index:-2;inset:0 1px;background:linear-gradient(0deg,var(--tint),transparent 85%);opacity:0}
+.shelf:is(:hover,:focus-visible){box-shadow:none;transform:none}
+.shelf:is(:hover,:focus-visible)::before{opacity:.86}
+@media(prefers-reduced-motion:no-preference){
+ .shelf::before{transition:opacity .4s ease}
+ .shelf strong{transition:color .3s}
+}
+/* 跟随换景的只有当前首段。切换完成后不留变换，站内抽屉和顶栏仍按视口定位。 */
+@media(prefers-reduced-motion:no-preference){
+ #main[data-landing="plan"]:has(.cover.in-transit) .pathway,
+ #main[data-landing="sites"]:has(.cover.in-transit) .shelves,
+ #main[data-landing="atlas"]:has(.cover.in-transit) .atlas{
+   opacity:var(--shore-light,1);translate:0 var(--shore-rise,0px)
+ }
+}
+#main[data-landing="plan"] .study{padding-top:20px}
+#main[data-landing="plan"] .pathway{background:none;border-radius:0;border-bottom:1px solid var(--rule);margin-bottom:0}
+#main[data-landing="plan"] .path-copy{width:100%;max-width:none;padding:12px 0 24px}
+#main[data-landing="plan"] .path-art{display:none}
+#main[data-landing="plan"] .path-next{margin-block:10px;gap:12px}
+#main[data-landing="plan"] #resume{padding:0;color:#aa401e;background:none;gap:7px;border:0;box-shadow:none}
+#main[data-landing="plan"] #resume:is(:focus-visible,:hover) span{text-decoration:underline;text-underline-offset:.3em}
+#main[data-landing="plan"] .path-next p{border-left:1px solid var(--rule);padding-left:12px}
+#main[data-landing="atlas"] .atlas{margin-top:clamp(16px,2vw,42px)}
+@media(min-width:1020px){
+ #main[data-landing="plan"] .path-copy{display:grid;grid-template-columns:1fr 1.1fr;column-gap:5vw;align-items:center}
+ #main[data-landing="plan"] .path-stages{grid-column:2;grid-row:1/3;margin:0}
+ #main[data-landing="plan"] .path-next{grid-column:2;grid-row:3}
+ #main[data-landing="plan"] .path-links{grid-column:1;grid-row:3}
+}
+@media(max-width:1050px){
+ .shelves{row-gap:22px}
+ .shelf:nth-child(odd){border:0}
+ .shelf img{max-height:105px;margin-top:auto}
+}
+@media(min-width:621px) and (max-width:880px){
+ .cover h1{font-size:clamp(40px,6vw,52px)}
+ .cover .wrap:has(.scene-line:not([hidden])){min-height:390px}
+ .cover .shore-stop{left:59%;top:76%}
+ .cover .scene-line{gap:21px}
+}
+@media(max-width:620px){
+ .cover h1{font-size:clamp(34px,10.6vw,54px);line-height:1.24}
+ .cover .wrap:has(.scene-line:not([hidden])){min-height:0;padding:6px 0 clamp(248px,68vw,330px)}
+ .cover .panorama{height:clamp(278px,79vw,390px)}
+ .cover .scene-line{bottom:auto;justify-content:space-between;min-width:min(100%,355px);margin-bottom:7px;gap:12px}
+ .scene-line button{font-size:14px;letter-spacing:.01em;white-space:nowrap}
+ .cover .shore-stop,.cover[data-scene] .shore-stop{left:5%;top:auto;bottom:12%;font-size:13px;gap:6px}
+ .shelves{padding-top:22px;row-gap:17px}
+ .shelf{min-height:154px;padding:0 11px 56px}
+ .shelf:nth-child(odd){padding-left:1px}
+ .shelf:nth-child(even){padding-right:1px}
+ .shelf strong{margin:7px 0 5px;font-size:clamp(16px,4.5vw,22px)}
+ .shelf .folio{letter-spacing:.03em;font-size:11px}
+ .shelf .icon{top:1px;right:10px;width:15px;height:15px}
+ .shelf img{position:absolute;width:98%;bottom:0;right:0;margin:0;padding:0;max-height:61px}
+ .shelf strong+span{font-size:12px}
+}
+@media(max-width:365px){
+ .cover .scene-line button{font-size:13px}
+ .shelf strong{font-size:15px}
+ .shelf{padding-inline:7px}
+ .cover .scene-line{gap:6px}
+}
+@media print{.shore-stop{display:none!important}}
+
+/* 从江河奔涌的插画进入真实操作面。只在支持同源跨文档转场的浏览器接续，
+   不拦截正常链接、前进后退或实验站自身的章节切换。 */
+@media (prefers-reduced-motion:no-preference){
+  :root:not([data-turn])::view-transition-group(river-plate){z-index:4;animation-duration:.74s;animation-timing-function:cubic-bezier(.26,.68,.2,1)}
+  :root:not([data-turn])::view-transition-old(river-plate){animation:river-out .44s .06s both;mix-blend-mode:normal;object-fit:contain}
+  :root:not([data-turn])::view-transition-new(river-plate){animation:river-in .54s .15s both;mix-blend-mode:normal;object-fit:contain}
+  @keyframes river-in{from{opacity:0}to{opacity:1}}
+  @keyframes river-out{to{opacity:0}}
 }

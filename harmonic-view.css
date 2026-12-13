@@ -1,0 +1,100 @@
+/* 让图线、频率和时刻占据同一观察区，信息量集中在一个动作内。 */
+#knowledge-overview .course-lead{grid-template-columns:minmax(0,.79fr) minmax(0,1.21fr);gap:clamp(24px,3vw,50px);padding:clamp(32px,3.3vw,64px) 0 clamp(30px,3.2vw,55px)}
+#knowledge-overview .course-wave{max-width:750px}
+#knowledge-overview .course-copy h1{font-size:clamp(43px,5.15vw,74px);letter-spacing:.015em;line-height:1.18;margin:clamp(12px,1.2vw,18px) 0 21px}
+#knowledge-overview .course-copy h1 span{color:var(--book-copper)}
+#knowledge-overview .course-copy .course-kicker{font-size:14px;letter-spacing:.1em}
+#knowledge-overview .course-copy p{line-height:1.8;font-size:clamp(16px,1.25vw,18px)}
+#knowledge-overview .course-start .course-doors{gap:10px 26px}
+#knowledge-overview .course-index{display:flex;gap:24px;font-size:14px;align-items:center;margin-top:10px}
+#knowledge-overview .course-start .course-index a{display:inline-flex;align-items:center;min-height:40px;font-weight:450;color:#4c5d78}
+#knowledge-overview .scale-entry{display:inline-flex;align-items:center;gap:9px;font-weight:600}
+#knowledge-overview .course-copy a:not(.course-primary):hover{text-decoration:underline;text-underline-offset:5px;color:#92401d}
+#knowledge-overview .course-primary span{transition:transform .3s}
+#knowledge-overview .course-primary:hover span{transform:translateX(4px)}
+#knowledge-overview .course-print{width:100%}
+#knowledge-overview .wave-engraving:not(.is-surface) :is(canvas:not(.wave-orbit),svg),
+#knowledge-overview .wave-engraving.is-surface .wave-orbit{visibility:hidden}
+#knowledge-overview .wave-engraving.is-spectrum{cursor:default}
+/* 只有能拖动的谱线附近接管垂直手势，在手机上保留其余区域的页面滚动。 */
+.harmonic-drag-zone{display:none}
+#knowledge-overview .wave-engraving.is-spectrum .harmonic-drag-zone{display:block;position:absolute;left:13%;width:15%;inset-block:0;cursor:ns-resize;touch-action:pan-x pinch-zoom}
+#knowledge-overview .wave-engraving.is-spectrum{touch-action:pan-y pinch-zoom}
+#knowledge-overview .course-wave .wave-frequency{
+  display:inline-flex;align-items:center;gap:8px;min-height:44px;font:550 15px/1.4 "Microsoft YaHei",sans-serif;
+  background:none;padding:0;cursor:pointer;border:0;box-shadow:none;color:var(--book-blue)
+}
+#knowledge-overview .wave-frequency:before{content:"";display:block;width:18px;height:18px;background:linear-gradient(currentColor,currentColor) 0% 100% / 2px 38% no-repeat,linear-gradient(currentColor,currentColor) 33% 100% / 2px 94% no-repeat,linear-gradient(currentColor,currentColor) 66% 100% / 2px 60% no-repeat,linear-gradient(currentColor,currentColor) 100% 100% / 2px 27% no-repeat}
+#knowledge-overview .wave-frequency[aria-pressed=true]{color:var(--book-copper)}
+#knowledge-overview .course-wave .mix-caption span:first-child{font:600 clamp(14px,1.15vw,17px)/1.6 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.015em}
+#knowledge-overview .course-wave .mix-caption{margin-top:10px}
+#knowledge-overview .course-wave .sum-follow{
+  display:inline-flex;align-items:center;gap:7px;color:#384f72;background:none;border:0;cursor:pointer;white-space:nowrap;
+  padding:0 3px 0 8px;min-height:40px;font:550 14px/1.4 "Microsoft YaHei",sans-serif;box-shadow:none
+}
+#knowledge-overview .course-wave .sum-follow:before{content:"";width:0;height:0;border-style:solid;border-color:transparent transparent transparent currentColor;border-width:5px 0 5px 8px}
+#knowledge-overview .course-wave .sum-follow[aria-pressed=true]:before{border:0;width:9px;height:9px;background:currentColor}
+#knowledge-overview .course-wave .sum-follow[aria-pressed=true]{color:var(--book-copper)}
+#knowledge-overview .course-wave .mix-caption .live-sum{display:inline-flex;gap:.37em;letter-spacing:0;white-space:nowrap;line-height:1.2}
+#knowledge-overview .course-wave .mix-caption .live-sum b{font:inherit}
+#knowledge-overview .live-sum b:nth-child(1){color:#135a51}
+#knowledge-overview .live-sum b:nth-child(2){color:#90401f}
+#knowledge-overview .live-sum b:nth-child(3){color:#1c417d}
+#knowledge-overview .live-sum b:nth-child(4){color:#964017;font-weight:700}
+@media(max-width:1060px){
+ #knowledge-overview .course-wave .mix-reference{display:none}
+}
+@media(max-width:420px){
+ #knowledge-overview .course-wave .sum-follow{font-size:13px}
+ #knowledge-overview .course-copy h1{font-size:clamp(24px,7.5vw,31px)}
+ #knowledge-overview .course-wave .mix-caption .live-sum{gap:.3em}
+}
+#knowledge-overview .course-wave .mix-control{padding:2px 0}
+#knowledge-overview .course-wave .course-wave-actions{border-bottom:1px solid var(--book-rule)}
+#knowledge-overview .harmonic-modes{display:flex;gap:clamp(14px,1.6vw,25px);margin-top:12px}
+#knowledge-overview .harmonic-modes button{position:relative;font:550 15px/1.5 "Microsoft YaHei",sans-serif;min-height:40px;white-space:nowrap;cursor:pointer;padding:0 1px;background:transparent;border:0;border-radius:0;color:var(--book-blue);box-shadow:none}
+#knowledge-overview .harmonic-modes button[aria-pressed=true]{color:var(--book-copper)}
+#knowledge-overview .harmonic-modes button[aria-pressed=true]:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:currentColor}
+body.river-v2 #knowledge-overview .wave-copy p.harmonic-caption{font-size:14px;line-height:1.65;margin:10px 0 0;color:#415570}
+@media (max-width:1010px){
+  #knowledge-overview .course-lead{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:20px}
+  #knowledge-overview .course-copy h1{font-size:clamp(38px,4.8vw,49px)}
+  #knowledge-overview .course-copy p{font-size:15px}
+  #knowledge-overview .course-start .course-doors{gap:8px 16px}
+  #knowledge-overview .course-start .course-doors .course-primary{gap:9px;padding-inline:14px}
+  #knowledge-overview .course-start .course-doors .scale-entry{font-size:14px}
+}
+@media (max-width:760px){
+  #knowledge-overview .course-lead{display:flex;flex-direction:column;align-items:stretch;gap:5px;text-align:left;padding:21px 0 23px}
+  #knowledge-overview .course-copy h1{font-size:clamp(26px,7.55vw,43px);margin:8px 0 10px;line-height:1.29;letter-spacing:0}
+  #knowledge-overview .course-copy p.course-kicker{justify-content:flex-start;font-size:12px}
+  #knowledge-overview .course-kicker:after{display:none}
+  #knowledge-overview .course-copy h1 br{display:none}
+  #knowledge-overview .course-copy p{max-width:none;text-wrap:pretty;line-height:1.65}
+  #knowledge-overview .course-copy .book-break{display:inline}
+  #knowledge-overview .course-start .course-doors{margin-top:12px;justify-content:flex-start;gap:8px clamp(17px,6vw,35px)}
+  #knowledge-overview .course-start .course-doors .course-primary{min-height:44px;padding-block:8px;font-size:15px}
+  #knowledge-overview .course-copy{display:contents}
+  #knowledge-overview .course-copy .course-index{order:2;justify-content:space-between;margin-top:0}
+  #knowledge-overview .course-wave{max-width:570px;margin:auto}
+  #knowledge-overview .course-print{max-width:none}
+  #knowledge-overview .course-wave .wave-frequency{font-size:14px}
+  #knowledge-overview .course-wave .mix-caption{margin-top:2px}
+  #knowledge-overview .course-doors + .course-index a{min-height:40px}
+  #knowledge-overview .wave-copy .harmonic-modes{margin-top:4px}
+  body.river-v2 #knowledge-overview .wave-copy p.harmonic-caption{margin-top:6px;font-size:13px}
+}
+@media(max-width:400px){
+  #knowledge-overview .course-wave .mix-reference{display:none}
+  #knowledge-overview .course-start .course-doors{gap:12px}
+  #knowledge-overview .course-wave .wave-frequency{gap:4px;font-size:13px}
+  #knowledge-overview .scale-entry{gap:4px}
+}
+@media(max-width:360px){
+  #knowledge-overview .course-wave .wave-frequency:before{display:none}
+  #knowledge-overview .course-start .course-doors .course-primary{padding-inline:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  #knowledge-overview .course-primary span{transition:none}
+  #knowledge-overview .course-primary:hover span{transform:none}
+}

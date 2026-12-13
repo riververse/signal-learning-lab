@@ -25,7 +25,7 @@
  // 同一份文档包含入门、目录和原理正文。一次只显示当前任务，原来的专题链接
  // 与实验锚点仍能直达。已有课程页指向 knowledge.html 时优先打开专题目录。
  const screens = {
-  'course-title': ['.course-start', '读懂波形，学会滤波'],
+  'course-title': ['.course-start', '波形与频谱'],
   'knowledge-map': ['#knowledge-map', '专题目录'],
   'wave-lab': ['.wave-background', '信号的分解与合成'],
   'encoder-speed': ['#encoder-speed', '编码器测速与相位解绕'],
@@ -255,7 +255,7 @@
   if (!url.searchParams.has('topic')) delete state.riverMap;
   if (url.href !== location.href) history.pushState(state,'',url.href);
   const preview=link.closest('.course-route') ? link.querySelector('svg') :
-   link.matches('.course-doors .course-primary') && document.querySelector('.course-route a[href="'+url.hash+'"] svg');
+   link.matches('.course-doors .scale-entry') && document.querySelector('.course-route a[href="'+url.hash+'"] svg');
   render(true, origin,preview?{rect:preview.getBoundingClientRect(),clone:preview.cloneNode(true)}:null);
  });
  window.addEventListener('popstate',() => render(false));

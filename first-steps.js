@@ -32,7 +32,7 @@
   // 采样时刻和滤波窗口分别保留。来回切换 1、5、9 次时始终对比同一笔输入。
   const cursorMs = [0,100,20];
   const resumeKey='river.signal.balance.v1';
-  const resume=document.querySelector('.course-doors .course-primary');
+  const resume=document.querySelector('.course-doors .scale-entry');
   const aside=document.querySelector('.course-last');
   const picks=[...document.querySelectorAll('.course-route a')];
   let previous=-1;

@@ -1,0 +1,125 @@
+/* 沿用书架的版心与分栏。周选只露出题目和一行提示，所有正文留在对应章节。 */
+.week-paper{margin-top:clamp(34px,4vw,57px);position:relative;scroll-margin-top:20px;--accent-week:#ab421e}
+.week-head{display:flex;align-items:center;gap:20px;padding:0 110px 13px 0;border-bottom:2px solid var(--ink)}
+.week-head>span{font:12px/1.5 Georgia,serif;letter-spacing:.115em;color:#526565}
+.week-head b{color:var(--clay);margin:0 4px}
+.week-head small{margin-left:auto;white-space:nowrap;color:var(--muted);font-size:13px}
+.week-paper .interests{margin:0;padding:0;border:none;scroll-margin-top:110px}
+.week-paper .interests summary{font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:flex-end;gap:7px;position:absolute;top:1px;right:0;color:var(--jade);min-height:44px;list-style:none;font-weight:600;padding:0}
+.week-paper .interests summary::-webkit-details-marker,.field-notes summary::-webkit-details-marker{display:none}
+.week-paper .interests summary:after{content:"";height:7px;width:7px;margin:-4px 3px 0 1px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.week-paper .interests[open] summary:after{transform:rotate(225deg);margin-top:3px}
+.week-paper .week-preferences{display:grid;grid-template-columns:1fr 1fr;gap:14px 36px;align-items:start;border-bottom:1px solid var(--rule);padding:20px 0}
+.week-paper .interests form{grid-column:2;grid-row:1/4;padding:0}
+.week-paper .interests p{margin:0;font-size:14px}
+.week-paper .interests .result,.week-paper .interests .privacy{margin-top:7px;font-size:13px}
+.week-paper .fold-picks{justify-self:start;border:0;padding:0;color:var(--jade)}
+.week-spread{display:grid;grid-template-columns:minmax(0,1.33fr) minmax(0,1fr) minmax(0,1fr);padding-top:23px}
+.week-spread>section{min-width:0;display:flex;flex-direction:column;padding-inline:clamp(21px,2.4vw,38px)}
+.week-spread>section:first-child{padding-left:0}
+.week-spread>section+section{border-left:1px solid var(--rule)}
+.week-spread>section:last-child{padding-right:0}
+.week-spread h3{display:flex;align-items:center;gap:12px;margin:0 0 10px;font:650 16px/1.55 "Microsoft YaHei",system-ui,sans-serif;letter-spacing:.045em}
+.week-spread h3 i{color:var(--accent-week);font:italic 19px/1.2 Georgia,serif;display:inline-flex;align-items:center;gap:9px}
+.week-spread h3 i:after{content:'';height:1px;width:20px;background:currentColor}
+.week-leads{--accent-week:#275588}
+.week-industry{--accent-week:#146356}
+#week-picks{list-style:none;margin:0;padding:0}
+#week-picks li{padding:0;margin:0}
+#week-picks li+li{border-top:1px solid var(--rule)}
+#week-picks a{position:relative;display:flex;align-items:center;gap:16px;padding:10px 16px 10px 0;min-height:56px}
+#week-picks a:after{content:"↗";position:absolute;right:1px;top:10px;font:16px/1.5 system-ui;color:var(--accent-week)}
+#week-picks svg{width:42px;height:30px;flex:none;stroke:var(--accent-week);fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#week-picks li:nth-child(2) svg{color:var(--jade);stroke:currentColor}
+#week-picks li:nth-child(3) svg{color:var(--clay);stroke:currentColor}
+#week-picks strong{display:block;font-weight:600;font-size:clamp(15px,1.1vw,17px);line-height:1.55;overflow-wrap:anywhere}
+#week-picks small{display:block;color:var(--muted);font-size:13px;line-height:1.62;margin-top:3px}
+.week-cover{display:flex;flex-direction:column;align-items:flex-start;flex:1;gap:10px;padding:8px 0 0;overflow-wrap:anywhere}
+.week-meta{font-size:13px;color:var(--accent-week);font-weight:600;display:flex;flex-wrap:wrap;gap:6px 16px}
+.week-meta time{color:var(--muted);letter-spacing:.04em;font-weight:400;font-variant-numeric:tabular-nums}
+.week-cover strong{font:700 clamp(19px,1.53vw,25px)/1.5 var(--serif);letter-spacing:.012em;text-wrap:balance}
+.week-deck{font-size:15px;line-height:1.75;color:var(--muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.week-read{line-height:1.7;font-size:15px;color:var(--accent-week);position:relative;font-weight:600;margin-top:auto;padding:7px 0 8px;display:inline-flex;align-items:center;gap:9px}
+.week-read:before{position:absolute;content:'';bottom:6px;height:1px;left:0;right:0;background:currentColor;transform-origin:left;transform:scaleX(0)}
+.week-read span{font-size:18px;line-height:1}
+.week-spread a:is(:hover,:focus-visible) strong{color:var(--accent-week)}
+.week-cover:is(:hover,:focus-visible) .week-read:before{transform:scaleX(1)}
+.edit-topics{display:inline-flex;align-items:center;color:var(--jade);min-height:44px;margin-top:8px;font-size:14px}
+#learning-now+.latest{padding-top:clamp(28px,3.2vw,48px)}
+/* 知识区只展示读者保存的结论，记录原文按照纯文本排版。 */
+.field-notes,.week-reflection,#biss-lab{scroll-margin-top:18px}
+.field-notes{margin:22px 0 0;border-block:1px solid var(--rule);padding-block:4px}
+.field-notes summary{list-style:none;font-weight:600;color:var(--jade);padding:12px 0;cursor:pointer}
+.field-notes summary:after{content:'＋';float:right}
+.field-notes[open] summary:after{content:'－'}
+.field-notes p{color:var(--muted);font-size:14px}
+.field-notes ol{padding:0;list-style:none}
+.field-notes li{margin:16px 0;border-top:1px solid var(--rule);padding-top:14px}
+.field-notes a{font-weight:600;color:var(--jade)}
+.field-notes time{display:inline-block;margin-left:12px;color:var(--muted);font-size:13px}
+.field-notes li p{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px;color:var(--ink);font-size:16px;max-width:48em}
+.week-reflection{padding:6px 0 4px}
+.week-reflection fieldset{border:0;display:flex;flex-wrap:wrap;gap:8px 16px;padding:0;margin:0;min-width:0;align-items:center}
+.week-reflection textarea{display:block;width:100%;resize:vertical;min-height:100px;padding:12px;color:var(--ink);font-family:inherit;font-size:16px;line-height:1.6;background:#fffcf4;border:1px solid #9eafa4;border-radius:4px}
+.week-reflection :is(button,a){font:inherit;color:var(--jade);min-height:44px;padding:4px 0;font-weight:600}
+.week-reflection fieldset button:first-of-type{padding:6px 14px;background:var(--jade);color:white;border-radius:4px}
+.week-reflection fieldset button+button{color:var(--clay)}
+.week-reflection [role=status]{color:var(--jade)}
+@media(max-width:1060px){
+  .week-spread{grid-template-columns:1.18fr 1fr 1fr}
+  .week-spread>section{padding-inline:17px}
+  #week-picks a{gap:9px}
+  #week-picks svg{width:28px}
+  #week-picks small{font-size:12px}
+}
+@media(max-width:870px){
+  .week-spread{grid-template-columns:1fr 1fr;gap:16px 0;padding-top:18px}
+  .week-leads{grid-column:1/-1}
+  .week-spread>section:first-child{padding-right:0}
+  .week-spread>.week-leads+.week-industry{padding-left:0;border-left:0}
+  .week-head>span{display:none}
+  #week-picks a{min-height:46px;padding-block:8px}
+  #week-picks svg{width:34px}
+  #week-picks small{display:none}
+  #week-picks strong{font-size:16px}
+  .week-meta{gap:4px 10px}
+  .week-paper .week-preferences{display:block}
+  .week-paper .interests .interest-choices{margin:12px 0}
+  .week-paper .interests .fold-picks{margin-top:4px}
+  .week-paper .interests summary{top:-3px}
+}
+@media(max-width:620px){
+  .week-head{padding:0 82px 9px 0;gap:10px;align-items:center}
+  .week-head h2{font-size:23px;letter-spacing:.015em}
+  .week-head small{font-size:12px;margin-left:0}
+  .week-paper .interests summary{font-size:13px;top:-6px}
+  .week-spread{gap:14px 0}
+  .week-spread>section{padding-inline:12px}
+  .week-spread h3{gap:7px;letter-spacing:0;font-size:15px;margin-bottom:6px}
+  .week-spread h3 i{gap:6px;font-size:16px}
+  .week-spread h3 i:after{width:14px}
+  #week-picks a{padding-block:9px}
+  #week-picks strong{font-size:14px;line-height:1.6}
+  .week-cover{padding-top:2px;gap:7px}
+  .week-cover strong{font-size:17px;line-height:1.55;text-wrap:balance}
+  .week-meta{font-size:12px;line-height:1.6;gap:3px 6px}
+  .week-deck{display:none}
+  .week-read{font-size:14px;min-height:40px}
+  .interests .interest-choices{gap:6px}
+  .interests button{padding:7px 10px}
+}
+@media(max-width:378px){
+  #week-picks svg{width:25px}
+  .week-head h2{font-size:21px}
+  .week-spread h3 i:after{display:none}
+  .week-meta time{letter-spacing:0;font-size:11px}
+  .week-cover strong{font-size:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .week-spread strong,.week-paper .interests summary:after{transition:color .23s,transform .25s}
+  .week-read:before,.week-read span,#week-picks a:after{transition:transform .41s var(--ease-out)}
+  .week-cover:is(:hover,:focus-visible) .week-read span{transform:translateX(4px)}
+  #week-picks a:is(:hover,:focus-visible):after{transform:translate(2px,-2px)}
+  #week-picks a:is(:hover,:focus-visible) path{animation:week-trace .64s var(--ease-out)}
+  @keyframes week-trace{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
+}

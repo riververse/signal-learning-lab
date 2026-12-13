@@ -130,13 +130,15 @@
     }
     for(const [week,items] of groups) weeks.set(week,mountWeek(week,items));
     // 搜索只指定本次要看的题，阶段、焦点与进度仍由原有周次导航处理。
-    document.querySelector('.results').addEventListener('click',e=>{
+    // 在周次路由截获链接之前选中确切题目，避免日更新增后打开同一周的另一道题。
+    for(const owner of document.querySelectorAll('.results, #learning-now'))owner.addEventListener('click',e=>{
       const a = e.target.closest('a[data-exercise]');
       if(!a || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       weeks.get(Number(a.hash.slice(6)))?.(a.dataset.exercise);
     });
     document.dispatchEvent(new CustomEvent('river-daily',{detail:index}));
     if(!days.size) throw Error();
+    document.dispatchEvent(new CustomEvent('river-learning-material',{detail:[...days.values()]}));
     archive.parentElement.hidden = days.size < 2;
     archive.onchange = () => {location.hash = 'daily-'+archive.value};
     render(days.values().next().value);

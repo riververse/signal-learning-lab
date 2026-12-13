@@ -1,19 +1,35 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>读懂波形，学会滤波 · RIVER 信号学习实验室</title><meta name="description" content="用一台模拟电子秤读懂抖动、滑动平均和响应延迟。也可以按问题查找信号处理原理、滤波算法和交互实验。"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="lab-shell.css?v=e1c8c0a2"><link rel="stylesheet" href="future-learning.css"><link rel="stylesheet" href="knowledge-lessons.css?v=20261006"><link rel="stylesheet" href="mobile-reading.css?v=20261006"><link rel="stylesheet" href="architecture.css?v=20261006-exploration"><link rel="stylesheet" href="knowledge.css?v=20261006"><script src="mobile-reading.js?v=20261006" defer></script><link rel="stylesheet" href="filter-families.css?v=20261007"><script src="knowledge.js?v=20261213.flow2" defer></script><script src="filter-families.js?v=20261007" defer></script>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>波形与频谱 · RIVER 信号学习实验室</title><meta name="description" content="亲手分解波形、观察频谱。用一台模拟电子秤读懂抖动、滑动平均和响应延迟。也可以按问题查找信号处理原理、滤波算法和交互实验。"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="lab-shell.css?v=e1c8c0a2"><link rel="stylesheet" href="future-learning.css"><link rel="stylesheet" href="knowledge-lessons.css?v=20261006"><link rel="stylesheet" href="mobile-reading.css?v=20261006"><link rel="stylesheet" href="architecture.css?v=20261006-exploration"><link rel="stylesheet" href="knowledge.css?v=20261006"><script src="mobile-reading.js?v=20261006" defer></script><link rel="stylesheet" href="filter-families.css?v=20261007"><script src="knowledge.js?v=20261213.studio1" defer></script><script src="filter-families.js?v=20261007" defer></script>
 <script src="architecture.js?v=20261006" defer></script>
 <script src="learning-progress.js?v=2026-11-18.1" defer></script>
 
-<link rel="stylesheet" href="signal-design.css?v=20261016r3"><link rel="stylesheet" href="signal-studio.css?v=20261019.8"><link rel="stylesheet" href="river-design.css?v=20261203-ui2"><link rel="stylesheet" href="river-reading.css?v=20261203-ui2"><link rel="stylesheet" href="river-experiments.css?v=20261212.5"><script src="river-study.js?v=20261212.7" defer></script><script src="river-home.js?v=20261213.flow2" defer></script><link rel="stylesheet" href="first-steps.css?v=20261212.flow1"><script src="first-steps.js?v=20261212.flow1" defer></script><link rel="stylesheet" href="reader-path.css?v=20261212.flow1"><script src="encoder-speed.js?v=20261212.flow1" defer></script></head><body class="lab-shell page--future page--knowledge math-studio river-v2"><header class="lab-site-header architecture-header"><div class="architecture-bar studio-bar">
+<link rel="stylesheet" href="signal-design.css?v=20261016r3"><link rel="stylesheet" href="signal-studio.css?v=20261019.8"><link rel="stylesheet" href="river-design.css?v=20261203-ui2"><link rel="stylesheet" href="river-reading.css?v=20261203-ui2"><link rel="stylesheet" href="river-experiments.css?v=20261212.5"><script src="river-study.js?v=20261212.7" defer></script><script defer src="harmonic-view.js?v=20261213.studio1"></script><script src="river-home.js?v=20261213.studio1" defer></script><link rel="stylesheet" href="first-steps.css?v=20261212.flow1"><script src="first-steps.js?v=20261213.studio1" defer blocking="render"></script><link rel="stylesheet" href="reader-path.css?v=20261212.flow1"><link rel="stylesheet" href="harmonic-view.css?v=20261213.studio1"><script src="encoder-speed.js?v=20261212.flow1" defer></script><style>
+/* 从江河奔涌的插画进入真实操作面。只在支持同源跨文档转场的浏览器接续，
+   不拦截正常链接、前进后退或实验站自身的章节切换。 */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  :root:not([data-turn]) .wave-engraving{view-transition-name:river-plate}
+  :root:not([data-turn])::view-transition-group(river-plate){z-index:4;animation-duration:.74s;animation-timing-function:cubic-bezier(.26,.68,.2,1)}
+  :root:not([data-turn])::view-transition-old(river-plate){animation:river-out .44s .06s both;mix-blend-mode:normal;object-fit:contain}
+  :root:not([data-turn])::view-transition-new(river-plate){animation:river-in .54s .15s both;mix-blend-mode:normal;object-fit:contain}
+  @keyframes river-in{from{opacity:0}to{opacity:1}}
+  @keyframes river-out{to{opacity:0}}
+}
+</style>
+</head><body class="lab-shell page--future page--knowledge math-studio river-v2"><header class="lab-site-header architecture-header"><div class="architecture-bar studio-bar">
 <div class="river-brand-lockup"><a class="river-start" href="start/index.html" title="回到「江河奔涌」首页" aria-label="回到「江河奔涌」首页"><svg width="28" height="24" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M1 7Q6 1 16 5T31 3M1 14Q6 8 16 12T31 10M1 21Q6 15 16 19T31 17"/></svg>RIVER</a><a class="lab-site-brand studio-brand" href="index.html">信号学习实验室</a></div>
 <nav class="architecture-nav studio-nav" aria-label="主要导航"><a href="knowledge.html" aria-current="page">知识图谱</a><a href="simulation.html">交互实验</a><a href="next-learning.html">接着学</a><a href="exploration.html">探索</a></nav>
 </div></header><a class="site-skip studio-skip" href="#main-content">跳到主要内容</a><main id="main-content" class="knowledge-main studio-main"><section id="knowledge-overview" class="knowledge-overview river-overview">
 <section class="course-start wrap" aria-labelledby="course-title">
   <div class="course-lead">
     <div class="course-copy">
-      <p class="course-kicker">入门实验　/　电子秤三课</p>
-      <h1 id="course-title">读懂波形，学会滤波</h1>
-      <p>100 克的砝码没动，读数为什么在跳？<br class="book-break">先关掉电机找干扰，再试着让读数稳下来。</p>
+      <p class="course-kicker">波形实验　/　信号的分解与合成</p>
+      <h1 id="course-title">一条波形，<br>几种频率<span>？</span></h1>
+      <p>把 2 Hz 的幅度慢慢调低。<br class="book-break">大起伏消失后，剩下的细纹从哪来？</p>
       <div class="course-doors">
-        <a class="course-primary" href="#lesson-1">开始第一课 <span aria-hidden="true">→</span></a>
+        <a class="course-primary" href="#wave-lab">完整波形实验 <span aria-hidden="true">→</span></a>
+        <a class="scale-entry" href="#lesson-1">电子秤第一课 <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="course-index">
         <a class="course-problem" href="#field-notes">按问题找解法 ↓</a>
         <a class="course-find" href="#knowledge-map">查找算法</a>
       </div>
@@ -21,11 +37,11 @@
     </div>
     <div class="course-wave" role="group" aria-label="调节合成波形">
       <div class="course-print"></div>
-      <div class="mix-caption"><span>三条正弦波的合成</span><span class="mix-reference">橙线为当前波形</span></div>
+      <div class="mix-caption"><span>三个分量相加</span><span class="mix-reference">橙线为当前波形</span></div>
       <div class="course-wave-actions">
         <button type="button" class="course-slow" hidden>去掉慢波</button>
         <span class="course-cue">横拖波形读数</span>
-        <a href="#wave-lab">完整波形实验 <span aria-hidden="true">→</span></a>
+        <a class="frequency-link" href="knowledge.html?topic=spectrum">频谱分析 →</a>
       </div>
     </div>
   </div>
@@ -140,10 +156,10 @@
   <div class="wrap wave-intro">
     <div class="wave-copy">
       <h1 id="wave-title">信号的分解与合成</h1>
-      <p>把 2 Hz、6 Hz 和 14 Hz 的正弦波在同一时刻的数值相加，就得到下方的合成波形。</p>
+      <p>下图的合成值，是 2 Hz、6 Hz 和 14 Hz 三个分量在同一时刻的读数之和。</p>
       <p class="wave-try">把 2 Hz 的幅度调到 0，观察波形中哪些起伏消失了。</p>
       <div class="wave-links">
-        <a class="go-lab" href="#course-title">返回入门路线 <span aria-hidden="true">→</span></a>
+        <a class="go-lab" href="#course-title">返回学习首页 <span aria-hidden="true">→</span></a>
         <a href="#knowledge-map">专题目录 <span aria-hidden="true">→</span></a>
       </div>
     </div>
