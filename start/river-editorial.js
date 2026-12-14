@@ -129,7 +129,9 @@
     const key = exercise ? href+'@'+exercise : href;
     const previous = directory.get(key);
     const words = normalize([labels[group],siteTypes.get(group),title,keywords,previous?.words].join(' '));
-    directory.set(key,{href,exercise,group,words,title:date ? title : previous?.title || title,date:date || previous?.date || ''});
+    // 四站的发布和缓存刷新并不同步。较旧的索引只补搜索词，不覆盖较新的标题和日期。
+    const newer=!!date&&date>=(previous?.date||'');
+    directory.set(key,{href,exercise,group,words,title:newer?title:previous?.title||title,date:newer?date:previous?.date||''});
   }
   // 推荐与搜索共享地址处理，尤其是直接从本机打开首页的情况。
   document.addEventListener('river-questions',e=>{
@@ -233,11 +235,15 @@
       ({id:c.id,title:c.title,keywords:c.tags,date:c.verifiedAt || c.verified_date,base:'/ai-fieldnotes/#post/'}))]
   ];
 
-  function showLatest() {
-    const entries = [...directory.values()].filter(row => row.date && !row.href.startsWith('#daily-')).sort(byDate);
-    for (const list of $$('[data-feed]')) {
-      const rows = entries.filter(row => row.group === list.dataset.feed).slice(0,3);
+  function showLatest(group) {
+    const rows = [...directory.values()].filter(row => row.group===group && row.date && !row.href.startsWith('#daily-')).sort(byDate).slice(0,3);
+    for (const list of $$('[data-feed="'+group+'"]')) {
       if (rows.length < 3 || list.contains(document.activeElement)) continue;
+      // 数据没有变化时不重新创建链接，避免按下、抬起之间丢掉点击。
+      if(rows.every((row,i)=>{
+        const a=list.children[i]?.querySelector('a');
+        return a?.getAttribute('href')===row.href&&a.querySelector('time')?.dateTime===row.date&&a.querySelector('span')?.textContent===row.title;
+      }))continue;
       list.replaceChildren(...rows.map(row => {
         const li = document.createElement('li'), a = document.createElement('a');
         const text = document.createElement('span'), date = document.createElement('time');
@@ -254,19 +260,26 @@
     if (started) return;
     if (offline) { started = true;return; }
     started = loading = true;
+    // 每个站的一组目录到齐就更新该栏。信号站同时含案例和探索，两份都返回后只排序一次。
+    const pending=new Map();
+    for(const [group] of sources)pending.set(group,(pending.get(group)||0)+1);
     const states = await Promise.allSettled(sources.map(async ([group,get]) => {
-      const entries = await get();
-      let count = 0;
-      for (const row of entries) {
-        if (!valid(row.id) || !row.title || !/^\d{4}-\d{2}-\d{2}$/.test(row.date)) continue;
-        register(group,row.base + row.id,row.title,row.date,row.keywords);
-        count++;
+      try {
+        const entries = await get();
+        let count = 0;
+        for (const row of entries) {
+          if (!valid(row.id) || !row.title || !/^\d{4}-\d{2}-\d{2}$/.test(row.date)) continue;
+          register(group,row.base + row.id,row.title,row.date,row.keywords);
+          count++;
+        }
+        if (!count) throw new Error('目录格式有变');
+      } finally {
+        pending.set(group,pending.get(group)-1);
+        if(!pending.get(group))showLatest(group);
       }
-      if (!count) throw new Error('目录格式有变');
     }));
     loading = false;
     incomplete = states.some(state => state.status === 'rejected');
-    showLatest();
     // 目录慢于键盘操作时也要更新总数。保留已选文章的地址，避免排序后焦点落到别篇。
     if (search.open) refresh(restore || position(document.activeElement));
     restore = null;

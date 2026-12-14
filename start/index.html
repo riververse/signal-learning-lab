@@ -17,7 +17,7 @@
   <script defer src="atlas.js?v=20261212-home3"></script>
   <script defer src="python-workshop.js?v=1214a"></script>
   <script defer src="learning-plan.js?v=day2"></script>
-  <script defer src="river-editorial.js?v=weekly1"></script>
+  <script defer src="river-editorial.js?v=1214-feed"></script>
   <script defer src="motion.js?v=river1213d"></script>
   <script defer src="bridge.js?v=river1213d"></script>
   <script defer src="junk.js?v=river1213d"></script>
@@ -214,15 +214,23 @@
       <header><h2 id="recent-title">最近更新</h2><a href="#article-index" data-find>搜索全部内容 <svg class="icon" aria-hidden="true"><use href="#magnifier"/></svg></a></header>
       <!-- 每站保留三个静态链接。脚本按核验日期取得新数据后再替换。 -->
       <div class="columns">
-        <section class="signal" aria-labelledby="update-signal"><h3 id="update-signal">信号学习实验室</h3><ol data-feed="signal"><li><a href="/signal-learning-lab/#lesson-3"><span>给电子秤加上砝码，为什么要等一会儿？</span><time datetime="2026-12-12">12/12</time></a></li><li data-update-date="2026-12-07" data-update-id="doppler-dsp-fir-checkpoint"><a href="/signal-learning-lab/exploration.html?category=dsp#doppler-dsp-fir-checkpoint"><span>滤波分两段跑，怎么保证接得上？</span><time datetime="2026-12-07">12/07</time></a></li><li data-update-date="2026-12-06" data-update-id="st-fmac-fir-output-age"><a href="/signal-learning-lab/engineering-cases.html#st-fmac-fir-output-age"><span>FMAC 已经算出结果，控制任务为什么还在等？</span><time datetime="2026-12-06">12/06</time></a></li></ol></section>
-        <section class="sensor" aria-labelledby="update-sensor"><h3 id="update-sensor">传感器工程实验室</h3><ol data-feed="sensor"><li><a href="/sensor-engineering-lab/encoder/"><span>拆开编码器，从三种读头看到绝对位置</span><time datetime="2026-12-12">12/12</time></a></li><li data-update-date="2026-12-10" data-update-id="beckhoff-el5131-pdo-counter-preset"><a href="/sensor-engineering-lab/#case/beckhoff-el5131-pdo-counter-preset"><span>EtherCAT 计数预置：完成位对了，为什么仍读错计数？</span><time datetime="2026-12-10">12/10</time></a></li><li data-update-date="2026-12-09" data-update-id="adi-ad4682-rolling-average-transition"><a href="/sensor-engineering-lab/#case/adi-ad4682-rolling-average-transition"><span>ADC 切到四点平均，哪一帧才没有旧样本？</span><time datetime="2026-12-09">12/09</time></a></li></ol></section>
-        <section class="ai" aria-labelledby="update-ai"><h3 id="update-ai">AI 现场</h3><ol data-feed="ai">
-          <li><a href="/ai-fieldnotes/#post/gpt63-astra-audio-video-and-ui"><span>GPT‑6.3 Astra 开始理解音画，怎么验它真看懂了？</span><time datetime="2026-12-12">12/12</time></a></li>
-          <li><a href="/ai-fieldnotes/#post/agent-handoff-notes"><span>第二天接着做，智能体需要带走哪几句话？</span><time datetime="2026-12-12">12/12</time></a></li>
-          <li><a href="/ai-fieldnotes/#post/mcu-uart-fragment-pack"><span>串口一次来半行，怎么让智能体找出漏掉的分包？</span><time datetime="2026-12-12">12/12</time></a></li>
+        <section class="signal" aria-labelledby="update-signal"><h3 id="update-signal">信号学习实验室</h3><ol data-feed="signal">
+          <li data-update-date="2026-12-14" data-update-id="esphome-wake-filter-validation"><a href="/signal-learning-lab/exploration.html?category=dsp#esphome-wake-filter-validation"><span>同一段声音拟合得很准，换一段还能消回声吗？</span><time datetime="2026-12-14">12/14</time></a></li>
+          <li><a href="/signal-learning-lab/#lesson-3"><span>给电子秤加上砝码，为什么要等一会儿？</span><time datetime="2026-12-12">12/12</time></a></li>
+          <li data-update-date="2026-12-07" data-update-id="doppler-dsp-fir-checkpoint"><a href="/signal-learning-lab/exploration.html?category=dsp#doppler-dsp-fir-checkpoint"><span>滤波分两段跑，怎么保证接得上？</span><time datetime="2026-12-07">12/07</time></a></li>
         </ol></section>
-      <section class="hardware" aria-labelledby="update-hardware"><h3 id="update-hardware">硬件学习实验室</h3><ol data-feed="hardware">
-          <li><a href="/hardware-learning-lab/#chain"><span>沿六级信号链，比较滤波前后的电压</span><time datetime="2026-12-12">12/12</time></a></li>
+        <section class="sensor" aria-labelledby="update-sensor"><h3 id="update-sensor">传感器工程实验室</h3><ol data-feed="sensor">
+          <li data-update-date="2026-12-14" data-update-id="stm32f103-dma-wrap-history"><a href="/sensor-engineering-lab/#case/stm32f103-dma-wrap-history"><span>HT 和 TC 都置位了，为什么还数不清 DMA 写过几圈？</span><time datetime="2026-12-14">12/14</time></a></li>
+          <li data-update-date="2026-12-13" data-update-id="ti-sincos-sample-skew-bidirectional"><a href="/sensor-engineering-lab/#case/ti-sincos-sample-skew-bidirectional"><span>正转标定把椭圆校圆了，为什么反转误差反而更大？</span><time datetime="2026-12-13">12/13</time></a></li>
+          <li><a href="/sensor-engineering-lab/encoder/"><span>拆开编码器，从三种读头看到绝对位置</span><time datetime="2026-12-12">12/12</time></a></li>
+        </ol></section>
+        <section class="ai" aria-labelledby="update-ai"><h3 id="update-ai">AI 现场</h3><ol data-feed="ai">
+          <li><a href="/ai-fieldnotes/#post/bailian-decision-preview-threshold-migration"><span>百炼决策模型预览版计划下线，旧阈值能直接搬吗？</span><time datetime="2026-12-14">12/14</time></a></li>
+          <li><a href="/ai-fieldnotes/#post/agentic-hil-defmt-evidence-source"><span>串口真的收到了 BOOT，怎么确认是这次复位发的？</span><time datetime="2026-12-14">12/14</time></a></li>
+          <li><a href="/ai-fieldnotes/#post/recast-image-edit-drift"><span>改到第十轮，第一轮改好的东西还在吗？</span><time datetime="2026-12-13">12/13</time></a></li>
+        </ol></section>
+        <section class="hardware" aria-labelledby="update-hardware"><h3 id="update-hardware">硬件学习实验室</h3><ol data-feed="hardware">
+          <li><a href="/hardware-learning-lab/#chain"><span>固定原波形，比较换电容后保留了多少信号</span><time datetime="2026-12-14">12/14</time></a></li>
           <li><a href="/hardware-learning-lab/#path"><span>给电路实验留一组基准读数</span><time datetime="2026-12-12">12/12</time></a></li>
           <li><a href="/hardware-learning-lab/#harmonics"><span>逐次添加谐波，拼出方波的棱角</span><time datetime="2026-12-12">12/12</time></a></li>
         </ol></section>
