@@ -176,7 +176,8 @@ addEventListener('pageshow',clearJourney);
 // 画布只覆盖插画，不参与命中测试，键盘和长按链接仍由浏览器处理。
 (() => {
   'use strict';
-  if(!window.IntersectionObserver||!window.ResizeObserver||!window.Path2D)return;
+  // 新版入口自带画布，不再让隐藏的四幅旧版画占用第二个帧循环。
+  if(document.querySelector('script[src^="stage.js"]')||!window.IntersectionObserver||!window.ResizeObserver||!window.Path2D)return;
   const quiet=matchMedia('(prefers-reduced-motion: reduce)');
   const tau=2*Math.PI, {sin,cos}=Math;
   function dot(c,x,y,r,color){
@@ -379,10 +380,14 @@ addEventListener('pageshow',clearJourney);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   function linkScene(ev,other){
     const transition=ev.viewTransition;
-    if(!other||!transition||reduced.matches)return;
+    if(!transition)return;
+    // 对端未加入跨页动画，或在首帧生成前立即返回时，浏览器会拒绝 ready。
+    // 原生导航仍然成功，保留链接与历史记录，让下次快照重新定位。
+    transition.ready.catch(()=>{});
+    if(!other||reduced.matches)return;
     const card=cards.find(a=>canonical(a.href)===canonical(other));
-    const art=card?.querySelector('.shelf-motion');
-    if(!art || !art.offsetWidth)return;
+    const art=card?.querySelector('.deck-art, .shelf-motion, img');
+    if(!art || !art.offsetWidth||getComputedStyle(art).visibility==='hidden')return;
     const rect=art.getBoundingClientRect();
     if(rect.top>=innerHeight||rect.bottom<0)return;
     art.style.viewTransitionName='river-plate';
@@ -392,6 +397,7 @@ addEventListener('pageshow',clearJourney);
   addEventListener('pagereveal',e=>linkScene(e,window.navigation?.activation?.from?.url));
   // 主按钮把四幅版画依次揭开。键盘、触屏或用户接管滚动时都无需等待。
   document.querySelector('.cover-links .jump').addEventListener('click',e=>{
+    if(cards[0]?.closest('.site-edition'))return;
     if(e.currentTarget.hash!=='#lp-boxes-1'||reduced.matches||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
     cards.forEach((card,i)=>{
       const art=card.querySelector('.shelf-motion');

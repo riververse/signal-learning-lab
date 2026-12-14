@@ -106,13 +106,71 @@
       instrument.append(mode,guide);
       wave.prepend(instrument);
       const unfold=wave.querySelector('.course-unfold'),frequency=wave.querySelector('.wave-frequency');
+      // 表头中的小窗共享同一条时间轴和满量程。中央的点对应下方读数，
+      // 左右各留 125 ms，超出原图范围的时间留空，避免把缺失数据读成零。
+      const strip=document.createElement('canvas');
+      strip.className='sample-strip';
+      strip.setAttribute('aria-hidden','true');
+      caption.parentElement.append(strip);
+      const pen=strip.getContext('2d');
+      const amplitude=document.getElementById('river-amplitude');
+      let pending=0;
+      function scheduleStrip(){
+        if(!pending)pending=requestAnimationFrame(drawStrip);
+      }
+      function drawStrip(){
+        pending=0;
+        const plot=document.querySelector('.mix-plot');
+        const active=caption.children.length===4&&caption.classList.contains('live-sum');
+        strip.hidden=!active;
+        if(!active||!plot||!amplitude||!pen)return;
+        const frame=strip.getBoundingClientRect();
+        if(!frame.width)return;
+        const dpr=Math.min(2,devicePixelRatio||1);
+        const width=Math.round(dpr*frame.width),height=Math.round(dpr*frame.height);
+        if(strip.width!==width||strip.height!==height){strip.width=width;strip.height=height}
+        pen.setTransform(dpr,0,0,dpr,0,0);
+        pen.clearRect(0,0,frame.width,frame.height);
+        const ms=Number(plot.getAttribute('aria-valuenow'));
+        const a=Number(amplitude.value);
+        const cols=['#267467','#af562b','#2459ac','#193553'];
+        Array.from(caption.children).forEach((label,i)=>{
+          const box=label.getBoundingClientRect();
+          const half=Math.min(58,Math.floor(box.width/2)-3);
+          if(half<1)return;
+          const x=box.x-frame.x+box.width/2,y=box.y-frame.y+16;
+          const col=cols[i];
+          pen.fillStyle=col+'32';pen.fillRect(x-half,y,2*half,1);pen.fillRect(x-.5,y-13,1,26);
+          pen.beginPath();
+          let value=0;
+          for(let j=-half;j<=half;j++){
+            const t=ms+j*125/half;
+            if(t<0||t>1000)continue;
+            const p=Math.PI*t/500;
+            const v=.18*Math.sin(p*14),u=.35*Math.sin(p*6),s=a*Math.sin(p*2);
+            const dy=6.4*(i===0?v:i===1?u:i===2?s:v+u+s);
+            if(!j)value=dy;
+            pen.lineTo(x+j,y-dy);
+          }
+          pen.strokeStyle=col;pen.lineWidth=1.6;pen.stroke();
+          pen.beginPath();pen.arc(x,y-value,3.2,0,Math.PI*2);
+          pen.fillStyle=col;pen.fill();pen.strokeStyle='#fff';pen.lineWidth=1;pen.stroke();
+        });
+      }
+      new ResizeObserver(scheduleStrip).observe(caption);
+      amplitude?.addEventListener('input',scheduleStrip);
+      const timePlot=document.querySelector('.mix-plot');
+      if(timePlot)new MutationObserver(scheduleStrip).observe(timePlot,{attributes:true,attributeFilter:['aria-valuenow']});
       function syncMode(){
         const flat=unfold?.getAttribute('aria-pressed')==='true';
         const spectrum=!flat&&frequency?.getAttribute('aria-pressed')==='true';
+        wave.dataset.lens=spectrum?'spectrum':flat?'flat':'time';
+        scheduleStrip();
         mode.textContent=spectrum?'频域':flat?'分量对齐':'三路正弦波';
         guide.textContent=spectrum?'横轴是频率，线高是幅度':flat?'同一时刻，三路读数相加':'横拖任一曲线，同步读数';
       }
       function syncMeters(){
+        scheduleStrip();
         if(caption.children.length!==4)return;
         Array.from(caption.children).forEach((node,i)=>{
           const n=Number(node.textContent.replace(/[=≈+\s]/g,'').replace('−','-'));
