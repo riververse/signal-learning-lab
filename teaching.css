@@ -1,0 +1,33 @@
+/* 自测独立于实验控制区。限定在本页正文，防止笔记与实验对 details 的样式互相影响。 */
+body main .quick-proof {
+  --mark:#244d89;grid-column:1/-1;box-sizing:border-box;
+  margin:20px auto 26px;max-width:100%;width:min(100%,1080px);
+  min-width:0;padding:16px clamp(14px,2.2vw,25px);overflow-wrap:anywhere;
+  font:400 16px/1.8 system-ui,"Microsoft YaHei",sans-serif;text-align:left;
+  border:0;border-left:3px solid #5274a4;background:#eff4f8;color:#243d55
+}
+body main .quick-proof .proof-caption{
+  display:flex;gap:6px 14px;flex-wrap:wrap;align-items:baseline;line-height:1.55;margin-bottom:7px
+}
+body main .quick-proof .proof-caption span{font-weight:650;letter-spacing:.1em;font-size:13px;color:var(--mark)}
+body main .quick-proof .proof-caption b{flex:1 1 225px;font-size:clamp(17px,1.35vw,20px);color:#152f4b}
+body main .quick-proof details{
+  display:block;border:0;border-radius:0;box-shadow:none;background:transparent;
+  color:inherit;margin:6px 0 -6px;padding:0;font:inherit
+}
+body main .quick-proof details summary {
+  display:flex;gap:12px;align-items:center;color:var(--mark);border:none;
+  background:transparent;list-style:none;cursor:pointer;width:fit-content;
+  padding:6px 0;margin:0;min-height:44px;font:600 15px/1.5 system-ui,"Microsoft YaHei",sans-serif
+}
+body main .quick-proof details summary:focus-visible{outline:2px solid #92482e;outline-offset:3px}
+body main .quick-proof details summary::before{display:none}
+body main .quick-proof details summary::after{position:static;content:"＋";font-size:16px;color:currentColor;transform:none}
+body main .quick-proof details[open] summary::after{content:"−"}
+body main .quick-proof details .proof-answer,body main .quick-proof details .proof-next{font:inherit;color:inherit;padding:0;margin:6px 0 10px}
+body main .quick-proof details .proof-next{border-top:1px solid #cbd9e4;padding-top:9px}
+body main .quick-proof .proof-next::before{content:"再试一步　";font-size:14px;color:#8e4b29;font-weight:650}
+@media(max-width:500px){
+  body main .quick-proof{font-size:15px}
+  body main .quick-proof .proof-caption b{flex-basis:100%}
+}

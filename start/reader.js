@@ -4,6 +4,7 @@
   const settings=document.querySelector('.interests');
   if(!settings)return;
   const tags={
+    python:['Python 工具',/python|numpy|scipy|pandas|pyserial|pytest|pyside|matplotlib|cantools|时间戳|相邻差|采样间隔|自动化测试/i],
     biss:['BiSS-C',/bi[ -]?ss[ -]?c|crc[46]?|控制通信|协议桥/i],
     mns:['多码道解算',/M[\/、 ]?N[\/、 ]?S|三码道|多码道|游标|vernier/i],
     magnet:['多像素测磁',/磁传感|杂散磁|测磁|磁场|多像素|melexis|mlx90|magnetic/i],
@@ -14,8 +15,19 @@
     agent:['智能体方法',/智能体|工作流|助手|agent|codex|claude|提示词|交接|验收|gpt/i],
     mcu:['嵌入式调试',/串口|调试|嵌入式|单片机|固件|日志|帧|中断|MCU|STM32|keil|firmware|uart/i]
   };
-  const roots={signal:'/signal-learning-lab/',sensor:'/sensor-engineering-lab/',ai:'/ai-fieldnotes/',hardware:'/hardware-learning-lab/'};
+  const roots={signal:'/signal-learning-lab/',sensor:'/sensor-engineering-lab/',ai:'/ai-fieldnotes/',hardware:'/hardware-learning-lab/',plan:'/signal-learning-lab/start/'};
   const bank={
+    plan:[
+      ['#py-numpy','时间戳少一行，NumPy 能找出缺口吗？','python sample'],
+      ['#py-matplotlib','图上的连线能证明采样连续吗？','python sample'],
+      ['#py-pandas','一万行日志里，哪一行之前出现了缺口？','python mcu'],
+      ['#py-scipy','用 SciPy 滤波，读数要多等多久？','python signal'],
+      ['#py-pyserial','串口收到几个字节，就能直接解析吗？','python mcu'],
+      ['#py-python-can','没有 CAN 设备，怎么先试着收发报文？','python mcu'],
+      ['#py-cantools','同样两个字节，为什么能解出两种位置？','python encoder'],
+      ['#py-pytest','怎样故意让一次测试失败，检查它真能报错？','python mcu'],
+      ['#py-pyside6','点击上位机按钮后，哪段程序在响应？','python mcu']
+    ],
     signal:[
       ['#encoder-speed','编码器过零时，怎样避免算出反向速度？','encoder mcu'],
       ['#wave-lab','两个正弦波叠在一起，何时会互相抵消？','signal'],
@@ -91,60 +103,23 @@
     chosen.forEach(k=>add(k,12));
     return {score,sensor,seen};
   }
-  // 按读者本地日历轮换，用 UTC 换算日期序号以消除夏令时影响。刚打开过的条目排到后面。
-  function day(){
-    const d=new Date();
-    return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
-  }
-  const groups=[];
-  for(const feed of document.querySelectorAll('[data-feed]')){
-    const site=feed.dataset.feed;
-    if(!bank[site])continue;
-    const box=document.createElement('div');
-    box.className='suggestions';
-    box.innerHTML='<div><h4>猜你想问</h4><button type="button">换一组</button></div><ul aria-live="polite" aria-atomic="true"></ul>';
-    const btn=box.querySelector('button');
-    btn.setAttribute('aria-label',feed.parentElement.querySelector('h3').textContent+'，换一组问题');
-    feed.after(box);
-    let offset=0;
-    const list=box.querySelector('ul');
-    function paint(){
-      const {score,sensor,seen}=interests();
-      const pool=rows.filter(r=>r.site===site);
-      function rank(r){
-        const onPage=(site==='sensor'&&sensor?.route==='encoder'&&r.url.endsWith('#'+sensor.chapter))||
-            (site==='hardware'&&r.url.endsWith('#'+seen?.chapter));
-        const readPenalty=onPage||recent.slice(0,5).includes(r.id)?50:0;
-        const position=((r.i-last)%pool.length+pool.length)%pool.length;
-        const topic=Math.max(...r.labels.map(k=>score[k]||0));
-        const core=site==='sensor'&&r.labels.includes('encoder')?2:0;
-        return topic+core-position/pool.length-readPenalty;
-      }
-      pool.sort((a,b)=>rank(b)-rank(a));
-      const pair=[pool[offset],pool[(offset+1)%pool.length]];
-      list.replaceChildren(...pair.map(r=>{
-        const li=document.createElement('li'),a=document.createElement('a');
-        a.href=r.href||r.url;a.textContent=r.title;
-        const mark=()=>{recent=[r.id,...recent.filter(id=>id!==r.id)].slice(0,12);persist()};
-        a.onclick=mark;a.onauxclick=e=>{if(e.button===1)mark()};
-        li.append(a);return li;
-      }));
-    }
-    btn.onclick=()=>{
-      offset=(offset+2)%bank[site].length;paint();
-      if(!matchMedia('(prefers-reduced-motion:reduce)').matches)list.animate?.([{opacity:.36,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:210,easing:'ease-out'});
-    };
-    groups.push(()=>{offset=0;paint()});
+  // 按北京时间轮换。刚打开过的条目排到后面。
+  function day(){return Math.floor((Date.now()+28800000)/86400000)}
+  // 今日规划单独展示四站问题，最近更新只保留按时间排列的文章。
+  function mark(id){
+    recent=[id,...recent.filter(v=>v!==id)].slice(0,12);
+    persist();
   }
   const choices=settings.querySelector('.interest-choices');
   function refresh(){
     for(const el of choices.children)el.setAttribute('aria-pressed',String(chosen.has(el.value)));
-    groups.forEach(render=>render());
+
     // 只转交匹配后的兴趣标签和已读路径，不把问题、收藏或笔记交给任何远端服务。
     const {score,sensor,seen}=interests();
     const visited=recent.slice(0,4).map(id=>rows.find(r=>r.id===id)?.url);
     if(sensor?.route==='encoder')visited.push(roots.sensor+'encoder/#'+sensor.chapter);
     if(seen?.chapter)visited.push(roots.hardware+'#'+seen.chapter);
+    window.RiverToday?.recommend({rows,score,recent,extract,mark,chosen});
     document.dispatchEvent(new CustomEvent('river-learning-signals',{detail:{score,pinned:[...chosen],seen:visited}}));
   }
   for(const [id,[label]] of Object.entries(tags)){
@@ -152,7 +127,7 @@
     button.value=id;button.type='button';button.textContent=label;
     button.onclick=()=>{
       if(chosen.has(id))chosen.delete(id);else chosen.add(id);
-      message.textContent='已更新本周选题和四站问题。';persist();refresh();
+      message.textContent='已更新本周选题和今日推荐。';persist();refresh();
     };
     choices.append(button);
   }
@@ -176,6 +151,7 @@
   settings.addEventListener('toggle',()=>{if(!settings.open)wipe()});
   let last=day();
   function renew(){last=day();refresh()}
+  document.addEventListener("river-study-change",renew);
   addEventListener('pageshow',e=>{if(e.persisted)renew()});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&day()!==last)renew()});
   document.querySelectorAll('.weeks').forEach(list=>list.addEventListener('change',e=>{

@@ -204,9 +204,9 @@ class CasesTest(unittest.TestCase):
         # Pin the current public home and knowledge pages, including the learning summary.
         # Pin BOTH approved blocks: any unreviewed edit inside the whitelist must still fail.
         expected = {'index.html': '793f20d1a04d28a1b2c32f914b5262bb68aa6b9f528c408386cf805c24eec82d', 'knowledge.html': '793f20d1a04d28a1b2c32f914b5262bb68aa6b9f528c408386cf805c24eec82d'}
-        # 核对本次读者入口、编码器实验与资料索引。原有课程正文和学习摘要保持不变。
+        # 核对含示教和反馈脚本的入口，两份正文及学习摘要继续做完整校验。原有课程正文和学习摘要保持不变。
         # Keep both full-byte guards and require their alias contract explicitly.
-        page_hashes = {'index.html': 'c269ba2c520c271bebd3a9f2a9ec4d3c606825925165c44a94d0f7496f727776', 'knowledge.html': 'c269ba2c520c271bebd3a9f2a9ec4d3c606825925165c44a94d0f7496f727776'}
+        page_hashes = {'index.html': '70654b809900d479b6fd179f607f0cf2aa87a66e2f298d1aa9efed95671854f9', 'knowledge.html': '70654b809900d479b6fd179f607f0cf2aa87a66e2f298d1aa9efed95671854f9'}
         self.assertEqual(read('index.html'),read('knowledge.html'))
         for name, version in [('index.html','2026-11-18.1'),('knowledge.html','2026-11-18.1')]:
             source=read(name)
@@ -784,7 +784,7 @@ class CasesTest(unittest.TestCase):
         preserved={
             'exploration-catalog.json':'16fda8e77efe5e9c619ffd611a01193f414e7015240acc180ae0e05d0f86be02',
             # 同步阅读工具的资源版本。探索页正文、旧案例校验均保持不变。
-            'exploration.html':'f8c51aca07d8dcb4b7cba276fbb3034cf95b4dc8476d9dc4e33cd05dfcea42f7',
+            'exploration.html':'f197570a337f80eab9667ebdbeac0fe35bf6b5d5101c995dd6119f7909e9ed3a',
             'learning-profile.json':'be45ab05c7e033188199b579801d5fed9ddd35b7baf7a6efdd267469b7de231c',
             'learning-progress.js':'621001c8d5b3599b68f1fcfb81049f18b93e042576a17e74df3106f0402d72bd',
             'README-learning.md':'2acf18b13ed944a0dd11024d77b45b09f7b739c98df82b4f2d16b02e4ca251fd',

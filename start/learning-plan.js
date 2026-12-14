@@ -110,6 +110,7 @@
     target.setAttribute('tabindex','-1');target.focus({preventScroll:true});
   });
   addEventListener('hashchange',()=>reveal(location.hash,true));
+  document.addEventListener('river-show-exercise',event=>reveal('#'+event.target.id,true));
   reveal(location.hash,true);
   // 复盘表由后加载的脚本生成，刷新收藏链接时需要等它进入所属周次。
   document.addEventListener('DOMContentLoaded',()=>{

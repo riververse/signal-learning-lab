@@ -53,12 +53,17 @@
     function select(key) {
       const lesson = entries.get(key);
       if (!lesson) return;
+      box.id='exercise-'+week+'-'+key;
       dates.value = key;
       const steps = node('ol');
       for(const step of lesson.steps) steps.append(node('li',step));
       content.replaceChildren(node('h4',dates.selectedOptions[0].text),node('p',lesson.concept),
         steps,paragraph('验收',lesson.check));
       if(key!=='basic') content.append(link('回看当日问题 ↑','#daily-'+key));
+      if(window.RiverStudy){
+        const url=RiverStudy.home+'#exercise-'+week+'-'+key;
+        content.append(RiverStudy.bar({url,title:lesson.title}));
+      }
     }
     dates.onchange = () => select(dates.value);
     box.append(dates,content);
@@ -81,6 +86,7 @@
     const dest = address(topic.path,topic.site);
     if (dest) body.append(link('延伸阅读 ↗',dest));
     body.append(practice);
+    if(window.RiverStudy)body.append(RiverStudy.bar({url:RiverStudy.home+'#'+panel.id,title:topic.title}));
     if (news) {
       const source = link(news.source+' · '+news.date+' ↗',news.url);
       source.rel = 'noreferrer';
@@ -91,6 +97,15 @@
     }
   }
   function reveal(hash) {
+    // 历史练习的稳定地址包含周次与实际版本，新增日更不会把旧问题带到另一道题。
+    const drill=/^#exercise-(\d+)-(basic|\d{4}-\d{2}-\d{2})$/.exec(hash);
+    if(drill&&weeks.has(+drill[1])){
+      weeks.get(+drill[1])(drill[2]);
+      const task=document.querySelector('#week-'+drill[1]+' .daily-lesson');
+      task.id=hash.slice(1);
+      task.dispatchEvent(new Event('river-show-exercise',{bubbles:true}));
+      return;
+    }
     const match = /^#daily-(\d{4}-\d{2}-\d{2})(-news)?$/.exec(hash);
     if (!match || !days.has(match[1])) return;
     render(days.get(match[1]));

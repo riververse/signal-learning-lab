@@ -275,6 +275,17 @@ dialog::backdrop{background:#12252165;backdrop-filter:blur(3px)}
 }
 #main details[open] p{line-height:1.95;text-wrap:pretty}
 #main .connections a,#main summary{min-height:48px}
+/* 例题保留阅读页的主色与字号层次，答案展开时不改变学习反馈。 */
+.note-practice{margin:14px 0 0;padding:11px 15px 0;border-left:2px solid var(--jade);background:var(--sub);overflow-wrap:anywhere;font-size:14px}
+.note-practice b,.note-practice button{color:var(--jade);font-weight:650}
+.note-practice button{min-height:44px;gap:5px}
+.note-practice button svg{width:14px;height:14px;transform:rotate(90deg)}
+.note-practice button[aria-expanded=true] svg{transform:rotate(-90deg)}
+.note-practice p:last-child{border-top:1px solid var(--line);padding:10px 0 14px}
+@media(prefers-reduced-motion:no-preference){
+ .note-practice button svg{transition:transform .2s ease}
+ .note-practice p:last-child:not([hidden]){animation:reveal .2s ease-out}
+}
 @media(prefers-reduced-motion:no-preference){
  #main details[open]>div{animation:reveal .24s cubic-bezier(.22,1,.36,1)}
  @keyframes reveal{from{opacity:.45;transform:translateY(-4px)}}

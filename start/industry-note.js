@@ -67,6 +67,7 @@
       link.title = source.hostname;
       status.hidden = true;
       article.hidden = false;
+      document.dispatchEvent(new Event('river-industry-loaded'));
     } catch {
       status.textContent = '暂时无法读取本期动态，请检查网络后重试。';
       retry.hidden = false;

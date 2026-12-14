@@ -1,0 +1,404 @@
+/* 这些例子只在浏览器里演算，下载的 Python 文件才调用真实的第三方包。
+   每个状态由同一个输入生成图、输出和源码，保留教学数据与实机测量的边界。 */
+(() => {
+  'use strict';
+  const host = document.getElementById('python-workshop');
+  if (!host) return;
+  const samples = Array.from(document.querySelectorAll('#samples tbody tr'), row =>
+    [Number(row.cells[0].textContent), Number(row.cells[1].textContent)]).slice(0, 5);
+  const times = missing => samples.filter((_, i) => !missing || i !== 2).map(row => row[0]);
+  const intervals = ts => ts.slice(1).map((x, i) => x - ts[i]);
+  const sequence = values => '[' + values.join(', ') + ']';
+  // 图表只画固定教学数据。把不等间隔映射到真实横坐标，以免连线掩盖缺行。
+  function timeline(ts) {
+    const gaps = intervals(ts);
+    return `<svg class="pw-plot" viewBox="0 0 320 90" aria-hidden="true">
+      <path d="M26 44H294" fill="none" stroke="#a0b6ad" stroke-width="2"/>
+      ${gaps.map((d,i) => `<text x="${26+(ts[i]+d/2)*.268}" y="22" fill="${d>250?'#ad431b':'#126256'}">${d} μs</text>`).join('')}
+      ${ts.map(t => `<circle cx="${26+t*.268}" cy="44" r="5" fill="#165e55"/><text x="${26+t*.268}" y="72">${t}</text>`).join('')}
+      ${ts.includes(500)?'':'<path stroke="#ad431b" stroke-width="2" d="M155 39l10 10m0-10l-10 10"/>'}</svg>`;
+  }
+  function plot(xs, raw, filtered, upperBound) {
+    // 删去最高点后保留同一纵轴范围，确保前后两次绘图的高度可以直接比较。
+    const max = upperBound ?? Math.max(...raw, 1);
+    const x = i => 32 + xs[i] * 260 / xs[xs.length-1];
+    const y = n => 103 - n * 80 / max;
+    const line = (values, color) => `<g stroke="${color}" fill="${color}">
+      <polyline fill="none" stroke-width="2.4" points="${values.map((v,i) => x(i)+','+y(v)).join(' ')}"/>
+      ${values.map((v,i) => `<circle cx="${x(i)}" cy="${y(v)}" r="2.8"/>`).join('')}</g>`;
+    return `<svg class="pw-plot" viewBox="0 0 320 137" aria-hidden="true">
+      <path d="M32 23H292M32 63H292M32 103H292" stroke="#ccd8cc"/>
+      <text x="14" y="27">${max}</text><text x="14" y="107">0</text>
+      ${xs.map((n,i)=>`<text x="${x(i)}" y="124">${n}</text>`).join('')}
+      ${line(raw,filtered?'#b95b2c':'#126256')}${filtered?line(filtered,'#126256'):''}</svg>`;
+  }
+  const bytes = swap => swap ? '01 02' : '02 01';
+  const count = swap => swap ? 513 : 258;
+  const tools = [
+    {
+      group:'读记录、找异常', name:'NumPy', pkg:'numpy', label:'算时间差',
+      title:'采样记录少了一行，怎么找到它？',
+      intro:'NumPy 是数值计算库。把一列数放在一起就得到一个数组。这里用编码器测速练习的前五个时间戳，单位为微秒（μs）。',
+      options:['完整记录','删掉 500 μs 那一行'],
+      explain:'import 把库引入当前脚本，as np 给它取个短名。np.diff 依次用后一个时间减前一个。五个点只有四个间隔，tolist() 把结果转成普通列表方便打印。',
+      boundary:'发现间隔翻倍只能说明记录不连续。采样中断、传输丢帧、写文件漏行都可能导致这个现象，还需核对设备帧号。',
+      example(missing) {
+        const ts = times(missing);
+        return {
+          graphic: timeline(ts),
+          result: sequence(intervals(ts)),
+          note: missing ? '从 250 到 750 μs 跨过两个采样周期，第二个间隔变成了 500 μs。' : '每个间隔都是 250 μs。先预测删掉中间一点时，哪个间隔会变长。',
+          code: `import numpy as np
+
+t = np.array(${sequence(ts)})
+dt = np.diff(t)
+print(dt.tolist())`
+        };
+      },
+      doc:'https://numpy.org/doc/stable/reference/generated/numpy.diff.html'
+    },
+    {
+      name:'Matplotlib', pkg:'matplotlib', label:'画波形',
+      title:'图上看起来连续，就没有漏采吗？',
+      intro:'Matplotlib 是绘图库。用五个时刻和对应电压画一条曲线，圆点是采样值，线段只帮眼睛追踪趋势。横轴为微秒，纵轴为伏。',
+      options:['显示全部点','删掉波峰'],
+      explain:'把 pyplot 绘图模块简称为 plt。plot 的前两项指定横纵坐标，"o-" 要求用圆点标样本、用直线连接。savefig 将结果写成图片。',
+      boundary:'连线不能补回实测数据。发现相邻点跨度异常，先核对采样间隔，再决定这段能不能用来计算峰值。',
+      example(missing) {
+        const t = times(missing), v = missing ? [1,2,2,1] : [1,2,3,2,1];
+        return {
+          graphic: plot(t,v,null,3.5), result: 'wave.png',
+          note: missing ? '图上最高只有 2 V。250 到 750 μs 的平线中间没有实测点，不能证明电压一直不变。' : '图上 500 μs 处有一个 3 V 的峰。删掉这个样本，观察峰值和点间距。',
+          code: `import matplotlib.pyplot as plt
+
+t = ${sequence(t)}
+v = ${sequence(v)}
+plt.plot(t, v, "o-")
+plt.xlabel("Time (us)")
+plt.ylabel("Voltage (V)")
+plt.ylim(0, 3.5)
+plt.savefig("wave.png")`
+        };
+      },
+      doc:'https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.plot.html'
+    },
+    {
+      name:'pandas', pkg:'pandas', label:'筛选日志',
+      title:'一万行日志里，哪一行之前出现了缺口？',
+      intro:'pandas 是表格数据分析库。它能把逗号分隔的文本（CSV）读成有行和列的表。这里保留采样时刻与位置计数，方便回看异常发生时的原始读数。',
+      options:['完整记录','删掉 500 μs 那一行'],
+      explain:'StringIO 把脚本里的文本当作文件读。read_csv 得到一张表，diff 按行求差，loc 只取符合条件的行。换成自己的文件时，可把 StringIO(log) 换成同目录下的 "encoder-samples.csv"。',
+      boundary:'筛选命中的是缺口之后第一行。若日志乱序或计时器回绕，先处理时间轴，避免负间隔被悄悄跳过。',
+      example(missing) {
+        const rows = samples.filter((_, i) => !missing || i !== 2);
+        return {
+          graphic: `<table class="pw-log"><thead><tr><th>时刻 / μs</th><th>位置计数</th><th>间隔 / μs</th></tr></thead><tbody>${rows.map(([t,pos],i)=>{
+            const delta = i ? t-rows[i-1][0] : 0;
+            return `<tr class="${delta>250?'pw-hit':''}"><td>${t}</td><td>${pos}</td><td>${delta||'—'}</td></tr>`;
+          }).join('')}</tbody></table>`,
+          result: missing ? '[750]' : '[]',
+          note: missing ? '筛出时间戳为 750 μs 的行。往前找，上一条记录还停在 250 μs。' : '没有超过 250 μs 的间隔，所以得到空列表。第一行没有前一条记录可比较。',
+          code: `from io import StringIO
+import pandas as pd
+
+log = """time_us,position_count
+${rows.map(pair=>pair.join(',')).join('\n')}
+"""
+df = pd.read_csv(StringIO(log))
+gap = df["time_us"].diff() > 250
+print(df.loc[gap, "time_us"].tolist())`
+        };
+      },
+      doc:'https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html'
+    },
+    {
+      name:'SciPy', pkg:'scipy', label:'比较滤波延迟',
+      title:'读数更平滑了，要多等几个采样点？',
+      intro:'SciPy 是科学计算库。信号处理模块可以按给定的系数计算滤波输出。橙线模拟输入从 0 跳到 9，绿线是最近若干点的平均值，横轴为采样序号。',
+      options:['2 点平均','3 点平均'],
+      explain:'lfilter 的第一个列表给每个采样点分配权重。[1 / n] * n 表示 n 个相同的权重。第二个列表 [1] 表示这里不使用过去的输出。启动时更早的输入按零处理。',
+      boundary:'这组数据展示响应延迟。还要在有噪声的静止段比较波动大小，才能判断窗口选得是否合适。',
+      example(long) {
+        const x = [0,0,9,9,9,9], n = long ? 3 : 2;
+        const out = x.map((_,i) => x.slice(Math.max(0,i-n+1),i+1).reduce((a,b)=>a+b,0)/n);
+        return {
+          graphic: plot([0,1,2,3,4,5],x,out), result: '[' + out.map(v=>v.toFixed(1)).join(', ') + ']',
+          note: long ? '序号 2 处，(0 + 0 + 9) ÷ 3 得到 3。直到序号 4，三个样本才都变成 9。' : '序号 2 处，(0 + 9) ÷ 2 得到 4.5。再等一个采样周期，结果达到 9。',
+          code: `from scipy.signal import lfilter
+
+x = ${sequence(x)}
+n = ${n}
+y = lfilter([1 / n] * n, [1], x)
+print(y.tolist())`
+        };
+      },
+      doc:'https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.lfilter.html'
+    },
+    {
+      group:'收数据、解报文', name:'pySerial', pkg:'pyserial', label:'接串口',
+      title:'收到了几个字节，就能交给程序解析吗？',
+      intro:'pySerial 是串口通信库，安装名为 pyserial，代码里写 import serial。这里用软件回环，写出的字节会原样回到接收端。约定一行位置记录以换行符结束。',
+      options:['发送完整行','去掉换行符'],
+      explain:'b 前缀表示字节串，\\n 代表一个换行字节。read_until 一直读到换行或超时。即使收到了部分内容，也要先检查结尾再解析。',
+      boundary:'回环只验证读写逻辑。接真实串口时还要核查端口名、波特率和设备帧格式。若允许分段到达，先把残留字节存起来等待下一段。',
+      example(short) {
+        const payload = short ? 'POS=258' : 'POS=258\\n';
+        return {
+          graphic: `<div class="pw-flow">发送 <code>${payload}</code> → 回环 → 收到 ${short?7:8} 字节</div>`,
+          result: short ? '行未收全' : 'POS=258',
+          note: short ? '0.2 秒后只拿到 7 字节。位置看似完整，程序仍不能确认记录到这里就结束。' : '第 8 个字节是换行符。收到它就能结束本次读取。',
+          code: `import serial
+
+with serial.serial_for_url("loop://", timeout=0.2) as port:
+    port.write(b"${payload}")
+    line = port.read_until(b"\\n")
+
+if line.endswith(b"\\n"):
+    print(line.decode("ascii").strip())
+else:
+    print("行未收全")`
+        };
+      },
+      doc:'https://pyserial.readthedocs.io/en/latest/url_handlers.html'
+    },
+    {
+      name:'python-can', pkg:'python-can', label:'收发 CAN 帧',
+      title:'接收端读到了哪一帧？',
+      intro:'python-can 是控制器局域网（CAN）的通信库。两个虚拟接口在同一进程中相互收发。固定帧标识符为十六进制 0x123，只改两个数据字节的顺序。',
+      options:['发 02 01','发 01 02'],
+      explain:'Bus 打开通信接口。Message 定义一帧，arbitration_id 是标识符，data 是原始数据。send 发出，recv 最多等一秒。hex 把数字或字节显示成十六进制。',
+      boundary:'收到了正确的字节，还需要信号定义才能换算出位置。下面的 cantools 示例会用同样两个字节解码。虚拟接口没有模拟真实总线上的仲裁和电气故障。',
+      example(swap) {
+        return {
+          graphic: `<div class="pw-flow">发送端 → 虚拟 CAN → 接收端 <code>${bytes(swap)}</code></div>`,
+          result: '0x123 '+bytes(swap),
+          note:'第一列是帧标识符，后面是两个数据字节。交换顺序只改变数据部分。',
+          code: `import can
+
+with can.Bus(interface="virtual", channel="lab") as tx, \\
+     can.Bus(interface="virtual", channel="lab") as rx:
+    frame = can.Message(
+        arbitration_id=0x123,
+        is_extended_id=False,
+        data=bytes.fromhex("${bytes(swap)}"))
+    tx.send(frame)
+    msg = rx.recv(timeout=1)
+    if msg is None:
+        raise TimeoutError("未收到帧")
+    print(hex(msg.arbitration_id), msg.data.hex(" "))`
+        };
+      },
+      doc:'https://python-can.readthedocs.io/en/stable/interfaces/virtual.html'
+    },
+    {
+      name:'cantools', pkg:'cantools', label:'解码信号',
+      title:'同样两个字节，位置为什么从 258 变成 513？',
+      intro:'cantools 是 CAN 数据库解析库。数据库文件（DBC）规定每个信号占哪些位、字节顺序和单位。这个自定义例子约定低字节在前，计数值等于低字节加上高字节乘 256。',
+      options:['解码 02 01','解码 01 02'],
+      explain:'BO_ 描述帧，291 就是十六进制 0x123。SG_ 定义信号，0|16@1+ 表示从第 0 位起取 16 位小端无符号数，(1,0) 表示乘 1 再加 0。decode_message 按这些约定解读两个字节。',
+      boundary:'同一组字节套错定义也可能得到看似正常的数。这里是自拟的两字节格式，实际设备要使用与其固件匹配的协议说明或数据库。',
+      example(swap) {
+        return {
+          graphic: `<div class="pw-flow"><code>${bytes(swap)}</code> → ${swap?'1 + 2':'2 + 1'} × 256 → ${count(swap)}</div>`,
+          result:'位置 '+count(swap),
+          note:swap?'第二个字节现在是 02，它对计数贡献了 512。':'原始字节按十六进制显示，程序输出十进制计数。第二个字节贡献了 256。',
+          code: `import cantools
+
+dbc = """
+BO_ 291 Encoder: 2 MCU
+ SG_ Position : 0|16@1+ (1,0) [0|65535] "count" PC
+"""
+db = cantools.database.load_string(dbc, database_format="dbc")
+data = bytes.fromhex("${bytes(swap)}")
+decoded = db.decode_message(0x123, data)
+print("位置", decoded["Position"])`
+        };
+      },
+      doc:'https://cantools.readthedocs.io/en/latest/'
+    },
+    {
+      group:'做测试、做界面', name:'pytest', pkg:'pytest', label:'自动验收',
+      title:'怎么让程序替我检查每次采样？',
+      intro:'pytest 是自动化测试框架。把“相邻两次记录都相隔 250 微秒”写成一条可以重复执行的规则。故意删一条，看看规则能不能拦住它。',
+      options:['完整记录','制造失败'],
+      explain:'pytest 会运行以 test_ 开头的测试函数。zip 把相邻两个时间配成一对。assert 后的条件为假时，测试失败，并报告导致失败的那一对。',
+      boundary:'这只是固定周期的理想回放。真实日志若存在计时误差，先根据设备要求给出允许的偏差范围，再修改判定条件。',
+      example(missing) {
+        const ts = times(missing);
+        return {
+          graphic: timeline(ts), result: missing?'1 failed · 250 -> 750 us':'1 passed',
+          note:missing?'预期中的失败。750 − 250 = 500，已经超过规则要求的 250 μs。恢复记录后再跑一次。':'四个间隔都通过检查。这里只有一个测试函数，所以报告一项通过。',
+          code: `def test_period():
+    t = ${sequence(ts)}
+    for a, b in zip(t, t[1:]):
+        assert b - a == 250, f"{a} -> {b} us"`
+        };
+      },
+      doc:'https://docs.pytest.org/en/stable/getting-started.html'
+    },
+    {
+      name:'PySide6', pkg:'PySide6', label:'做桌面窗口',
+      title:'如何把位置读数放进一个能操作的窗口？',
+      intro:'PySide6 让 Python 调用 Qt 桌面界面框架。在上位机，也就是连接设备的电脑上，可以用它显示位置、放置按钮。这里先用两个固定读数代替真实编码器。',
+      options:['刚打开窗口','点击按钮后'],
+      explain:'QApplication 管理图形程序。QPushButton 创建按钮，clicked.connect 把点击事件连到一个函数。app.exec() 让窗口持续接收用户操作。下载的程序会从初始值开始，点一下就能切换。',
+      boundary:'运行需要桌面环境。实际接入串口时，长时间等待数据会使界面卡住，需要让采集与界面刷新分开。',
+      example(clicked) {
+        return {
+          graphic: `<div class="pw-window">编码器读数<span>位置 ${count(clicked)}</span></div>`,
+          result: '按钮文字为「位置 '+count(clicked)+'」',
+          note:clicked?'点击触发了回调，程序改写同一个按钮的文字。再点一次可以回到 258。':'窗口一开始显示 258。切到点击后的状态，观察文字变化。',
+          code: `from PySide6.QtWidgets import QApplication, QPushButton
+
+app = QApplication([])
+button = QPushButton("位置 258")
+button.setWindowTitle("编码器读数")
+
+def toggle():
+    if button.text() == "位置 258":
+        button.setText("位置 513")
+    else:
+        button.setText("位置 258")
+
+button.clicked.connect(toggle)
+button.resize(240, 80)
+button.show()
+app.exec()`
+        };
+      },
+      doc:'https://doc.qt.io/qtforpython-6/tutorials/basictutorial/widgets.html'
+    }
+  ];
+
+  const key = item => 'py-' + item.pkg.toLowerCase();
+  const groups = tools.filter(t => t.group);
+  host.innerHTML = `<div class="pw-rail"><nav aria-label="按任务选 Python 工具"></nav></div>
+    <label class="pw-mobile">选择要解决的问题<select></select></label>
+    <div class="pw-pages"></div>`;
+  const menu = host.querySelector('nav'), chooser = host.querySelector('select');
+  let group;
+  // 稳定容器仅创建一次。切换参数只刷新当前例子的绘图和代码，保留反馈、焦点和其他例子的状态。
+  tools.forEach((item,i) => {
+    if (item.group) {
+      const title = document.createElement('strong');
+      title.textContent = '0'+(groups.indexOf(item)+1)+'　'+item.group;
+      menu.append(title);
+      group = document.createElement('optgroup');
+      group.label = item.group;
+      chooser.append(group);
+    }
+    const id = key(item);
+    const link = document.createElement('a');
+    link.href = '#'+id;
+    link.innerHTML = `<b>${item.name}</b><span>${item.label}</span>`;
+    menu.append(link);
+    group.append(new Option(item.label+' · '+item.name,id));
+    const page = document.createElement('div');
+    page.className = 'pw-page';
+    page.id = id;
+    page.dataset.studyTitle = item.name+' · '+item.title;
+    const test = item.pkg === 'pytest';
+    const filename = (test?'test_period':'demo_'+id.slice(3).replace('-','_'))+'.py';
+    const interpreter = '.\\.venv\\Scripts\\python.exe';
+    const next = tools[i+1];
+    page.innerHTML = `<span class="pw-number">${item.name}　·　${i+1} / ${tools.length}</span>
+      <h3>${item.title}</h3>
+      <p>${item.intro}</p>
+      <div class="pw-lab">
+        <div class="pw-options" role="group" aria-label="${item.name} 示例输入">
+          ${item.options.map(option=>`<button type="button">${option}</button>`).join('')}
+        </div>
+        <div class="pw-picture"></div>
+        <div class="pw-answer" aria-live="polite" aria-atomic="true">
+          <strong></strong><p></p>
+        </div>
+      </div>
+      <div class="pw-codebar"><b>示例代码</b><a download="${filename}">下载 ${filename} ↓</a></div>
+      <pre><code></code></pre>
+      <p>${item.explain}</p>
+      <details class="pw-setup">
+        <summary>在 Windows 电脑上运行这个例子</summary>
+        <ol>
+          <li>以下命令使用 64 位 <a href="https://www.python.org/downloads/windows/">Python 3.12 ↗</a> 和 Python 启动器。若电脑中已有其他 Python 3 版本，请把下方 3.12 改为对应版本。新建一个文件夹，把下载的 <code>${filename}</code> 放进去。进入该文件夹，在地址栏输入 <code>cmd</code> 并回车，打开命令提示符。</li>
+          <li>首次在此文件夹练习，运行第一条命令创建独立的 Python 环境。第二条用包管理工具 pip 安装 ${item.name}。这些命令在命令提示符中逐条输入。<pre>py -3.12 -m venv .venv
+${interpreter} -m pip install ${item.pkg}</pre></li>
+          <li>执行下面一行。${test?'pytest 将查找并执行测试函数。':item.name==='Matplotlib'?'当前文件夹中会生成 wave.png，重复执行会覆盖同名文件。':item.name==='PySide6'?'点击弹出窗口的按钮，再关闭窗口。':'把命令行输出与网页结果对照。'}<pre>${interpreter} ${test?'-m pytest -q ':''}${filename}</pre>切换示例输入后，请重新下载并用新文件替换原文件。复用已有环境时只需安装缺少的包。</li>
+        </ol>
+        <a href="https://packaging.python.org/en/latest/tutorials/installing-packages/">Python 官方安装说明 ↗</a>
+      </details>
+      <p class="pw-limit"><b>再想一步</b>　${item.boundary}</p>
+      <div class="pw-bottom">
+        <a href="${item.doc}">${item.name} 官方文档 ↗</a>
+        ${next?`<a href="#${key(next)}">接着学 · ${next.label} →</a>`:'<a href="#regression">接着做回归测试 →</a>'}
+      </div>`;
+    host.querySelector('.pw-pages').append(page);
+    const buttons = Array.from(page.querySelectorAll('.pw-options button'));
+    function show(index) {
+      const {graphic, result, note, code} = item.example(index === 1);
+      buttons.forEach((btn,n)=>btn.setAttribute('aria-pressed',String(n===index)));
+      page.querySelector('.pw-picture').innerHTML = graphic;
+      page.querySelector('.pw-answer strong').textContent = result;
+      page.querySelector('.pw-answer p').textContent = note;
+      page.querySelector('pre code').textContent = code;
+      page.querySelector('[download]').href = 'data:text/plain;charset=utf-8,'+encodeURIComponent(code+'\n');
+    }
+    buttons.forEach((btn,n)=>btn.addEventListener('click',()=>show(n)));
+    show(0);
+  });
+
+  // 在计划书的委托导航定位前先显示目标面板，浏览器返回和收藏链接走同一路径。
+  function select(hash) {
+    const dest = document.getElementById(hash.slice(1))?.closest('.pw-page');
+    if (!dest && hash && hash !== '#python') return;
+    const id = dest?.id || key(tools[0]);
+    host.querySelectorAll('.pw-page').forEach(p=>p.hidden=p.id!==id);
+    menu.querySelectorAll('a').forEach(a=>{
+      if (a.hash === '#'+id) a.setAttribute('aria-current','location');
+      else a.removeAttribute('aria-current');
+    });
+    chooser.value = id;
+  }
+  select('');
+  select(location.hash);
+  chooser.onchange = () => { location.hash = chooser.value; };
+  window.addEventListener('hashchange',()=>select(location.hash));
+  document.addEventListener('click',event=>{
+    if (event.defaultPrevented || event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return;
+    const anchor = event.target.closest('a[href^="#"]');
+    if (anchor) select(anchor.hash);
+  },true);
+
+  // 每周给一组独立的手算题。展开答案只影响示教，不会勾选整周，也不会覆盖用户的实验结论。
+  const questions = [
+    ['五个时间戳', '一组记录为 0、250、500、750、1000 μs。删掉 500 μs 这一行后，平均间隔变成多少？', '四个点只剩三个间隔，分别是 250、500、250 μs。总时长仍为 1000 μs，平均间隔约 333.3 μs。均值无法告诉你缺口在哪里，所以还要逐个看相邻差。', 'py-numpy','用 NumPy 验算'],
+    ['写入越界值', '模拟对象允许写入 1～100 的整数，约定超范围就拒绝。原值 20，依次写 100 和 101。最后应该读到多少？','应读到 100。第一次写入已经生效，第二次被拒绝后要保留上一次合法值。只收到错误应答还不够，必须再读一次。最后恢复原值 20。实际范围和拒绝规则要查设备说明。','py-pytest','学会写自动检查'],
+    ['数据有多旧', '假设从站每毫秒采一次。位置在 0 μs 采集、250 μs 发布、800 μs 锁存，主站到 900 μs 才读完。就算校验正确，位置有多旧？','数据年龄从采集算起，等于 900 − 0 = 900 μs。锁存到读完只用 100 μs。当物体以 1 m/s 匀速前进，这 900 μs 对应 0.9 mm 位移。校验只检查位流，无法说明新旧。','biss-lab','做帧校验实验'],
+    ['分离线缆影响', '两根线分别为 2 m 和 12 m，实测同一对边沿间隔为 300 ns 和 400 ns。假设设备等待时间不变，信号往返走同一长度。每米单程多耗时多久？','总增加 100 ns，往返共多走 20 m，所以单程每米约 5 ns。两次测量相减消掉了固定等待时间。若设备处理时刻也变了，这种算法就混入了其他延迟。'],
+    ['峰在第几格', '采样率 1000 Hz，共 200 个等间隔样本。从直流的第 0 格算起，第 10 格对应多少赫兹？','相邻频点相距 1000 ÷ 200 = 5 Hz，第 10 格就是 50 Hz。把真实采样长度加到 400 点，同一频率应移到第 20 格。仅凭峰值接近 50 Hz 还无法判断干扰来源。'],
+    ['跨过 90% 阈值', '每毫秒采一次，从 0 跳到 100。四点滑动平均的历史输入都是 0。从第一个 100 到达时开始计时，多久达到 90？','四次得到 25、50、75、100。第一个结果在 0 ms，第一次达到或超过 90 在 3 ms。增大窗口会把旧样本保留更久。','py-scipy','换两种窗口比较'],
+    ['留一个点验证', '原始读数 10、110 分别对应参考值 0、100。用两点连成直线。另一个未参与拟合的点，读数 62、参考值 50，补偿后误差多大？','斜率为 100 ÷ 100 = 1，截距为 −10。读数 62 校成 52，比参考值高 2。两个标定点都能对上，仍需要独立样本检查区间内部。'],
+    ['角度跨零', '间隔 10 ms 的两个角度是 359° 和 1°。假设其间转过不到半圈，方向与转速是多少？','直接相减是 −358°，加一圈得 +2°。转速为 2 ÷ 360 ÷ 0.01 × 60 ≈ 33.33 rpm，正转。如果两次采样间可能转过半圈，就不能只凭这两个值判方向。','practice','回放原始计数'],
+    ['先算再测', '传感器给出 0.50 V，理想放大器增益为 3，没有额外偏置。12 位转换器参考电压为 3.0 V，应读到多少？','放大后是 1.50 V，刚好为满量程的一半。按理想单极性 4096 级模型约为 2048 码。若结果接近 1024，先测放大器输出和参考电压，再看软件换算。'],
+    ['最坏情况', '一次触发后 8 μs 才进入处理函数，函数执行 36 μs，触发周期是 50 μs。若下一次入口延迟增加 10 μs，还来得及吗？','原来用时 44 μs，还余 6 μs。再多等 10 μs 就要 54 μs，超出周期 4 μs。若任务要求下次触发前完成，入口等待和执行时间都要算上。'],
+    ['写到一半掉电', '假设采用双份参数，只有写完、校验通过且有提交标记的副本才有效。旧版 7 完整，新版 8 缺提交标记，重启读哪一份？','先按有效性筛选，再比较版本。此时只能用版本 7。模拟补完版本 8 并提交后重启，应改用版本 8。把两次启动的选择和原因都写进日志。'],
+    ['故意让一次验证失败', '模拟转速基准为 100 rpm，允许绝对误差不超过 2 rpm。三次回放得到 98、102、103 rpm。报告至少要指出哪一次失败？','前两次恰好在边界，第三次超出 1 rpm，实际误差为 +3 rpm。报告应能定位到第三条输入，并记录版本和判定条件。修复后既重放原始样本，也保留故意越界的反例。','py-pytest','把判断写成测试']
+  ];
+  questions.forEach(([title,question,answer,anchor,label],i)=>{
+    const week = document.getElementById('week-'+(i+1));
+    if (!week) return;
+    week.dataset.studyTitle = '第 '+(i+1)+' 周 · '+week.querySelector('h3').textContent;
+    const block = document.createElement('section');
+    block.className = 'pw-question';
+    block.innerHTML = `<b>先算一遍　·　${title}</b><p>${question}</p>
+      <button type="button" aria-controls="pw-answer-${i+1}" aria-expanded="false">看推导 ↓</button>
+      ${anchor?`<a href="#${anchor}">${label} ↗</a>`:''}
+      <p id="pw-answer-${i+1}" hidden>${answer}</p>`;
+    const reveal = block.querySelector('button'), solution = block.querySelector('p[hidden]');
+    reveal.onclick = ()=>{
+      solution.hidden = !solution.hidden;
+      reveal.setAttribute('aria-expanded',String(!solution.hidden));
+      reveal.textContent = solution.hidden ? '看推导 ↓' : '收起推导 ↑';
+    };
+    week.querySelector('details').prepend(block);
+  });
+})();

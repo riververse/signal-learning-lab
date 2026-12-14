@@ -10,11 +10,13 @@
   <link rel="icon" type="image/jpeg" href="rgb.jpg">
   <link rel="stylesheet" href="river-editorial.css?v=20261212-home3">
   <link rel="stylesheet" href="learning-plan.css?v=20261212-home3">
+  <link rel="stylesheet" href="python-workshop.css?v=1214a">
   <link rel="stylesheet" href="home.css?v=20261212-home3">
   <link rel="stylesheet" href="motion.css?v=river1213d">
   <script defer src="library.js?v=20261212-home3"></script>
   <script defer src="atlas.js?v=20261212-home3"></script>
-  <script defer src="learning-plan.js?v=weekly1"></script>
+  <script defer src="python-workshop.js?v=1214a"></script>
+  <script defer src="learning-plan.js?v=day2"></script>
   <script defer src="river-editorial.js?v=weekly1"></script>
   <script defer src="motion.js?v=river1213d"></script>
   <script defer src="bridge.js?v=river1213d"></script>
@@ -22,16 +24,20 @@
   <script defer src="passage.js?v=river1213d"></script>
   <script defer src="panorama.js?v=river1213d" blocking="render"></script>
   <script defer src="routes.js?v=20261212-reader1"></script>
-  <link rel="stylesheet" href="reader.css?v=1">
+  <link rel="stylesheet" href="reader.css?v=day2">
+  <link rel="stylesheet" href="today.css?v=day2">
   <link rel="stylesheet" href="learning-now.css?v=weekly1">
   <link rel="stylesheet" href="biss-lab.css?v=weekly1">
   <script defer src="learning-week.js?v=weekly1"></script>
   <script defer src="learning-now.js?v=weekly1"></script>
-  <script defer src="reader.js?v=weekly1"></script>
+  <script defer src="study.js?v=day2"></script>
+  <link rel="stylesheet" href="study.css?v=day2">
+  <script defer src="today.js?v=day2"></script>
+  <script defer src="reader.js?v=day2"></script>
   <script defer src="biss-model.js?v=weekly1"></script>
   <script defer src="biss-lab.js?v=weekly1"></script>
   <link rel="stylesheet" href="daily.css?v=20261213">
-  <script defer src="daily.js?v=weekly1"></script>
+  <script defer src="daily.js?v=day2"></script>
   <script defer src="seasons.js?v=1"></script>
   <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 </head>
@@ -50,7 +56,8 @@
           <button class="site-toggle" aria-expanded="false" aria-controls="site-list" hidden>站点导航</button>
           <div class="site-list" id="site-list" hidden></div>
         </div>
-        <a class="plan-link" href="#learning-path"><span>学习计划</span></a>
+        <a href="#today">每日规划</a>
+        <a class="plan-link" href="#learning-path"><span>十二周计划</span></a>
         <a href="#knowledge">天见其明</a>
         <a href="#lp-text-two">最近更新</a>
       </nav>
@@ -160,6 +167,45 @@
         </section>
       </div>
     </section>
+    <section class="wrap" id="today" aria-labelledby="today-title" hidden>
+      <header class="td-head">
+        <h2 id="today-title">每日学习规划</h2>
+        <time id="td-date"></time>
+        <button type="button" id="td-history" aria-expanded="false" aria-controls="td-notebook">学习记录</button>
+      </header>
+      <div class="td-spread">
+        <div class="td-assignment">
+          <div class="td-label"><span id="td-why"></span><span id="td-count"></span></div>
+          <h3 id="td-task"></h3>
+          <p id="td-do"></p>
+          <div class="td-actions">
+            <a id="td-go"></a>
+            <button type="button" id="td-done"></button>
+            <button type="button" id="td-ask">记疑问</button>
+            <button type="button" id="td-share" hidden>整理给 GPT</button>
+          </div>
+          <div id="td-entry"></div>
+          <div role="status" id="td-status"></div>
+        </div>
+        <section class="td-suggest" aria-label="猜你想问">
+          <div><h3>猜你想问</h3><button type="button" id="td-switch">换一组</button></div>
+          <div class="td-sites" role="group" aria-label="问题方向"></div>
+          <ul id="td-links"></ul>
+          <a class="edit-topics" href="#week-interests">调整推荐方向 ↗</a>
+        </section>
+      </div>
+      <div id="td-notebook" hidden>
+        <div class="td-label"><h3>学习记录与答疑</h3><button type="button" id="td-close">收起 ↑</button></div>
+        <p>五站记录保存在当前浏览器。可修改疑问，贴回解答，验证后再标记解决。这里的操作不会改动十二周勾选。</p>
+        <div id="td-entries"></div>
+        <details id="td-gpt">
+          <summary>整理给 GPT 的学习摘要</summary>
+          <p>先预览并删去隐私信息，再复制到「每日学习路线」的对话中。网站不会自动发送。收到答复后，在上方对应疑问中保存解答。</p>
+          <textarea aria-label="可编辑的学习摘要" rows="8" autocomplete="off" spellcheck="false"></textarea>
+          <div class="td-actions"><button type="button" id="td-copy">复制提示词和摘要</button><button type="button" id="td-redo">重新生成</button><span role="status"></span></div>
+        </details>
+      </div>
+    </section>
     <section id="lp-text-two" class="wrap latest" aria-labelledby="recent-title">
       <header><h2 id="recent-title">最近更新</h2><a href="#article-index" data-find>搜索全部内容 <svg class="icon" aria-hidden="true"><use href="#magnifier"/></svg></a></header>
       <!-- 每站保留三个静态链接。脚本按核验日期取得新数据后再替换。 -->
@@ -183,7 +229,6 @@
         <label hidden>查看往期 <select aria-label="选择每日一问的日期"></select></label>
       </details>
       <p class="daily-status" role="status" hidden></p>
-      <a class="edit-topics" href="#week-interests">调整「猜你想问」 ↗</a>
       <details id="article-index">
         <summary>全部站点与常用入口</summary>
         <div class="columns"><section id="signal" data-group="signal" class="river-directory-group"><h3><span>01</span> 信号学习实验室</h3><ul><li><a href="/signal-learning-lab/knowledge.html?topic=transforms"><span>傅里叶与频谱</span></a></li><li><a href="/signal-learning-lab/notes-iir-fir.html"><span>FIR / IIR 滤波</span></a></li><li><a href="/signal-learning-lab/notes-kalman.html"><span>卡尔曼滤波</span></a></li><li><a href="/signal-learning-lab/engineering-cases.html"><span>信号处理工程案例</span></a></li></ul></section><section id="sensor" data-group="sensor" class="river-directory-group"><h3><span>02</span> 传感器工程实验室</h3><ul><li><a href="/sensor-engineering-lab/encoder/"><span>编码器工程 · 从读头到解算</span></a></li><li><a href="/sensor-engineering-lab/#lesson/adc"><span>ADC 采样与建立时间</span></a></li><li><a href="/sensor-engineering-lab/#lesson/calibration"><span>两点标定与验证</span></a></li><li><a href="/sensor-engineering-lab/#timing"><span>MCU 进阶采样时序</span></a></li><li><a href="/sensor-engineering-lab/#cases"><span>传感器工程案例</span></a></li></ul></section><section id="ai" data-group="ai" class="river-directory-group"><h3><span>03</span> AI 现场</h3><ul><li><a href="/ai-fieldnotes/#post/qwen4-open-weights-context-budget"><span>开放权重与上下文预算</span></a></li><li><a href="/ai-fieldnotes/#post/granite-docling-v2-table-column-link"><span>从 PDF 表格提取可核验的信息</span></a></li><li><a href="/ai-fieldnotes/#post/segger-ozone-snapshot-known-gaps"><span>把 MCU 故障现场留给离线分析</span></a></li></ul></section>
@@ -270,7 +315,7 @@
                 <div>
                   <p>用 Python 读取一份带时间戳的传感器数据，计算相邻采样间隔，分别画出读数和采样间隔随时间的变化。</p>
                   <p>复制数据并删去中间一行，重新运行脚本。检查图中能否定位缺口，核对样本数、时间单位和平均间隔。</p>
-                  <a href="#python">查看 Python 工具与用途 ↗</a>
+                  <a href="#python">从零开始用 Python 找采样缺口 ↗</a>
                   <a href="#practice">取一组带时间戳的模拟数据 ↓</a>
                 </div>
               </details>
@@ -579,21 +624,10 @@
         </section>
         <section class="plan-chapter" id="python">
           <h2>Python 与自动化测试</h2>
-          <p class="lead">想在一个月内提高工作效率，优先学 Python。围绕嵌入式工作写一个能反复使用的脚本，读入带时间戳的记录，画出波形，标出异常点并保存结果。需要在线采集时再接入串口或 CAN，暂时可以跳过网站开发。</p>
-          <table>
-            <thead><tr><th>工具</th><th>用途</th></tr></thead>
-            <tbody>
-              <tr><th>NumPy</th><td>数组和数学计算</td></tr>
-              <tr><th>SciPy</th><td>数字滤波、拟合、频谱分析</td></tr>
-              <tr><th>Matplotlib</th><td>绘制波形和实验数据图表</td></tr>
-              <tr><th>pandas</th><td>批量处理实验数据</td></tr>
-              <tr><th>pyserial</th><td>串口通信</td></tr>
-              <tr><th>python-can</th><td>CAN 报文收发</td></tr>
-              <tr><th>cantools</th><td>按数据库定义解析 CAN 数据</td></tr>
-              <tr><th>pytest</th><td>编写和运行自动化测试</td></tr>
-              <tr><th>PySide6</th><td>开发调试上位机</td></tr>
-            </tbody>
-          </table>
+          <p class="lead">Python 是编程语言。下面九个工具都是能装进 Python 环境的第三方软件包。库把别人写好的功能封装成函数，你可以直接调用。比如让 NumPy 算出每两条记录之间隔了多久，再用 Matplotlib 把异常画出来。</p>
+          <p>第一次来，先试着删掉一条记录。页面会用浏览器模拟结果，并同步改写示例代码。想在电脑上用真正的 Python 复现，就下载当前例子。所有示例都自带模拟数据，无需连接设备。</p>
+          <div id="python-workshop"></div>
+          <noscript><p>开启 JavaScript 后可切换九个工具的例子。先试试手算。若采样时刻为 0、250、750 微秒，后一个间隔比前一个多了 250 微秒。记录里缺了一行，原因还要查看采集和传输日志。</p></noscript>
           <h3 id="regression">给 CANopen 编码器做一次自动回归</h3>
           <ol class="steps">
             <li>让脚本自动读写对象字典。先备份原始配置，再对可写参数依次写入正常值、上下限和越界值，核对每次应答和读回值。</li>

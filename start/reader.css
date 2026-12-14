@@ -1,18 +1,8 @@
 /* 更新和问题各自对齐。即使某站标题折行，下面四个入口也保持在同一行。 */
-.latest .columns>section{display:grid;grid-template-rows:auto 1fr auto;min-width:0}
+.latest .columns>section{display:grid;grid-template-rows:auto 1fr;min-width:0}
 .latest [data-feed]{margin:0}
 .latest .columns [data-feed] a{padding-block:11px}
-.suggestions{margin-top:10px;padding-top:6px;align-self:start}
-.suggestions>div,.interest-choices,.interests form>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.suggestions>div{justify-content:space-between}
-.suggestions h4{font-size:15px;color:var(--tone);margin:0}
-.suggestions h4:before{content:"";display:inline-block;width:16px;height:2px;margin:0 8px 4px 0;background:currentColor}
-.suggestions button{font:inherit;color:var(--muted);font-size:13px;min-height:40px;padding:0 4px}
-.suggestions button:before{content:"↻";font:17px Georgia;margin-right:4px;display:inline-block}
-.suggestions button:is(:hover,:focus-visible){color:var(--tone)}
-.suggestions ul{margin:0;display:grid;gap:3px}
-.columns .suggestions a{font-size:15px;line-height:1.65;padding:8px 0;min-height:44px;border:none;gap:6px;text-wrap:balance}
-.suggestions a:after{content:"↗";font-size:15px;color:var(--tone)}
+.interest-choices,.interests form>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .latest .interests{margin:20px 0 0;padding:0;border-block:1px solid var(--rule)}
 .interests summary{font-size:14px;color:var(--muted)}
 .interests p{font-size:15px;line-height:1.7;margin:0 0 12px}
@@ -26,23 +16,15 @@
 .latest .interests+#article-index{margin-top:0}
 @supports (grid-template-rows:subgrid){
  .latest .columns{row-gap:0}
- .latest .columns>section{grid-template-rows:subgrid;grid-row:span 5}
+ .latest .columns>section{grid-template-rows:subgrid;grid-row:span 4}
  .latest [data-feed]{display:grid;grid-template-rows:subgrid;grid-row:span 3}
  .latest [data-feed] a{height:100%;align-items:center}
- .suggestions ul{grid-template-rows:repeat(2,1fr)}
 }
 @media(max-width:1020px){
  .latest .columns>section{padding-bottom:18px}
 }
 @media(max-width:680px){
  .latest .columns>section{display:block;padding-bottom:4px}
- .latest [data-feed],.suggestions ul{display:block}
- .suggestions{margin-top:6px}
+ .latest [data-feed]{display:block}
  .latest .columns [data-feed] a{padding-block:10px}
-}
-@media(prefers-reduced-motion:no-preference){
- .suggestions button:before{transition:transform .36s ease}
- .suggestions button:hover:before{transform:rotate(70deg)}
- .suggestions a:after{transition:transform .24s ease}
- .suggestions a:hover:after{transform:translate(2px,-2px)}
 }
