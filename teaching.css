@@ -31,3 +31,75 @@ body main .quick-proof .proof-next::before{content:"再试一步　";font-size:1
   body main .quick-proof{font-size:15px}
   body main .quick-proof .proof-caption b{flex-basis:100%}
 }
+
+/* 主图上半幅供拖动，下半幅读瞬时值。全程保留同一组刻度与测点。 */
+#knowledge-overview .course-lead .course-wave{
+  box-sizing:border-box;position:relative;padding:0 clamp(14px,1.65vw,24px) 3px;
+  border:1px solid #c5d1d9;border-radius:12px;
+  background:linear-gradient(155deg,#f6f9fa 0%,#edf3f6 45%,#fffefa 79%);
+  box-shadow:0 9px 21px -16px #183e5466,inset 0 1px 0 #fff
+}
+#knowledge-overview .course-wave .plot-header{
+  display:flex;justify-content:space-between;align-items:center;gap:6px;
+  padding:13px 0 0;position:relative;color:#455d6d;font:13px/1.5 system-ui,"Microsoft YaHei",sans-serif
+}
+#knowledge-overview .course-wave .plot-header span:first-child{font-weight:650;color:#1b625c}
+.plot-header span:first-child:before{content:"";display:inline-block;vertical-align:2px;margin:0 9px 0 3px;width:6px;height:6px;background:#217c72;border-radius:100%;box-shadow:0 0 0 3px #1481751d}
+#knowledge-overview .course-lead .course-print{
+  background:radial-gradient(circle,#5c7e962e .75px,transparent 1px) center/15px 15px;
+  margin-top:7px
+}
+#knowledge-overview .course-lead .course-wave .mix-caption{min-height:58px;margin:4px 0 0;gap:12px;align-items:center}
+#knowledge-overview .course-wave .mix-caption .live-sum{
+  display:grid;flex:1 1 0;grid-template-columns:repeat(4,1fr);gap:clamp(8px,1.6vw,23px);
+  min-width:0;max-width:460px;align-items:center
+}
+#knowledge-overview .course-wave .mix-caption .live-sum b{
+  position:relative;display:block;padding-bottom:9px;letter-spacing:-.03em;
+  font:600 clamp(14px,1.23vw,18px)/1.3 "Consolas",monospace;text-align:center;
+  background:linear-gradient(#b5c3cf,#b5c3cf) center bottom/1px 7px no-repeat,linear-gradient(#bed0dc80,#bed0dc80) center calc(100% - 2px)/100% 3px no-repeat
+}
+#knowledge-overview .course-wave .mix-caption .live-sum b:before{
+  display:block;content:attr(data-band);font:500 13px/1.5 system-ui,sans-serif;letter-spacing:0
+}
+#knowledge-overview .course-wave .mix-caption .live-sum b:after{
+  content:"";position:absolute;bottom:2px;left:50%;width:50%;height:3px;
+  background:currentColor;transform-origin:left;transform:scaleX(var(--relative,0))
+}
+#knowledge-overview .course-wave .mix-caption .mix-reference{white-space:nowrap;font-size:12px}
+#knowledge-overview .course-wave .mix-plot{background:linear-gradient(90deg,#ffffff00,#ffffffa1);border-color:#cbd7dc;margin-block:9px 3px}
+#knowledge-overview .course-wave .course-wave-actions{border-bottom:0;border-color:#cbd7dc}
+#knowledge-overview .course-wave .course-wave-actions :is(button,a){min-height:46px}
+#knowledge-overview .course-lead .course-primary{border-radius:6px;box-shadow:0 5px 12px -8px #173360aa}
+#knowledge-overview .course-start .course-copy h1{margin:12px 0 18px;line-height:1.18}
+#knowledge-overview .course-lead .course-wave .sum-follow{color:#274780;min-width:max-content}
+@media(max-width:1240px){
+  #knowledge-overview .course-lead .course-wave .mix-reference{display:none}
+}
+@media(max-width:740px){
+  #knowledge-overview .course-lead .course-wave{padding:0 11px;margin-block:10px 6px;border-radius:9px}
+  #knowledge-overview .course-wave .plot-header{padding:9px 0 0;font-size:12px}
+  #knowledge-overview .course-wave .course-print{margin-top:4px}
+  #knowledge-overview .course-lead .course-wave .mix-caption{gap:7px;margin-top:4px;min-height:48px}
+  #knowledge-overview .course-wave .mix-caption .live-sum{gap:5px}
+  #knowledge-overview .course-wave .mix-caption .live-sum b{font-size:13px}
+  #knowledge-overview .course-wave .mix-caption .live-sum b:before{font-size:12px}
+  #knowledge-overview .course-start .course-copy h1{margin:0 0 8px}
+}
+@media(max-width:365px){
+  #knowledge-overview .course-wave .mix-caption .live-sum b{font-size:12px}
+  #knowledge-overview .course-lead .course-wave .mix-caption .live-sum{gap:2px}
+  #knowledge-overview .course-lead .course-wave .sum-follow{font-size:12px;gap:3px;padding:0}
+  #knowledge-overview .course-lead .course-wave .sum-follow:before{display:none}
+  #knowledge-overview .course-lead .course-wave{padding-inline:8px}
+}
+body main .quick-proof{background:linear-gradient(100deg,#edf4fa,#f5f7f8);border:1px solid #c6d5e3;border-radius:9px;padding-block:17px}
+body main .quick-proof .proof-caption span{display:inline-flex;align-items:center;gap:7px;color:#164576}
+body main .quick-proof .proof-caption span:before{content:"";width:12px;height:12px;background:linear-gradient(#285880,#285880) center/80% 1px no-repeat,linear-gradient(#285880,#285880) center/1px 80% no-repeat;border:1px solid #3e7296;border-radius:3px}
+body main .quick-proof details[open] .proof-answer{border-top:1px solid #bed1e1;padding-top:11px}
+@media(prefers-reduced-motion:no-preference){
+  body main .quick-proof details[open] .proof-answer,body main .quick-proof details[open] .proof-next{animation:uncover-math .28s ease-out backwards}
+  body main .quick-proof details[open] .proof-next{animation-delay:.06s}
+  @keyframes uncover-math{from{opacity:.2;transform:translateY(5px)}}
+  #knowledge-overview .course-lead .course-wave:focus-within{border-color:#7593ad}
+}

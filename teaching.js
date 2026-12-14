@@ -94,6 +94,39 @@
   const main=document.querySelector('main');
   if(!main||new URLSearchParams(location.search).get('embed')==='1')return;
   if(document.getElementById('knowledge-overview')){
+    // 保持公式里的正负号、近似号与读屏描述不变。所有表头使用同一量程，
+    // 条形以零线为中心，方向和长度直接来自波形绘图器这一刻的带符号读数。
+    const wave=main.querySelector('.course-wave');
+    const caption=wave?.querySelector('.mix-caption>span');
+    if(caption){
+      const names=['14 Hz','6 Hz','2 Hz','合成'];
+      const instrument=document.createElement('div');
+      instrument.className='plot-header';
+      const mode=document.createElement('span'),guide=document.createElement('span');
+      instrument.append(mode,guide);
+      wave.prepend(instrument);
+      const unfold=wave.querySelector('.course-unfold'),frequency=wave.querySelector('.wave-frequency');
+      function syncMode(){
+        const flat=unfold?.getAttribute('aria-pressed')==='true';
+        const spectrum=!flat&&frequency?.getAttribute('aria-pressed')==='true';
+        mode.textContent=spectrum?'频域':flat?'分量对齐':'三路正弦波';
+        guide.textContent=spectrum?'横轴是频率，线高是幅度':flat?'同一时刻，三路读数相加':'横拖任一曲线，同步读数';
+      }
+      function syncMeters(){
+        if(caption.children.length!==4)return;
+        Array.from(caption.children).forEach((node,i)=>{
+          const n=Number(node.textContent.replace(/[=≈+\s]/g,'').replace('−','-'));
+          if(!Number.isFinite(n))return;
+          if(!node.dataset.band)node.dataset.band=names[i];
+          // 2 Hz 上限 1.5，另两项为 0.35 与 0.18。满量程对应三项之和。
+          node.style.setProperty('--relative',String(Math.min(1,Math.max(-1,n/2.03))));
+        });
+      }
+      const state=new MutationObserver(syncMode);
+      for(const el of [unfold,frequency])if(el)state.observe(el,{attributes:true,attributeFilter:['aria-pressed']});
+      new MutationObserver(syncMeters).observe(caption,{childList:true,subtree:true,characterData:true});
+      syncMeters();syncMode();
+    }
     attach();
     document.addEventListener('learning-topic-change',attach);
     return;

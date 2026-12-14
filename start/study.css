@@ -27,3 +27,18 @@ body .task details .rv-study .rv-edit{margin-block:12px}
 @media(max-width:650px){body .rv-study .rv-line{gap:5px}body .rv-study .rv-line :is(a,button){padding:6px 9px;min-height:42px}body .rv-study .rv-line a{padding-inline:2px}}
 @media(prefers-reduced-motion:no-preference){body .rv-study button{transition:background-color .22s,color .22s,border-color .22s}body .rv-study .rv-edit{animation:rv-unfold .24s ease-out}@keyframes rv-unfold{from{opacity:.35;transform:translateY(-3px)}}}
 @media print{.rv-study{display:none!important}}
+/* 自评栏在不同网站的正文宽度不一。窄栏优先保留完整动词和触摸面积。 */
+body .rv-study{container-type:inline-size}
+body .rv-study .rv-line :is(.rv-check,.rv-retry,.rv-question){gap:6px;border-radius:7px}
+body .rv-study .rv-line :is(.rv-check,.rv-retry,.rv-question)::before{
+  content:"";display:block;flex:none;position:static;width:16px;height:16px;background:currentColor;mask:var(--rv-icon) center/contain no-repeat}
+.rv-check{--rv-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.65' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='8.2'/%3E%3Cpath d='m6 10 3 3 5-6'/%3E%3C/svg%3E")}
+.rv-retry{--rv-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9a7 7 0 1 1 1 5M3 4v5h5'/%3E%3C/svg%3E")}
+.rv-question{--rv-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4q0-2 2-2h12q2 0 2 2v9q0 2-2 2H9l-5 3v-3q-2 0-2-2zM6 7h8M6 10h4'/%3E%3C/svg%3E")}
+@container (max-width:325px){body .rv-study .rv-line :is(.rv-check,.rv-retry,.rv-question)::before{display:none}}
+@media(prefers-reduced-motion:no-preference){
+  body .rv-study .rv-check[aria-pressed=true]::before{animation:rv-confirm .34s cubic-bezier(.22,1,.36,1)}
+  body .rv-study .rv-retry[aria-pressed=true]::before{animation:rv-repeat .38s cubic-bezier(.22,1,.36,1)}
+  @keyframes rv-confirm{0%{transform:scale(.65)}55%{transform:scale(1.17)}}
+  @keyframes rv-repeat{from{transform:rotate(-115deg)}}
+}

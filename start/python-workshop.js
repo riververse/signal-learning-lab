@@ -278,6 +278,22 @@ app.exec()`
   const menu = host.querySelector('nav'), chooser = host.querySelector('select');
   let group;
   // 稳定容器仅创建一次。切换参数只刷新当前例子的绘图和代码，保留反馈、焦点和其他例子的状态。
+  /** 给这九个短示例中的字符串、数值和关键字上色。只用文本节点，保留缩进与换行，
+   * 屏幕读到的、复制的和下载的代码取自同一个示例。 */
+  function illustrateCode(node,code){
+    const pattern=/(?:[fb]?(?:"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'))|#[^\n]*|\b(?:from|import|as|def|assert|for|in|if|print|with|True|False|None|return)\b|\b(?:0x[\dA-Fa-f]+|\d+(?:\.\d+)?)\b/g;
+    let start=0;
+    node.replaceChildren();
+    for(const match of code.matchAll(pattern)){
+      const token=match[0],span=document.createElement('span');
+      span.className='pw-'+(/^#/.test(token)?'comment':/^[fb]?["']/.test(token)?'string':/^\d/.test(token)?'num':'word');
+      span.textContent=token;
+      node.append(code.slice(start,match.index),span);
+      start=match.index+token.length;
+    }
+    node.append(code.slice(start));
+  }
+
   tools.forEach((item,i) => {
     if (item.group) {
       const title = document.createElement('strong');
@@ -313,7 +329,7 @@ app.exec()`
           <strong></strong><p></p>
         </div>
       </div>
-      <div class="pw-codebar"><b>示例代码</b><a download="${filename}">下载 ${filename} ↓</a></div>
+      <div class="pw-codebar"><b>Python 示例</b><button type="button" aria-live="polite">复制代码</button><a download="${filename}" title="下载 ${filename}">下载 .py ↓</a></div>
       <pre><code></code></pre>
       <p>${item.explain}</p>
       <details class="pw-setup">
@@ -333,13 +349,37 @@ ${interpreter} -m pip install ${item.pkg}</pre></li>
       </div>`;
     host.querySelector('.pw-pages').append(page);
     const buttons = Array.from(page.querySelectorAll('.pw-options button'));
+    const snippet=page.querySelector('pre code'),copy=page.querySelector('.pw-codebar button');
+    let selected=-1,notice;
+    copy.onclick=async()=>{
+      const current=selected;
+      try{
+        await navigator.clipboard.writeText(snippet.textContent);
+        if(selected!==current)return;
+        copy.textContent='已复制 ✓';
+      }catch{
+        if(selected!==current)return;
+        const range=document.createRange(),selection=window.getSelection();
+        range.selectNodeContents(snippet);selection.removeAllRanges();selection.addRange(range);
+        copy.textContent='请手动复制';
+      }
+      clearTimeout(notice);
+      notice=setTimeout(()=>{copy.textContent='复制代码'},2600);
+    };
     function show(index) {
+      if(index===selected)return;
+      const changed=selected>=0;
+      selected=index;
+      copy.textContent='复制代码';
       const {graphic, result, note, code} = item.example(index === 1);
       buttons.forEach((btn,n)=>btn.setAttribute('aria-pressed',String(n===index)));
       page.querySelector('.pw-picture').innerHTML = graphic;
       page.querySelector('.pw-answer strong').textContent = result;
       page.querySelector('.pw-answer p').textContent = note;
-      page.querySelector('pre code').textContent = code;
+      illustrateCode(snippet,code);
+      if(changed&&matchMedia('(prefers-reduced-motion:no-preference)').matches){
+        page.querySelector('.pw-picture').animate?.([{opacity:.46,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'});
+      }
       page.querySelector('[download]').href = 'data:text/plain;charset=utf-8,'+encodeURIComponent(code+'\n');
     }
     buttons.forEach((btn,n)=>btn.addEventListener('click',()=>show(n)));

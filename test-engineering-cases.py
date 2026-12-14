@@ -112,8 +112,8 @@ class CasesTest(unittest.TestCase):
         for asset in ['river-study.js','river-study.css','river-atlas.css','start/index.html']:
             self.assertTrue((ROOT/asset).is_file())
     def test_11_catalog_schema_and_required_fields(self):
-        self.assertEqual(self.catalog['schema_version'],1);self.assertEqual(len(self.catalog['projects']),17)
-        self.assertEqual([p['id'] for p in self.catalog['projects']],['a121-presence','a121-breathing','ti-people-tracking','cmsis-dsp','liquid-dsp','gnu-radio','px4-ekf2','radarsimpy','nxp-magnetic-calibration','adi-vibration-chain','ti-ultrasonic-level','w1700k-sdr-stream-integrity', 'pyroomacoustics-rir-delay', 'inslib-frozen-imu-veto', 'novadsp-asrc-clock-drift', 'tinymind-fixed-fft-cycles', 'doppler-dsp-fir-checkpoint'])
+        self.assertEqual(self.catalog['schema_version'],1);self.assertEqual(len(self.catalog['projects']),18)
+        self.assertEqual([p['id'] for p in self.catalog['projects']],['a121-presence','a121-breathing','ti-people-tracking','cmsis-dsp','liquid-dsp','gnu-radio','px4-ekf2','radarsimpy','nxp-magnetic-calibration','adi-vibration-chain','ti-ultrasonic-level','w1700k-sdr-stream-integrity', 'pyroomacoustics-rir-delay', 'inslib-frozen-imu-veto', 'novadsp-asrc-clock-drift', 'tinymind-fixed-fft-cycles', 'doppler-dsp-fir-checkpoint', 'esphome-wake-filter-validation'])
         required=set(self.catalog['projects'][0])
         # Keep the original catalog entries; later reading cases live in the page index.
         for c in self.cases[:3]:
@@ -166,11 +166,14 @@ class CasesTest(unittest.TestCase):
         note=next(u for u in self.catalog['recent_updates'] if u['id']=='pyroomacoustics-rir-time-reference')
         self.assertEqual(note['project_id'],p['id']);self.assertIn('不是 11 月新发布',note['date_label'])
         old_projects=self.catalog['projects'][:12]
-        # 12 月 7 日的新记录排在首位。保留原十条的内容校验，并单独核对新增记录的归属。
-        latest = self.catalog['recent_updates'][0]
-        self.assertEqual(latest['id'], 'doppler-fir-resume-v088')
-        self.assertEqual(latest['project_id'], 'doppler-dsp-fir-checkpoint')
-        old_notes=self.catalog['recent_updates'][1:11]
+        # 12 月 14 日和 7 日的记录按时间倒序置顶。逐条核对归属，再校验原十条的内容。
+        latest, previous = self.catalog['recent_updates'][:2]
+        self.assertEqual(latest['id'], 'esphome-wake-calibration-dec2026')
+        self.assertEqual(latest['project_id'], 'esphome-wake-filter-validation')
+        self.assertEqual(latest['last_verified'], '2026-12-14')
+        self.assertEqual(previous['id'], 'doppler-fir-resume-v088')
+        self.assertEqual(previous['project_id'], 'doppler-dsp-fir-checkpoint')
+        old_notes=self.catalog['recent_updates'][2:12]
         self.assertEqual(hashlib.sha256(json.dumps(old_projects,ensure_ascii=False,sort_keys=True).encode()).hexdigest(),'35fdc6652cf5cd73abcec43a5edc1d722a18a9aedb418bce8dd1d7c38b2c671a')
         self.assertEqual(hashlib.sha256(json.dumps(old_notes,ensure_ascii=False,sort_keys=True).encode()).hexdigest(),'d66d128de0f388b21c000646cdac20e3e7e4d616043fc7483b03cc63afbdbdbb')
         self.assertEqual(hashlib.sha256(json.dumps(self.catalog['radar_guide'],ensure_ascii=False,sort_keys=True).encode()).hexdigest(),'fc4c6b9863010ec45ef8bced67b78b371ad3acf790abbe4282b34364971f90fa')
@@ -782,9 +785,9 @@ class CasesTest(unittest.TestCase):
                          '2d91c9ea19cf5a3d802abea2fa73d9c1021335e891e2a4b1d9f4aa6b266e3172')
         # Pin unrelated exploration, notebook progress and styling from the current public baseline.
         preserved={
-            'exploration-catalog.json':'16fda8e77efe5e9c619ffd611a01193f414e7015240acc180ae0e05d0f86be02',
-            # 同步阅读工具的资源版本。探索页正文、旧案例校验均保持不变。
-            'exploration.html':'f197570a337f80eab9667ebdbeac0fe35bf6b5d5101c995dd6119f7909e9ed3a',
+            # 基线含 12 月 14 日的双段回声文章，探索页另引入共用自评控件。
+            'exploration-catalog.json':'48751b315e3821a05bd147177ba07ccbe856ba905af2913d9fb1c046b40dcd2d',
+            'exploration.html':'5b10100eb0302db9112a326632d193148b227305f3d08f58815fa3a3adb87608',
             'learning-profile.json':'be45ab05c7e033188199b579801d5fed9ddd35b7baf7a6efdd267469b7de231c',
             'learning-progress.js':'621001c8d5b3599b68f1fcfb81049f18b93e042576a17e74df3106f0402d72bd',
             'README-learning.md':'2acf18b13ed944a0dd11024d77b45b09f7b739c98df82b4f2d16b02e4ca251fd',

@@ -22,7 +22,7 @@
   <script defer src="bridge.js?v=river1213d"></script>
   <script defer src="junk.js?v=river1213d"></script>
   <script defer src="passage.js?v=river1213d"></script>
-  <script defer src="panorama.js?v=river1213d" blocking="render"></script>
+  <script defer src="panorama.js?v=river1214e" blocking="render"></script>
   <script defer src="routes.js?v=20261212-reader1"></script>
   <link rel="stylesheet" href="reader.css?v=day2">
   <link rel="stylesheet" href="today.css?v=day2">
@@ -39,6 +39,8 @@
   <link rel="stylesheet" href="daily.css?v=20261213">
   <script defer src="daily.js?v=day2"></script>
   <script defer src="seasons.js?v=1"></script>
+  <link rel="stylesheet" href="edition.css?v=1214e">
+  <script defer src="edition.js?v=1214e"></script>
   <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 </head>
 <body id="top">
@@ -83,7 +85,7 @@
         <h1 id="title" aria-live="polite" aria-atomic="true"><span class="verse">向万物追问，</span><span class="verse">向山海借光<span>。</span></span></h1>
         <div class="cover-links">
           <a class="jump" href="#lp-boxes-1">浏览站点<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
-          <a class="recent-link" href="#lp-text-two">最近更新<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="recent-link" href="#today">今天学什么<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
       </div>
     </section>
@@ -176,6 +178,7 @@
       <div class="td-spread">
         <div class="td-assignment">
           <div class="td-label"><span id="td-why"></span><span id="td-count"></span></div>
+          <div class="td-river" aria-hidden="true"></div>
           <h3 id="td-task"></h3>
           <p id="td-do"></p>
           <div class="td-actions">
@@ -197,6 +200,7 @@
       <div id="td-notebook" hidden>
         <div class="td-label"><h3>学习记录与答疑</h3><button type="button" id="td-close">收起 ↑</button></div>
         <p>五站记录保存在当前浏览器。可修改疑问，贴回解答，验证后再标记解决。这里的操作不会改动十二周勾选。</p>
+        <div id="td-tabs" role="group" aria-label="按学习状态筛选"></div>
         <div id="td-entries"></div>
         <details id="td-gpt">
           <summary>整理给 GPT 的学习摘要</summary>

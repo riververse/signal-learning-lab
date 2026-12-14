@@ -63,6 +63,8 @@
     const box=el('div','','rv-study'),line=el('div','','rv-line');
     box.dataset.lesson=item.url;box.setAttribute('role','group');box.setAttribute('aria-label',item.title+' · 学习反馈');
     const done=el('button'),review=el('button','再练一次'),ask=el('button'),more=el('a','每日规划 ↗');
+    // 保持按钮本身及其文字不变，状态图标交给 CSS 绘制。键盘焦点和读屏名称都由按钮承载。
+    done.className='rv-check';review.className='rv-retry';ask.className='rv-question';
     const edit=el('div','','rv-edit'),msg=el('span','','rv-msg');
     msg.setAttribute('role','status');
     more.href=home+'#today';line.append(done,review,ask);
@@ -144,7 +146,7 @@
     }else if(path===home+'note.html'){
       const base=location.hash.split('/').slice(0,2).join('/');
       all('.concepts details[id]').forEach((n,i)=>mount($(':scope>div',n),heading(n,'h3'),base+'/'+i));
-    }else if(route==='industry.html'){
+    }else if(route==='industry.html'||route==='ic-tw39.html'){
       mount($('article:not([hidden])'),$('article h1')?.textContent,location.href);
     }else if(path.includes('/ai-fieldnotes/')&&route==='index.html'){
       const paper=$('.article-paper'),next=$('.reading-links');

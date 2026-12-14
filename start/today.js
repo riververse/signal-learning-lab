@@ -73,12 +73,17 @@
     try{await navigator.clipboard.writeText(draft.value);text('#td-gpt [role=status]','已复制，请粘贴到 GPT 对话中。')}
     catch{draft.focus();draft.select();text('#td-gpt [role=status]','请手动复制选中的文字。')}
   };
+  let selectedState='all';
   function renderNotes(){
-    const rows=S.load(),list=$('#td-entries');
+    const rows=S.load(),list=$('#td-entries'),tabs=$('#td-tabs');
+    tabs.replaceChildren();
+    tabs.hidden=!rows.length;
+    if($('#td-gpt').open)text('#td-gpt [role=status]','记录已变化，点击「重新生成」更新摘要。');
     if(!rows.length){list.replaceChildren(el('p','还没有记录。可以从今天的题目开始，或在任一课程下写下疑问。'));return}
     const focus=rows.filter(r=>r.state==='ask'),rest=rows.filter(r=>r.state!=='ask');
     function entry(r){
       const item=el('div','','td-record');
+      item.dataset.state=solved(r)?'done':r.state;
       item.append(el('small',r.date+'　'+S.states[r.state]),link(r.title+' ↗',r.url));
       if(r.question)item.append(el('p',r.question));
       if(r.answer)item.append(el('p','我的解答与验证　'+r.answer,'td-answer'));
@@ -86,7 +91,20 @@
       return item;
     }
     list.replaceChildren(...[...focus,...rest].map(entry));
-    if($('#td-gpt').open)text('#td-gpt [role=status]','记录已变化，点击「重新生成」更新摘要。');
+    // 只切换可见性。读者临时去翻另一条记录时，正在输入的解答不随筛选被重建。
+    function select(state){
+      selectedState=state;
+      for(const tab of tabs.children)tab.setAttribute('aria-pressed',String(tab.value===state));
+      for(const item of list.children)item.hidden=state!=='all'&&item.dataset.state!==state;
+    }
+    for(const [state,title] of Object.entries({all:'全部',ask:'待解答',review:'再练',done:'已掌握'})){
+      const count=state==='all'?rows.length:rows.filter(r=>(solved(r)?'done':r.state)===state).length;
+      const tab=el('button',title+' '+count);
+      tab.value=state;tab.disabled=count===0;
+      if(!count&&state===selectedState)selectedState='all';
+      tab.onclick=()=>select(state);tabs.append(tab);
+    }
+    select(selectedState);
   }
   function openNotes(show){
     notebook.hidden=!show;toggle.setAttribute('aria-expanded',String(show));
@@ -163,6 +181,7 @@
     return {...fallback,why:'回顾与自测'};
   }
   function paint(){
+    const previous=current;
     day=S.date();current=plan();
     const rows=S.load(),waiting=rows.filter(r=>r.state==='ask').length;
     const count=rows.filter(r=>solved(r)&&r.date===day).length;
@@ -173,6 +192,9 @@
     text('#td-count',waiting?waiting+' 个疑问待解决':count?'今天已完成 '+count+' 项':'今天先做一件事');
     text('#td-task',current.question||current.title);
     text('#td-do',(asking?current.title+'　·　':'')+current.step);
+    if(previous&&(previous.url!==current.url||previous.why!==current.why)&&matchMedia('(prefers-reduced-motion:no-preference)').matches){
+      $('#td-task').animate?.([{opacity:.25,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.22,1,.36,1)'});
+    }
     text('#td-go',asking?'回到知识点 ↗':'开始学习 →');$('#td-go').href=S.target(current.url);
     text('#td-done',asking?'已验证，解决了':'我已学会');
     text('#td-ask',asking?'疑问与解答':'记疑问');

@@ -16,7 +16,7 @@ const order=[0,2,1],mod=n=>(n+order.length)%order.length;
 const neighbor=(i,step)=>order[mod(order.indexOf(i)+step)];
 const tabFor=i=>tabs[order.indexOf(i)];
 const data=[
-  ['向万物追问，','向山海借光','浏览站点','#lp-boxes-1','最近更新','#lp-text-two'],
+  ['向万物追问，','向山海借光','浏览站点','#lp-boxes-1','今天学什么','#today'],
   ['天见其明，','知途亦知返','沿线索回顾','#knowledge','我的收藏','#bookmarks'],
   ['十二周，','从读数到整机','查看计划','#learning-path','测速练习','#practice']
 ];
@@ -410,6 +410,14 @@ function vapour(dark){
     c.scale(1,.16+random(i+64)*.27);
     c.globalAlpha=.024+.077*random(i+181);
     glow(c,0,0,radius,dark?'#abd2ea':'#fffae8',dark?'#aac9ec00':'#fff9e500');c.restore();
+  }
+  // 羽化雾带边缘，尤其在深色山谷中避免平移时出现明显的矩形接缝。
+  c.globalCompositeOperation='destination-in';
+  for(const direction of [[540,0],[0,90]]){
+    const edge=c.createLinearGradient(0,0,...direction);
+    edge.addColorStop(0,'transparent');edge.addColorStop(.18,'black');
+    edge.addColorStop(.82,'black');edge.addColorStop(1,'transparent');
+    c.fillStyle=edge;c.fillRect(0,0,540,90);
   }
   fogBank.set(dark,tile);return tile;
 }
