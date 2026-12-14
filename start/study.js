@@ -1,12 +1,20 @@
-/* 五站共用同源浏览器的学习记录。只存公开课程路径、学习者自己填的文字与自评。
+/* 各站共用同源浏览器的学习记录。只存公开课程路径、学习者自己填的文字与自评。
  * 课程勾选、实验成绩和私人笔记各有原存储，不能从浏览行为推断掌握程度。 */
 (()=>{
   'use strict';
   if(window.RiverStudy||new URLSearchParams(location.search).get('embed')==='1')return;
   const $=(s,el=document)=>el.querySelector(s),all=(s,el=document)=>[...el.querySelectorAll(s)];
-  const key='river.study.v1',home='/signal-learning-lab/start/',path=location.pathname.replace(/index\.html$/,'');
+  const key='river.study.v1',home='/signal-learning-lab/start/';
+  // 三个独立站均为单页应用。单独托管在站点根目录时，仍按正式课程地址读写；
+  // 不带标记的旧站继续使用原路径。只有同源页面能够共享浏览器内的记录。
+  const repo=document.documentElement.dataset.riverSite;
+  const publicPath=['mcu-software-lab','culinary-learning-lab','photography-learning-lab'].includes(repo)?'/'+repo+'/':'';
+  const hostPath=location.pathname.replace(/index\.html$/,'');
+  const separate=!!publicPath&&hostPath!==publicPath;
+  const path=separate?publicPath:hostPath;
   const route=(path.split('/').pop()||'index.html'),date=()=>new Date(Date.now()+28800000).toISOString().slice(0,10);
-  const sitePattern=/^\/(?:signal-learning-lab|sensor-engineering-lab|hardware-learning-lab|ai-fieldnotes)\/[a-z0-9./_-]*(?:\?(?:topic|category|view|issue)=[\w&=-]+)?(?:#[\w/-]+)?$/i;
+  const independent=/^\/(mcu-software-lab|culinary-learning-lab|photography-learning-lab)\//.test(path);
+  const sitePattern=/^\/(?:signal-learning-lab|sensor-engineering-lab|hardware-learning-lab|ai-fieldnotes|mcu-software-lab|culinary-learning-lab|photography-learning-lab)\/[a-z0-9./_-]*(?:\?(?:topic|category|view|issue)=[\w&=-]+)?(?:#[\w/-]+)?$/i;
   const allowed=url=>typeof url==='string'&&sitePattern.test(url)&&!url.includes('..');
   const states={review:'再练一次',ask:'有疑问',done:'已学会',resolved:'已解决'};
   function el(tag,text,cls){
@@ -22,7 +30,9 @@
       const val=url.searchParams.get(k);
       if(val&&/^[\w-]+$/.test(val))query.set(k,val);
     }
-    return url.pathname.replace(/index\.html$/,'')+(query.size?'?'+query:'')+url.hash;
+    let page=url.pathname.replace(/index\.html$/,'');
+    if(separate&&page===hostPath&&url.origin===location.origin)page=publicPath;
+    return page+(query.size?'?'+query:'')+url.hash;
   }
   function load(){
     try{
@@ -56,7 +66,13 @@
     catch{return '当前浏览器无法保存，请复制文字后再试。'}
     notify();return '';
   }
-  const target=url=>path===home&&url.startsWith(home+'#')?url.slice(home.length):url;
+  function target(url){
+    if(separate){
+      if(url.startsWith(publicPath))return './'+url.slice(publicPath.length);
+      if(url.startsWith('/'))return 'https://riververse.github.io'+url;
+    }
+    return path===home&&url.startsWith(home+'#')?url.slice(home.length):url;
+  }
   const get=url=>load().find(row=>row.url===url);
   /** 创建一条简洁反馈栏。课程页、今日任务和记录列表均通过同一入口编辑，表单默认收起。 */
   function bar(item,{list=false}={}){
@@ -67,7 +83,7 @@
     done.className='rv-check';review.className='rv-retry';ask.className='rv-question';
     const edit=el('div','','rv-edit'),msg=el('span','','rv-msg');
     msg.setAttribute('role','status');
-    more.href=home+'#today';line.append(done,review,ask);
+    more.href=target(home+'#today');line.append(done,review,ask);
     if(!list&&path!==home)line.append(more);
     if(!list&&item.url.startsWith(home+'#week-'))box.append(el('small','本周自评 · 不影响整周勾选','rv-caption'));
     if(!list&&item.url.startsWith(home+'#exercise-'))box.append(el('small','这道题的反馈','rv-caption'));
@@ -85,7 +101,7 @@
     function change(state,fields){
       const error=save(item,state,fields);
       if(!error){edit.hidden=true;label()}
-      msg.textContent=error||(state?'已保存到每日规划':'已清除');
+      msg.textContent=error||(!state?'已清除':separate?'已保存在本浏览器的当前站点':'已保存到每日规划');
     }
     done.onclick=()=>{
       const row=get(item.url);
@@ -122,6 +138,12 @@
     parent.insertBefore(bar({url,title:title.trim()}),before);
   }
   function bind(){
+    if(independent){
+      for(const slot of all('[data-river-lesson]')){
+        if(!slot.closest('[hidden]'))mount(slot,slot.dataset.riverLesson,slot.dataset.riverPath||location.href);
+      }
+      return;
+    }
     const heading=(node,sel='h2,h1,h3')=>$(sel,node)?.textContent.trim();
     if(path===home){
       all('.weeks>li[id]').forEach(n=>{
@@ -198,6 +220,11 @@
   const watch=path.includes('ai-fieldnotes')?$('#article-view'):path.includes('hardware-learning')?$('#chapterTag'):
     path==='/sensor-engineering-lab/'||route==='note.html'?$('#main'):null;
   if(watch)new MutationObserver(schedule).observe(watch,{childList:true});
+  // 只处理课程挂载点进入文档和路由切换。动画、时间读数与图形更新不触发重绑。
+  if(independent)new MutationObserver(records=>{
+    if(records.some(r=>r.type==='attributes'||[...r.addedNodes].some(el=>
+      el.nodeType===1&&(el.hasAttribute('data-river-lesson')||el.querySelector('[data-river-lesson]')))))schedule();
+  }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-river-lesson','data-river-path']});
   document.addEventListener('learning-topic-change',schedule);
   document.addEventListener('river-industry-loaded',schedule);
   if(path==='/sensor-engineering-lab/')document.addEventListener('click',e=>{

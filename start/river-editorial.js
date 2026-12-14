@@ -9,7 +9,7 @@
   function localLink(href) {
     if (!offline || !/^(?:\.\.\/|\/(?!\/))/.test(href)) return href;
     const path = new URL(href,'https://riververse.github.io/signal-learning-lab/start/');
-    if (!/^\/(signal-learning-lab|sensor-engineering-lab|hardware-learning-lab|ai-fieldnotes)\//.test(path.pathname)) return href;
+    if (!/^\/(signal-learning-lab|sensor-engineering-lab|hardware-learning-lab|ai-fieldnotes|mcu-software-lab|culinary-learning-lab|photography-learning-lab)\//.test(path.pathname)) return href;
     const root = new URL(decodeURIComponent(location.pathname).includes('/signal-learning-lab/start/')?'../../':'../',location.href);
     return new URL(path.pathname.slice(1)+(path.pathname.endsWith('/')?'index.html':'')+path.search+path.hash,root).href;
   }
@@ -93,7 +93,7 @@
 
   const archive = $('#article-index');
   function navigate() {
-    if (['#article-index','#sensor','#signal','#ai','#hardware','#plan'].includes(location.hash)) {
+    if (['#article-index','#sensor','#signal','#ai','#hardware','#mcu','#kitchen','#photo','#plan'].includes(location.hash)) {
       archive.open = true;
       document.getElementById(location.hash.slice(1))?.scrollIntoView();
     }
@@ -108,7 +108,7 @@
   const viewport = $('.results');
   const results = $('.results ul');
   const more = $('.results .more');
-  const labels = {signal:'信号',sensor:'传感器',ai:'AI 现场',hardware:'硬件',plan:'学习计划',knowledge:'天见其明'};
+  const labels = {signal:'信号',sensor:'传感器',ai:'AI 现场',hardware:'硬件',mcu:'MCU 软件',photo:'摄影',kitchen:'厨房',plan:'学习计划',knowledge:'天见其明'};
   const directory = new Map();
   const normalize = text => text.normalize('NFKC').trim().toLowerCase();
   const valid = id => typeof id === 'string' && /^[a-z0-9][a-z0-9-]{1,100}$/.test(id);
@@ -223,6 +223,14 @@
     return rows;
   }
   const sources = [
+    // 练习有稳定题号，没有新闻日期。可以在全站按场景查找，不挤掉实拍课的最近更新。
+    ['photo',async()=> (await read('/photography-learning-lab/field-index.json')).map(row=>({
+      id:row.id,title:row.title,keywords:row.keywords,practice:true,base:'/photography-learning-lab/#practice/'
+    }))],
+    // 三个新站只发布目录字段，地址限制在对应站点，以专题 ID 作为稳定锚点。
+    ...Object.entries({mcu:'mcu-software-lab',photo:'photography-learning-lab',kitchen:'culinary-learning-lab'}).map(([id,folder])=>[
+      id,async()=> (await read('/'+folder+'/updates.json')).map(row=>({...row,base:'/'+folder+'/#'}))
+    ]),
     ['signal',async () => (await read(signalRoot+'engineering-cases.json')).cases.map(c =>
       ({...c,date:c.last_verified,base:signalRoot+'engineering-cases.html#',keywords:c.catalog_title}))],
     ['signal',async () => (await read(signalRoot+'exploration-catalog.json')).projects.filter(c => valid(c.category)).map(c =>
@@ -268,8 +276,9 @@
         const entries = await get();
         let count = 0;
         for (const row of entries) {
-          if (!valid(row.id) || !row.title || !/^\d{4}-\d{2}-\d{2}$/.test(row.date)) continue;
-          register(group,row.base + row.id,row.title,row.date,row.keywords);
+          const practice=group==='photo'&&row.practice&&row.base==='/photography-learning-lab/#practice/';
+          if (!valid(row.id) || !row.title || (!practice&&!/^\d{4}-\d{2}-\d{2}$/.test(row.date))) continue;
+          register(group,row.base + row.id,row.title,practice?'':row.date,row.keywords);
           count++;
         }
         if (!count) throw new Error('目录格式有变');

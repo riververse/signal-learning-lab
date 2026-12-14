@@ -4,6 +4,9 @@
   const settings=document.querySelector('.interests');
   if(!settings)return;
   const tags={
+    software:['MCU 软件',/内存(管理|保护|复用)|内核|静态规划|并发|时钟漂移|形式化|虚拟机|RCU|SRAM|TinyML|Tock|MPU|MCU\s*软件/i],
+    kitchen:['烹饪',/厨房|做菜|下厨|鸡翅|排骨|口水鸡|羊肉|炒菜|烹饪|火候|菜谱|收汁/],
+    photo:['摄影',/摄影|拍照|照片|取景|曝光|镜头|构图|快门|感光度|白平衡|光圈|景深/],
     python:['Python 工具',/python|numpy|scipy|pandas|pyserial|pytest|pyside|matplotlib|cantools|时间戳|相邻差|采样间隔|自动化测试/i],
     biss:['BiSS-C',/bi[ -]?ss[ -]?c|crc[46]?|控制通信|协议桥/i],
     mns:['多码道解算',/M[\/、 ]?N[\/、 ]?S|三码道|多码道|游标|vernier/i],
@@ -15,8 +18,32 @@
     agent:['智能体方法',/智能体|工作流|助手|agent|codex|claude|提示词|交接|验收|gpt/i],
     mcu:['嵌入式调试',/串口|调试|嵌入式|单片机|固件|日志|帧|中断|MCU|STM32|keil|firmware|uart/i]
   };
-  const roots={signal:'/signal-learning-lab/',sensor:'/sensor-engineering-lab/',ai:'/ai-fieldnotes/',hardware:'/hardware-learning-lab/',plan:'/signal-learning-lab/start/'};
+  const roots={signal:'/signal-learning-lab/',sensor:'/sensor-engineering-lab/',ai:'/ai-fieldnotes/',hardware:'/hardware-learning-lab/',plan:'/signal-learning-lab/start/',mcu:'/mcu-software-lab/',kitchen:'/culinary-learning-lab/',photo:'/photography-learning-lab/'};
   const bank={
+    mcu:[
+      ['#arena','三块缓冲，能不能共用一片 SRAM？','software'],
+      ['#reclaim','中断还在读，旧参数块何时能回收？','software'],
+      ['#clock','两颗 MCU 的时间戳差了多少？','software'],
+      ['#isolate','给算法一片内存，怎样划清权限？','software'],
+      ['#replay','同一段输入，为什么模型复现不了？','software'],
+      ['#check','迟到的确认，能让新请求误通过吗？','software'],
+      ['#logical','同时到达的事件，谁该先被看见？','software'],
+      ['#budget','给插件一笔预算，能按时交还 CPU 吗？','software']
+    ],
+     kitchen:[
+      ['#wings','可乐鸡翅，什么时候该停火？','kitchen'],
+      ['#ribs','土豆炖排骨，怎样让肉酥而土豆不散？','kitchen'],
+      ['#chicken','口水鸡，怎么把鸡腿煮得嫩又熟透？','kitchen'],
+      ['#lamb','葱爆羊肉，怎样炒出葱香又不出水？','kitchen']
+    ],
+     photo:[
+      ['#exposure','光圈收一档，怎么把亮度补回来？','photo'],
+      ['#lens','同一机位换长焦，远山会靠近吗？','photo'],
+      ['#frame','地平线放在哪里，画面才稳？','photo'],
+      ['#light','逆光拍剪影，该对哪一块测光？','photo'],
+      ['#focus','光圈收到 f/13，背景怎么还会虚？','photo'],
+      ['#color','调白平衡时，晚霞的暖色要留下多少？','photo']
+    ],
     plan:[
       ['#py-numpy','时间戳少一行，NumPy 能找出缺口吗？','python sample'],
       ['#py-matplotlib','图上的连线能证明采样连续吗？','python sample'],
@@ -105,7 +132,7 @@
   }
   // 按北京时间轮换。刚打开过的条目排到后面。
   function day(){return Math.floor((Date.now()+28800000)/86400000)}
-  // 今日规划单独展示四站问题，最近更新只保留按时间排列的文章。
+  // 今日规划单独展示问题，最近更新只保留按时间排列的文章。
   function mark(id){
     recent=[id,...recent.filter(v=>v!==id)].slice(0,12);
     persist();

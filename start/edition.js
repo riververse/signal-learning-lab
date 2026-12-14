@@ -96,17 +96,25 @@
   // 站点更新在小屏上每次读一栏，保留“全部”入口。宽屏恢复原生四列。
   const columns=$('.latest .columns'),nav=document.createElement('div');
   nav.className='feed-tabs';nav.setAttribute('role','group');nav.setAttribute('aria-label','选择更新栏目');
-  const filters=['全部','信号','传感器','AI 现场','硬件'];
+  const filters=['全部','信号','传感器','AI 现场','硬件','MCU','厨房','摄影'];
+  const compact=matchMedia('(max-width:740px)');
   function pick(i){
-    [...nav.children].forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
+    columns.dataset.page=i===0?'all':i<=4?'lab':'field';
+    [...nav.children].forEach(b=>b.setAttribute('aria-pressed',String(+b.value===i)));
     [...columns.children].forEach((n,j)=>n.classList.toggle('feed-inactive',!!i&&j+1!==i));
     const active=columns.children[i-1];
     if(active&&!quiet.matches&&active.animate)active.animate([{opacity:.5,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:250,easing:'cubic-bezier(.22,1,.36,1)'});
   }
-  filters.forEach((name,i)=>{
-    const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>pick(i);nav.append(b);
-  });
-  columns.before(nav);pick(1);
+  function feedControls(){
+    nav.replaceChildren();
+    const opts=compact.matches?filters:['信号 · 传感 · AI · 硬件','MCU · 厨房 · 摄影','全部'];
+    opts.forEach((name,i)=>{
+      const b=document.createElement('button');b.type='button';b.textContent=name;b.value=compact.matches?i:[1,5,0][i];
+      b.onclick=()=>pick(+b.value);nav.append(b);
+    });
+    pick(1);
+  }
+  columns.before(nav);feedControls();compact.addEventListener('change',feedControls);
   // 切换时让同一条下划线沿着真实按钮边界移动，字体加载或旋屏后重新测量。
   function underline(group){
     const pressed=()=>group.querySelector('[aria-pressed=true]');
@@ -120,5 +128,5 @@
     new ResizeObserver(position).observe(group);
     position();
   }
-  if(window.ResizeObserver)[$('.td-sites'),nav].forEach(underline);
+  if(window.ResizeObserver)underline(nav);
 })();

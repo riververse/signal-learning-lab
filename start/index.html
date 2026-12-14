@@ -17,7 +17,7 @@
   <script defer src="atlas.js?v=20261212-home3"></script>
   <script defer src="python-workshop.js?v=1214a"></script>
   <script defer src="learning-plan.js?v=day2"></script>
-  <script defer src="river-editorial.js?v=1214-feed"></script>
+  <script defer src="river-editorial.js?v=seven3"></script>
   <script defer src="motion.js?v=spring1"></script>
   <script defer src="bridge.js?v=river1213d"></script>
   <script defer src="junk.js?v=river1213d"></script>
@@ -30,19 +30,21 @@
   <link rel="stylesheet" href="biss-lab.css?v=weekly1">
   <script defer src="learning-week.js?v=weekly1"></script>
   <script defer src="learning-now.js?v=weekly1"></script>
-  <script defer src="study.js?v=day2"></script>
-  <link rel="stylesheet" href="study.css?v=day2">
-  <script defer src="today.js?v=day2"></script>
-  <script defer src="reader.js?v=day2"></script>
+  <script defer src="study.js?v=seven3"></script>
+  <link rel="stylesheet" href="study.css?v=seven1">
+  <script defer src="today.js?v=seven1"></script>
+  <script defer src="reader.js?v=seven1"></script>
   <script defer src="biss-model.js?v=weekly1"></script>
   <script defer src="biss-lab.js?v=weekly1"></script>
   <link rel="stylesheet" href="daily.css?v=20261213">
   <script defer src="daily.js?v=day2"></script>
   <script defer src="seasons.js?v=1"></script>
   <link rel="stylesheet" href="edition.css?v=1214e">
-  <script defer src="edition.js?v=1214e"></script>
+  <script defer src="edition.js?v=seven1"></script>
   <link rel="stylesheet" href="stage.css?v=spring1">
   <script defer src="plates.js?v=spring1"></script>
+  <script defer src="deck-life.js?v=spring1"></script>
+  <script defer src="illustrations.js?v=spring1"></script>
   <script defer src="stage.js?v=spring1"></script>
   <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 </head>
@@ -121,6 +123,27 @@
         <span>沿信号链测电压与频率</span>
         <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
         <img src="circuit.svg" alt="" width="408" height="130">
+      </a>
+      <a class="shelf mcu" data-site="mcu" href="../../mcu-software-lab/">
+        <span class="folio">05 <i></i> <span class="site-type">软件研究</span></span>
+        <strong>MCU 软件技术探索实验室</strong>
+        <span>从源码到实验，推演内存与并发</span>
+        <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+        <img src="plate-duo.webp" alt="" width="1402" height="1122">
+      </a>
+      <a class="shelf kitchen" data-site="kitchen" href="../../culinary-learning-lab/">
+        <span class="folio">06 <i></i> <span class="site-type">生活技艺</span></span>
+        <strong>烟火厨房</strong>
+        <span>跟着锅里的变化，练成一道菜</span>
+        <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+        <img src="plate-duo.webp" alt="" width="1402" height="1122">
+      </a>
+      <a class="shelf photo" data-site="photo" href="../../photography-learning-lab/">
+        <span class="folio">07 <i></i> <span class="site-type">视觉创作</span></span>
+        <strong>光影实验室</strong>
+        <span>转动光圈，在实拍里读懂光线</span>
+        <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+        <img src="reel-teton.webp" alt="" width="600" height="394" loading="lazy">
       </a>
     </nav>
     <section class="wrap week-paper" id="learning-now" aria-labelledby="weekly-title">
@@ -202,7 +225,7 @@
       </div>
       <div id="td-notebook" hidden>
         <div class="td-label"><h3>学习记录与答疑</h3><button type="button" id="td-close">收起 ↑</button></div>
-        <p>五站记录保存在当前浏览器。可修改疑问，贴回解答，验证后再标记解决。这里的操作不会改动十二周勾选。</p>
+        <p>各站记录保存在当前浏览器。可修改疑问，贴回解答，验证后再标记解决。这里的操作不会改动十二周勾选。</p>
         <div id="td-tabs" role="group" aria-label="按学习状态筛选"></div>
         <div id="td-entries"></div>
         <details id="td-gpt">
@@ -237,6 +260,21 @@
           <li><a href="/hardware-learning-lab/#path"><span>给电路实验留一组基准读数</span><time datetime="2026-12-12">12/12</time></a></li>
           <li><a href="/hardware-learning-lab/#harmonics"><span>逐次添加谐波，拼出方波的棱角</span><time datetime="2026-12-12">12/12</time></a></li>
         </ol></section>
+        <section class="mcu" aria-labelledby="update-mcu"><h3 id="update-mcu">MCU 软件技术探索实验室</h3><ol data-feed="mcu">
+          <li><a href="/mcu-software-lab/#arena"><span>三块缓冲，能不能共用一片 SRAM？</span><time datetime="2026-12-14">12/14</time></a></li>
+          <li><a href="/mcu-software-lab/#reclaim"><span>中断还在读，旧参数块何时能回收？</span><time datetime="2026-12-14">12/14</time></a></li>
+          <li><a href="/mcu-software-lab/#clock"><span>两颗 MCU 的时间戳差了多少？</span><time datetime="2026-12-14">12/14</time></a></li>
+        </ol></section>
+        <section class="kitchen" aria-labelledby="update-kitchen"><h3 id="update-kitchen">烟火厨房</h3><ol data-feed="kitchen">
+          <li><a href="/culinary-learning-lab/#wings"><span>可乐鸡翅，什么时候该停火？</span><time datetime="2026-12-14">12/14</time></a></li>
+          <li><a href="/culinary-learning-lab/#ribs"><span>土豆炖排骨，怎样让肉酥而土豆不散？</span><time datetime="2026-12-14">12/14</time></a></li>
+          <li><a href="/culinary-learning-lab/#chicken"><span>口水鸡，怎么把鸡腿煮得嫩又熟透？</span><time datetime="2026-12-14">12/14</time></a></li>
+        </ol></section>
+        <section class="photo" aria-labelledby="update-photo"><h3 id="update-photo">光影实验室</h3><ol data-feed="photo">
+          <li><a href="/photography-learning-lab/#exposure"><span>光圈收一档，怎么把亮度补回来？</span><time datetime="2026-12-14">12/14</time></a></li>
+          <li><a href="/photography-learning-lab/#lens"><span>同一机位换长焦，远山会靠近吗？</span><time datetime="2026-12-14">12/14</time></a></li>
+          <li><a href="/photography-learning-lab/#frame"><span>地平线放在哪里，画面才稳？</span><time datetime="2026-12-14">12/14</time></a></li>
+        </ol></section>
       </div>
       <details class="daily" hidden>
         <summary><strong>每日一问</strong><time></time><span></span></summary>
@@ -257,6 +295,30 @@
         <li data-keywords="硬件学习实验室 电子电路 传递函数 波特图 截止频率 品质因数 Q"><a href="../../hardware-learning-lab/index.html#bode"><span>二阶低通的截止点在哪？</span></a></li>
         <li data-keywords="硬件学习实验室 电子电路 采样定理 混叠 ADC DAC 模数 数模"><a href="../../hardware-learning-lab/index.html#sampling"><span>采样后，频率为什么变了？</span></a></li>
         <li data-keywords="硬件学习实验室 电子电路 噪声 接地 去耦 回流 布局 PCB MCU"><a href="../../hardware-learning-lab/index.html#noise"><span>引脚翻转，采样值怎么也跳？</span></a></li>
+      </ul></section>
+      <section id="mcu" data-group="mcu" class="river-directory-group mcu"><h3><span>05</span> MCU 软件技术探索实验室</h3><ul>
+        <li><a href="/mcu-software-lab/#arena"><span>三块缓冲，能不能共用一片 SRAM？</span></a></li>
+        <li><a href="/mcu-software-lab/#reclaim"><span>中断还在读，旧参数块何时能回收？</span></a></li>
+        <li><a href="/mcu-software-lab/#clock"><span>两颗 MCU 的时间戳差了多少？</span></a></li>
+        <li><a href="/mcu-software-lab/#isolate"><span>给算法一片内存，怎样划清权限？</span></a></li>
+        <li><a href="/mcu-software-lab/#replay"><span>同一段输入，为什么模型复现不了？</span></a></li>
+        <li><a href="/mcu-software-lab/#check"><span>迟到的确认，能让新请求误通过吗？</span></a></li>
+        <li><a href="/mcu-software-lab/#logical"><span>同时到达的事件，谁该先被看见？</span></a></li>
+        <li><a href="/mcu-software-lab/#budget"><span>给插件一笔预算，能按时交还 CPU 吗？</span></a></li>
+      </ul></section>
+      <section id="kitchen" data-group="kitchen" class="river-directory-group kitchen"><h3><span>06</span> 烟火厨房</h3><ul>
+        <li><a href="/culinary-learning-lab/#wings"><span>可乐鸡翅，什么时候该停火？</span></a></li>
+        <li><a href="/culinary-learning-lab/#ribs"><span>土豆炖排骨，怎样让肉酥而土豆不散？</span></a></li>
+        <li><a href="/culinary-learning-lab/#chicken"><span>口水鸡，怎么把鸡腿煮得嫩又熟透？</span></a></li>
+        <li><a href="/culinary-learning-lab/#lamb"><span>葱爆羊肉，怎样炒出葱香又不出水？</span></a></li>
+      </ul></section>
+      <section id="photo" data-group="photo" class="river-directory-group photo"><h3><span>07</span> 光影实验室</h3><ul>
+        <li><a href="/photography-learning-lab/#exposure"><span>光圈收一档，怎么把亮度补回来？</span></a></li>
+        <li><a href="/photography-learning-lab/#lens"><span>同一机位换长焦，远山会靠近吗？</span></a></li>
+        <li><a href="/photography-learning-lab/#frame"><span>地平线放在哪里，画面才稳？</span></a></li>
+        <li><a href="/photography-learning-lab/#light"><span>逆光拍剪影，该对哪一块测光？</span></a></li>
+        <li><a href="/photography-learning-lab/#focus"><span>光圈收到 f/13，背景怎么还会虚？</span></a></li>
+        <li><a href="/photography-learning-lab/#color"><span>调白平衡时，晚霞的暖色要留下多少？</span></a></li>
       </ul></section>
       </div>
       <div id="plan" class="plan" data-group="plan">
@@ -788,6 +850,9 @@
       <button data-filter="sensor" aria-pressed="false">传感器</button>
       <button data-filter="ai" aria-pressed="false">AI 现场</button>
       <button data-filter="hardware" aria-pressed="false">硬件</button>
+      <button data-filter="mcu" aria-pressed="false">MCU</button>
+      <button data-filter="kitchen" aria-pressed="false">厨房</button>
+      <button data-filter="photo" aria-pressed="false">摄影</button>
       <button data-filter="plan" aria-pressed="false">计划</button>
       <button data-filter="knowledge" aria-pressed="false">知识</button>
     </div>

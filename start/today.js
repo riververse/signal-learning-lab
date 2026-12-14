@@ -4,8 +4,8 @@
   const S=window.RiverStudy;if(!S)return;
   const $=s=>document.querySelector(s),{el,home}=S;
   const owner=$('#today'),notebook=$('#td-notebook'),toggle=$('#td-history');
-  const sites={plan:'工具',signal:'信号',sensor:'传感器',ai:'AI 现场',hardware:'硬件'};
-  const roots={signal:'/signal-learning-lab/',sensor:'/sensor-engineering-lab/',ai:'/ai-fieldnotes/',hardware:'/hardware-learning-lab/'};
+  const sites={plan:'工具',signal:'信号',sensor:'传感器',ai:'AI 现场',hardware:'硬件',mcu:'MCU',kitchen:'厨房',photo:'摄影'};
+  const roots={signal:'/signal-learning-lab/',sensor:'/sensor-engineering-lab/',ai:'/ai-fieldnotes/',hardware:'/hardware-learning-lab/',mcu:'/mcu-software-lab/',kitchen:'/culinary-learning-lab/',photo:'/photography-learning-lab/'};
   // 每周只抽一道有终点的小题。链接是示教页的原始锚点，无需完成整周即可练习。
   const practice=[
     ['#py-numpy','用 NumPy 找到记录里的缺口','删去 500 微秒那一行，用 Python 的数值计算库 NumPy 算相邻时间差。哪个间隔翻倍了？只看这个缺口，能断定传感器漏采了吗？'],
@@ -28,6 +28,24 @@
   const belongs=url=>Object.keys(roots).find(k=>url.startsWith(roots[k])&&!url.startsWith(home));
   // 把学会的知识接到相邻任务，给出能复查的预期。只沿已存在的课程跳转。
   const follow={
+    mcu:[
+      ['#arena','画出每块内存最后一次被读取的时刻，算出能节省的峰值空间。'],
+      ['#reclaim','让中断跨过一次参数切换。观察谁还持有旧地址，何时才允许复用。'],
+      ['#clock','分开估计初始偏移与时钟漂移，算一分钟后两颗芯片的时间差。'],
+      ['#check','把一次确认推迟到下次请求，找一条能暴露误判的事件序列。']
+    ],
+    kitchen:[
+      ['#wings','先看看锅里出现什么样的泡，酱汁能在铲子上挂住了吗？'],
+      ['#ribs','记下排骨和土豆各自下锅的时刻，观察两者的软硬差别。'],
+      ['#lamb','先把葱白斜切好，分两批炒肉，观察锅底有无积水。'],
+      ['#chicken','确认鸡腿最厚处的中心温度，比较切片前后的汁水。']
+    ],
+    photo:[
+      ['#exposure','先锁住感光度。光圈收小一档，用快门把亮度补回来。'],
+      ['#lens','在同一个机位改焦距，再试试前后走动，比较远山和近景的大小关系。'],
+      ['#frame','把同一张图的地平线放在不同位置，比较视线会先落在哪里。'],
+      ['#light','改一次测光位置，看看逆光下的主体怎样变成剪影。']
+    ],
     sensor:[
       ['encoder/#phase','让正余弦的一路带上偏置。比较位置变化前后，角度误差是否始终相同。'],
       ['encoder/#vernier','先画出 4 个周期和 3 个周期。转过一圈时，两道的相位差累计变化了几圈？'],
@@ -161,7 +179,8 @@
     const pinned=source.rows.filter(r=>r.labels.some(k=>source.chosen.has(k))&&!solved(S.get(r.url)||{}));
     if(pinned.length){
       const r=pinned[(Date.parse(day)/86400000)%pinned.length];
-      return {title:r.title,url:r.url,why:'你选的方向',step:'先写下你的判断，读完后用文中的例子验证。再改一个条件，看看结论在哪里失效。'};
+      const lesson=follow[r.site]?.find(([path])=>roots[r.site]+path===r.url);
+      return {title:r.title,url:r.url,why:'你选的方向 · '+sites[r.site],step:lesson?.[1]||'先写下你的判断，读完后用文中的例子验证。再改一个条件，看看结论在哪里失效。'};
     }
     // 最近的自评在一周内有效。若读者已主动跨入下一周，优先跟进新的计划。
     const last=records.find(solved),channel=last&&belongs(last.url);
