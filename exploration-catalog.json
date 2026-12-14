@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-07",
+  "updated_at": "2026-12-14",
   "categories": {
     "radar": "民用雷达",
     "dsp": "DSP 基础",
@@ -1181,6 +1181,63 @@
       "status": "待学习",
       "last_verified": "2026-12-07",
       "reproduction_status": "未在本站复现"
+    },
+    {
+      "id": "esphome-wake-filter-validation",
+      "category": "dsp",
+      "title": "同一段声音拟合得很准，换一段还能消回声吗？",
+      "project": "ESPHome Audio Stack · Wake Filter 双段标定",
+      "kind": "开源嵌入式 DSP · 预览版工程参考",
+      "application": "扬声器正在播放时，两个麦克风既收到人声，也收到设备自己的声音。项目利用播放参考和双路麦克风做回声抑制，并把拟合与决定是否启用新参数分开。",
+      "chain": [
+        "同步记录播放参考和两路麦克风",
+        "先用一段激励拟合扬声器到麦克风的路径",
+        "换一段激励检查预测残差",
+        "验证不通过则保留旧标定"
+      ],
+      "first_step": "合成两抽头回声：y[n] = 0.2r[n] + 0.6r[n−1]。拟合段（含初始历史）令 r[n] 恒为 1，试用错误模型 ŷ[n] = 0.8r[n]，两者都输出 0.8。留出段按 +1、−1 交替（第一项的历史是 −1），逐样本计算残差的绝对值：应为 1.2，而不是 0。",
+      "prerequisites": [
+        "FIR 抽头与历史样本",
+        "播放参考与麦克风数据对齐",
+        "拟合数据和验证数据分开"
+      ],
+      "algorithms": [
+        "用当前及历史参考样本预测自播放信号，再比较去除预测后的残差。合成练习中的恒定输入无法区分两个抽头的贡献；换成交替信号后，原本等价的两组系数给出不同预测。",
+        "项目文档把两段声音分别用于拟合和检查，失败或取消不提交新标定。读作者的主机端测试，区分验证流程的证据与真实环境的消回声或唤醒统计。"
+      ],
+      "hardware": "读代码与重算合成练习不需要板卡。该预览的设备功能要求带 PSRAM 的 ESP32-S3 或 ESP32-P4、两路独立 TDM 麦克风及硬件播放参考，作者标注目标 ESPHome 2026.12.0 或更新版本，功能默认关闭。",
+      "maturity": "2026-12-13 发布 v2026.12.1-dev 预览；固定标签有配置说明和作者的主机端测试。本站未运行该项目，也未验证实板效果或唤醒识别率。",
+      "license": "固定版本仓库使用 MIT 许可；集成的第三方组件需分别核对许可。",
+      "warning": "合成的两抽头例子不是项目算法复现，也不说明一次留出测试足够覆盖所有声学条件。改变麦克风增益、扬声器位置或处理链后，应按文档重新标定并验证实际效果。",
+      "official_links": [
+        {
+          "label": "预览版发布说明",
+          "url": "https://github.com/n-IA-hane/esphome-audio-stack/releases/tag/v2026.12.1-dev"
+        },
+        {
+          "label": "固定版本：两段标定及适用条件",
+          "url": "https://github.com/n-IA-hane/esphome-audio-stack/blob/v2026.12.1-dev/docs/WAKE_FILTER.md"
+        },
+        {
+          "label": "固定版本：作者的主机端标定测试",
+          "url": "https://github.com/n-IA-hane/esphome-audio-stack/blob/v2026.12.1-dev/tests/test_wake_calibration.py"
+        }
+      ],
+      "license_links": [
+        {
+          "label": "预览版 MIT 许可原文",
+          "url": "https://github.com/n-IA-hane/esphome-audio-stack/blob/v2026.12.1-dev/LICENSE"
+        }
+      ],
+      "learning_links": [
+        {
+          "label": "先看 FIR 的抽头与历史样本",
+          "url": "notes-iir-fir.html"
+        }
+      ],
+      "status": "待学习",
+      "last_verified": "2026-12-14",
+      "reproduction_status": "未在本站复现"
     }
   ],
   "radar_guide": {
@@ -1338,6 +1395,26 @@
     "last_verified": "2026-10-06"
   },
   "recent_updates": [
+    {
+      "id": "esphome-wake-calibration-dec2026",
+      "project_id": "esphome-wake-filter-validation",
+      "date_label": "v2026.12.1-dev 发布于 2026-12-13",
+      "title": "换一段输入再验，别拿拟合成绩放行",
+      "stage": "开源预览 · 嵌入式标定的留出验证",
+      "summary": "作者用两段播放激励分别拟合与检查。这个案例的重点不是唤醒率，而是为何拟合误差为零仍不足以启用新滤波参数。",
+      "practice": "先用恒定参考让两个 FIR 模型输出一致，再用交替参考比较残差；最后说明哪段数据用于决定是否提交新参数。",
+      "sources": [
+        {
+          "label": "预览版发布说明",
+          "url": "https://github.com/n-IA-hane/esphome-audio-stack/releases/tag/v2026.12.1-dev"
+        },
+        {
+          "label": "固定版本：两段标定及适用条件",
+          "url": "https://github.com/n-IA-hane/esphome-audio-stack/blob/v2026.12.1-dev/docs/WAKE_FILTER.md"
+        }
+      ],
+      "last_verified": "2026-12-14"
+    },
     {
       "id": "doppler-fir-resume-v088",
       "project_id": "doppler-dsp-fir-checkpoint",

@@ -19,10 +19,16 @@
 <div class="radar-jump"><a href="#recent-updates">近期值得关注：新版本、真实修复与学习入口 <span aria-hidden="true">↓</span></a></div>
 <div class="radar-jump"><a href="#radar-guide">雷达入门导读：处理链、算法分工与起步顺序 <span aria-hidden="true">↓</span></a></div>
 <section class="radar-guide" id="recent-updates" aria-labelledby="recent-updates-title">
-<div class="radar-guide-heading"><span class="exploration-state">近期值得关注 · <time datetime="2026-12-07">2026-12-07</time> 核验</span>
+<div class="radar-guide-heading"><span class="exploration-state">近期值得关注 · <time datetime="2026-12-14">2026-12-14</time> 核验</span>
 <h2 id="recent-updates-title">从新发布与真实修复里，找下一步。</h2>
 <p>这次挑选与滤波、状态估计和雷达学习有关的具体变化。发布日期与本次核验日期分别标注；这是基于官方来源的学习推荐，不是按 Stars 或热度排名。保留原有方向，新条目仍待动手验证。</p></div>
-<div class="radar-cases"><article class="radar-case" id="doppler-fir-resume-v088">
+<div class="radar-cases"><article class="radar-case" id="esphome-wake-calibration-dec2026">
+<p class="radar-architecture">v2026.12.1-dev 发布于 2026-12-13</p><h3>换一段输入再验，别拿拟合成绩放行</h3>
+<p><strong>开源预览 · 嵌入式标定的留出验证</strong></p><p>作者用两段播放激励分别拟合与检查。这个案例的重点不是唤醒率，而是为何拟合误差为零仍不足以启用新滤波参数。</p>
+<p><strong>从这里开始：</strong>先用恒定参考让两个 FIR 模型输出一致，再用交替参考比较残差；最后说明哪段数据用于决定是否提交新参数。</p>
+<div class="project-links" aria-label="近期更新官方来源"><a href="https://github.com/n-IA-hane/esphome-audio-stack/releases/tag/v2026.12.1-dev" rel="noopener noreferrer">预览版发布说明</a><a href="https://github.com/n-IA-hane/esphome-audio-stack/blob/v2026.12.1-dev/docs/WAKE_FILTER.md" rel="noopener noreferrer">固定版本：两段标定及适用条件</a><a href="exploration.html?category=dsp#esphome-wake-filter-validation">查看项目、先修与许可</a></div>
+<p class="project-verification">来源核验 <time datetime="2026-12-14">2026-12-14</time> · 待学习 · 未在本站复现</p>
+</article><article class="radar-case" id="doppler-fir-resume-v088">
 <p class="radar-architecture">v0.88.0 发布于 2026-12-02</p><h3>保住上一块历史样本，FIR 才接得上</h3>
 <p><strong>开源发行版 · 有状态滤波的回归测试参考</strong></p><p>同一输入连续计算与分块处理应给出同一输出。看 doppler-dsp 如何用相同抽头重建滤波器、恢复延迟线，再与连续处理对照。分块、重建和实际丢样是三个不同问题。</p>
 <p><strong>从这里开始：</strong>把脉冲放在第一块的最后一位。让测试同时覆盖正确恢复、清空延迟线、从错误输入索引恢复；除了比较输出值，也核对样本序号。</p>
@@ -115,7 +121,7 @@
 </article></div>
 </section>
 <section aria-label="筛选探索项目"><div class="exploration-toolbar" id="exploration-toolbar" hidden><div class="exploration-filters" role="group" aria-label="项目分类"><button class="exploration-filter" type="button" data-category-filter="all" aria-pressed="true">全部方向</button><button class="exploration-filter" type="button" data-category-filter="radar" aria-pressed="false">民用雷达</button><button class="exploration-filter" type="button" data-category-filter="dsp" aria-pressed="false">DSP 基础</button><button class="exploration-filter" type="button" data-category-filter="estimation" aria-pressed="false">状态估计</button></div><label class="exploration-search" for="exploration-search">搜索项目或算法<input id="exploration-search" type="search" maxlength="120" placeholder="例如：雷达、FFT、IIR、Python" autocomplete="off"></label></div>
-<p class="exploration-count" id="exploration-count" role="status" aria-live="polite">显示 17 个学习方向</p>
+<p class="exploration-count" id="exploration-count" role="status" aria-live="polite">显示 18 个学习方向</p>
 <noscript><p>所有项目均可直接阅读；开启 JavaScript 后可按分类和关键词筛选。</p></noscript>
 <div class="exploration-empty" id="exploration-empty" hidden><p>没有匹配的方向。试试更短的关键词，或清除筛选。</p><button type="button" class="exploration-reset" id="exploration-reset">清除筛选</button></div>
 <div class="exploration-grid" id="exploration-projects"><article class="project-card" id="a121-presence" data-category="radar" aria-labelledby="a121-presence-title">
@@ -355,6 +361,20 @@
 <p class="project-warning">恢复 FIR 状态只解决滤波历史连续，不能修复真实的丢样、重复输入、配置变化或跨版本状态兼容。跨进程或上板前，单独验证样本序号、状态与配置的绑定。</p>
 <div class="project-links" aria-label="外部官方来源"><a href="https://github.com/doppler-dsp/doppler/releases/tag/v0.88.0" rel="noopener noreferrer">v0.88.0 发布说明</a><a href="https://github.com/doppler-dsp/doppler/blob/v0.88.0/docs/guide/state-serialization.md" rel="noopener noreferrer">固定版本：保存和恢复状态指南</a><a href="https://github.com/doppler-dsp/doppler/blob/v0.88.0/src/doppler/tests/test_state_serialization.py" rel="noopener noreferrer">固定版本：状态恢复回归测试</a></div>
 </details><p class="project-verification">来源核验 <time datetime="2026-12-07">2026-12-07</time> · 未在本站复现</p>
+</article>
+<article class="project-card" id="esphome-wake-filter-validation" data-category="dsp" aria-labelledby="esphome-wake-filter-validation-title">
+<div class="project-meta"><span>DSP 基础 / 开源嵌入式 DSP · 预览版工程参考</span><span class="project-state">待学习</span></div>
+<h2 id="esphome-wake-filter-validation-title">同一段声音拟合得很准，换一段还能消回声吗？</h2><p class="project-name">ESPHome Audio Stack · Wake Filter 双段标定</p>
+<ol class="project-chain" aria-label="简化的处理流程"><li>同步记录播放参考和两路麦克风</li><li>先用一段激励拟合扬声器到麦克风的路径</li><li>换一段激励检查预测残差</li><li>验证不通过则保留旧标定</li></ol>
+<p class="project-application">扬声器正在播放时，两个麦克风既收到人声，也收到设备自己的声音。项目利用播放参考和双路麦克风做回声抑制，并把拟合与决定是否启用新参数分开。</p>
+<p class="project-first"><strong>起步：</strong>合成两抽头回声：y[n] = 0.2r[n] + 0.6r[n−1]。拟合段（含初始历史）令 r[n] 恒为 1，试用错误模型 ŷ[n] = 0.8r[n]，两者都输出 0.8。留出段按 +1、−1 交替（第一项的历史是 −1），逐样本计算残差的绝对值：应为 1.2，而不是 0。</p>
+<div class="project-links" aria-label="本站学习入口"><a href="notes-iir-fir.html">先看 FIR 的抽头与历史样本</a></div>
+
+<details class="project-details"><summary>先修、算法、硬件与来源</summary>
+<dl class="project-facts"><dt>先修知识</dt><dd><ul><li>FIR 抽头与历史样本</li><li>播放参考与麦克风数据对齐</li><li>拟合数据和验证数据分开</li></ul></dd><dt>关键算法</dt><dd><ul><li>用当前及历史参考样本预测自播放信号，再比较去除预测后的残差。合成练习中的恒定输入无法区分两个抽头的贡献；换成交替信号后，原本等价的两组系数给出不同预测。</li><li>项目文档把两段声音分别用于拟合和检查，失败或取消不提交新标定。读作者的主机端测试，区分验证流程的证据与真实环境的消回声或唤醒统计。</li></ul></dd><dt>硬件与环境</dt><dd>读代码与重算合成练习不需要板卡。该预览的设备功能要求带 PSRAM 的 ESP32-S3 或 ESP32-P4、两路独立 TDM 麦克风及硬件播放参考，作者标注目标 ESPHome 2026.12.0 或更新版本，功能默认关闭。</dd><dt>成熟度与复现边界</dt><dd>2026-12-13 发布 v2026.12.1-dev 预览；固定标签有配置说明和作者的主机端测试。本站未运行该项目，也未验证实板效果或唤醒识别率。</dd><dt>许可范围</dt><dd>固定版本仓库使用 MIT 许可；集成的第三方组件需分别核对许可。<br><a href="https://github.com/n-IA-hane/esphome-audio-stack/blob/v2026.12.1-dev/LICENSE" rel="noopener noreferrer">预览版 MIT 许可原文</a></dd></dl>
+<p class="project-warning">合成的两抽头例子不是项目算法复现，也不说明一次留出测试足够覆盖所有声学条件。改变麦克风增益、扬声器位置或处理链后，应按文档重新标定并验证实际效果。</p>
+<div class="project-links" aria-label="外部官方来源"><a href="https://github.com/n-IA-hane/esphome-audio-stack/releases/tag/v2026.12.1-dev" rel="noopener noreferrer">预览版发布说明</a><a href="https://github.com/n-IA-hane/esphome-audio-stack/blob/v2026.12.1-dev/docs/WAKE_FILTER.md" rel="noopener noreferrer">固定版本：两段标定及适用条件</a><a href="https://github.com/n-IA-hane/esphome-audio-stack/blob/v2026.12.1-dev/tests/test_wake_calibration.py" rel="noopener noreferrer">固定版本：作者的主机端标定测试</a></div>
+</details><p class="project-verification">来源核验 <time datetime="2026-12-14">2026-12-14</time> · 未在本站复现</p>
 </article></div></section>
 <section class="radar-guide" id="radar-guide" aria-labelledby="radar-guide-title">
 <div class="radar-guide-heading"><span class="exploration-state">雷达入门导读</span><h2 id="radar-guide-title">读懂雷达：从回波到判断</h2><p>先问每一步在解决什么问题，再看算法名字。雷达中的“滤波”只是处理链的一部分；变换、检测、测角和跟踪各有自己的任务。</p></div>
