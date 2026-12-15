@@ -45,7 +45,7 @@
   function mountWeek(week, entries) {
     const box = node('div'), dates = node('select'), content = node('section');
     box.className = 'daily-lesson';
-    dates.setAttribute('aria-label','选择第 '+week+' 周练习');
+    dates.setAttribute('aria-label','选择原练习 '+week+' 的题目');
     for(const [key,lesson] of entries) {
       dates.add(new Option((key==='basic'?'基础例题':key)+' · '+lesson.title,key));
     }
@@ -79,13 +79,14 @@
     time.dateTime = time.textContent = date;
     panel.querySelector('summary span').textContent = topic.title;
     const body = panel.querySelector('.daily-body');
-    const practice = link('第 '+lesson.week+' 周练习 · '+lesson.title+' ↓','#week-'+lesson.week);
+    const practice = link('原练习 '+lesson.week+' · '+lesson.title+' ↓','#week-'+lesson.week);
     // 先切换具体日，再由原有周次导航负责展开对应阶段、滚动与焦点。
     practice.onclick = () => weeks.get(lesson.week)(date);
     body.replaceChildren(node('p',topic.answer),paragraph('动手试试',topic.experiment));
     const dest = address(topic.path,topic.site);
     if (dest) body.append(link('延伸阅读 ↗',dest));
     body.append(practice);
+    // 历史日报保留原有数据，工程实践只在百川汇流展示，避免把往期案例重复派给读者。
     if(window.RiverStudy)body.append(RiverStudy.bar({url:RiverStudy.home+'#'+panel.id,title:topic.title}));
     if (news) {
       const source = link(news.source+' · '+news.date+' ↗',news.url);
@@ -123,8 +124,8 @@
       if (!groups.has(week)) groups.set(week,new Map());
       groups.get(week).set(exercise,lesson);
       index.push({site:'plan',href:'#week-'+week,exercise,date,
-        title:'第 '+week+' 周 · '+(date || '基础例题')+' · '+title,
-        keywords:['第'+week+'周','练习',concept,...steps,check].join(' ')});
+        title:'原练习 '+week+' · '+(date || '基础例题')+' · '+title,
+        keywords:['原练习'+week,'练习',concept,...steps,check].join(' ')});
     }
     for(const item of entries) {
       const {date,topic:t,lesson:l,news:n} = item || {};

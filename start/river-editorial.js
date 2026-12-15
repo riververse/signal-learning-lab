@@ -179,7 +179,7 @@
   ]) register('photo','/photography-learning-lab/#compose/'+anchor,label,'',words+' 摄影作品拆解 构图训练','','拖动照片裁剪，观察光线和视觉动线，对比同场景的两种取景。');
   register('plan','#td-profile','能力档案 · 我能独立完成哪些实验？','','掌握程度 实践记录 复习 学习进度 待解决 自测 实测 追问','','按最近 90 天或全部时间查阅本机记录，区分看懂、独立完成与实际验证。');
   register('plan','#biss','BiSS-C · 从协议位流到 MCU 状态机','','帧结构 控制通信 SPI 桥接');
-  register('plan','#biss-lab','第 3 周 · BiSS-C 帧与故障恢复实验','','CRC 校验 状态机 自动验证');
+  register('plan','#biss-lab','原练习 3 · BiSS-C 帧与故障恢复实验','','CRC 校验 状态机 自动验证');
   register('sensor',sensorRoot+'encoder/magnetic.html#principle','多像素测磁与杂散磁场抑制','','差分 磁传感器 原理');
   register('sensor',sensorRoot+'encoder/magnetic.html#news','Melexis 多像素磁传感器的工程取舍','','MLX90396 MLX90429 行业前沿');
   for (const [topic,title] of Object.entries({
@@ -214,9 +214,31 @@
   for (const week of $$('.weeks > li')) {
     const task = week.querySelector('h3').textContent;
     const number=week.id.split('-')[1];
-    register('plan','#'+week.id,'第 '+number+' 周 · '+task,'','第'+number+'周 '+week.textContent);
+    register('plan','#'+week.id,'原练习 '+number+' · '+task,'','原练习'+number+' '+week.textContent);
   }
-  for (const chapter of $$('.plan-chapter')) {
+  // 只收录公开题目，不读取用户完成记录、复盘表单或本机项目笔记。
+  window.RiverCourse.forEach((w,i)=>register('plan','#course-'+(i+1),'第 '+(i+1)+' 周 · '+w.title,'',
+    ['第'+(i+1)+'周',w.goal,w.output,...w.days.map(d=>d.title),RiverBoard.weeks[i].task].join(' ')));
+  // 直接落到工具页，能力检索仅使用课程数据，不从已挂载的个人复盘区取词。
+  register('plan','#python-environment','Windows 离线练习包 · Python 环境与下载来源','','自动化测试 安装 便携包 版本 校验值 下载 Python');
+  register('plan','#python-compare','同样相隔 500 微秒，怎么用帧号判断缺口？','','缺行 对照实验 时间戳 帧号 采样');
+  for(const [pkg,g] of Object.entries(window.RiverPythonGuide)){
+    const id='py-'+pkg.toLowerCase(),panel=document.getElementById(id);
+    register('plan','#'+id,panel.dataset.studyTitle.split(' · ')[0]+' · '+panel.querySelector('h3').textContent,'',
+      [g.type,g.stage,g.choice,panel.querySelector('.pw-method strong').textContent,...g.skills.flat()].join(' '),'',[g.purpose,g.choice,g.next,g.transfer]);
+  }
+  register('plan','#freshness','校验通过的位置为什么还是过期了？','','CRC 时间戳 数据年龄 转速 迟到 乱序 回放 Python');
+  for(const [id,title,keys] of [
+    ['timer','取消的定时器，怎么又执行了？','消息队列 重试 版本 取消 回绕'],
+    ['journal','掉电重启，日志从哪一条接着写？','FatFs 去重 断写 数据恢复'],
+    ['port','换一块板，驱动还值得封装吗？','桥接 预算 突发 跨平台'],
+    ['wake','设备醒了，读数也更新了吗？','唤醒 旧缓存 首帧 采样'],
+    ['dma','把一次错帧缩成可复现的四步','DMA 数据覆盖 双缓冲 差分调试 确定性回放'],
+    ['perf','平均快了，固件就能交付吗？','DWT ITM RTT ETM J-Link AI 性能瓶颈 自动回归'],
+    ['vibration','均方根相同，怎样识别异常振动？','频谱 特征提取 机器学习 分类 端侧 AI'],
+    ['control','反馈晚到，原来的 PI 还合适吗？','速度 反馈延迟 控制器 整定']
+  ])register('plan','#confluence-'+id,'百川汇流 · '+title,'',keys+' 工程实践');
+  for (const chapter of $$('.plan-chapter:not(#weeks):not(#classic)')) {
     register('plan','#'+chapter.id,chapter.querySelector('h2').textContent,'',chapter.textContent);
   }
   for (const item of window.LIBRARY.topics) {
@@ -407,7 +429,9 @@
       const weight=engine?engine.score(row.record,query):(query.marks.every(term=>row.words.includes(term))?0:-1);
       if(weight<0) continue;
       if(scope!=='all'&&scope!==row.group) {outside++;continue;}
-      ranked.push({weight,row});
+      // 精确输入库名时，先打开该工具的教学页。只在标题中提过它的旧周次仍留在结果里。
+      const exactPackage=query.text && row.href==='#py-'+query.text;
+      ranked.push({weight:weight+(exactPackage?30:0),row});
     }
     matches=ranked.sort((a,b)=>b.weight-a.weight||byDate(a.row,b.row)).map(item=>item.row);
     filters.forEach(button => button.setAttribute('aria-pressed',String(scope === button.dataset.filter)));

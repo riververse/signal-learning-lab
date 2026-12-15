@@ -95,6 +95,7 @@
     const id=b.dataset.keep;
     if(saved.has(id))saved.delete(id);else saved.add(id);
     write('bookmarks',[...saved]);
+    document.dispatchEvent(new Event('river-bookmarks-change'));
     if(current==='saved'){show('saved');tabs[2].focus({preventScroll:true})}
     else document.querySelectorAll('[data-keep]').forEach(mark);
   });

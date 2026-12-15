@@ -150,8 +150,8 @@ def build():
 <link rel="stylesheet" href="lab-shell.css?v=e1c8c0a2"><link rel="stylesheet" href="architecture.css?v=20261006-exploration"><link rel="stylesheet" href="exploration.css?v=20261006-radar-guide1">
 <script src="architecture.js?v=20261006" defer></script><script src="exploration.js?v=20261006" defer></script>
 
-<link rel="stylesheet" href="signal-design.css?v=20261016r3"><link rel="stylesheet" href="signal-studio.css?v=20261019.8"><link rel="stylesheet" href="river-design.css?v=20261203-ui2"><link rel="stylesheet" href="river-reading.css?v=20261203-ui2"><link rel="stylesheet" href="river-experiments.css?v=20261212.5"><script src="river-study.js?v=20261212.5" defer></script><link rel="stylesheet" href="start/study.css?v=day2">
-<script defer src="start/study.js?v=day2"></script>
+<link rel="stylesheet" href="signal-design.css?v=20261016r3"><link rel="stylesheet" href="signal-studio.css?v=20261019.8"><link rel="stylesheet" href="river-design.css?v=20261203-ui2"><link rel="stylesheet" href="river-reading.css?v=20261203-ui2"><link rel="stylesheet" href="river-experiments.css?v=20261212.5"><script src="river-study.js?v=20261212.5" defer></script><link rel="stylesheet" href="start/study.css?v=proof1">
+<script defer src="start/study.js?v=proof1"></script>
 </head><body class="lab-shell exploration-page math-studio river-v2"><a class="site-skip" href="#main">跳到探索内容</a>
 {header}
 <main id="main" class="exploration-main">

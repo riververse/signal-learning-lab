@@ -295,3 +295,8 @@ dialog::backdrop{background:#12252165;backdrop-filter:blur(3px)}
  #main{animation:open-note .46s cubic-bezier(.2,.75,.29,1)}
  @keyframes open-note{from{opacity:.22;transform:translateY(18px)}}
 }
+
+.note-engineering{margin:15px 0 0;border-top:1px solid var(--line);padding-top:6px}
+.note-engineering a{display:inline-flex;align-items:center;color:var(--jade);font-size:15px;font-weight:650;min-height:42px}
+.note-engineering a:hover{text-decoration:underline;text-underline-offset:4px}
+.concepts .note-engineering p{font-size:15px;line-height:1.8;color:var(--body);margin:0}

@@ -1,0 +1,67 @@
+/* 以实验自身宽度重排，避免周计划、侧栏和手机的布局彼此牵制。 */
+#freshness {
+  container-type:inline-size;
+  min-width:0;
+  margin:20px 0 8px;
+  padding:17px 0 0;
+  border:0;
+  border-top:1px solid #93b2a8;
+  background:transparent;
+  color:#173a3d;
+  line-height:1.65;
+  font-size:15px;
+  font-variant-numeric:tabular-nums;
+  scroll-margin-top:24px;
+  overflow-wrap:anywhere;
+}
+#freshness div{background:none;margin:0;padding:0;border:0;animation:none}
+#freshness h4{font:700 clamp(20px,3.6cqi,26px)/1.4 var(--serif,serif);margin:0 0 9px;color:#142f35}
+#freshness p{font-size:15px;color:inherit;line-height:1.75;margin:0}
+#freshness p+p:before{content:none}
+#freshness .fr-controls{display:flex;gap:8px 20px;flex-wrap:wrap;margin:14px 0}
+#freshness label{display:flex;gap:3px 10px;flex-flow:row wrap;align-items:center;flex:1 1 104px;min-width:0;min-height:0;margin:0;width:auto;font-size:14px;font-weight:600}
+#freshness select{appearance:auto;flex:1 1 115px;min-width:0;max-width:100%;font:inherit;font-size:16px;color:#155f55;background:#fffdf6;min-height:44px;border:1px solid #a2bcb0;border-radius:5px;padding:4px 7px}
+#freshness .fr-panel{display:grid;grid-template-columns:minmax(150px,32%) 1fr;align-items:center;gap:6px 6%;padding:17px clamp(12px,4cqi,28px);background:linear-gradient(110deg,#0e3139,#12484a);border-radius:8px;color:#f7f7ee}
+#freshness .fr-meter{text-align:center;font-size:13px;color:#c1e6d9}
+#freshness .fr-meter svg{display:block;width:min(100%,180px);height:auto;overflow:visible;margin:auto auto 6px}
+#freshness .fr-meter path{fill:none}
+#freshness .fr-base{stroke:#426267;stroke-width:5}
+#freshness .fr-scale{stroke:#a1cdc8;stroke-width:4}
+#freshness .fr-arc{stroke:#ffcf8a;stroke-width:5;stroke-linecap:round}
+#freshness .fr-needle{fill:#ffcf8a;transform-origin:90px 90px}
+#freshness text{fill:#b9d8d7;font-size:11px}
+#freshness .fr-angle{fill:#fff3d0;font:600 27px/1 Georgia,serif}
+#freshness .fr-result strong{color:#ffda9c;font-size:17px}
+#freshness .fr-result p{margin:6px 0;font-size:14px}
+#freshness small{display:block;font-size:13px;color:#526a68}
+#freshness .fr-result small{color:#c1e6d9}
+#freshness .fr-list{margin:15px 0 13px;border-bottom:1px solid #b8c9bf}
+#freshness .fr-row{display:grid;align-items:center;grid-template-columns:1.55fr 1fr .9fr 1fr;gap:3px;width:100%;text-align:right;padding:6px 12px;font-size:14px;color:#2c4a4e;line-height:1.5}
+#freshness .fr-row span:first-child{text-align:left}
+#freshness button.fr-row{cursor:pointer;background:none;min-height:44px;border:0;border-top:1px solid #ccd9d2;border-radius:0;font-family:inherit}
+#freshness .fr-heading{font-size:13px;color:#43615f}
+#freshness button[aria-pressed=true]{color:#13564e;background:#dcece4;font-weight:650;box-shadow:inset 3px 0 #116357}
+#freshness button span:last-child{color:#125e51;font-weight:650}
+#freshness button[data-received=false] span:last-child{color:#9c3e1f}
+#freshness :is(button,a,select):focus-visible{outline:2px solid #a84220;outline-offset:1px;position:relative;z-index:1}
+#freshness .fr-explain{font-size:14px}
+#freshness .fr-challenge{padding:10px 13px;background:#f4eddd;margin:12px 0 0;font-size:14px;color:#4f4330}
+#freshness .fr-files{display:flex;gap:0 24px;flex-wrap:wrap;align-items:center;margin:5px 0}
+#freshness a{display:inline-flex;align-items:center;min-height:44px;padding:0;margin:0;font-size:14px;font-weight:600;color:#116357;text-decoration:underline;text-underline-offset:4px}
+#freshness code.fr-command{display:block;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;margin:3px 0 10px;color:#224c4e;font:14px/1.6 Consolas,monospace;user-select:all}
+@container (max-width:460px){
+  #freshness .fr-panel{grid-template-columns:minmax(0,1fr);padding:14px;gap:10px}
+  #freshness .fr-meter svg{width:145px}
+  #freshness .fr-row{font-size:13px;padding:7px 8px;grid-template-columns:1.5fr 1fr .7fr 1fr}
+  #freshness .fr-heading{font-size:12px}
+  #freshness .fr-controls{gap:6px}
+  #freshness select{padding-inline:3px}
+}
+@media(hover:hover){
+  #freshness button[aria-pressed=false]:hover{background:#edf4ee}
+}
+@media(prefers-reduced-motion:no-preference){
+  #freshness .fr-needle{transition:transform .35s cubic-bezier(.2,.8,.25,1),opacity .15s}
+  #freshness .fr-arc{transition:stroke-dashoffset .35s cubic-bezier(.2,.8,.25,1)}
+  #freshness button.fr-row{transition:background .2s,box-shadow .2s}
+}

@@ -18,7 +18,7 @@ const tabFor=i=>tabs[order.indexOf(i)];
 const data=[
   ['向万物追问，','向山海借光','浏览站点','#lp-boxes-1','今天学什么','#today'],
   ['天见其明，','知途亦知返','沿线索回顾','#knowledge','我的收藏','#bookmarks'],
-  ['十二周，','从读数到整机','查看计划','#learning-path','测速练习','#practice']
+  ['十二周，','从测量到控制','查看计划','#learning-path','测速练习','#practice']
 ];
 // 在原画的坐标系中标定日轮中心、半径、画面宽高和裁切基点。换屏时重新投影。
 const views=[

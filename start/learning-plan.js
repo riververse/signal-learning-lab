@@ -11,7 +11,13 @@
   const links=$$('.reading aside nav a');
   const resume=$('#resume');
   let stage=0, chapter=panels[0];
-  const pending=box=>!box.checked;
+  const course=window.RiverPath;
+  // 旧周编号只用于原练习、旧收藏和历史复盘，不参与新版 72 项的计数。
+  function selectStage(i){
+    stage=i;
+    const index=course.pending(i);
+    course.show(index>=0&&Math.floor(index/24)===i?Math.floor(index/6):4*i);
+  }
   const unavailable=()=>$('#storage-note').textContent='无法访问浏览器存储，进度只在本页保留。';
   stages.forEach((button,i)=>{
     const bars=document.createElement('i');
@@ -19,14 +25,14 @@
     for(let j=0;j<4;j++)bars.append(document.createElement('b'));
     button.append(bars);
     button.onclick=()=>{
-      stage=i;
+      selectStage(i);
       chapter=panels[0];
       paint();
       // 阶段切换只替换当前浏览状态，返回键仍可退到之前的栏目。
       history.replaceState({...history.state,planStage:i},'','#learning-path');
     };
   });
-  // 手机用一个原生选择器代替九个并排链接，保留全部子章节与浏览器前进后退。
+  // 手机用一个原生选择器代替并排的目录链接，保留全部子章节与浏览器前进后退。
   const mobile=document.createElement('select');
   mobile.setAttribute('aria-label','学习计划目录');
   mobile.className='chapter-select';
@@ -35,24 +41,25 @@
   $('.reading aside').append(mobile);
   function paint(){
     const count=tasks.filter(t=>t.checked).length;
-    const label='已完成 '+count+' / '+tasks.length+' 周';
-    for(const el of [$('#count'),$('#path-progress')]){el.hidden=false;el.textContent=label}
+    $('#classic-total').textContent='原练习已完成 '+count+' / '+tasks.length+' 项';
+    $('#count').hidden=$('#path-progress').hidden=false;
     $('.tracker').hidden=false;
     $('.path-stages').hidden=false;
-    $('.study progress').value=count;
     panels.forEach(p=>p.hidden=p!==chapter);
     stages.forEach((b,i)=>{
-      const boxes=tasks.slice(i*4,i*4+4);
-      const first=boxes.find(pending);
-      weeks[i].hidden=months[i].hidden=i!==stage;
+      // 原练习按旧专题分组，目录只保留一份；阶段条只反映新版日任务。
+      weeks[i].hidden=months[i].hidden=false;
+      const counts=[0,1,2,3].map(j=>course.count(i*4+j));
+      const first=counts.findIndex(k=>k<6);
       b.setAttribute('aria-pressed',String(i===stage));
-      b.setAttribute('aria-label',b.textContent.trim()+'，完成 '+boxes.filter(t=>t.checked).length+' 周');
-      b.querySelectorAll('b').forEach((bar,j)=>bar.className=boxes[j].checked?'done':boxes[j]===first?'next':'');
+      b.setAttribute('aria-label',b.textContent.trim()+'，完成 '+counts.reduce((a,c)=>a+c,0)+' 项，共 24 项');
+      b.querySelectorAll('b').forEach((bar,j)=>bar.className=counts[j]===6?'done':j===first?'next':'');
     });
-    const next=tasks.slice(stage*4,stage*4+4).find(pending)||tasks.find(pending);
-    resume.href=next?'#week-'+next.value:'#practice';
-    resume.querySelector('span').textContent=next?(count?'继续':'开始')+'第 '+next.value+' 周':'回顾综合练习';
-    $('.path-next p').textContent=next?next.closest('.task').querySelector('p').textContent:'十二周任务已完成';
+    const index=course.pending(stage),num=Math.floor(index/6)+1;
+    const open=index>=0?'#course-'+num+'-'+(index%6+1):'#confluence';
+    resume.href=open;
+    resume.querySelector('span').textContent=index<0?'组合一项工程':(course.done().length?'继续':'开始')+'第 '+num+' 周';
+    $('.path-next p').textContent=index<0?'72 项已完成，换一组条件复验':RiverCourse[num-1].days[index%6].title;
     const active=location.hash==='#reliability'&&chapter.id==='firmware'?'#reliability':'#'+chapter.id;
     links.forEach(a=>a.hash===active?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
     mobile.value=active;
@@ -63,16 +70,17 @@
       tasks.forEach(box=>box.checked=Array.isArray(completed)&&completed.map(String).includes(box.value));
     } catch {unavailable()}
     if(first){
-      const n=tasks.findIndex(pending);
-      stage=history.state?.planStage??(n<0?2:Math.floor(n/4));
+      stage=Math.floor(course.current/4);
+      if(location.hash==='#learning-path'&&[0,1,2].includes(history.state?.planStage))selectStage(history.state.planStage);
     }
     paint();
   }
   restore(true);
+  document.addEventListener('river-course-change',paint);
   addEventListener('storage',e=>{if(e.key===key||!e.key)restore()});
   addEventListener('pageshow',e=>{if(e.persisted)restore()});
   tasks.forEach(box=>{
-    box.setAttribute('aria-label','完成第 '+box.value+' 周 · '+box.closest('.task').querySelector('h3').textContent);
+    box.setAttribute('aria-label','完成原练习 '+box.value+' · '+box.closest('.task').querySelector('h3').textContent);
     box.onchange=()=>{
       paint();
       try{localStorage.setItem(key,JSON.stringify(tasks.filter(t=>t.checked).map(t=>t.value)))}
@@ -82,7 +90,7 @@
   // 章节切换时先显示目标，再处理定位。重复点击同一个锚点也会重新展开。
   function reveal(hash,scroll){
     if(hash==='#learning-path'&&Number.isInteger(history.state?.planStage)){
-      stage=history.state.planStage;chapter=panels[0];paint();
+      selectStage(history.state.planStage);chapter=panels[0];paint();
     }
     const target=document.getElementById(hash.slice(1));
     const section=target?.closest('.plan-chapter');
@@ -92,15 +100,22 @@
     if(fold)fold.open=true;
     chapter=section;
     // 深链接可指向某周内部的模拟器和复盘表。先切换到所属阶段，再展开外层步骤。
+    const panel=target.closest('.rc-panel');
+    if(panel){
+      const index=Number(panel.id.slice(7))-1;
+      stage=Math.floor(index/4);
+      const day=target.closest('.rc-days>li')?.id.split('-')[2];
+      course.show(index,day);
+    }
+    if(section===panels[0]&&!panel)stage=Math.floor(course.current/4);
     const week=target.closest('.weeks > li[id^="week-"]');
     if(week){
-      stage=Math.floor((Number(week.id.slice(5))-1)/4);
       week.querySelector('details').open=true;
     }
     paint();
     // pushState 不会发送 hashchange。等步骤展开后，通知具体的复盘入口先恢复表单高度。
     if(target.classList.contains('week-reflection'))target.dispatchEvent(new Event('river-plan-target'));
-    if(scroll)requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'instant'}));
+    if(scroll)requestAnimationFrame(()=>{const dest=target===panel?$('.rc-nav'):target; dest.scrollIntoView({block:'start',behavior:'instant'})});
   }
   document.addEventListener('click',ev=>{
     const a=ev.target.closest('a[href^="#"]');
@@ -117,7 +132,7 @@
   reveal(location.hash,true);
   // 复盘表由后加载的脚本生成，刷新收藏链接时需要等它进入所属周次。
   document.addEventListener('DOMContentLoaded',()=>{
-    if(/^#reflection-\d+$/.test(location.hash))reveal(location.hash,true);
+    if(/^#(?:reflection-|course-|freshness|biss-lab|week-)/.test(location.hash))reveal(location.hash,true);
   },{once:true});
   // 时间与原始位置取自读者看到的同一张表。窗口以内实际位移小于半圈。
   const rows = [...document.querySelectorAll('#samples tbody tr')];

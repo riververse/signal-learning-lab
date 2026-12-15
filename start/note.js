@@ -178,6 +178,14 @@ main.addEventListener('click',event=>{
  btn.setAttribute('aria-expanded',String(!solution.hidden));
  btn.firstChild.nodeValue=solution.hidden?'核对思路':'收起思路';
 });
+// 原理和例题之后给一个能动手验证的工程。使用公共映射，链接不携带任何自评或追问。
+function engineeringLinks(topic,title,index){
+ const works=window.RiverWorks?.forPoint(topic,title)||[];
+ const examples=window.RiverFlowNotes?.forPoint(topic,title)||[];
+ return [...works,...examples].map(({id,label,why,extension},i)=>
+   '<div class="note-engineering"><a href="./#confluence-'+id+'/'+e(topic)+'/'+index+'">'+(i<works.length?'组合工程':'参考实验')+' · '+e(label)+(extension?' · 延伸练习':'')+' →</a><p>'+e(why)+'</p></div>'
+ ).join('');
+}
 function subject(i,point){
  const t=topics[i], selected=/^[012]$/.test(point)?Number(point):-1;
  main.innerHTML=`<div class="wrap directory">
@@ -188,7 +196,7 @@ function subject(i,point){
  ${t.points.map(([title,q,answer],j)=>`
  <details id="point-${j}" ${selected===-1||selected===j?'open':''} class="${selected===j?'chosen':''}">
  <summary><span class="seq">0${j+1}</span>${e(title)}${icon('next')}</summary>
- <div><h3>${e(q)}</h3><p>${e(answer)}</p>${notePractice(t.key,title,j)}</div></details>`).join('')}
+ <div><h3>${e(q)}</h3><p>${e(answer)}</p>${notePractice(t.key,title,j)}${engineeringLinks(t.key,title,j)}</div></details>`).join('')}
  </section><aside><section class="connections"><h2>关联专题</h2>
  ${t.links.map(([dest,why])=>`<a href="${goTopic(dest)}"><strong>${badge(dest)}${e(topics[dest].label)}${icon('arrow')}</strong><p>${e(why)}</p></a>`).join('')}
  </section>

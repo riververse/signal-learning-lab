@@ -59,10 +59,21 @@
     story.querySelector('.week-meta span').textContent=item.source;
     story.querySelector('strong').textContent=item.title;
     story.querySelector('.week-deck').textContent=item.lead;
+    const route=window.RiverPath?.task();
+    if(route){
+      const topic=RiverCourse[route.week-1];
+      lab.setAttribute('href','#course-'+route.week+'-6');
+      delete lab.dataset.exercise;
+      lab.querySelector('.week-meta').textContent='十二周计划 · 第 '+route.week+' 周';
+      lab.querySelector('strong').textContent=topic.days[5].title;
+      lab.querySelector('.week-deck').textContent=topic.output;
+      lab.querySelector('.week-read').firstChild.nodeValue='查看周末验收 ';
+      return;
+    }
     const row=tasks[n-1],specific=entries.find(e=>e.date===exercise)?.lesson;
     lab.setAttribute('href',n===3?'#biss-lab':'#week-'+n);
     if(exercise)lab.dataset.exercise=exercise;else delete lab.dataset.exercise;
-    lab.querySelector('.week-meta').textContent='十二周计划 · 第 '+n+' 周';
+    lab.querySelector('.week-meta').textContent='回顾原练习 '+n;
     lab.querySelector('strong').textContent=n===3?'从一帧 BiSS-C 数据到通信闭环':specific?.title||row.querySelector('h3').textContent;
     lab.querySelector('.week-deck').textContent=n===3?'模拟帧 → CRC 校验 → 故障恢复。下载解析程序和测试用例，自己再跑一次。':specific?.steps[0]||row.querySelector('.task p').textContent;
     lab.querySelector('.week-read').firstChild.nodeValue=review?'回顾实验 ':'开始实验 ';
@@ -93,7 +104,7 @@
     notebook.hidden=!items.length;
     notebook.querySelector('summary span').textContent='· '+items.length+' 条';
     notebook.querySelector('ol').replaceChildren(...items.map(entry=>{
-      const li=make('li'),a=make('a','第 '+entry.week+' 周 · '+tasks[entry.week-1].querySelector('h3').textContent+' ↗');
+      const li=make('li'),a=make('a','原练习 '+entry.week+' · '+tasks[entry.week-1].querySelector('h3').textContent+' ↗');
       a.href='#reflection-'+entry.week;
       li.append(a,make('time',dot(entry.date)),make('p',entry.text));return li;
     }));
@@ -105,7 +116,7 @@
     form.className='week-reflection';form.id='reflection-'+n;
     input.rows=3;input.maxLength=800;input.required=true;input.autocomplete='off';
     input.placeholder='什么条件下，观察到什么？改了哪个参数？还有什么需要实测？';
-    input.setAttribute('aria-label','第 '+n+' 周的实验结论，仅在本机保存');
+    input.setAttribute('aria-label','原练习 '+n+' 的实验结论，仅在本机保存');
     edit.type=remove.type='button';status.setAttribute('role','status');
     controls.append(input,submit,remove,status,go);
     controls.hidden=true;edit.setAttribute('aria-expanded','false');
@@ -133,6 +144,7 @@
       catch{status.textContent='本机保存失败，请先复制结论。';return}
       if(deleting)input.value='';
       remove.textContent='删除本条';label();archive();
+      document.dispatchEvent(new Event('river-reflections-change'));
       status.textContent=deleting?'已删除本机记录':'✓ 已存到本机';
       if(!reduced.matches&&status.animate)status.animate([{opacity:.2,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:240});
     }
@@ -146,6 +158,7 @@
     });
   }
   tasks.forEach((row,i)=>attachNote(row,i+1));
+  document.addEventListener('river-course-change',render);
   archive();openSettings();render();
   addEventListener('storage',e=>{if(e.key===notebookKey||!e.key)archive()});
   addEventListener('pageshow',e=>{if(e.persisted){archive();render()}});

@@ -115,7 +115,7 @@ function markStage(instant){
     const way=previous&&button.offsetLeft<previous.offsetLeft?-1:1;
     play($('.path-next'),[{opacity:.3,transform:'translateX('+way*24+'px)'},{opacity:1,transform:'none'}],450);
     stages.dispatchEvent(new CustomEvent('river-stage',{detail:way}));
-    const weeks=$('.weeks:not([hidden])');
+    const weeks=$('.rc-nav');
     if(weeks)[...weeks.children].forEach((el,i)=>play(el,[{opacity:.3,transform:'translateY(14px)'},{opacity:1,transform:'none'}],400,46*i));
   }
   previous=button;

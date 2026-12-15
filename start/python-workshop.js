@@ -175,8 +175,8 @@ else:
           note:'第一列是帧标识符，后面是两个数据字节。交换顺序只改变数据部分。',
           code: `import can
 
-with can.Bus(interface="virtual", channel="lab") as tx, \\
-     can.Bus(interface="virtual", channel="lab") as rx:
+with can.Bus(interface="virtual", channel="lab", ignore_config=True) as tx, \\
+     can.Bus(interface="virtual", channel="lab", ignore_config=True) as rx:
     frame = can.Message(
         arbitration_id=0x123,
         is_extended_id=False,
@@ -271,6 +271,70 @@ app.exec()`
   ];
 
   const key = item => 'py-' + item.pkg.toLowerCase();
+  // 工程阶段和初学顺序分离。已有日志的读者可以直接进入分析，不必先买设备。
+  // 每个工具给出一种工程方法和具体练习。周次锚点只负责跳转，进度仍由读者自评。
+  const methods = {
+    numpy:['参考模型与逐点比对','先在电脑上用浮点数算出一列参考结果，再把同样的输入交给单片机。找到第一个超出容差的位置，逐步核对缩放、取整和溢出。','7-2','冻结一组参考答案'],
+    matplotlib:['探索性数据分析','判定原因前，先画原始数据，看分布、异常点和时间关系。下一次标定时，试着把“预测减实测”的残差对输入作图。弯曲趋势提示可能需要换模型。','5-6','用残差图检查标定'],
+    pandas:['数据质量检查与追溯','先约定每行代表什么，再用设备号和帧号关联两份日志。缺行、空值、重复和乱序需要分开统计，才能回到最早出现差异的一侧。','12-1','约定跨场景记录格式'],
+    scipy:['离线原型与对照实验','固定采样率和输入，分别跑两种滤波器。用静止段量噪声，用跳变段量延迟。两个条件都满足后，再考虑移植和计算成本。','4-2','比较滤波的平滑度与延迟'],
+    pyserial:['接口测试与故障注入','先约定一条报文怎样结束，再故意分两次送达、漏掉结束符或推迟响应。检查超时后能否接收下一条完整数据。回环只能验证电脑端逻辑。','8-4','让超时发生在关键时刻'],
+    'python-can':['记录与回放','把原始报文连同时间和方向保存下来，让两版接收程序读取同一批输入。先比较识别到的帧，再比较解码值。虚拟总线无法证明真实总线的时序。','12-3','按事务编号核对回送'],
+    cantools:['按协议做一致性测试','先用协议说明中的例子手算一个已知答案，再喂给解码器。调换高低字节，让测试证明它能发现错误。只用同一套定义自编自解，可能两边一起出错。','2-6','把参数读写变成回归用例'],
+    pytest:['自动回归与边界测试','每修复一次问题，就留下能触发它的最小输入、预期输出和失败条件。以后改动程序时连旧问题一起重测，防止同样的故障再次出现。','12-4','缩减并保存失败用例'],
+    PySide6:['事件驱动与职责分离','数据到达时更新记录，绘图时只读最新快照，导出时使用完整记录。让显示故意变慢，检查后台采集能否继续，确认界面不会拖慢测试。','2-5','为显示和归档选不同策略']
+  };
+  const route = [
+    ['采集','留下原始帧',['pyserial','python-can']],
+    ['解码与整理','得到带单位的表',['cantools','pandas']],
+    ['数值分析','求间隔、试滤波',['numpy','scipy']],
+    ['复核与验收','找异常、写断言',['matplotlib','pytest']],
+    ['工具交付','给同事用的窗口',['PySide6']]
+  ];
+  const roadmap=document.querySelector('.pw-route');
+  roadmap.innerHTML=route.map(([label,task,items],j)=>{
+    const links=items.map(pkg=>{
+      const item=tools.find(t=>t.pkg===pkg);
+      return '<a href="#'+key(item)+'">'+item.name+'</a>';
+    }).join('');
+    return '<div><b>0'+(j+1)+'　'+label+'</b><span>'+task+'</span>'+links+'</div>';
+  }).join('');
+  // 切换时保留时间轴的比例。两个异常样本使用相同的时间戳，唯一改变的是设备帧号。
+  const cases=[
+    [[41,42,43,44,45], '四个间隔都是 250 μs', '每次编号也只增加 1。点「少了 43 号」，看看时间和帧号分别发生什么变化。'],
+    [[41,42,44,45], '间隔 500 μs，帧号从 42 跳到 44', '先找第 43 帧。若发送端有、接收端没有，检查传输。若两端都有，再查写文件的环节。现在换成「帧号连续」。'],
+    [[41,42,43,44], '间隔仍是 500 μs，帧号只加了 1', '先查采样任务有没有晚执行，再核对时间戳取自哪里。若帧号由电脑收包后才生成，也不能据此排除传输丢失。']
+  ];
+  const compare=document.getElementById('python-compare');
+  function compareFrames(i){
+    const [ids,result,why]=cases[i];
+    const t=times(i!==0);
+    compare.querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
+    compare.querySelector('.pw-track').innerHTML='<div class="pw-samples">'+
+      t.map((v,j)=>'<span style="grid-column:'+(v/250+1)+'"><b>#'+ids[j]+'</b><i></i>'+v+'</span>').join('')+
+      (i?'<em>500 μs</em>':'')+'</div><small>采样时刻（μs）</small>';
+    compare.querySelector('.pw-interp').innerHTML='<strong>'+result+'</strong><p>'+why+'</p>';
+  }
+  compare.querySelectorAll('button').forEach((b,i)=>b.addEventListener('click',()=>compareFrames(i)));
+  compareFrames(0);
+
+  // 能力示例先给一个完整解释，按需展开其余接口，所有链接均来自随站数据。
+  function guideView(item,i){
+    const [method,reason,day,task]=methods[item.pkg];
+    const g=window.RiverPythonGuide[item.pkg];
+    const markup=g.skills.map(([name,api,why],j)=>
+      '<details'+(j?'':' open')+'><summary><b>'+name+'</b><code></code></summary><p></p><div class="pw-try">离线练习　·　开始学习.cmd　→　'+(i+1)+'　→　A'+(j+1)+'</div></details>').join('');
+    return '<div class="pw-method"><strong>工程方法　·　'+method+'</strong><p>'+reason+'</p><a href="#course-'+day+'">第 '+day.split('-')[0]+' 周　'+task+' →</a></div>'+
+      '<div class="pw-capabilities"><h4>'+item.name+' 能做什么？</h4><p>'+g.choice+'</p>'+
+      '<div class="pw-skills">'+markup+'</div><small>点开一行看输入、结果和练习编号。下方实验可以直接切换数据。</small></div>';
+  }
+  function transferView(item){
+    const g=window.RiverPythonGuide[item.pkg];
+    return '<div class="pw-transfer"><h4>从这一步走向下一个实验</h4><dl>'+
+      [['输入',g.input],['输出',g.output],['下一步',g.next],['换个场景',g.transfer]].map(([label,v])=>'<div><dt>'+label+'</dt><dd>'+v+'</dd></div>').join('')+
+      '</dl><details><summary>查阅 '+item.name+' 官方资料</summary>'+g.docs.map(([label,url])=>'<a target="_blank" rel="noopener" href="'+url+'">'+label+' ↗</a>').join('')+'</details></div>';
+  }
+
   const groups = tools.filter(t => t.group);
   host.innerHTML = `<div class="pw-rail"><nav aria-label="按任务选 Python 工具"></nav></div>
     <label class="pw-mobile">选择要解决的问题<select></select></label>
@@ -315,9 +379,11 @@ app.exec()`
     page.dataset.studyTitle = item.name+' · '+item.title;
     const test = item.pkg === 'pytest';
     const filename = (test?'test_period':'demo_'+id.slice(3).replace('-','_'))+'.py';
-    const interpreter = '.\\.venv\\Scripts\\python.exe';
+    const g=window.RiverPythonGuide[item.pkg];
     const next = tools[i+1];
-    page.innerHTML = `<span class="pw-number">${item.name}　·　${i+1} / ${tools.length}</span>
+    page.innerHTML = `<div class="pw-number"><b>${item.name}　·　${g.type}</b><a href="#python-methods">工程流程　/　${g.stage} ↑</a></div>
+      <p class="pw-purpose">${g.purpose}</p>
+      ${guideView(item,i)}
       <h3>${item.title}</h3>
       <p>${item.intro}</p>
       <div class="pw-lab">
@@ -332,21 +398,30 @@ app.exec()`
       <div class="pw-codebar"><b>Python 示例</b><button type="button" aria-live="polite">复制代码</button><a download="${filename}" title="下载 ${filename}">下载 .py ↓</a></div>
       <pre><code></code></pre>
       <p>${item.explain}</p>
-      <details class="pw-setup">
-        <summary>在 Windows 电脑上运行这个例子</summary>
-        <ol>
-          <li>以下命令使用 64 位 <a href="https://www.python.org/downloads/windows/">Python 3.12 ↗</a> 和 Python 启动器。若电脑中已有其他 Python 3 版本，请把下方 3.12 改为对应版本。新建一个文件夹，把下载的 <code>${filename}</code> 放进去。进入该文件夹，在地址栏输入 <code>cmd</code> 并回车，打开命令提示符。</li>
-          <li>首次在此文件夹练习，运行第一条命令创建独立的 Python 环境。第二条用包管理工具 pip 安装 ${item.name}。这些命令在命令提示符中逐条输入。<pre>py -3.12 -m venv .venv
-${interpreter} -m pip install ${item.pkg}</pre></li>
-          <li>执行下面一行。${test?'pytest 将查找并执行测试函数。':item.name==='Matplotlib'?'当前文件夹中会生成 wave.png，重复执行会覆盖同名文件。':item.name==='PySide6'?'点击弹出窗口的按钮，再关闭窗口。':'把命令行输出与网页结果对照。'}<pre>${interpreter} ${test?'-m pytest -q ':''}${filename}</pre>切换示例输入后，请重新下载并用新文件替换原文件。复用已有环境时只需安装缺少的包。</li>
-        </ol>
-        <a href="https://packaging.python.org/en/latest/tutorials/installing-packages/">Python 官方安装说明 ↗</a>
-      </details>
+      <div class="pw-run">
+        <div class="pw-run-heading"><h4>在 Windows 运行这段代码</h4><a class="pw-get" hidden href="river-python-windows-x64.zip" download>下载离线包 ↓</a></div>
+        <p class="pw-run-index">完整解压后，双击 <b>开始学习.cmd</b>。输入 <b>${i+1}</b> 选择 ${item.name}，再输入 <b class="pw-state">1</b> 复现「<span class="pw-input"></span>」。<span class="pw-expect"></span></p>
+        <div class="pw-from"><a href="https://pypi.org/project/${item.pkg}/" class="pw-version" target="_blank" rel="noopener">${item.name} 发布页 ↗</a><a href="#python-environment">整包出处与校验 ↑</a></div>
+        <details class="pw-setup">
+          <summary>已有 Python 环境，或想修改代码</summary>
+          <p class="pw-run-index">用记事本编辑包内 <code class="pw-example"></code>，保存后重新从菜单运行。先备份原例，方便对照。</p>
+          <p>已有安装了 ${item.name} 的 Python 3 环境时，也可只下载上方 .py 文件。在文件所在目录的命令提示符运行下方命令。这里假设你用 <code>python</code> 启动该环境。</p>
+          <pre>python ${test?'-m pytest -q ':''}${filename}</pre>
+          <p>自己维护环境的读者可查阅 <a href="https://packaging.python.org/en/latest/tutorials/installing-packages/" target="_blank" rel="noopener">Python 官方安装说明 ↗</a>。</p>
+        </details>
+      </div>
+      ${transferView(item)}
       <p class="pw-limit"><b>再想一步</b>　${item.boundary}</p>
       <div class="pw-bottom">
         <a href="${item.doc}">${item.name} 官方文档 ↗</a>
         ${next?`<a href="#${key(next)}">接着学 · ${next.label} →</a>`:'<a href="#regression">接着做回归测试 →</a>'}
       </div>`;
+    page.querySelectorAll('.pw-skills details').forEach((row,j)=>{
+      // 保留小于号、换行符等源码字符，函数片段不作 HTML 解释。
+      const [,api,why]=g.skills[j];
+      row.querySelector('code').textContent=api;
+      row.querySelector('p').textContent=why;
+    });
     host.querySelector('.pw-pages').append(page);
     const buttons = Array.from(page.querySelectorAll('.pw-options button'));
     const snippet=page.querySelector('pre code'),copy=page.querySelector('.pw-codebar button');
@@ -380,7 +455,14 @@ ${interpreter} -m pip install ${item.pkg}</pre></li>
       if(changed&&matchMedia('(prefers-reduced-motion:no-preference)').matches){
         page.querySelector('.pw-picture').animate?.([{opacity:.46,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'});
       }
-      page.querySelector('[download]').href = 'data:text/plain;charset=utf-8,'+encodeURIComponent(code+'\n');
+      const expected = test?(index?'这次应该看到 1 failed，断言会指出 250 → 750 μs。':'这次应该看到 1 passed。'):
+        item.pkg==='matplotlib'?'打开同一目录中的 wave.png，对照波峰。':
+        item.pkg==='PySide6'?(index?'窗口出现后点一次按钮，再关闭窗口。':'读出初值，再关闭窗口。'):'把打印结果和图下的输出对照。';
+      page.querySelector('.pw-state').textContent=index+1;
+      page.querySelector('.pw-input').textContent=item.options[index];
+      page.querySelector('.pw-expect').textContent=expected;
+      page.querySelector('.pw-example').textContent='examples/'+item.pkg.toLowerCase().replace('-','_')+'_'+(index+1)+'.py';
+      page.querySelector('.pw-codebar a[download]').href = 'data:text/plain;charset=utf-8,'+encodeURIComponent(code+'\n');
     }
     buttons.forEach((btn,n)=>btn.addEventListener('click',()=>show(n)));
     show(0);
@@ -396,8 +478,72 @@ ${interpreter} -m pip install ${item.pkg}</pre></li>
       if (a.hash === '#'+id) a.setAttribute('aria-current','location');
       else a.removeAttribute('aria-current');
     });
+    roadmap.querySelectorAll('a').forEach(a=>{
+      if(a.hash==='#'+id)a.setAttribute('aria-current','location');
+      else a.removeAttribute('aria-current');
+    });
     chooser.value = id;
   }
+  // 预览保留完整离线环境。公开站只提供原创练习和准备程序，首次准备时由用户电脑从原厂取回依赖。
+  // 本页仅请求本站清单和包头，不提前获取运行环境。
+  async function connectKit(){
+    const area=document.getElementById('python-environment');
+    const fallback=()=>{
+      document.querySelectorAll('.pw-get,.pw-kit-how,.pw-verify,.pw-run-index,.pw-try').forEach(a=>a.hidden=true);
+      area.querySelector('.pw-no-kit').hidden=false;
+    };
+    try {
+      const response=await fetch('python-offline.json',{cache:'no-cache'});
+      if(!response.ok)throw Error();
+      const meta=await response.json();
+      if(meta.file!=='river-python-windows-x64.zip'||!/^[a-f0-9]{64}$/i.test(meta.sha256))throw Error();
+      const local=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+      const info=local?meta:meta.starter;
+      if(!info||(!local&&info.file!=='river-python-starter.zip')||!/^[\da-f]{64}$/i.test(info.sha256))return fallback();
+      const head=await fetch(info.file,{method:'HEAD',cache:'no-cache'});
+      if(!head.ok||Number(head.headers.get('Content-Length'))!==info.size)throw Error();
+      const size=info.size<1e6?Math.ceil(info.size/1000)+' KB':(info.size/1e6).toFixed(1)+' MB';
+      const digest=area.querySelector('.pw-digest');
+      digest.textContent=info.sha256.toUpperCase();
+      area.querySelector('.pw-kit-how').hidden=area.querySelector('.pw-verify').hidden=false;
+      if(local)area.querySelector('.pw-kit-main strong').textContent='Windows 离线练习包';
+      area.querySelector('.pw-verify summary').textContent='展开看版本和校验方法　·　解压约 '+Math.ceil(meta.unpacked/1e6)+' MB';
+      if(!local){
+        const amount=Math.ceil(meta.packages.reduce((n,x)=>n+x.size,0)/1e6);
+        area.querySelector('.pw-kit-main strong').textContent='Windows 练习包';
+        area.querySelector('.pw-kit-how').textContent='全部解压，进入 RIVER 文件夹，双击「开始学习.cmd」。首次运行需联网，从 Python 官网和 PyPI 获取约 '+amount+' MB 的文件并核对校验值。准备好后可离线练习，输入 0 看三组记录的对照图，输入 1 从 NumPy 开始。';
+        area.querySelector('.pw-verify summary').textContent='查看练习包内容、原厂版本与校验方法';
+        area.querySelector('.pw-verify p').textContent='站内压缩包提供练习源码、模拟数据、启动程序和原厂清单。首次准备会在练习目录中放置 Python 和配套软件包，无需修改系统 Python。可运行 18 个基础示例、49 个功能练习和配套工程脚本。';
+        digest.nextElementSibling.textContent='(Get-FileHash .\\'+info.file+' -Algorithm SHA256).Hash';
+        document.querySelectorAll('.pw-run-heading + .pw-run-index').forEach(el=>el.prepend('首次需联网准备环境。'));
+      }
+      document.querySelectorAll('.pw-get').forEach(a=>{
+        a.hidden=false;
+        a.href=info.file;
+        a.textContent=(!local?'下载练习包':a.closest('.pw-page')?'下载离线包':'下载完整环境')+'　'+size+' ↓';
+      });
+      tools.forEach(item=>{
+        const info=meta.packages.find(p=>p.name.toLowerCase()===(item.pkg==='PySide6'?'pyside6-essentials':item.pkg.toLowerCase()));
+        if(!info||!info.project.startsWith('https://pypi.org/project/'))return;
+        const a=document.querySelector('#'+key(item)+' .pw-version');
+        a.href=info.project;
+        a.textContent=info.name+' '+info.version+' 原件 ↗';
+      });
+    }catch{fallback()}
+  }
+  // 首次进入这一章才检查离线包，避免其他站点的读者发起多余请求。
+  let connected=false;
+  function checkKit(){
+    if(connected)return;
+    connected=true;
+    connectKit();
+  }
+  if('IntersectionObserver' in window){
+    const observer=new IntersectionObserver(entries=>{
+      if(entries.some(x=>x.isIntersecting)){checkKit();observer.disconnect()}
+    },{rootMargin:'500px'});
+    observer.observe(document.getElementById('python'));
+  }else checkKit();
   select('');
   select(location.hash);
   chooser.onchange = () => { location.hash = chooser.value; };
@@ -426,7 +572,7 @@ ${interpreter} -m pip install ${item.pkg}</pre></li>
   questions.forEach(([title,question,answer,anchor,label],i)=>{
     const week = document.getElementById('week-'+(i+1));
     if (!week) return;
-    week.dataset.studyTitle = '第 '+(i+1)+' 周 · '+week.querySelector('h3').textContent;
+    week.dataset.studyTitle = '原练习 '+(i+1)+' · '+week.querySelector('h3').textContent;
     const block = document.createElement('section');
     block.className = 'pw-question';
     block.innerHTML = `<b>先算一遍　·　${title}</b><p>${question}</p>

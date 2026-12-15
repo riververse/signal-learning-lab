@@ -11,36 +11,48 @@
   <link rel="stylesheet" href="river-editorial.css?v=1215a-home3">
   <link rel="stylesheet" href="search.css?v=1215a">
   <link rel="stylesheet" href="learning-plan.css?v=1215a-home3">
-  <link rel="stylesheet" href="python-workshop.css?v=1214a">
+  <link rel="stylesheet" href="python-workshop.css?v=r218">
   <link rel="stylesheet" href="home.css?v=20261212-home3">
   <link rel="stylesheet" href="motion.css?v=river1213d">
   <script defer src="library.js?v=20261212-home3"></script>
-  <script defer src="atlas.js?v=20261212-home3"></script>
-  <script defer src="python-workshop.js?v=1214a"></script>
-  <script defer src="learning-plan.js?v=1215a"></script>
+  <script defer src="atlas.js?v=r220"></script>
+  <script defer src="python-guide.js?v=r217"></script>
+  <script defer src="python-workshop.js?v=r222"></script>
+  <script defer src="course-days.js?v=r216"></script>
+  <script defer src="board-track.js?v=r216"></script>
+  <script defer src="course.js?v=r216"></script>
+  <script defer src="freshness.js?v=r218"></script>
+  <script defer src="learning-plan.js?v=r216"></script>
   <script defer src="search.js?v=1215a"></script>
-  <script defer src="river-editorial.js?v=1215a"></script>
-  <script defer src="motion.js?v=spring1"></script>
+  <script defer src="river-editorial.js?v=r221"></script>
+  <script defer src="motion.js?v=r216"></script>
   <script defer src="bridge.js?v=river1213d"></script>
   <script defer src="junk.js?v=river1213d"></script>
   <script defer src="passage.js?v=river1213d"></script>
-  <script defer src="panorama.js?v=river1214e" blocking="render"></script>
+  <script defer src="panorama.js?v=r216" blocking="render"></script>
   <script defer src="routes.js?v=20261212-reader1"></script>
   <link rel="stylesheet" href="reader.css?v=1215a">
   <link rel="stylesheet" href="today.css?v=1215a">
   <link rel="stylesheet" href="learning-now.css?v=weekly1">
   <link rel="stylesheet" href="biss-lab.css?v=weekly1">
   <script defer src="learning-week.js?v=1215a"></script>
-  <script defer src="learning-now.js?v=weekly1"></script>
+  <script defer src="learning-now.js?v=r221"></script>
   <script defer src="study.js?v=proof1"></script>
   <link rel="stylesheet" href="study.css?v=proof1">
-  <script defer src="today.js?v=1215a"></script>
+  <script defer src="flow-model.js?v=r216"></script>
+  <script defer src="flow-compare.js?v=r220"></script>
+  <script defer src="flow-notes.js?v=r220"></script>
+  <script defer src="flow-rank.js?v=r220"></script>
+  <script defer src="flow-kits.js?v=r221"></script>
+  <script defer src="flow-works.js?v=r221"></script>
+  <script defer src="confluence.js?v=r222"></script>
+  <script defer src="today.js?v=r221"></script>
   <script defer src="trail.js?v=1215a"></script>
   <script defer src="reader.js?v=1215a"></script>
   <script defer src="biss-model.js?v=weekly1"></script>
   <script defer src="biss-lab.js?v=weekly1"></script>
   <link rel="stylesheet" href="daily.css?v=20261213">
-  <script defer src="daily.js?v=day2"></script>
+  <script defer src="daily.js?v=r221"></script>
   <script defer src="seasons.js?v=1"></script>
   <link rel="stylesheet" href="edition.css?v=1214e">
   <script defer src="edition.js?v=seven1"></script>
@@ -51,6 +63,9 @@
   <script defer src="illustrations.js?v=spring1"></script>
   <script defer src="stage.js?v=1215a"></script>
   <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
+  <link rel="stylesheet" href="course.css?v=r216">
+  <link rel="stylesheet" href="freshness.css?v=r218">
+  <link rel="stylesheet" href="confluence.css?v=r221">
 </head>
 <body id="top">
   <a class="skip" href="#main">跳到正文</a>
@@ -168,6 +183,7 @@
             <button type="button" id="td-ask">记疑问</button>
             <button type="button" id="td-share" hidden>整理给 GPT</button>
           </div>
+          <a id="course-return" href="#weeks" hidden></a>
           <div id="td-entry"></div>
           <div role="status" id="td-status"></div>
         </div>
@@ -195,6 +211,7 @@
         </details>
       </div>
     </section>
+    <section class="wrap" id="confluence" aria-labelledby="flow-title" hidden></section>
     <section class="wrap" id="speed-trail" aria-label="跨站排查"></section>
     <section class="wrap week-paper" id="learning-now" aria-labelledby="weekly-title">
       <header class="week-head">
@@ -237,7 +254,7 @@
         <section class="week-project" aria-labelledby="week-do">
           <h3 id="week-do"><i>03</i>本周动手实验</h3>
           <a class="week-cover" id="week-lab-link" href="#biss-lab">
-            <span class="week-meta">十二周计划 · 第 3 周</span>
+            <span class="week-meta">原练习 3 · BiSS-C</span>
             <strong>从一帧 BiSS-C 数据到通信闭环</strong>
             <span class="week-deck">模拟数据、校验 CRC，再注入故障，观察状态机如何恢复。</span>
             <span class="week-read">开始实验 <span aria-hidden="true">→</span></span>
@@ -337,7 +354,7 @@
           <li data-keywords="工业通信 协议 bissc CiA 406 对象字典 PDO SDO"><a href="#protocols"><span>CANopen 与 BiSS-C 联调</span></a></li>
           <li data-keywords="信号处理 FFT 滤波 线性回归 正余弦 插值 atan2"><a href="#algorithms"><span>测量算法与标定补偿</span></a></li>
           <li data-keywords="电路 ADC 终端匹配 运放 示波器"><a href="#plan-hardware"><span>硬件信号链与信号完整性</span></a></li>
-          <li data-keywords="NumPy SciPy pytest python-can"><a href="#python"><span>Python 与自动化测试</span></a></li>
+          <li data-keywords="Python Windows 环境 下载 NumPy SciPy Matplotlib pandas pyserial pytest python-can cantools PySide6"><a href="#python"><span>Python 与自动化测试</span></a></li>
           <li data-keywords="中断 DMA ARM 参数存储 故障恢复 软件架构"><a href="#firmware"><span>MCU 性能优化与可靠性</span></a></li>
           <li data-keywords="差分 回绕 转速 速度 窗口"><a href="#practice"><span>编码器测速练习</span></a></li>
         </ul>
@@ -350,21 +367,21 @@
            sizes="(max-width: 700px) 300px, (max-width: 1100px) 620px, 710px"
            width="1817" height="866" alt="">
       <div class="path-copy">
-        <p class="path-meta">每周 7～8 小时 <span id="path-progress" hidden></span></p>
+        <p class="path-meta">每周 7.5 小时 · 共 90 小时 <span id="path-progress" hidden></span></p>
         <h2 id="path-title">MCU 工程师的十二周学习计划</h2>
         <div class="path-stages" role="group" aria-label="选择学习阶段，查看该阶段的下一项练习" hidden>
-          <button type="button" aria-pressed="true"><span>第 1–4 周</span>数据与通信</button>
-          <button type="button" aria-pressed="false"><span>第 5–8 周</span>测量算法</button>
-          <button type="button" aria-pressed="false"><span>第 9–12 周</span>整机验证</button>
+          <button type="button" aria-pressed="true"><span>第 1–4 周</span>采集与信号</button>
+          <button type="button" aria-pressed="false"><span>第 5–8 周</span>算法与实时</button>
+          <button type="button" aria-pressed="false"><span>第 9–12 周</span>控制与智能</button>
         </div>
         <div class="path-next" aria-live="polite" aria-atomic="true">
-          <a href="#week-1" class="jump" id="resume"><span>开始第 1 周</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
-          <p>编写传感器数据分析脚本</p>
+          <a href="#course-1" class="jump" id="resume"><span>开始第 1 周</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+          <p>回放一帧迟到的位置数据</p>
         </div>
         <nav class="path-links" aria-label="学习计划目录">
           <a href="#weeks">每周任务</a>
-          <a href="#overview">六个方向</a>
-          <a href="#practice">编码器测速练习</a>
+          <a href="#overview">八个方向</a>
+          <a href="#confluence">百川汇流 ↗</a>
         </nav>
       </div>
     </section>
@@ -375,28 +392,37 @@
         <nav aria-label="计划目录">
           <strong>学习计划</strong>
           <a href="#weeks">十二周任务</a>
-          <a href="#overview">六个学习方向</a>
+          <a href="#overview">八个学习方向</a>
+          <a href="#classic">原练习与复盘</a>
           <a href="#protocols">工业通信协议</a>
           <a href="#algorithms">信号处理与测量算法</a>
           <a href="#plan-hardware">硬件与信号完整性</a>
           <a href="#python">Python 与自动化测试</a>
           <a href="#firmware">MCU 底层与可靠性</a>
           <a href="#reliability">架构与可靠性</a>
+          <a href="#control">控制与状态估计</a>
+          <a href="#edge-ai">振动与端侧 AI</a>
           <a href="#practice">编码器测速练习</a>
         </nav>
       </aside>
       <article>
         <section class="plan-chapter" id="weeks">
           <div class="chapter"><h2>十二周任务</h2><span id="count" role="status" hidden></span></div>
-          <p class="lead">工作日每天 1 小时，周末再安排 2～3 小时，三个月共约 80～100 小时。</p>
+          <p class="lead">工作日每天 1 小时，周末用 2.5 小时交付一份能复验的结果。板卡与电脑选一条路径，旧练习可按需回看。</p>
           <div class="tracker" hidden>
-            <progress value="0" max="12" aria-label="已完成周数"></progress>
-            <span id="storage-note">完成练习后勾选周次，进度保存在当前浏览器。</span>
+            <progress value="0" max="72" aria-label="已完成任务数"></progress>
+            <span id="storage-note">每六项为一周。按实际完成情况勾选，进度保存在本机。</span>
           </div>
+          <div id="course-host"></div>
+        </section>
+        <section class="plan-chapter" id="classic">
+          <h2>原练习与复盘</h2>
+          <p class="lead">这里保留原来的编号、勾选和实验结论。新课增加了任务，两份进度分别记录。</p>
+          <div class="rc-old"><span id="classic-total"></span><a href="#weeks">返回新课表 ↑</a></div>
           <div class="month"><small>01</small> 数据分析与通信联调</div>
           <ol class="weeks"><li id="week-1">
             <div class="task">
-              <label><input type="checkbox" value="1"><span>第 1 周</span></label>
+              <label><input type="checkbox" value="1"><span>原练习 1</span></label>
               <div><h3>Python、NumPy、数据绘图</h3><p>编写传感器数据分析脚本</p></div>
               <details>
                 <summary>练习步骤</summary>
@@ -411,7 +437,7 @@
           </li>
           <li id="week-2">
             <div class="task">
-              <label><input type="checkbox" value="2"><span>第 2 周</span></label>
+              <label><input type="checkbox" value="2"><span>原练习 2</span></label>
               <div><h3>CANopen 深入学习</h3><p>完成对象字典自动化测试</p></div>
               <details>
                 <summary>练习步骤</summary>
@@ -427,7 +453,7 @@
           </li>
           <li id="week-3">
             <div class="task">
-              <label><input type="checkbox" value="3"><span>第 3 周</span></label>
+              <label><input type="checkbox" value="3"><span>原练习 3</span></label>
               <div><h3>BiSS-C 时序与控制通信</h3><p>独立分析一组完整通信波形</p></div>
               <details>
                 <summary>练习步骤</summary>
@@ -442,7 +468,7 @@
           </li>
           <li id="week-4">
             <div class="task">
-              <label><input type="checkbox" value="4"><span>第 4 周</span></label>
+              <label><input type="checkbox" value="4"><span>原练习 4</span></label>
               <div><h3>差分通信、示波器、信号完整性</h3><p>测量通信时序及线路延迟</p></div>
               <details>
                 <summary>练习步骤</summary>
@@ -456,7 +482,7 @@
           </li>
           </ol><div class="month"><small>02</small> 测量算法与编码器解算</div><ol class="weeks" start="5"><li id="week-5">
             <div class="task">
-              <label><input type="checkbox" value="5"><span>第 5 周</span></label>
+              <label><input type="checkbox" value="5"><span>原练习 5</span></label>
               <div><h3>概率统计、采样、FFT</h3><p>分析一组传感器噪声数据</p></div>
               <details>
                 <summary>练习步骤</summary>
@@ -471,7 +497,7 @@
           </li>
           <li id="week-6">
             <div class="task">
-              <label><input type="checkbox" value="6"><span>第 6 周</span></label>
+              <label><input type="checkbox" value="6"><span>原练习 6</span></label>
               <div><h3>IIR、FIR、数字滤波</h3><p>比较滤波效果与响应延迟</p></div>
               <details>
                 <summary>练习步骤</summary>
@@ -487,7 +513,7 @@
           </li>
           <li id="week-7">
             <div class="task">
-              <label><input type="checkbox" value="7"><span>第 7 周</span></label>
+              <label><input type="checkbox" value="7"><span>原练习 7</span></label>
               <div><h3>最小二乘法、插值、拟合</h3><p>实现一套标定补偿算法</p></div>
               <details>
                 <summary>练习步骤</summary>
@@ -501,7 +527,7 @@
           </li>
           <li id="week-8">
             <div class="task">
-              <label><input type="checkbox" value="8"><span>第 8 周</span></label>
+              <label><input type="checkbox" value="8"><span>原练习 8</span></label>
               <div><h3>正余弦解算、角度展开、测速</h3><p>实现编码器位置及速度计算</p></div>
               <details>
                 <summary>练习步骤</summary>
@@ -517,7 +543,7 @@
           </li>
           </ol><div class="month"><small>03</small> 硬件、固件与产品验证</div><ol class="weeks" start="9"><li id="week-9">
             <div class="task">
-              <label><input type="checkbox" value="9"><span>第 9 周</span></label>
+              <label><input type="checkbox" value="9"><span>原练习 9</span></label>
               <div><h3>运放、RC 滤波、ADC</h3><p>分析一张实际产品采样原理图</p></div>
               <details>
                 <summary>练习步骤</summary>
@@ -533,7 +559,7 @@
           </li>
           <li id="week-10">
             <div class="task">
-              <label><input type="checkbox" value="10"><span>第 10 周</span></label>
+              <label><input type="checkbox" value="10"><span>原练习 10</span></label>
               <div><h3>ARM 内核、中断、DMA</h3><p>测量程序执行时间与中断延迟</p></div>
               <details>
                 <summary>练习步骤</summary>
@@ -547,7 +573,7 @@
           </li>
           <li id="week-11">
             <div class="task">
-              <label><input type="checkbox" value="11"><span>第 11 周</span></label>
+              <label><input type="checkbox" value="11"><span>原练习 11</span></label>
               <div><h3>状态机、异常恢复、参数存储</h3><p>完成异常场景测试</p></div>
               <details>
                 <summary>练习步骤</summary>
@@ -561,7 +587,7 @@
           </li>
           <li id="week-12">
             <div class="task">
-              <label><input type="checkbox" value="12"><span>第 12 周</span></label>
+              <label><input type="checkbox" value="12"><span>原练习 12</span></label>
               <div><h3>综合实践</h3><p>形成一个可重复运行的产品验证方案</p></div>
               <details>
                 <summary>练习步骤</summary>
@@ -577,24 +603,88 @@
           </li></ol>
         </section>
         <section class="plan-chapter" id="overview">
-          <h2>六个学习方向</h2>
-          <p class="lead">用同一份编码器数据练习通信、分析与验证。下面的时间比例可根据当前项目调整，点击方向即可查看学习内容。</p>
+          <h2>八个学习方向</h2>
+          <p class="lead">用一套可重复的实验，回答三个问题。读数准吗？送到控制器时还来得及吗？换一块板、换一种传感器，如何证明程序依然可靠？</p>
+          <p>十二周共 90 小时。工作日每天 1 小时，周末用 2.5 小时把五天的结果接起来。下表按主要学习目标计时，同一次实验只计一次。板上对照可以替换同题仿真。</p>
           <table class="shares">
-            <thead><tr><th>学习方向</th><th>优先级</th><th>建议用时</th><th>预期收益</th></tr></thead>
+            <thead><tr><th scope="col">学习方向</th><th scope="col">占比</th><th scope="col">建议用时</th><th scope="col">用什么证明学会了</th></tr></thead>
             <tbody>
-              <tr><th><a href="#protocols">工业通信协议</a></th><td aria-label="五星">★★★★★</td><td>25%</td><td>独立完成工业设备通信开发和联调</td></tr>
-              <tr><th><a href="#algorithms">信号处理与测量算法</a></th><td aria-label="五星">★★★★★</td><td>25%</td><td>改善产品精度、稳定性和响应速度</td></tr>
-              <tr><th><a href="#plan-hardware">硬件电路与信号完整性</a></th><td aria-label="五星">★★★★★</td><td>20%</td><td>定位软件和硬件交叉影响的问题</td></tr>
-              <tr><th><a href="#python">Python 与自动化测试</a></th><td aria-label="五星">★★★★★</td><td>15%</td><td>提高开发、验证和排查效率</td></tr>
-              <tr><th><a href="#firmware">MCU 底层原理与性能优化</a></th><td aria-label="四星">★★★★☆</td><td>10%</td><td>解决时序、性能和资源瓶颈</td></tr>
-              <tr><th><a href="#reliability">软件架构与可靠性</a></th><td aria-label="四星">★★★★☆</td><td>5%</td><td>提高软件可维护性和产品可靠性</td></tr>
+              <tr><th scope="row"><a href="#algorithms">数学与信号处理</a></th><td>30%</td><td>27 小时</td><td>在未参与标定的数据上复核误差，解释滤波带来的延迟。</td></tr>
+              <tr><th scope="row"><a href="#firmware">MCU 与实时系统</a></th><td>15%</td><td>13.5 小时</td><td>用最慢一帧和积压深度检查实时任务能否按期完成。</td></tr>
+              <tr><th scope="row"><a href="#control">自动控制与状态估计</a></th><td>10%</td><td>9 小时</td><td>让反馈晚到几拍，量出速度超调和恢复时间。</td></tr>
+              <tr><th scope="row"><a href="#reliability">软件架构与可靠性</a></th><td>10%</td><td>9 小时</td><td>保留能重现错帧的最小用例，修复后重复回放。</td></tr>
+              <tr><th scope="row"><a href="#python">Python 与自动化测试</a></th><td>10%</td><td>9 小时</td><td>用同一份输入跑两版程序，自动指出首次偏差。</td></tr>
+              <tr><th scope="row"><a href="#protocols">工业通信协议</a></th><td>10%</td><td>9 小时</td><td>用 CANopen 和 BiSS-C 解释数据完整性、时效与异常恢复。</td></tr>
+              <tr><th scope="row"><a href="#plan-hardware">硬件与信号完整性</a></th><td>10%</td><td>9 小时</td><td>对齐模拟波形与采样记录，区分前端失真和采样混叠。</td></tr>
+              <tr><th scope="row"><a href="#edge-ai">机器学习与端侧 AI</a></th><td>5%</td><td>4.5 小时</td><td>用同一批新样本对比阈值和分类器，再核算算力与内存。</td></tr>
             </tbody>
           </table>
-          <p>架构与可靠性单独安排 5% 的时间，也贯穿其余五个方向。每周都保留输入、记录版本，写清异常发生时软件该怎么处理。</p>
+          <h3>从一条信号走到四种应用</h3>
+          <p><b>物理与硬件</b>解释磁场、光线或振动如何变成电信号。<b>数学与算法</b>用线性代数、统计和数字滤波估计真实状态。<b>计算机系统</b>负责让 C/C++ 程序在有限的内存和时间内给出可信结果。拿同一份带时间戳的记录，到下面四个场景各换一个验收条件。</p>
+          <ul class="points">
+            <li><b>机器人与运动控制</b>　把编码器测速接入速度环，比较反馈延迟前后的超调。</li>
+            <li><b>汽车电子与工业自动化</b>　回放迟到的报文，确认旧应答不会被当作新请求的结果。</li>
+            <li><b>精密测量与智能传感器</b>　更换温度或量程，检查同一套标定系数的最大误差。</li>
+            <li><b>端侧 AI 与智能硬件</b>　更换转速或设备，检查振动分类的误报、漏报和运算开销。</li>
+          </ul>
           <h3 id="goals">从联调到独立负责产品软件</h3>
-          <p><b>第一个月，先提高联调效率。</b> 把每天重复做的事交给 Python。拿到一份数据能画出波形，改完一版固件能自动检查对象字典，遇到读数异常能把报文和示波器波形对上。</p>
-          <p><b>前三个月，先把知识用起来。</b> 选一款编码器、磁栅尺或三角法位移传感器，完成一套能重复运行的验证方案。再根据实测的精度、延迟和故障，决定下一步深挖哪段理论。Linux、大型 Qt 应用开发、深度学习、复杂控制理论和其他实时操作系统（RTOS）的源码可以暂缓。</p>
-          <p><b>未来两三年，争取独立负责一款工业传感器的产品软件。</b> 拿到需求，能和硬件工程师一起判断电路方案是否合理、采样精度是否够用。再确定算法和软件模块怎么组织，实测通信时序是否达标，最后把标定、测试和异常处理落实到量产流程中。</p>
+          <p><b>第 4 周</b>　脚本能画出数据缺口，核对对象字典，把总线报文与波形对齐。<b>第 8 周</b>　让算法在 Python 与 C 中读同一份输入，留下精度和最慢帧的对照。<b>第 12 周</b>　从编码器换到磁栅尺、位移或振动传感器，说明哪些代码可以复用、哪些假设必须重验。</p>
+          <p><b>往后两三年</b>　选择一款产品，跟进需求、前端电路、采样精度、模块划分、通信时序、标定和量产测试。用同一套回放工具比较裸机、实时操作系统和 Linux 上的数据交付，再选一个新行业复做。每次留下一份输入、一条会失败的测试和一次改动前后的对照。</p>
+          <div class="links"><a href="#freshness">先试一帧迟到的数据 →</a><a href="#confluence">把记录变成工程实践 →</a></div>
+        </section>
+        <section class="plan-chapter" id="control">
+          <h2>自动控制与状态估计</h2>
+          <p class="lead">设目标转速为满速的 60%。显示器上的曲线更平滑了，电机却冲过了目标。把测速、滤波和通信造成的延迟放进同一段仿真，看看控制器何时还在加力。</p>
+          <h3>先算出下一拍的速度</h3>
+          <p>把满速记为 1，速度记为 y，驱动指令记为 u。用一阶模型近似这个练习中的速度变化，时间常数 τ 取 0.1 秒。初始速度为零时，拉普拉斯变换把微分方程转换成输入和输出的代数关系。</p>
+          <div class="equations">
+            <div>连续时间模型<em>τ dy/dt + y = u</em></div>
+            <div>传递函数<em>G(s) = 1 / (τs + 1)</em></div>
+          </div>
+          <p>程序每隔 T = 0.01 秒更新一次指令，间隔内保持不变，这叫零阶保持。每一拍保留上次速度的一部分 a = exp(−T/τ) ≈ 0.90484，其余部分向当前指令靠近。</p>
+          <p class="formula">y[k+1] = a y[k] + (1−a) u[k]</p>
+          <p>在 Z 变换中，z<sup>−1</sup> 表示推迟一拍。把递推式的两边都退一拍，零初值下整理得到 G(z) = (1−a)z<sup>−1</sup> / (1−az<sup>−1</sup>)。把 u 固定为 1，从静止开始，第 1 拍应约为 0.0952，第 10 拍约为 0.6321。先把这两点算对，再接反馈。</p>
+          <h3>只改变反馈延迟，重跑 100 拍</h3>
+          <p>比例积分控制器（PI）用比例项回应眼前的偏差，用积分项补偿持续的偏差。下面是一组可手算的教学参数，直接在电脑上验证。</p>
+          <ol class="steps">
+            <li>令 y[0] 和积分量 I 都为 0。目标为 0.6，误差 e = 0.6 − y[k−d]。第一轮 d = 0，第二轮 d = 6，负下标的速度取 0。</li>
+            <li>先算 v = 2e + I，把 v 限制在 0 到 1 得到 u[k]，代回上式算下一拍。若 v ≥ 1 且 e &gt; 0，或 v ≤ 0 且 e &lt; 0，暂停这次积分，防止越积越多。其余情况让 I 增加 20 × T × e，留给下一拍。</li>
+            <li>对照实际模拟速度 y 的峰值。无延迟时约 0.600，晚 6 拍时约 0.675，超出目标约 12.5%。在这组参数下，控制器还在根据旧速度加力。保留两条曲线，再试着改一个增益。</li>
+          </ol>
+          <h3>缺一帧，能否用预测值补上？</h3>
+          <p>假设模型预测本拍速度为 0.50，收到同一时刻的有效测量 0.54。试用固定增益 0.25 校正，得到 0.50 + 0.25 × (0.54 − 0.50) = 0.51。若没有新样本，只保留预测并标注数据年龄。固定增益便于手算，卡尔曼滤波还要根据预测和测量的不确定性计算增益。</p>
+          <p><b>反例</b>　让模拟负载突然加重，同时断开测量。即使模型输出很平滑，预测也会逐渐偏离。对照有测量时的速度，写下误差首次越界的时刻和你设定的预测有效期。</p>
+          <div class="links"><a href="#course-9">第 9 周 · 离散模型</a><a href="#course-10">第 10 周 · 速度闭环</a><a href="../notes-kalman.html">卡尔曼滤波笔记 ↗</a></div>
+          <div class="links"><a href="https://www.mathworks.com/help/control/ug/continuous-discrete-conversion-methods.html">MathWorks · 零阶保持 ↗</a><a href="https://www.mathworks.com/help/simulink/slref/anti-windup-control-using-a-pid-controller.html">限制积分累积 ↗</a><a href="https://www.mathworks.com/help/control/ug/kalman-filtering.html">预测与校正 ↗</a></div>
+        </section>
+        <section class="plan-chapter" id="edge-ai">
+          <h2>机器学习与端侧 AI</h2>
+          <p class="lead">两段振动一样强，第二段却多出一个倍频分量。只看振动大小会错过什么？用同一批样本比较简单规则和从数据中学出的分类器，再决定哪一种值得放进单片机。</p>
+          <ol class="chain" aria-label="振动分类的信号流程">
+            <li>加速度采集</li><li>去均值与滤波</li><li>频谱分析</li><li>提取特征</li><li>对比分类结果</li><li>板上复测</li>
+          </ol>
+          <h3>用两段合成信号找出阈值的盲点</h3>
+          <p>先在电脑上生成每秒 1,024 个采样点，取连续 256 点。令 n 从 0 到 255，θ = 2π × 64 × n / 1024。给 A、B 两段信号分别贴上“基准”和“含二次谐波”的教学标签。真实设备还需要独立的故障证据。</p>
+          <table>
+            <thead><tr><th scope="col">输入</th><th scope="col">均方根值</th><th scope="col">128 Hz 能量占比</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">A · sin θ</th><td>约 0.707</td><td>0%</td></tr>
+              <tr><th scope="row">B · 0.8 sin θ + 0.6 sin 2θ</th><td>约 0.707</td><td>36%</td></tr>
+            </tbody>
+          </table>
+          <p>均方根值（RMS）反映整体强度。两段信号用相同的 RMS 门槛会得到相同判断。做快速傅里叶变换（FFT），相邻频点相距 1,024 ÷ 256 = 4 Hz。用从 0 开始的频点编号，64 和 128 Hz 正好落在 16 和 32。此例取整周期、无噪声、直接截取，两频点中后者的能量占比为 0.6² ÷ (0.8² + 0.6²) = 36%。</p>
+          <h3>规则和分类器，谁更值得保留？</h3>
+          <ol class="steps">
+            <li><b>分开采集。</b> 生成多次独立记录，分别改变噪声和幅度。先按整次记录分训练、验证和测试三组，再切成小窗。相邻的重叠窗口留在同一组，避免拿几乎见过的波形考试。</li>
+            <li><b>公平对比。</b> 保留 RMS 规则，再给两种方法同一个特征，即二次谐波能量占比。第一种先试固定门槛 20%。第二种用训练组分别计算两类特征的平均值，新数据离哪一类均值近就判给哪一类。这就是最简单的最近类中心分类器。</li>
+            <li><b>改变转速。</b> 把基频从 64 Hz 换到 80 Hz，二次谐波移到 160 Hz。若仍只读取原来两个频点，分母可能接近零。此时应标为特征无效。改为跟随基频寻找二次谐波，用验证组确定参数，最后再打开留出的测试组。</li>
+          </ol>
+          <p><b>验收</b>　分别统计基准样本中的误报数、含谐波样本中的漏报数、两类总数和无效窗数。若两类各有 20 个有效窗，误报 2 个、漏报 1 个，则误报率为 10%，漏报率为 5%。不能只报总准确率，也别把无效窗悄悄删掉。若规则同样准确且耗时更少，完全可以保留规则。</p>
+          <h3>能在电脑跑通，板上来得及吗？</h3>
+          <p>有硬件时，模拟传感器经模数转换器（ADC）采样，数字传感器可经串行接口（SPI）读取。使用直接存储器访问（DMA）搬运时，给每块数据附上序号与采样时间。切换到硬件采集后，先回放同一组已知样本，核对量程、采样间隔和频点编号。</p>
+          <p>一窗覆盖 250 毫秒。如果每次滑动 64 点，平均每 62.5 毫秒就要接一窗。用 32 位浮点数存单轴 256 点，仅输入就占 1,024 字节。还要计算缓冲区、频谱工作区、模型及栈的开销。用最忙时的处理耗时、队列积压和丢窗数核验。没有板时先交电脑端对照表，板端耗时留作待测。</p>
+          <div class="links"><a href="#course-11">第 11 周 · 振动分类</a><a href="#confluence">百川汇流 · 工程实践</a><a href="../../mcu-software-lab/#dma">双缓冲实验 ↗</a></div>
+          <div class="links"><a href="https://docs.edgeimpulse.com/studio/projects/processing-blocks/blocks/spectral-analysis">Edge Impulse · 振动特征 ↗</a><a href="https://scikit-learn.org/stable/modules/cross_validation.html#cross-validation-iterators-for-grouped-data">按组划分样本 ↗</a><a href="https://developers.google.com/edge/litert/microcontrollers/get_started">Google · 微控制器推理示例 ↗</a></div>
         </section>
         <section class="plan-chapter" id="protocols">
           <h2>工业通信协议</h2>
@@ -638,9 +728,9 @@
           <h4>从位流到 MCU 状态机</h4>
           <p>把一次读数拆成两层。主站在总线上接收一帧位置，先看帧是否完整，再算 CRC、判断错误位，最后决定是否交给控制任务。读寄存器还要把多帧中的控制位按顺序拼起来，不能把一次位置校验通过当成整次寄存器读取成功。</p>
           <p>如果板上使用带 SPI 接口的协议桥，单片机还要分别确认 SPI 传输结束、桥接芯片完成协议操作和结果有效。试着让其中一步超时，记录何时放弃旧请求、何时接纳下一帧，再复查上次有效位置有没有被坏数据覆盖。</p>
-          <div class="links"><a href="#biss-lab">进入第 3 周帧与故障恢复实验 →</a></div>
+          <div class="links"><a href="#biss-lab">进入 BiSS-C 帧与故障恢复实验 →</a></div>
           <h4>协议学习顺序</h4>
-          <p><b>CANopen → BiSS-C → IO-Link → EtherCAT</b>。这三个月先把前两项练到能独立开发、联调和验证，后两项等产品需要时再展开。</p>
+          <p><b>把协议放回同一条时间线。</b> 第 1 周用 BiSS-C 分清校验与时效，第 2 周用 CANopen 验证对象和队列。再用 IO-Link 对照参数更新，结合 RZ/N2L 上可用的工业以太网示例测量传输变化。具备匹配的协议栈、授权和测试网络时，再用 EtherCAT 验证周期数据。</p>
           <div class="links"><a href="https://biss-interface.com/wp-content/uploads/2024/07/BiSS_C_protocol_D2cn.pdf#page=6">BiSS-C 中文手册 · 第 6～8、27～30 页 ↗</a><a href="https://biss-interface.com/wp-content/uploads/2025/07/BiSS_AN11_appnote_BiSS_C_REGISTER_ACCESS_DETAILS_A3en.pdf#page=6">寄存器访问示例 · AN11 ↗</a><a href="../../sensor-engineering-lab/index.html#case/beckhoff-el5031-oversampling-next-latch">案例 · 一包位置值的采样时刻 ↗</a></div>
         </section>
         <section class="plan-chapter" id="algorithms">
@@ -712,8 +802,37 @@
         </section>
         <section class="plan-chapter" id="python">
           <h2>Python 与自动化测试</h2>
-          <p class="lead">Python 是编程语言。下面九个工具都是能装进 Python 环境的第三方软件包。库把别人写好的功能封装成函数，你可以直接调用。比如让 NumPy 算出每两条记录之间隔了多久，再用 Matplotlib 把异常画出来。</p>
-          <p>第一次来，先试着删掉一条记录。页面会用浏览器模拟结果，并同步改写示例代码。想在电脑上用真正的 Python 复现，就下载当前例子。所有示例都自带模拟数据，无需连接设备。</p>
+          <p class="lead">编码器每隔 250 微秒记录一次位置。日志里突然出现 500 微秒的间隔，能断定设备漏采了吗？先算时间差，再对照帧号，最后把判断写成每次改固件都能重跑的测试。</p>
+          <div id="python-environment" class="pw-kit">
+            <div class="pw-kit-main">
+              <div><strong>Windows 练习包</strong><span>64 位 x64　·　Python 3.14.11　·　9 个工具</span></div>
+              <a class="pw-get" hidden download href="river-python-windows-x64.zip">下载完整环境 ↓</a>
+            </div>
+            <p class="pw-kit-how" hidden>全部解压后，打开 RIVER 文件夹，双击 <b>开始学习.cmd</b>。输入 <b>0</b> 看三组记录的对照图，输入 <b>1</b> 从 NumPy 开始。无需另装 Python、连接设备或联网。</p>
+            <p class="pw-origin">本站整理　·　原件来自 <a href="https://www.python.org/downloads/release/python-31411/" target="_blank" rel="noopener">Python 官网 ↗</a> 和 <a href="https://pypi.org/" target="_blank" rel="noopener">PyPI 软件包索引 ↗</a>　<a href="python-sources.html" target="_blank" rel="noopener">查看全部来源与许可 ↗</a></p>
+            <details class="pw-verify" hidden><summary>包内有什么，如何核对下载文件？</summary>
+              <p>包含官方嵌入版解释器、绘图库、测试框架和桌面界面组件等。PySide6 选用 Essentials 基础组件。每个库有两种演示状态。包内还有综合练习、位置反馈与性能验收脚本，以及 49 个按功能编号的小实验。选中工具后输入 A1，即可试第一项。软件包保留在独立目录，运行无需管理员权限。这里的环境专供练习，未附 pip 包管理器。</p>
+              <p>先看压缩包的 SHA-256 校验值。下载后在文件夹地址栏输入 <code>powershell</code>，回车，再粘贴下方命令。若输出和这里的值不同，请勿运行。原件和整包各有自己的校验值。</p>
+              <code class="pw-digest"></code>
+              <code>(Get-FileHash .\river-python-windows-x64.zip -Algorithm SHA256).Hash</code>
+              <a download href="python-offline.json">下载版本、官网与校验清单（JSON）↓</a>
+            </details>
+            <p class="pw-no-kit" hidden>当前地址未提供完整离线包。可直接做下方浏览器实验，或下载各示例的源码，在已有环境中运行。</p>
+          </div>
+          <div class="pw-overview" id="python-methods">
+            <h4>九个工具如何分工？</h4>
+            <p>Python 是编程语言。库把常用操作写成可重复调用的函数，框架还能安排测试或窗口怎样运行。按手里的数据选起点。已有日志就从整理开始，接设备时再选串口或 CAN 总线。</p>
+            <nav class="pw-route" aria-label="按工程环节选工具"></nav>
+          </div>
+          <div class="pw-compare" id="python-compare">
+            <div class="pw-compare-top"><b>先看一组对照</b><span>模拟设备在每次采样时编号，计时器不回绕</span></div>
+            <div class="pw-switch" role="group" aria-label="对比设备日志">
+              <button type="button" aria-pressed="true">完整记录</button><button type="button" aria-pressed="false">少了 43 号</button><button type="button" aria-pressed="false">帧号连续</button>
+            </div>
+            <div class="pw-track"></div>
+            <div class="pw-interp" aria-live="polite" aria-atomic="true"></div>
+          </div>
+          <p class="pw-brief">下面的图和结果由浏览器模拟。切换输入，代码会跟着变。用包里的 Python 运行同一份示例，可以核对两边的结果。</p>
           <div id="python-workshop"></div>
           <noscript><p>开启 JavaScript 后可切换九个工具的例子。先试试手算。若采样时刻为 0、250、750 微秒，后一个间隔比前一个多了 250 微秒。记录里缺了一行，原因还要查看采集和传输日志。</p></noscript>
           <h3 id="regression">给 CANopen 编码器做一次自动回归</h3>
@@ -808,7 +927,7 @@
           <h4>配套实验 · 编码器角度跨过 ±180°</h4>
           <p>打开运动控制滤波实验室的第 7 个实验，观察角度从 +179° 变到 −179° 时，直接低通与先展开角度再低通的输出。回到上表，解释为什么 8191 → 0 也要先处理回绕，再做差分测速。</p>
           <div class="links"><a href="../motion.html?algorithm=unwrap">打开实验 07 · 对比两条角度曲线 ↗</a><a href="#samples">回到测速数据 ↑</a></div>
-          <div class="links"><a href="../engineering-cases.html#ti-eqep-speed-freshness">案例 · 电机停下，转速为什么还有读数 ↗</a><a href="#week-12">回到第 12 周 ↑</a></div>
+          <div class="links"><a href="../engineering-cases.html#ti-eqep-speed-freshness">案例 · 电机停下，转速为什么还有读数 ↗</a><a href="#week-12">回到原综合练习 ↑</a></div>
         </section>
       </article>
     </div>

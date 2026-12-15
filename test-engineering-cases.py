@@ -209,11 +209,11 @@ class CasesTest(unittest.TestCase):
         expected = {'index.html': '793f20d1a04d28a1b2c32f914b5262bb68aa6b9f528c408386cf805c24eec82d', 'knowledge.html': '793f20d1a04d28a1b2c32f914b5262bb68aa6b9f528c408386cf805c24eec82d'}
         # 核对含示教和反馈脚本的入口，两份正文及学习摘要继续做完整校验。原有课程正文和学习摘要保持不变。
         # Keep both full-byte guards and require their alias contract explicitly.
-        page_hashes = {'index.html': '70654b809900d479b6fd179f607f0cf2aa87a66e2f298d1aa9efed95671854f9', 'knowledge.html': '70654b809900d479b6fd179f607f0cf2aa87a66e2f298d1aa9efed95671854f9'}
+        page_hashes = {'index.html': '64ca484fa9c0da5a1099fa12b25e656db114d9c378268bbc748e4b01b3a3c039', 'knowledge.html': '64ca484fa9c0da5a1099fa12b25e656db114d9c378268bbc748e4b01b3a3c039'}
         self.assertEqual(read('index.html'),read('knowledge.html'))
         for name, version in [('index.html','2026-11-18.1'),('knowledge.html','2026-11-18.1')]:
             source=read(name)
-            self.assertEqual(source.count('href="start/index.html#week-6"'), 2)
+            self.assertEqual(source.count('href="start/index.html#course-4"'), 2)
             self.assertNotIn('../学习计划/',source)
             self.assertIn('class="lesson-chart" tabindex="0" role="slider"',source)
             matches=list(re.finditer(r'<section class="featured wrap" id="continue">.*?</section>',source,re.S))
@@ -787,7 +787,7 @@ class CasesTest(unittest.TestCase):
         preserved={
             # 基线含 12 月 14 日的双段回声文章，探索页另引入共用自评控件。
             'exploration-catalog.json':'48751b315e3821a05bd147177ba07ccbe856ba905af2913d9fb1c046b40dcd2d',
-            'exploration.html':'5b10100eb0302db9112a326632d193148b227305f3d08f58815fa3a3adb87608',
+            'exploration.html':'4ea2c8ce0e4f277112bafe0ad1ab5437544b9e4b8b3d5cb05622d22da85a65f0',
             'learning-profile.json':'be45ab05c7e033188199b579801d5fed9ddd35b7baf7a6efdd267469b7de231c',
             'learning-progress.js':'621001c8d5b3599b68f1fcfb81049f18b93e042576a17e74df3106f0402d72bd',
             'README-learning.md':'2acf18b13ed944a0dd11024d77b45b09f7b739c98df82b4f2d16b02e4ca251fd',
