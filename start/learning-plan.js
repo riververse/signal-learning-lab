@@ -87,6 +87,9 @@
     const target=document.getElementById(hash.slice(1));
     const section=target?.closest('.plan-chapter');
     if(!section)return;
+    // 首页只展示长程计划摘要，搜索结果、今日练习和旧收藏仍应能直达正文。
+    const fold=section.closest('.plan-fold');
+    if(fold)fold.open=true;
     chapter=section;
     // 深链接可指向某周内部的模拟器和复盘表。先切换到所属阶段，再展开外层步骤。
     const week=target.closest('.weeks > li[id^="week-"]');

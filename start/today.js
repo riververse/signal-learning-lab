@@ -13,7 +13,7 @@
     ['#biss-lab','让一帧出错，再看下一帧','先运行正常帧，再改一位。检查错误帧有没有覆盖上次有效位置，以及下一帧能否恢复。'],
     ['#week-4','画出信号到达两端的先后顺序','模拟发端在 1.00 微秒翻转，收端在 1.18 微秒翻转。算出 180 纳秒，写下如何排除探头自身的延迟。'],
     ['/signal-learning-lab/knowledge.html?topic=spectrum','频谱上相邻两格差多少？','采样率固定为 1 024 Hz，分别取 256 和 512 点。算出频率间隔 4 Hz 和 2 Hz，再判断补零能否增加观测时长。'],
-    ['/signal-learning-lab/#lesson-2','加长平均窗口会付出什么代价？','比较加砝码前后的读数。记下窗口变大后读数的起伏、跟上重量所需的时间各怎样变。'],
+    ['/signal-learning-lab/#lesson-3','加长平均窗口会付出什么代价？','比较加砝码前后的读数。记下窗口变大后读数的起伏、跟上重量所需的时间各怎样变。'],
     ['#calibration','用第三个点检验标定直线','假设原始读数 10、110 分别对应 0、50。先算直线，再用读数 60 检查输出是不是 25。'],
     ['#practice','过零时，正转为什么算成反转？','把 359° 到 1° 的差值写成 −358° 和 +2°。说明为什么必须限定相邻两次转动小于半圈。'],
     ['/hardware-learning-lab/#chain','换一个电容，边沿会怎样变？','保持电阻不变，将 33 nF 换成 100 nF。比较两条曲线到达终值 63% 的时间，能否解释约三倍的变化？'],
@@ -115,7 +115,7 @@
       for(const tab of tabs.children)tab.setAttribute('aria-pressed',String(tab.value===state));
       for(const item of list.children)item.hidden=state!=='all'&&item.dataset.state!==state;
     }
-    for(const [state,title] of Object.entries({all:'全部',ask:'待解答',review:'再练',done:'已掌握'})){
+    for(const [state,title] of Object.entries({all:'全部',ask:'待解答',review:'再练',done:'已看懂或解决'})){
       const count=state==='all'?rows.length:rows.filter(r=>(solved(r)?'done':r.state)===state).length;
       const tab=el('button',title+' '+count);
       tab.value=state;tab.disabled=count===0;
@@ -158,6 +158,11 @@
     list.replaceChildren(...[0,1].map(i=>{
       const r=entries[(i+offset)%entries.length],li=el('li'),a=link(r.title,r.url);
       a.onclick=()=>source.mark(r.id);a.onauxclick=e=>{if(e.button===1)source.mark(r.id)};
+      if(r.step){
+        const copy=el('span');
+        copy.append(el('strong',r.title),el('small',r.step));
+        a.replaceChildren(copy);
+      }
       li.append(a);return li;
     }));
   }
@@ -180,14 +185,20 @@
     if(pinned.length){
       const r=pinned[(Date.parse(day)/86400000)%pinned.length];
       const lesson=follow[r.site]?.find(([path])=>roots[r.site]+path===r.url);
-      return {title:r.title,url:r.url,why:'你选的方向 · '+sites[r.site],step:lesson?.[1]||'先写下你的判断，读完后用文中的例子验证。再改一个条件，看看结论在哪里失效。'};
+      return {title:r.title,url:r.url,why:'你选的方向 · '+sites[r.site],step:r.step||lesson?.[1]};
+    }
+    // 读者的求助和明确选择优先。已看懂但尚未自己做过的题目，到期才回到今日任务。
+    const spaced=S.nextPractice?.();
+    if(spaced){
+      const entry=source.rows.find(r=>r.url===spaced.url);
+      return {...spaced,step:entry?.step||spaced.step};
     }
     // 最近的自评在一周内有效。若读者已主动跨入下一周，优先跟进新的计划。
     const last=records.find(solved),channel=last&&belongs(last.url);
     if(channel&&Date.parse(day)-Date.parse(last.date)<7*86400000&&weeks.join(',')===(last.weeks||'')){
       for(const [path,step] of follow[channel]){
         const entry=source.rows.find(r=>r.url===roots[channel]+path);
-        if(entry&&!solved(S.get(entry.url)||{}))return {title:entry.title,url:entry.url,why:'接着学 · '+sites[channel],step};
+        if(entry&&!solved(S.get(entry.url)||{}))return {title:entry.title,url:entry.url,why:'接着学 · '+sites[channel],step:entry.step||step};
       }
     }
     // 先在本周做相邻的示例，避免学会一个工具就跳过整周内容。
@@ -215,7 +226,7 @@
       $('#td-task').animate?.([{opacity:.25,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.22,1,.36,1)'});
     }
     text('#td-go',asking?'回到知识点 ↗':'开始学习 →');$('#td-go').href=S.target(current.url);
-    text('#td-done',asking?'已验证，解决了':'我已学会');
+    text('#td-done',asking?'已验证，解决了':'我看懂了');
     text('#td-ask',asking?'疑问与解答':'记疑问');
     $('#td-share').hidden=!asking;
     toggle.textContent='学习记录'+(rows.length?' · '+rows.length:'');

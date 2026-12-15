@@ -110,6 +110,7 @@
   const more = $('.results .more');
   const labels = {signal:'信号',sensor:'传感器',ai:'AI 现场',hardware:'硬件',mcu:'MCU 软件',photo:'摄影',kitchen:'厨房',plan:'学习计划',knowledge:'天见其明'};
   const directory = new Map();
+  const engine = window.RiverSearch;
   const normalize = text => text.normalize('NFKC').trim().toLowerCase();
   const valid = id => typeof id === 'string' && /^[a-z0-9][a-z0-9-]{1,100}$/.test(id);
   const byDate = (a,b) => b.date.localeCompare(a.date);
@@ -117,7 +118,7 @@
   let restore = null;
 
   // 同一地址可能同时出现在推荐、目录和更新中。合并搜索词并优先保留有日期的标题。
-  function register(group, href, title, date = '', keywords = '', exercise = '') {
+  function register(group, href, title, date = '', keywords = '', exercise = '', context = []) {
     if (!title || typeof title !== 'string' || !href) return;
     href=localLink(href);
     // 目录内同一文档可能用绝对或相对路径指向，统一后再合并推荐与搜索。
@@ -129,14 +130,16 @@
     const key = exercise ? href+'@'+exercise : href;
     const previous = directory.get(key);
     const words = normalize([labels[group],siteTypes.get(group),title,keywords,previous?.words].join(' '));
-    // 四站的发布和缓存刷新并不同步。较旧的索引只补搜索词，不覆盖较新的标题和日期。
+    // 各站的发布和缓存刷新并不同步。较旧的索引只补搜索词，不覆盖较新的标题和日期。
     const newer=!!date&&date>=(previous?.date||'');
-    directory.set(key,{href,exercise,group,words,title:newer?title:previous?.title||title,date:newer?date:previous?.date||''});
+    const row={href,exercise,group,words,title:newer?title:previous?.title||title,date:newer?date:previous?.date||''};
+    row.record=engine?.prepare(row,context,previous?.record);
+    directory.set(key,row);
   }
   // 推荐与搜索共享地址处理，尤其是直接从本机打开首页的情况。
   document.addEventListener('river-questions',e=>{
     for(const item of e.detail){
-      register(item.site,item.url,item.title,'',item.keywords);
+      register(item.site,item.url,item.title,'',item.keywords,'',[item.scene,item.reason,item.step]);
       item.href=localLink(item.url);
     }
   });
@@ -158,6 +161,23 @@
   }
   const signalRoot = '/signal-learning-lab/';
   const sensorRoot = '/sensor-engineering-lab/';
+  // 补充没有独立更新时间的实验锚点，不将静态专题当作新闻。
+  register('sensor','#speed-trail','五站联合排查 · 编码器匀速旋转，为什么转速周期性波动？','','匀速转 速度波动 测速抖动 速度纹波','','从机械偏心查到滤波、频谱、时间戳和日志，用同一个问题串联五站。');
+  register('sensor',sensorRoot+'encoder/#ripple','明明匀速转，为什么算出的速度周期性波动？','','编码器 机械偏心 正余弦 增益失配 一次谐波 二倍频','','按转角对齐速度纹波，分辨不同误差留下的周期。');
+  register('ai','/ai-fieldnotes/#workbench','AI 工程方法精选','','智能体 工作流 离线工具 嵌入式 日志 漏采');
+  register('photo','/photography-learning-lab/#compose','摄影作品拆解与构图训练','','裁剪 视觉动线 光影 同场景对照');
+  for(const [anchor,label,words] of [
+    ['sample','信号与采样','采样频率'],['complex','复数','相位'],['fourier','傅里叶变换','频谱分析 转速周期性波动 编码器'],
+    ['laplace','拉普拉斯变换','连续系统'],['z-transform','Z 变换','离散系统'],['filter','数字滤波','滤波器'],
+    ['state','状态空间','状态变量'],['kalman','卡尔曼滤波','状态估计'],['pll','锁相环','相位跟踪'],
+    ['measure','测量算法','传感器']
+  ]) register('signal',signalRoot+'math-path.html#'+anchor,'数学路线 · '+label,'',words);
+  for(const [anchor,label,words] of [
+    ['teton','三座山，先看到哪一座？','视觉重心 山峰'],['lake','倒影值得留一半画面吗？','湖面 倒影 对称'],
+    ['range','云占了大半幅，山还醒目吗？','留白'],['sunset','留多少黑，暮色才有纵深？','剪影 前景'],
+    ['bee','一朵花里，怎样看见一只蜂？','微距']
+  ]) register('photo','/photography-learning-lab/#compose/'+anchor,label,'',words+' 摄影作品拆解 构图训练','','拖动照片裁剪，观察光线和视觉动线，对比同场景的两种取景。');
+  register('plan','#td-profile','能力档案 · 我能独立完成哪些实验？','','掌握程度 实践记录 复习 学习进度 待解决 自测 实测 追问','','按最近 90 天或全部时间查阅本机记录，区分看懂、独立完成与实际验证。');
   register('plan','#biss','BiSS-C · 从协议位流到 MCU 状态机','','帧结构 控制通信 SPI 桥接');
   register('plan','#biss-lab','第 3 周 · BiSS-C 帧与故障恢复实验','','CRC 校验 状态机 自动验证');
   register('sensor',sensorRoot+'encoder/magnetic.html#principle','多像素测磁与杂散磁场抑制','','差分 磁传感器 原理');
@@ -218,29 +238,33 @@
         if (quoted) return JSON.parse(quoted[1]);
         return header.match(new RegExp('\\b'+key+":\\s*'([^']*)'"))?.[1] || '';
       };
-      rows.push({id:match[1],title:field('title'),date:field('verified'),keywords:field('subtitle')});
+      rows.push({id:match[1],title:field('title'),date:field('verified'),keywords:field('subtitle'),
+        context:[field('question'),field('summary'),field('conditions')]});
     }
     return rows;
   }
   const sources = [
     // 练习有稳定题号，没有新闻日期。可以在全站按场景查找，不挤掉实拍课的最近更新。
     ['photo',async()=> (await read('/photography-learning-lab/field-index.json')).map(row=>({
-      id:row.id,title:row.title,keywords:row.keywords,practice:true,base:'/photography-learning-lab/#practice/'
+      id:row.id,title:row.title,context:row.keywords,practice:true,base:'/photography-learning-lab/#practice/'
     }))],
     // 三个新站只发布目录字段，地址限制在对应站点，以专题 ID 作为稳定锚点。
     ...Object.entries({mcu:'mcu-software-lab',photo:'photography-learning-lab',kitchen:'culinary-learning-lab'}).map(([id,folder])=>[
       id,async()=> (await read('/'+folder+'/updates.json')).map(row=>({...row,base:'/'+folder+'/#'}))
     ]),
     ['signal',async () => (await read(signalRoot+'engineering-cases.json')).cases.map(c =>
-      ({...c,date:c.last_verified,base:signalRoot+'engineering-cases.html#',keywords:c.catalog_title}))],
+      ({...c,date:c.last_verified,base:signalRoot+'engineering-cases.html#',keywords:c.catalog_title,
+        context:[c.subtitle,c.problem,c.first_step,c.chain]}))],
     ['signal',async () => (await read(signalRoot+'exploration-catalog.json')).projects.filter(c => valid(c.category)).map(c =>
-      ({...c,date:c.last_verified,base:signalRoot+'exploration.html?category='+c.category+'#'}))],
+      ({...c,date:c.last_verified,base:signalRoot+'exploration.html?category='+c.category+'#',
+        context:[c.application,c.first_step,c.chain]}))],
     ['sensor',async () => sensorEntries(await read(sensorRoot+'engineering-cases.js',true)).map(c =>
       ({...c,base:sensorRoot+'#case/'}))],
     ['hardware',async () => (await read('/hardware-learning-lab/updates.json')).map(c =>
       ({...c,base:'/hardware-learning-lab/#'}))],
     ['ai',async () => (await read('/ai-fieldnotes/content.json')).posts.map(c =>
-      ({id:c.id,title:c.title,keywords:c.tags,date:c.verifiedAt || c.verified_date,base:'/ai-fieldnotes/#post/'}))]
+      ({id:c.id,title:c.title,keywords:c.tags,date:c.verifiedAt || c.verified_date,base:'/ai-fieldnotes/#post/',
+        context:[c.dek,c.summary,c.paragraphs,c.takeaways]}))]
   ];
 
   function showLatest(group) {
@@ -270,6 +294,7 @@
     started = loading = true;
     // 每个站的一组目录到齐就更新该栏。信号站同时含案例和探索，两份都返回后只排序一次。
     const pending=new Map();
+    let pendingFrame;
     for(const [group] of sources)pending.set(group,(pending.get(group)||0)+1);
     const states = await Promise.allSettled(sources.map(async ([group,get]) => {
       try {
@@ -277,14 +302,21 @@
         let count = 0;
         for (const row of entries) {
           const practice=group==='photo'&&row.practice&&row.base==='/photography-learning-lab/#practice/';
-          if (!valid(row.id) || !row.title || (!practice&&!/^\d{4}-\d{2}-\d{2}$/.test(row.date))) continue;
-          register(group,row.base + row.id,row.title,practice?'':row.date,row.keywords);
+          const chain=group==='hardware'&&row.id==='chain/ripple';
+          if ((!valid(row.id)&&!chain) || !row.title || (!practice&&!/^\d{4}-\d{2}-\d{2}$/.test(row.date))) continue;
+          register(group,row.base + row.id,row.title,practice?'':row.date,row.keywords,'',row.context);
           count++;
         }
         if (!count) throw new Error('目录格式有变');
       } finally {
         pending.set(group,pending.get(group)-1);
         if(!pending.get(group))showLatest(group);
+        // 某个站点慢时，已返回的结果仍可点击。逐帧合并相邻的请求，避免目录乱序完成时
+        // 重排已选定的链接；回退恢复仍等所有来源返回，才能还原确切的滚动和选中位置。
+        if(!pendingFrame && search.open) pendingFrame=requestAnimationFrame(()=>{
+          pendingFrame=0;
+          if(loading && !restore && search.open && input.value.trim() && document.activeElement===input && !viewport.scrollTop) refresh();
+        });
       }
     }));
     loading = false;
@@ -328,9 +360,10 @@
     }
     return label;
   }
-  const queryTerms = () => normalize(input.value).split(/\s+/).filter(Boolean);
+  // 引擎加载失败时保留原本的关键词搜索，站点过滤与键盘导航仍可使用。
+  let query, outside=0;
   function renderUntil(limit) {
-    const terms = queryTerms();
+    const terms = query.marks;
     const fragment = document.createDocumentFragment();
     for (const row of matches.slice(results.childElementCount,limit)) {
       const li = document.createElement('li'), a = document.createElement('a');
@@ -338,7 +371,15 @@
       tag.textContent = labels[row.group];
       a.className = row.group; a.href = row.href;
       if (row.exercise) a.dataset.exercise = row.exercise;
-      a.append(tag,markedTitle(row.title,terms)); li.append(a); fragment.append(li);
+      const title=markedTitle(row.title,terms);
+      const snippet=engine?.excerpt(row.record,query);
+      if(snippet) {
+        const detail=document.createElement('small');
+        detail.className='matched-context';
+        detail.append(markedTitle(snippet,terms));
+        title.append(detail);
+      }
+      a.append(tag,title); li.append(a); fragment.append(li);
     }
     results.append(fragment);
     more.hidden = results.childElementCount >= matches.length;
@@ -359,15 +400,24 @@
       href:results.contains(link) ? link.getAttribute('href') : null,exercise:link?.dataset?.exercise};
   }
   function refresh(saved) {
-    const terms = queryTerms();
-    matches = [...directory.values()].filter(row => (scope === 'all' || scope === row.group)
-      && terms.every(term => row.words.includes(term))).sort(byDate);
+    query=engine?.parse(input.value)||{marks:normalize(input.value).split(/\s+/).filter(Boolean)};
+    const ranked=[];
+    outside=0;
+    for(const row of directory.values()) {
+      const weight=engine?engine.score(row.record,query):(query.marks.every(term=>row.words.includes(term))?0:-1);
+      if(weight<0) continue;
+      if(scope!=='all'&&scope!==row.group) {outside++;continue;}
+      ranked.push({weight,row});
+    }
+    matches=ranked.sort((a,b)=>b.weight-a.weight||byDate(a.row,b.row)).map(item=>item.row);
     filters.forEach(button => button.setAttribute('aria-pressed',String(scope === button.dataset.filter)));
     const index = saved?.href ? matches.findIndex(row => row.href === saved.href && row.exercise === (saved.exercise || '')) : -1;
     results.replaceChildren();
     viewport.setAttribute('aria-busy',String(loading));
     $('.clear').hidden = matches.length > 0 || loading;
-    status.textContent = (matches.length ? '共 '+matches.length+' 个结果' : loading ? '正在查找' : '没有匹配的内容，试试更短的关键词')
+    $('.clear').textContent=outside?'保留搜索词，查看全部 '+outside+' 个结果':'清除筛选';
+    status.textContent = (matches.length ? '共 '+matches.length+' 个结果' : loading ? '正在查找' :
+        outside?labels[scope]+'暂无匹配，其他栏目有相关内容':'没有匹配的内容，试试更短的关键词')
       + (loading ? ' · 正在读取目录…' : incomplete ? ' · 部分目录暂不可用' : '');
     renderUntil(Math.max(pageSize, saved?.count || 0, Math.ceil((index+1)/pageSize)*pageSize));
     viewport.scrollTop = saved?.top || 0;
@@ -455,7 +505,7 @@
     if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) search.close();
   });
   more.addEventListener('click',appendPage);
-  $('.clear').addEventListener('click',() => {scope = 'all'; input.value = ''; refresh(); input.focus();});
+  $('.clear').addEventListener('click',() => {scope = 'all'; if(!outside)input.value = ''; refresh(); input.focus();});
   input.addEventListener('input',() => {restore = null; refresh();});
   filters.forEach(button => button.addEventListener('click',() => {
     if (scope === button.dataset.filter) return;

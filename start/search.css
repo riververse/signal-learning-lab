@@ -1,0 +1,13 @@
+/* 与原来的标题、站名同一行布局。窄屏折行，保持标题可读，匹配片段不另占一张卡片。 */
+#search .matched-context {
+  display:block;
+  font-size:clamp(13px,.89em,15px);
+  line-height:1.6;
+  margin-top:4px;
+  color:var(--muted);
+  font-weight:400;
+  overflow-wrap:anywhere;
+}
+#search .matched-context mark { color:var(--ink); background:#f8dfae80; }
+#search .results a>span:last-child { min-width:0 }
+#search.short .matched-context { margin-top:1px; }

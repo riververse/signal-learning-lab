@@ -40,7 +40,15 @@
     face.append(...card.childNodes,art[i].canvas,open);card.append(face);
     track.append(card);dock.append(button);return button;
   });
-  host.append(track,dock,live);host.classList.add('site-edition');
+  // 列表和画廊复用原始链接，让键盘访问、复制地址和浏览器返回都落在同一站点。
+  const modes=make('div','site-modes'),heading=make('strong','');
+  heading.textContent='探索七站';
+  const gallery=make('button',''),index=make('button','');
+  gallery.type=index.type='button';
+  gallery.textContent='画廊';index.textContent='全部直达';
+  modes.append(heading,gallery,index);
+  host.append(modes,track,dock,live);host.classList.add('site-edition');
+  let listMode=false;
   let current=0;
   try{current=Math.max(0,ids.indexOf(JSON.parse(sessionStorage.getItem(key))?.name))}catch{}
   let point=current,target=current,speed=0,marker=current,markSpeed=0,markTarget=current;
@@ -54,8 +62,8 @@
     host.style.setProperty('--active-tint',getComputedStyle(cards[index]).getPropertyValue('--tint'));
     cards.forEach((a,i)=>{
       const on=i===index;
-      a.classList.toggle('selected',on);a.tabIndex=on?0:-1;
-      a.setAttribute('aria-label',names[i]+(on?'，进入网站':'，移到中间预览'));
+      a.classList.toggle('selected',on);a.tabIndex=listMode||on?0:-1;
+      a.setAttribute('aria-label',names[i]+(listMode||on?'，进入网站':'，移到中间预览'));
       buttons[i].setAttribute('aria-pressed',String(on));
     });
     if(store){
@@ -68,6 +76,7 @@
     }
   }
   function wake(seconds=4.6){
+    if(listMode)return;
     still=seconds;
     if(quiet.matches){paint(true);return}
     if(visible&&!document.hidden&&!raf)raf=requestAnimationFrame(tick);
@@ -103,6 +112,15 @@
     if(!width)return;
     const low=quiet.matches;
     cards.forEach((card,i)=>{
+      if(listMode){
+        // 直达列表使用静态小图。切回画廊才恢复逐帧绘制和弹簧积分。
+        card.hidden=false;card.removeAttribute('style');
+        const ctx=art[i],canvas=ctx.canvas;
+        ctx.setTransform(canvas.width/760,0,0,canvas.height/290,0,0);
+        ctx.clearRect(0,0,760,290);ctx.save();
+        RiverPlates[ids[i]](ctx,0,0,0,0,true);ctx.restore();
+        return;
+      }
       const off=distance(i,point),d=Math.abs(off),a=Math.min(1,d),side=Math.sign(off);
       // 用 Home / End 跨过多张卡时，目标先取得焦点，弹簧随后追上。
       // 途中再次设置 hidden 会让浏览器把焦点送回 body。
@@ -136,7 +154,7 @@
   }
   // 用较短的积分步长消除低帧率下的突跳。卡片和指示块分别有质量，连续改选不用等待前一段结束。
   function tick(ms){
-    raf=0;if(document.hidden||!visible||quiet.matches)return;
+    raf=0;if(listMode||document.hidden||!visible||quiet.matches)return;
     const dt=last?limit((ms-last)/1000,0,.05):.016;last=ms;clock+=dt;still-=dt;
     let busy=!!drag;
     if(!drag&&!scrollTimer){
@@ -164,6 +182,7 @@
     speed=markSpeed=0;dirty=true;wake();
   }
   function pointerStart(e){
+    if(listMode||modes.contains(e.target))return;
     if(!e.isPrimary||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     clearTimeout(scrollTimer);scrollTimer=0;blockClick=0;
     const menu=dock.contains(e.target);
@@ -211,7 +230,7 @@
     if(e.detail&&performance.now()<blockClick){e.preventDefault();e.stopPropagation();blockClick=0}
   },true);
   track.addEventListener('wheel',e=>{
-    if(e.ctrlKey||e.metaKey||!e.deltaX||Math.abs(e.deltaX)<=Math.abs(e.deltaY)||drag)return;
+    if(listMode||e.ctrlKey||e.metaKey||!e.deltaX||Math.abs(e.deltaX)<=Math.abs(e.deltaY)||drag)return;
     e.preventDefault();clearTimeout(scrollTimer);
     scrollTimer=setTimeout(()=>{scrollTimer=0;choose(Math.round(point),0)},115);
     moveIndex(point+limit(e.deltaX/gap,-.5,.5));
@@ -227,6 +246,7 @@
     });
     a.addEventListener('click',e=>{
       if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+      if(listMode){current=i;save();return}
       const open=current===i||e.target.closest('.site-enter')||e.detail===0;
       if(!open){e.preventDefault();choose(i);return}
       announce(i,true);
@@ -236,7 +256,7 @@
     buttons[i].addEventListener('click',()=>{choose(i,null,true);buttons[i].focus({preventScroll:true})});
   });
   host.addEventListener('keydown',e=>{
-    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    if(listMode||modes.contains(e.target)||e.altKey||e.ctrlKey||e.metaKey)return;
     const i=buttons.indexOf(e.target);
     const from=i>=0?i:current;
     const dest={ArrowLeft:from-1,ArrowRight:from+1,ArrowUp:from-1,ArrowDown:from+1,Home:0,End:n-1}[e.key];
@@ -251,5 +271,24 @@
   quiet.addEventListener('change',()=>{speed=markSpeed=0;point=target;marker=markTarget;layout()});
   new ResizeObserver(layout).observe(track);
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;last=0;if(visible)wake()}).observe(host);
-  announce(current,false);layout();
+  function view(list,remember){
+    listMode=list;clearTimeout(scrollTimer);scrollTimer=0;blockClick=0;
+    drag=null;hover=held=-1;speed=markSpeed=0;marker=markTarget=point=target=current;
+    host.classList.remove('is-pulling');
+    host.classList.toggle('site-all',list);
+    gallery.setAttribute('aria-pressed',String(!list));index.setAttribute('aria-pressed',String(list));
+    dock.hidden=list;
+    cards.forEach(card=>{card.hidden=false;card.getAnimations().forEach(a=>a.cancel())});
+    announce(current,false);layout();
+    if(remember){
+      try{localStorage.setItem('river.stage.layout',list?'list':'gallery')}catch{}
+      if(!quiet.matches)cards.filter(a=>!a.hidden).forEach((card,i)=>{
+        card.animate([{opacity:.3,translate:'0 8px'},{translate:'0 0'}],
+          {duration:310,delay:i*32,easing:'cubic-bezier(.2,.76,.25,1)',fill:'backwards'});
+      });
+    }
+  }
+  gallery.onclick=()=>view(false,true);index.onclick=()=>view(true,true);
+  try{listMode=localStorage.getItem('river.stage.layout')==='list'}catch{}
+  view(listMode,false);
 })();

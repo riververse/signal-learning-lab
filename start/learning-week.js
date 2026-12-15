@@ -11,13 +11,17 @@
     ['wave','频谱上的两根峰能分开吗？','改变采样时长，观察频率分辨率。',roots.signal+'knowledge.html?topic=spectrum',5,'signal sample'],
     ['speed','过零时，测速为什么会反向？','让编码器匀速旋转，比较两种差分。',roots.signal+'#encoder-speed',8,'encoder'],
     ['rc','RC 低通究竟滤掉了什么？','移动探头，比较接入电容前后的波形。',roots.hardware+'#chain',9,'analog'],
-    ['delay','平均窗口变长，响应会慢多少？','从电子秤读数中分开噪声和延迟。',roots.signal+'#lesson-2',6,'signal'],
+    ['delay','平均窗口变长，响应会慢多少？','从电子秤读数中分开噪声和延迟。',roots.signal+'#lesson-3',6,'signal'],
     ['adc','切换通道后，第一笔采样可信吗？','沿着信号链排查建立时间。',roots.sensor+'#lesson/adc',9,'sample analog'],
     ['replay','用智能体重放串口日志','怎样让一次偶发丢帧变成可重复的测试？',roots.ai+'#post/mcu-log-replay-bench',1,'agent mcu'],
     ['evidence','怎样验收智能体交付的结果？','把口头要求变成可以复查的证据。',roots.ai+'#post/agent-evidence-loop',12,'agent'],
     ['fault','固件异常后，如何回到可用状态？','检查过期事件、等待超时和恢复条件。','#reliability',11,'mcu'],
     ['can','CANopen 的参数写入真的生效了吗？','对照合法值与越界值，复核读回结果。','#regression',2,'mcu'],
-    ['phase','偏置如何变成周期性测角误差？','让正余弦轨迹偏离圆心，再看角度变化。',roots.sensor+'encoder/#phase',7,'sample encoder']
+    ['phase','偏置如何变成周期性测角误差？','让正余弦轨迹偏离圆心，再看角度变化。',roots.sensor+'encoder/#phase',7,'sample encoder'],
+    ['joint','匀速转，速度为什么有波动？','换一个转速，沿五站实验排查误差来源。','#speed-trail',8,'encoder signal'],
+    ['dma','通知到了，旧帧还在吗？','让 DMA 覆盖缓冲，比较排队指针与及时快照。','/mcu-software-lab/#dma',10,'software'],
+    ['camera','一张照片，怎样把视线引向主体？','先自由裁剪，再对比两种取景与光影动线。','/photography-learning-lab/#compose',null,'photo'],
+    ['cook','手上的食材还够做哪道菜？','给定时间和人数，从现有食材算出缺少的用量。','/culinary-learning-lab/#fridge',null,'kitchen']
   ].map(([id,title,question,href,week,labels])=>({id,title,question,href,week,tags:labels.split(' ')}));
   const firstStory={date:'2026-12-10',source:'Melexis',title:'多像素磁传感器，位置交给谁算？',
     lead:'MLX90396 输出原始数据，MLX90429 直接算出位置。单片机各要做什么？',
@@ -63,7 +67,7 @@
       const href=destination(e.topic);
       if(!href||!e.topic?.title||seen.includes(href))continue;
       const related=topics.find(t=>t.href===href);
-      ranked.push({id:'recent',title:e.topic.title,question:'上周提问 · '+e.date.replaceAll('-','.'),href,
+      ranked.push({id:'recent',title:e.topic.title,question:related?.question||e.topic.experiment?.split('。')[0]?.slice(0,48)||'回到案例验证当时的判断。',href,
         week:related?.week,rank:(serial===1?-.35:2.4)-i*1.25});
     }
     const picks=[];

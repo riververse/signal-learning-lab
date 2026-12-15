@@ -8,32 +8,35 @@
   <meta name="theme-color" content="#fbf9f2">
   <link rel="canonical" href="https://riververse.github.io/signal-learning-lab/start/">
   <link rel="icon" type="image/jpeg" href="rgb.jpg">
-  <link rel="stylesheet" href="river-editorial.css?v=20261212-home3">
-  <link rel="stylesheet" href="learning-plan.css?v=20261212-home3">
+  <link rel="stylesheet" href="river-editorial.css?v=1215a-home3">
+  <link rel="stylesheet" href="search.css?v=1215a">
+  <link rel="stylesheet" href="learning-plan.css?v=1215a-home3">
   <link rel="stylesheet" href="python-workshop.css?v=1214a">
   <link rel="stylesheet" href="home.css?v=20261212-home3">
   <link rel="stylesheet" href="motion.css?v=river1213d">
   <script defer src="library.js?v=20261212-home3"></script>
   <script defer src="atlas.js?v=20261212-home3"></script>
   <script defer src="python-workshop.js?v=1214a"></script>
-  <script defer src="learning-plan.js?v=day2"></script>
-  <script defer src="river-editorial.js?v=seven3"></script>
+  <script defer src="learning-plan.js?v=1215a"></script>
+  <script defer src="search.js?v=1215a"></script>
+  <script defer src="river-editorial.js?v=1215a"></script>
   <script defer src="motion.js?v=spring1"></script>
   <script defer src="bridge.js?v=river1213d"></script>
   <script defer src="junk.js?v=river1213d"></script>
   <script defer src="passage.js?v=river1213d"></script>
   <script defer src="panorama.js?v=river1214e" blocking="render"></script>
   <script defer src="routes.js?v=20261212-reader1"></script>
-  <link rel="stylesheet" href="reader.css?v=day2">
-  <link rel="stylesheet" href="today.css?v=day2">
+  <link rel="stylesheet" href="reader.css?v=1215a">
+  <link rel="stylesheet" href="today.css?v=1215a">
   <link rel="stylesheet" href="learning-now.css?v=weekly1">
   <link rel="stylesheet" href="biss-lab.css?v=weekly1">
-  <script defer src="learning-week.js?v=weekly1"></script>
+  <script defer src="learning-week.js?v=1215a"></script>
   <script defer src="learning-now.js?v=weekly1"></script>
-  <script defer src="study.js?v=seven3"></script>
-  <link rel="stylesheet" href="study.css?v=seven1">
-  <script defer src="today.js?v=seven1"></script>
-  <script defer src="reader.js?v=seven1"></script>
+  <script defer src="study.js?v=proof1"></script>
+  <link rel="stylesheet" href="study.css?v=proof1">
+  <script defer src="today.js?v=1215a"></script>
+  <script defer src="trail.js?v=1215a"></script>
+  <script defer src="reader.js?v=1215a"></script>
   <script defer src="biss-model.js?v=weekly1"></script>
   <script defer src="biss-lab.js?v=weekly1"></script>
   <link rel="stylesheet" href="daily.css?v=20261213">
@@ -41,11 +44,12 @@
   <script defer src="seasons.js?v=1"></script>
   <link rel="stylesheet" href="edition.css?v=1214e">
   <script defer src="edition.js?v=seven1"></script>
-  <link rel="stylesheet" href="stage.css?v=spring7">
+  <link rel="stylesheet" href="stage.css?v=1215a">
+  <link rel="stylesheet" href="trail.css?v=1215a">
   <script defer src="plates.js?v=spring1"></script>
   <script defer src="deck-life.js?v=spring1"></script>
   <script defer src="illustrations.js?v=spring1"></script>
-  <script defer src="stage.js?v=spring1"></script>
+  <script defer src="stage.js?v=1215a"></script>
   <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 </head>
 <body id="top">
@@ -146,6 +150,52 @@
         <img src="reel-teton.webp" alt="" width="600" height="394" loading="lazy">
       </a>
     </nav>
+    <section class="wrap" id="today" aria-labelledby="today-title" hidden>
+      <header class="td-head">
+        <h2 id="today-title">每日学习规划</h2>
+        <time id="td-date"></time>
+        <button type="button" id="td-history" aria-expanded="false" aria-controls="td-notebook">学习记录</button>
+      </header>
+      <div class="td-spread">
+        <div class="td-assignment">
+          <div class="td-label"><span id="td-why"></span><span id="td-count"></span></div>
+          <div class="td-river" aria-hidden="true"></div>
+          <h3 id="td-task"></h3>
+          <p id="td-do"></p>
+          <div class="td-actions">
+            <a id="td-go"></a>
+            <button type="button" id="td-done"></button>
+            <button type="button" id="td-ask">记疑问</button>
+            <button type="button" id="td-share" hidden>整理给 GPT</button>
+          </div>
+          <div id="td-entry"></div>
+          <div role="status" id="td-status"></div>
+        </div>
+        <section class="td-suggest" aria-label="猜你想问">
+          <div><h3>猜你想问</h3><button type="button" id="td-switch">换一组</button></div>
+          <div class="td-sites" role="group" aria-label="问题方向"></div>
+          <ul id="td-links"></ul>
+          <a class="edit-topics" href="#week-interests">调整推荐方向 ↗</a>
+        </section>
+      </div>
+      <details id="td-profile">
+        <summary>能力档案</summary>
+        <div id="td-profile-body"></div>
+      </details>
+      <div id="td-notebook" hidden>
+        <div class="td-label"><h3>学习记录与答疑</h3><button type="button" id="td-close">收起 ↑</button></div>
+        <p>各站记录保存在当前浏览器。可修改疑问，贴回解答，验证后再标记解决。这里的操作不会改动十二周勾选。</p>
+        <div id="td-tabs" role="group" aria-label="按学习状态筛选"></div>
+        <div id="td-entries"></div>
+        <details id="td-gpt">
+          <summary>整理给 GPT 的学习摘要</summary>
+          <p>先预览并删去隐私信息，再复制到「每日学习路线」的对话中。网站不会自动发送。收到答复后，在上方对应疑问中保存解答。</p>
+          <textarea aria-label="可编辑的学习摘要" rows="8" autocomplete="off" spellcheck="false"></textarea>
+          <div class="td-actions"><button type="button" id="td-copy">复制提示词和摘要</button><button type="button" id="td-redo">重新生成</button><span role="status"></span></div>
+        </details>
+      </div>
+    </section>
+    <section class="wrap" id="speed-trail" aria-label="跨站排查"></section>
     <section class="wrap week-paper" id="learning-now" aria-labelledby="weekly-title">
       <header class="week-head">
         <h2 id="weekly-title">近期学习动态</h2>
@@ -155,7 +205,7 @@
       <details class="interests" id="week-interests">
         <summary>调整选题</summary>
         <div class="week-preferences">
-          <p>选几个方向，或贴一个最近的问题。这里和下方的「猜你想问」都会参考你的选择、站内阅读和练习记录。</p>
+          <p>选几个方向，或贴一个最近的问题。这里和「猜你想问」都会参考你的选择、站内阅读和练习记录。</p>
           <div class="interest-choices" role="group" aria-label="优先推荐的主题"></div>
           <form autocomplete="off">
             <label for="extract">从问题里找主题</label>
@@ -193,47 +243,6 @@
             <span class="week-read">开始实验 <span aria-hidden="true">→</span></span>
           </a>
         </section>
-      </div>
-    </section>
-    <section class="wrap" id="today" aria-labelledby="today-title" hidden>
-      <header class="td-head">
-        <h2 id="today-title">每日学习规划</h2>
-        <time id="td-date"></time>
-        <button type="button" id="td-history" aria-expanded="false" aria-controls="td-notebook">学习记录</button>
-      </header>
-      <div class="td-spread">
-        <div class="td-assignment">
-          <div class="td-label"><span id="td-why"></span><span id="td-count"></span></div>
-          <div class="td-river" aria-hidden="true"></div>
-          <h3 id="td-task"></h3>
-          <p id="td-do"></p>
-          <div class="td-actions">
-            <a id="td-go"></a>
-            <button type="button" id="td-done"></button>
-            <button type="button" id="td-ask">记疑问</button>
-            <button type="button" id="td-share" hidden>整理给 GPT</button>
-          </div>
-          <div id="td-entry"></div>
-          <div role="status" id="td-status"></div>
-        </div>
-        <section class="td-suggest" aria-label="猜你想问">
-          <div><h3>猜你想问</h3><button type="button" id="td-switch">换一组</button></div>
-          <div class="td-sites" role="group" aria-label="问题方向"></div>
-          <ul id="td-links"></ul>
-          <a class="edit-topics" href="#week-interests">调整推荐方向 ↗</a>
-        </section>
-      </div>
-      <div id="td-notebook" hidden>
-        <div class="td-label"><h3>学习记录与答疑</h3><button type="button" id="td-close">收起 ↑</button></div>
-        <p>各站记录保存在当前浏览器。可修改疑问，贴回解答，验证后再标记解决。这里的操作不会改动十二周勾选。</p>
-        <div id="td-tabs" role="group" aria-label="按学习状态筛选"></div>
-        <div id="td-entries"></div>
-        <details id="td-gpt">
-          <summary>整理给 GPT 的学习摘要</summary>
-          <p>先预览并删去隐私信息，再复制到「每日学习路线」的对话中。网站不会自动发送。收到答复后，在上方对应疑问中保存解答。</p>
-          <textarea aria-label="可编辑的学习摘要" rows="8" autocomplete="off" spellcheck="false"></textarea>
-          <div class="td-actions"><button type="button" id="td-copy">复制提示词和摘要</button><button type="button" id="td-redo">重新生成</button><span role="status"></span></div>
-        </details>
       </div>
     </section>
     <section id="lp-text-two" class="wrap latest" aria-labelledby="recent-title">
@@ -359,6 +368,8 @@
         </nav>
       </div>
     </section>
+    <details class="wrap plan-fold">
+      <summary>十二周任务与课程目录</summary>
     <div class="wrap reading">
       <aside>
         <nav aria-label="计划目录">
@@ -801,6 +812,7 @@
         </section>
       </article>
     </div>
+    </details>
       </section>
     <section class="wrap atlas" id="knowledge" aria-labelledby="atlas-title">
       <div class="atlas-head">
@@ -843,7 +855,7 @@
   <footer class="wrap"><a href="./" class="brand"><svg width="32" height="26" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M1 7Q6 1 16 5T31 3M1 14Q6 8 16 12T31 10M1 21Q6 15 16 19T31 17"/></svg>RIVER<span>江河奔涌</span></a><a class="top" href="#top">回到顶部 ↑</a></footer>
   <dialog id="search" aria-labelledby="search-title">
     <header><h2 id="search-title">站内搜索</h2><button class="close" aria-label="关闭搜索">×</button></header>
-    <div class="search-box"><svg class="icon" aria-hidden="true"><use href="#magnifier"/></svg><input type="search" id="river-filter" aria-label="输入标题或关键词" maxlength="100" placeholder="输入标题、站点类型或关键词" autocomplete="off" enterkeyhint="search"></div>
+    <div class="search-box"><svg class="icon" aria-hidden="true"><use href="#magnifier"/></svg><input type="search" id="river-filter" aria-label="搜索问题、现象或关键词" maxlength="100" placeholder="搜问题、现象或关键词，如羊肉出水" autocomplete="off" enterkeyhint="search"></div>
     <div class="filters" role="group" aria-label="筛选站点">
       <button data-filter="all" aria-pressed="true">全部</button>
       <button data-filter="signal" aria-pressed="false">信号</button>

@@ -1,0 +1,84 @@
+/* 首页和实验页共享纸色、墨蓝刻度与铜色读数。入口没有额外脚本依赖。 */
+#knowledge-overview .math-door{border-top:1px solid var(--book-ink);margin:4px 0 0}
+#knowledge-overview .math-door summary,.math-book #math-menu summary{cursor:pointer;display:flex;align-items:center;gap:18px;list-style:none}
+.math-door summary::-webkit-details-marker,#math-menu summary::-webkit-details-marker{display:none}
+#knowledge-overview .math-door summary{min-height:60px;color:var(--book-blue);padding:12px 0}
+#knowledge-overview .math-door summary b{font:700 19px/1.4 var(--book-serif)}
+#knowledge-overview .math-door summary span{color:#506079;font:15px/1.5 system-ui,sans-serif}
+.math-door summary::after,.math-book #math-menu summary::after{content:"+";margin-left:auto;font:24px/1 system-ui;color:#9c4424}
+.math-door[open] summary::after,.math-book #math-menu[open] summary::after{content:"−"}
+#knowledge-overview .math-door nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:16px;gap:0 16px}
+#knowledge-overview .math-door nav a{display:flex;align-items:center;border-top:1px solid var(--book-rule);font-size:15px}
+#knowledge-overview .math-door nav a:hover{color:#9b401f}
+@media(max-width:950px){
+ #knowledge-overview .math-door nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+ #knowledge-overview .math-door summary{display:grid;gap:2px;grid-template-columns:1fr 24px}
+ #knowledge-overview .math-door summary::after{grid-area:1/2/3/3}
+ #knowledge-overview .math-door summary span{font-size:14px}
+ #knowledge-overview .math-door nav a{font-size:14px}
+}
+.math-book{--ink:#182947;--blue:#254f8f;--copper:#a44923;--rule:#d5d8d9;--serif:"Songti SC","STSong","SimSun",serif;background:#faf9f4;color:var(--ink);font:16px/1.76 system-ui,sans-serif;margin:0}
+.math-book *{box-sizing:border-box}
+.math-book :where(h1,h2,figure,p){margin:0}
+.math-book a{color:var(--blue);text-underline-offset:4px}
+.math-book a:hover{color:var(--copper)}
+.math-book :focus-visible,.math-door summary:focus-visible{outline:2px solid #a44923;outline-offset:3px}
+.math-book :where(header,main){max-width:1190px;width:91%;margin:auto}
+.math-book header{display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--ink)}
+.math-book header a{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font-weight:650;min-height:64px}
+.math-book header a:last-child{margin-left:auto;font:14px system-ui}
+.math-book main{display:grid;grid-template-columns:minmax(200px,23%) 1fr;gap:clamp(22px,5vw,80px);align-items:start;margin-top:32px;margin-bottom:90px}
+.math-book #math-menu{position:sticky;top:15px}
+.math-book #math-menu summary{font-size:18px;font-weight:650;line-height:44px}
+.math-book #math-menu summary span{font-size:13px;font-weight:500;color:var(--copper)}
+.math-book #math-menu nav{padding-top:10px}
+.math-book #math-menu a{display:flex;text-decoration:none;align-items:center;gap:17px;min-height:46px;border-bottom:1px solid var(--rule);color:var(--ink)}
+.math-book #math-menu i,.math-book .series{font:14px/1.6 ui-monospace,monospace;color:#5e6c7e}
+.math-book #math-menu a:is([aria-current],:hover),.math-book #math-menu a[aria-current] i{font-weight:bold;color:var(--copper)}
+.math-book article{min-width:0;scroll-margin-top:32px}
+.math-book h1{font:700 clamp(25px,2.55vw,38px)/1.4 var(--serif);margin:10px 0 12px;outline:none;text-wrap:pretty}
+.math-book h2{font:700 21px/1.6 var(--serif);margin-bottom:8px}
+.math-book .series{color:var(--copper)}
+.math-book .bench{margin-top:22px;padding:20px clamp(14px,3vw,36px);border:1px solid #d2dbdf;background:#eff3f5;border-radius:8px}
+.math-book .adjust,.math-book .ruler,.math-book .bench figcaption,.math-book .jump,.math-book .sources{display:flex;justify-content:space-between;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.math-book .bench output{color:var(--copper);font-size:20px;font-weight:650;font-variant-numeric:tabular-nums}
+.math-book .bench input{margin:0;width:100%;height:38px;accent-color:var(--blue);cursor:pointer}
+.math-book .ruler,.math-book .bench figcaption,.math-book .sources{font-size:14px;color:#485c70}
+.math-book .bench figcaption{padding-top:10px;border-top:1px solid #ccd5db}
+.math-book .bench figcaption button{font:inherit;background:none;border:none;color:var(--blue);cursor:pointer;min-height:44px;padding:0}
+.math-book .bench figure{margin:8px 0}
+.math-book #trace{display:block;width:100%;height:clamp(150px,19vw,196px)}
+.math-book .result{color:var(--blue);font-weight:700;line-height:1.6}
+.math-book .method{margin:24px 0 15px}
+.math-book .formula{color:var(--blue);border-left:2px solid var(--copper);padding:3px 0 3px 15px;font:17px/1.6 ui-monospace,monospace;margin:11px 0;overflow-wrap:anywhere}
+.math-book .check{border-top:1px solid var(--rule);margin:20px 0 6px}
+.math-book .check summary{cursor:pointer;font-weight:bold;min-height:44px;padding-block:12px}
+.math-book .check p{padding:0 0 12px}
+.math-book .jump{margin-top:15px;border-top:1px solid var(--ink);padding:10px 0}
+.math-book .jump a{display:flex;align-items:center;min-height:44px;text-decoration:none;font-weight:600}
+.math-book .sources{justify-content:flex-start;margin-bottom:14px}
+@media(max-width:800px){
+ .math-book main{display:block;margin-top:0}
+ .math-book #math-menu{position:static;margin-bottom:19px;border-bottom:1px solid var(--rule)}
+ .math-book #math-menu nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;padding-bottom:14px}
+ .math-book #math-menu a{gap:5px;font-size:14px}
+ .math-book #math-menu i{font-size:12px}
+ .math-book header{gap:9px}
+ .math-book header a{font-size:14px;min-height:54px;gap:5px}
+ .math-book header a:last-child{font-size:13px}
+ .math-book header svg{width:20px}
+ .math-book article{scroll-margin-top:118px}
+ .math-book .bench{margin-top:16px;padding-block:12px}
+ .math-book .bench figcaption{font-size:13px;gap:0 6px}
+ .math-book .formula{font-size:15px}
+}
+@media(max-width:365px){
+ .math-book header svg{display:none}
+ .math-book #math-menu i{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ .math-book article .bench{animation:math-in .3s ease-out}
+ @keyframes math-in{from{opacity:.6;transform:translateY(5px)}}
+}

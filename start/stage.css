@@ -9,6 +9,11 @@
 #lp-boxes-1:not(.site-edition) .shelf.kitchen img{object-position:center bottom}
 #lp-boxes-1.site-edition{display:block;container-type:inline-size;padding-top:clamp(8px,1.1vw,18px);touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;position:relative}
 .site-track{--w:34cqw;--h:clamp(246px,27.2cqw,368px);position:relative;height:calc(var(--h) + 72px);overflow:hidden;overflow:clip;isolation:isolate;touch-action:pan-y pinch-zoom}
+.site-modes{display:flex;gap:6px;align-items:center;margin-top:12px}
+.site-modes strong{margin-right:auto;font:700 clamp(21px,2vw,29px)/1.25 var(--serif)}
+.site-modes button{min-height:40px;padding:5px 14px;border-radius:32px;color:var(--jade);font-size:14px}
+.site-modes button[aria-pressed=true]{background:#e1ece6;color:#124e46;font-weight:650}
+.site-modes button:hover{box-shadow:inset 0 0 0 1px var(--jade)}
 #lp-boxes-1 .site-track .shelf{display:block;position:absolute;left:50%;top:48%;width:var(--w);height:var(--h);min-height:0;overflow:visible;transition:none;background:none;box-shadow:none;border:0;padding:0;margin:0;border-radius:18px;will-change:transform;cursor:pointer;color:var(--ink);-webkit-tap-highlight-color:transparent}
 #lp-boxes-1 .site-track .shelf:before,#lp-boxes-1 .site-track .shelf:after{display:none}
 .plate-face{position:relative;display:block;height:100%;overflow:hidden;isolation:isolate;border:1px solid color-mix(in srgb,var(--tone) 15%,var(--paper));border-radius:inherit;background:linear-gradient(156deg,color-mix(in srgb,var(--tint) 54%,#fffdf9),var(--tint));padding:clamp(18px,2.05cqw,31px);box-shadow:0 1px 0 #fff9 inset,0 11px 19px -16px #1b324129;transition:border-color .35s,box-shadow .35s;container-type:inline-size}
@@ -82,4 +87,28 @@
 }
 @media(max-width:1160px) and (min-width:841px){
   #today .td-sites{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+/* 直达模式保留插画的一小段作为辨识线索。整行都可点击，触屏上无需先选中。 */
+#lp-boxes-1.site-all .site-dock{display:none}
+.site-all .site-track{display:grid;height:auto;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;gap:0 4%;mask-image:none;margin:14px auto 0}
+#lp-boxes-1.site-all .site-track .shelf{position:relative;inset:auto;display:block;height:auto;width:auto;border-radius:0;border-top:1px solid var(--rule);will-change:auto}
+.site-all .plate-face{display:flex;flex-direction:column;justify-content:center;padding:12px 40px 12px clamp(85px,10cqw,134px);min-height:92px;border:none;box-shadow:none;background:none}
+.site-all .plate-face canvas{width:clamp(76px,8.7cqw,113px);height:62px;top:50%;left:0;transform:translateY(-50%);border-radius:6px;object-fit:cover;background-color:var(--tint)}
+.site-all .shelf:hover .plate-face{background-color:color-mix(in srgb,var(--tint) 45%,transparent)}
+#lp-boxes-1.site-all .site-track .folio,.site-all .site-enter span{display:none}
+.site-all .site-enter,.site-all .selected .site-enter{right:1px;top:calc(50% - 17px);background:transparent;color:var(--tone);width:32px;min-width:32px;height:32px;padding:5px;border:none}
+#lp-boxes-1.site-all .site-track .shelf strong{white-space:normal;font-size:clamp(17px,1.8cqw,22px);margin:0 0 4px}
+#lp-boxes-1.site-all .site-track .shelf strong+span{font-size:14px;line-height:1.5}
+@container(max-width:880px){
+ .site-all .site-track{grid-template-columns:minmax(0,1fr)}
+ .site-all .plate-face{min-height:76px;padding:10px 24px 10px 75px}
+ .site-all .plate-face canvas{width:63px;height:52px}
+ #lp-boxes-1.site-all .site-track .shelf strong+span{font-size:13px}
+ .site-all .site-enter,.site-all .selected .site-enter{right:-4px}
+}
+@container(max-width:365px){
+ .site-modes button{padding:3px 10px}
+ .site-all .plate-face{padding-left:0}
+ .site-all .plate-face canvas{display:none}
 }
