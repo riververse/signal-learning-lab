@@ -63,8 +63,9 @@
   const options = (values,selected,unit) => values.map(n =>
     '<option value="'+n+'"'+(n===selected?' selected':'')+'>'+n+' '+unit+'</option>').join('');
   root.innerHTML = [
-    '<h4>校验通过，位置就能用吗？</h4>',
-    '<p>先看第 99 帧。它比第 100 帧先采样，却晚到。循环冗余校验（CRC）能发现这里的位翻转，能看出谁先谁后吗？</p>',
+    '<h4>五帧回放 · 校验通过，位置就能用吗？</h4>',
+    '<p class="fr-guide">按到达顺序读表。点一行，上方会显示当时的决定和手里还剩哪一帧。</p>',
+    '<button class="fr-preset" type="button" hidden></button>',
     '<div class="fr-controls">',
     '<label>轴转速<select id="fr-rpm">'+options([0,60,300,600,1200,3000],600,'转/分')+'</select></label>',
     '<label>年龄上限<select id="fr-limit">'+options([100,200,500,1000,1100,1500,2000,3000],1000,'μs')+'</select></label>',
@@ -86,13 +87,20 @@
     ...frames.map(([name,seq],i)=>'<button class="fr-row" type="button" data-event="'+i+'"><span>'+name+' · '+seq+'</span><span></span><span></span><span></span></button>'),
     '</div>',
     '<p class="fr-explain">这里收到就用。帧龄 = 使用时刻 − 采样时刻，允许等于上限。匀速时，滞后角 = 转速（转/分）× 6 × 帧龄（秒）。</p>',
-    '<p class="fr-challenge">把上限调到 500 μs，让第 102 帧分别耗时 499、500、501 μs。哪一次需要拒收？再点第 101 帧，检查能否沿用上次的位置。</p>',
+    '<p class="fr-challenge" aria-live="polite"></p>',
     '<div class="fr-files"><a download="replay.csv">导出五帧 CSV ↓</a><a download="feedback_lab.py" href="feedback_lab.py">下载 Python 实验 ↓</a><a href="#python-environment">Windows 环境和示例包 →</a></div>',
     '<small>已有 Python 3 可直接运行。使用离线包时在 RIVER 目录打开命令提示符，将命令开头的 python 改为 runtime\\python.exe</small><code class="fr-command"></code>',
     '<small>合成教学帧，非 BiSS-C 实测。假定收发共用时钟、序号不回绕。表中序号和耗时来自发送与回放记录，校验失败时不采信包内字段。</small>'
   ].join('');
   const rpm = $('#fr-rpm'), limit = $('#fr-limit'), delay = $('#fr-delay');
   const entries = [...root.querySelectorAll('[data-event]')];
+  const hints = [
+    '先记住第 100 帧的采样时刻是 10000 μs。把上限设为 1000 μs，再点第 99 帧，看序号能否倒退。',
+    '第 99 帧先采样却晚到。把上限改成 3000 μs，它仍会因乱序被拒。再把上限调回 1000 μs，点第 101 帧看旧位置还能不能用。',
+    '这帧坏了。第 100 帧从 10000 μs 等到现在的 11200 μs，已等了 1200 μs。试把上限从 1000 改为 1500，对比旧值的状态。',
+    '把上限设为 500 μs，只改第 102 帧耗时，依次试 499、500、501 μs。找到第一次拒收后，再点恢复帧。',
+    '看最后一次接收的序号。把上限改成 100 μs，再判断第 103 帧的 200 μs 是否还算恢复。'
+  ];
   let active = 1, results;
 
   /** 选帧只查看历史快照，避免反复点击改变接收顺序或制造新样本。 */
@@ -100,6 +108,7 @@
     active = index;
     entries.forEach((el,i)=>el.setAttribute('aria-pressed',String(index === i)));
     const row = results[index];
+    $('.fr-challenge').textContent=hints[index];
     const degrees = Number(row.lag) * 5; // 0～36° 的读数放到 180° 的表盘。
     $('.fr-needle').style.transform = 'rotate('+degrees+'deg)';
     $('.fr-needle').style.opacity = row.valid?'1':'0';
@@ -136,5 +145,23 @@
   rpm.addEventListener('change',update);
   limit.addEventListener('change',update);
   delay.addEventListener('change',()=>{ active = 3; update(); });
+  // 两处随课小实验共用这套判定。预览只读快照，不改综合实验中的选择和下载内容。
+  function offerLesson(day){
+    // 只有主动点“代入”才会覆盖用户参数。离开实验查环境、后退或重访均保留现场。
+    const preset=$('.fr-preset');
+    const sample={
+      1:['周一 · 第 100 帧的 200 μs',0,1100],
+      4:['周四 · 第 99 帧与过期缓存',1,1100],
+      6:['周末 · 第 102 帧耗时 2000 μs',3,2000]
+    }[day];
+    preset.hidden=!sample;
+    if(!sample)return;
+    preset.textContent='代入'+sample[0];
+    preset.onclick=()=>{
+      rpm.value='600';limit.value='1000';delay.value=String(sample[2]);
+      active=sample[1];update();
+    };
+  }
+  window.RiverFreshness={replay,offerLesson,columns};
   update();
 })();

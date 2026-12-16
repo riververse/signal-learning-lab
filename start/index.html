@@ -17,14 +17,20 @@
   <script defer src="library.js?v=20261212-home3"></script>
   <script defer src="atlas.js?v=r220"></script>
   <script defer src="python-guide.js?v=r217"></script>
-  <script defer src="python-workshop.js?v=r222"></script>
-  <script defer src="course-days.js?v=r216"></script>
+  <script defer src="python-workshop.js?v=r223"></script>
+  <script defer src="course-days.js?v=r225"></script>
   <script defer src="board-track.js?v=r216"></script>
-  <script defer src="course.js?v=r216"></script>
-  <script defer src="freshness.js?v=r218"></script>
-  <script defer src="learning-plan.js?v=r216"></script>
+  <script defer src="biss-model.js?v=weekly1"></script>
+  <script defer src="course-bits.js?v=r225"></script>
+  <script defer src="week-one.js?v=r223"></script>
+  <script defer src="course-links.js?v=r225"></script>
+  <script defer src="course-replay.js?v=r224"></script>
+  <script defer src="course-reader.js?v=r226"></script>
+  <script defer src="course.js?v=r223"></script>
+  <script defer src="freshness.js?v=r223"></script>
+  <script defer src="learning-plan.js?v=r223"></script>
   <script defer src="search.js?v=1215a"></script>
-  <script defer src="river-editorial.js?v=r221"></script>
+  <script defer src="river-editorial.js?v=r223"></script>
   <script defer src="motion.js?v=r216"></script>
   <script defer src="bridge.js?v=river1213d"></script>
   <script defer src="junk.js?v=river1213d"></script>
@@ -49,7 +55,6 @@
   <script defer src="today.js?v=r221"></script>
   <script defer src="trail.js?v=1215a"></script>
   <script defer src="reader.js?v=1215a"></script>
-  <script defer src="biss-model.js?v=weekly1"></script>
   <script defer src="biss-lab.js?v=weekly1"></script>
   <link rel="stylesheet" href="daily.css?v=20261213">
   <script defer src="daily.js?v=r221"></script>
@@ -66,6 +71,10 @@
   <link rel="stylesheet" href="course.css?v=r216">
   <link rel="stylesheet" href="freshness.css?v=r218">
   <link rel="stylesheet" href="confluence.css?v=r221">
+  <link rel="stylesheet" href="week-one.css?v=r223">
+  <link rel="stylesheet" href="course-reader.css?v=r224">
+  <link rel="stylesheet" href="course-replay.css?v=r224">
+  <link rel="stylesheet" href="course-bits.css?v=r225">
 </head>
 <body id="top">
   <a class="skip" href="#main">跳到正文</a>
@@ -287,9 +296,9 @@
           <li><a href="/hardware-learning-lab/#harmonics"><span>逐次添加谐波，拼出方波的棱角</span><time datetime="2026-12-12">12/12</time></a></li>
         </ol></section>
         <section class="mcu" aria-labelledby="update-mcu"><h3 id="update-mcu">MCU 软件技术探索实验室</h3><ol data-feed="mcu">
-          <li><a href="/mcu-software-lab/#arena"><span>三块缓冲，能不能共用一片 SRAM？</span><time datetime="2026-12-14">12/14</time></a></li>
-          <li><a href="/mcu-software-lab/#reclaim"><span>中断还在读，旧参数块何时能回收？</span><time datetime="2026-12-14">12/14</time></a></li>
-          <li><a href="/mcu-software-lab/#clock"><span>两颗 MCU 的时间戳差了多少？</span><time datetime="2026-12-14">12/14</time></a></li>
+          <li><a href="/mcu-software-lab/#arena"><span>内存差了 2 KiB，能保住全部采样吗？</span><time datetime="2026-12-14">12/14</time></a></li>
+          <li><a href="/mcu-software-lab/#reclaim"><span>只改了一套参数，为什么读出了第三种结果？</span><time datetime="2026-12-14">12/14</time></a></li>
+          <li><a href="/mcu-software-lab/#clock"><span>两块板同时记时，为什么会越差越多？</span><time datetime="2026-12-14">12/14</time></a></li>
         </ol></section>
         <section class="kitchen" aria-labelledby="update-kitchen"><h3 id="update-kitchen">烟火厨房</h3><ol data-feed="kitchen">
           <li><a href="/culinary-learning-lab/#wings"><span>可乐鸡翅，什么时候该停火？</span><time datetime="2026-12-14">12/14</time></a></li>
@@ -323,14 +332,14 @@
         <li data-keywords="硬件学习实验室 电子电路 噪声 接地 去耦 回流 布局 PCB MCU"><a href="../../hardware-learning-lab/index.html#noise"><span>引脚翻转，采样值怎么也跳？</span></a></li>
       </ul></section>
       <section id="mcu" data-group="mcu" class="river-directory-group mcu"><h3><span>05</span> MCU 软件技术探索实验室</h3><ul>
-        <li><a href="/mcu-software-lab/#arena"><span>三块缓冲，能不能共用一片 SRAM？</span></a></li>
-        <li><a href="/mcu-software-lab/#reclaim"><span>中断还在读，旧参数块何时能回收？</span></a></li>
-        <li><a href="/mcu-software-lab/#clock"><span>两颗 MCU 的时间戳差了多少？</span></a></li>
-        <li><a href="/mcu-software-lab/#isolate"><span>给算法一片内存，怎样划清权限？</span></a></li>
-        <li><a href="/mcu-software-lab/#replay"><span>同一段输入，为什么模型复现不了？</span></a></li>
-        <li><a href="/mcu-software-lab/#check"><span>迟到的确认，能让新请求误通过吗？</span></a></li>
-        <li><a href="/mcu-software-lab/#logical"><span>同时到达的事件，谁该先被看见？</span></a></li>
-        <li><a href="/mcu-software-lab/#budget"><span>给插件一笔预算，能按时交还 CPU 吗？</span></a></li>
+        <li><a href="/mcu-software-lab/#arena"><span>内存差了 2 KiB，能保住全部采样吗？</span></a></li>
+        <li><a href="/mcu-software-lab/#reclaim"><span>只改了一套参数，为什么读出了第三种结果？</span></a></li>
+        <li><a href="/mcu-software-lab/#clock"><span>两块板同时记时，为什么会越差越多？</span></a></li>
+        <li><a href="/mcu-software-lab/#isolate"><span>只多读一个字节，平均值会错多少？</span></a></li>
+        <li><a href="/mcu-software-lab/#replay"><span>同样三次读数，为什么重跑就不报警了？</span></a></li>
+        <li><a href="/mcu-software-lab/#check"><span>等了两次才收到回复，它在回答哪一次？</span></a></li>
+        <li><a href="/mcu-software-lab/#logical"><span>同样的读数和挡位，为什么会算出两个数？</span></a></li>
+        <li><a href="/mcu-software-lab/#budget"><span>算出了 11，为什么屏幕上还是 7？</span></a></li>
       </ul></section>
       <section id="kitchen" data-group="kitchen" class="river-directory-group kitchen"><h3><span>06</span> 烟火厨房</h3><ul>
         <li><a href="/culinary-learning-lab/#wings"><span>可乐鸡翅，什么时候该停火？</span></a></li>
@@ -380,6 +389,7 @@
         </div>
         <nav class="path-links" aria-label="学习计划目录">
           <a href="#weeks">每周任务</a>
+          <a href="#python">Python 工具课</a>
           <a href="#overview">八个方向</a>
           <a href="#confluence">百川汇流 ↗</a>
         </nav>
@@ -392,6 +402,7 @@
         <nav aria-label="计划目录">
           <strong>学习计划</strong>
           <a href="#weeks">十二周任务</a>
+          <a href="#method-book">我的方法手册</a>
           <a href="#overview">八个学习方向</a>
           <a href="#classic">原练习与复盘</a>
           <a href="#protocols">工业通信协议</a>
@@ -408,12 +419,21 @@
       <article>
         <section class="plan-chapter" id="weeks">
           <div class="chapter"><h2>十二周任务</h2><span id="count" role="status" hidden></span></div>
-          <p class="lead">工作日每天 1 小时，周末用 2.5 小时交付一份能复验的结果。板卡与电脑选一条路径，旧练习可按需回看。</p>
+          <p class="lead">从一帧编码器数据出发，最后做出一套能检查位置和振动数据的验证工具。工作日每天 1 小时，周末 2.5 小时。</p>
+          <div class="course-shortcuts"><a href="#method-book">看十二周如何串起来 →</a><a id="plan-python" href="#python">Python 与自动化测试 →</a></div>
           <div class="tracker" hidden>
             <progress value="0" max="72" aria-label="已完成任务数"></progress>
             <span id="storage-note">每六项为一周。按实际完成情况勾选，进度保存在本机。</span>
           </div>
           <div id="course-host"></div>
+        </section>
+        <section class="plan-chapter" id="method-book">
+          <div class="chapter"><h2>我的方法手册</h2><a href="#weeks">回到课表 ↑</a></div>
+          <p class="lead">拿到一条新数据，先问它能不能用，再问算出的结果靠不靠谱，最后换一个场景重测。沿着这三个问题，可以走完十二周。</p>
+          <div id="method-tools"><span id="method-count"></span><button type="button" id="method-save">导出方法和实践 ↓</button></div>
+          <p class="method-hint">每课的「记实践」会把条件和结果带到这里。记录只保存在当前浏览器，导出的文本包含个人实践，请自行保管。</p>
+          <div id="method-list"></div>
+          <a href="#confluence" class="method-final">带着自己的反例去百川汇流 →</a>
         </section>
         <section class="plan-chapter" id="classic">
           <h2>原练习与复盘</h2>
@@ -634,6 +654,7 @@
         </section>
         <section class="plan-chapter" id="control">
           <h2>自动控制与状态估计</h2>
+          <div class="route-sample" data-lesson-start="control"><h3>电机为什么冲过目标？</h3><p>假设目标是每分钟 600 圈，控制器每隔 10 毫秒决定一次该加力还是减力，这一次判断叫一拍。此刻电机已经转到 620 圈，如果控制器收到的仍是先前的 550，它会往哪边调？</p></div>
           <p class="lead">设目标转速为满速的 60%。显示器上的曲线更平滑了，电机却冲过了目标。把测速、滤波和通信造成的延迟放进同一段仿真，看看控制器何时还在加力。</p>
           <h3>先算出下一拍的速度</h3>
           <p>把满速记为 1，速度记为 y，驱动指令记为 u。用一阶模型近似这个练习中的速度变化，时间常数 τ 取 0.1 秒。初始速度为零时，拉普拉斯变换把微分方程转换成输入和输出的代数关系。</p>
@@ -659,6 +680,7 @@
         </section>
         <section class="plan-chapter" id="edge-ai">
           <h2>机器学习与端侧 AI</h2>
+          <div class="route-sample" data-lesson-start="edge-ai"><h3>两台机器抖得一样厉害，就能用同一条规则判断吗？</h3><p>把实测动作交给设备本身计算，叫端侧处理。这里用两段合成振动做练习。第一段每秒重复 64 次，第二段还混有每秒重复 128 次的成分。128 正好是 64 的两倍，叫二次谐波。先看整体强度会漏掉什么。</p></div>
           <p class="lead">两段振动一样强，第二段却多出一个倍频分量。只看振动大小会错过什么？用同一批样本比较简单规则和从数据中学出的分类器，再决定哪一种值得放进单片机。</p>
           <ol class="chain" aria-label="振动分类的信号流程">
             <li>加速度采集</li><li>去均值与滤波</li><li>频谱分析</li><li>提取特征</li><li>对比分类结果</li><li>板上复测</li>
@@ -688,9 +710,10 @@
         </section>
         <section class="plan-chapter" id="protocols">
           <h2>工业通信协议</h2>
+          <div class="route-sample" data-lesson-start="protocols"><h3>两个字节怎么还原成一个位置？</h3><p>转轴上的测角装置叫编码器，来读它的控制器叫主站。它们把信息按约定排成一串字节传输，这串数据叫报文。两边必须事先说好哪个字节放大数位。先用一个虚构的两字节位置练习，只看字节顺序。</p></div>
           <p class="lead">挑一次位置更新，从编码器产生数据开始，一直跟到主站读出数值。把软件里的时间戳和线上的波形对在一起。</p>
           <h3>CANopen 编码器</h3>
-          <p>先深入掌握总线、对象字典和报文机制，再练习查规范、改协议栈和验证设备。每一项都用抓到的报文或测试结果来解释。</p>
+          <p>CAN 是多台设备共用的通信总线。CANopen 在它上面约定了怎样查参数、发读数和报告状态。把设备能提供的参数按编号排成一张表，就叫对象字典。第一次练习，先找到同一项位置数据在表里的定义和实际报文里的字节。</p>
           <table>
             <thead><tr><th>学习内容</th><th>练到什么程度</th></tr></thead>
             <tbody>
@@ -735,6 +758,7 @@
         </section>
         <section class="plan-chapter" id="algorithms">
           <h2>信号处理与测量算法</h2>
+          <div class="route-sample" data-lesson-start="algorithms"><h3>电子秤抖动时，要不要取平均？</h3><p>电子秤连续报告几次重量，一会儿大一点，一会儿小一点。把最近三次相加再除以三，这叫三点滑动平均。每次新读数到来，就拿掉最早的一次。用两种情况看看它能帮什么忙，又会耽误什么。</p></div>
           <p class="lead">先量出误差，再选处理方法。把相同输入交给仿真和 C 程序，对照误差、响应时间与资源消耗。</p>
           <table class="skills">
             <thead><tr><th>阶段</th><th>学习内容</th><th>实际应用</th></tr></thead>
@@ -779,6 +803,7 @@
 
         <section class="plan-chapter" id="plan-hardware">
           <h2>硬件与信号完整性</h2>
+          <div class="route-sample" data-lesson-start="plan-hardware"><h3>不同电压为什么读成同一个数？</h3><p>模数转换器（ADC）把电压换成数字。这道题把 0 到 3.3 伏的范围理想化成 0 到 4095 这些整数。放大器本来能让微小的变化更容易看见，倍数太大又会把信号推到量程外。下面只做数学模拟。</p></div>
           <p class="lead">拿一张产品原理图，沿着信号传递的方向逐级标出输入范围、预期输出、可能引入的误差和可以下探头的测点。</p>
           <ol class="chain" aria-label="传感器信号链">
             <li>物理量</li><li>传感元件</li><li>模拟放大</li><li>模拟滤波</li><li>ADC 采样</li><li>数字信号处理</li><li>标定与补偿</li><li>通信输出</li>
@@ -803,6 +828,11 @@
         <section class="plan-chapter" id="python">
           <h2>Python 与自动化测试</h2>
           <p class="lead">编码器每隔 250 微秒记录一次位置。日志里突然出现 500 微秒的间隔，能断定设备漏采了吗？先算时间差，再对照帧号，最后把判断写成每次改固件都能重跑的测试。</p>
+          <div class="w1-python-start">
+            <a href="#py-numpy-example">先在网页试一次 NumPy →</a>
+            <a href="#course-1-2">第一周 · 九行日志练习</a>
+            <a href="#week-1">原版 Python 绘图作业与进度</a>
+          </div>
           <div id="python-environment" class="pw-kit">
             <div class="pw-kit-main">
               <div><strong>Windows 练习包</strong><span>64 位 x64　·　Python 3.14.11　·　9 个工具</span></div>
@@ -846,6 +876,7 @@
         </section>
         <section class="plan-chapter" id="firmware">
           <h2>MCU 底层原理与性能优化</h2>
+          <div class="route-sample" data-lesson-start="firmware"><h3>读数都算对了，为什么还是赶不上？</h3><p>微控制器（MCU）接到采集请求，要从当前工作切到采集程序，这叫响应中断。随后搬运数据、计算位置、组织发给电脑的字节。假设四件事依次完成，每隔 250 微秒就来一次新请求。</p></div>
           <p class="lead">用一次位置采集来检查实时性。分别测量中断响应、数据搬运、位置计算和报文发送的耗时，查出时间最紧的环节。</p>
           <table>
             <thead><tr><th>知识点</th><th>能解决的问题</th></tr></thead>
@@ -870,6 +901,7 @@
           </ol>
           <div class="links"><a href="../../sensor-engineering-lab/index.html#timing">实验 · MCU 采样时序 ↗</a></div>
           <h3 id="reliability">软件架构与产品可靠性</h3>
+          <div class="route-sample" data-lesson-start="reliability"><h3>两次请求挤在一起，应该丢掉哪一条？</h3><p>把来不及处理的消息先按顺序存好，叫排队。存消息的地方叫队列。假设只能存两条，连来三条。若每条都是最新温度，可以考虑只保留新的。若每条都是必须执行的命令，就不能静默覆盖。</p></div>
           <p>在裸机项目里也能用上读 FreeRTOS 源码时学过的调度、队列和事件机制。试着让采样中断只记录数据并投递事件，主循环按优先级处理计算、通信和参数保存。测一次队列积压时的响应延迟，再测试队列满了怎么恢复。</p>
           <ul class="points">
             <li><b>组织程序</b>　用有限状态机管理测量、配置和恢复。练习事件驱动、非阻塞处理、模块解耦与接口设计。</li>
@@ -882,6 +914,7 @@
 
         <section class="plan-chapter" id="practice">
           <h2>综合练习 · 编码器测速</h2>
+          <div class="route-sample" data-lesson-start="practice"><h3>轴只走了一小格，差值怎么会是负几千？</h3><p>想象一圈刻着 0 到 8191 的数字。读到最后一格再往前走，下一格就是 0。只要两次之间转过不到半圈，就可以沿较短的方向计算位移。试试从两边跨过零点。</p></div>
           <p class="lead">一个匀速旋转的编码器，每帧校验都通过，主站算出的转速为什么还会忽高忽低？</p>
           <p>以 N32 驱动 iC-MCB 的 BiSS-C 从站为例。先在主程序里找到模拟位置何时递增、何时发布，再看协议芯片何时锁存、主站何时读到新值。用下面的理想仿真预判波形，再按实机配置测量更新周期，检查是否重复读到旧值。</p>
           <p>假设 13 位单圈编码器每圈 8192 个计数，位置每 1 ms 增加一个计数。主站每 250 μs 读一次，位置没更新时读到上一值。两边同时开始计时，恰好碰到更新时读新值。</p>
@@ -925,7 +958,7 @@
             <li><b>如何在 MCU 上实现并验证计算开销？</b> 把同一份数据交给 Python 和板上的 C 程序，逐点核对。用计时器或引脚脉宽测执行时间，保存参数、异常样本和测试结论。</li>
           </ol>
           <h4>配套实验 · 编码器角度跨过 ±180°</h4>
-          <p>打开运动控制滤波实验室的第 7 个实验，观察角度从 +179° 变到 −179° 时，直接低通与先展开角度再低通的输出。回到上表，解释为什么 8191 → 0 也要先处理回绕，再做差分测速。</p>
+          <p>从 +179° 走到 −179°，实际可能只前进了 2°。直接把两个数取平均，会得到 0°。先把 −179° 写成同一方向的 181° 再平均，结果是 180°，才落在经过的短弧上。这和 8191 走到 0 是同一个问题。</p>
           <div class="links"><a href="../motion.html?algorithm=unwrap">打开实验 07 · 对比两条角度曲线 ↗</a><a href="#samples">回到测速数据 ↑</a></div>
           <div class="links"><a href="../engineering-cases.html#ti-eqep-speed-freshness">案例 · 电机停下，转速为什么还有读数 ↗</a><a href="#week-12">回到原综合练习 ↑</a></div>
         </section>

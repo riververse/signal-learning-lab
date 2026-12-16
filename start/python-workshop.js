@@ -384,7 +384,7 @@ app.exec()`
     page.innerHTML = `<div class="pw-number"><b>${item.name}　·　${g.type}</b><a href="#python-methods">工程流程　/　${g.stage} ↑</a></div>
       <p class="pw-purpose">${g.purpose}</p>
       ${guideView(item,i)}
-      <h3>${item.title}</h3>
+      <h3 id="${id}-example">${item.title}</h3>
       <p>${item.intro}</p>
       <div class="pw-lab">
         <div class="pw-options" role="group" aria-label="${item.name} 示例输入">
@@ -538,6 +538,8 @@ app.exec()`
     connected=true;
     connectKit();
   }
+  // 课内选做练习与工具课使用同一份来源校验，只有展开下载说明才请求包头。
+  document.addEventListener('river-request-python-kit',checkKit);
   if('IntersectionObserver' in window){
     const observer=new IntersectionObserver(entries=>{
       if(entries.some(x=>x.isIntersecting)){checkKit();observer.disconnect()}
@@ -546,7 +548,8 @@ app.exec()`
   }else checkKit();
   select('');
   select(location.hash);
-  chooser.onchange = () => { location.hash = chooser.value; };
+  // 走与桌面相同的站内链接，保留进入 Python 工具课前的日任务。
+  chooser.onchange = () => { menu.querySelector('a[href="#'+chooser.value+'"]').click(); };
   window.addEventListener('hashchange',()=>select(location.hash));
   document.addEventListener('click',event=>{
     if (event.defaultPrevented || event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return;

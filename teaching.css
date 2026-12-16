@@ -121,3 +121,44 @@ body main .quick-proof details[open] .proof-answer{border-top:1px solid #bed1e1;
  #knowledge-overview .course-wave .course-wave-actions button:active{scale:.93}
  @keyframes reading-slide{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 }
+
+/* 把教学参数和输出分开，避免运行结果被一起复制。窄屏代码保持源缩进并允许视觉折行。 */
+body main .quick-proof .proof-answer{margin:9px 0}
+body main .quick-proof .proof-next{padding:11px 0 2px;margin-top:10px;border-top:1px solid #c5d6df}
+body main .quick-proof .signal-pair{
+  display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:18px;align-items:start;margin:17px 0
+}
+body main .quick-proof .signal-pair>div{min-width:0}
+body main .quick-proof .signal-sheet{background:#123245;color:#f8fbfe;border-radius:6px;overflow:hidden}
+body main .quick-proof .signal-cap{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:3px 8px;padding:2px 12px;background:#1b4357}
+body main .quick-proof .signal-cap b{color:#dceaf2;font:600 13px/1.6 system-ui}
+body main .quick-proof .signal-sheet pre,
+body main .quick-proof .signal-trace samp{
+  white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;text-align:left;
+  display:block;box-sizing:border-box;max-width:100%;margin:0;
+  font:14px/1.74 Consolas,"Courier New",monospace;padding:13px;border:0;
+  color:inherit;background:transparent;box-shadow:none;text-transform:none;letter-spacing:normal
+}
+body main .quick-proof .signal-sheet pre code{font:inherit;color:inherit;padding:0;background:none;white-space:inherit}
+body main .quick-proof .signal-trace samp{padding:5px 0 9px;font-weight:600;color:#095447}
+body main .quick-proof :is(.signal-cap,.signal-windows) button{
+  display:inline-flex;align-items:center;justify-content:center;color:#204166;cursor:pointer;
+  width:auto;min-height:44px;height:auto;padding:3px 12px;border:1px solid #acc0cc;border-radius:5px;
+  background:#fffefa;box-shadow:none;font:600 14px/1.5 system-ui
+}
+body main .quick-proof .signal-cap button{padding:2px;color:#adfff0;background:none;border:none}
+body main .quick-proof .signal-windows{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}
+body main .quick-proof .signal-windows button[aria-pressed=true]{background:#105c56;color:white;border-color:#105c56}
+body main .quick-proof button:focus-visible{outline:2px solid #de762f;outline-offset:-2px}
+body main .quick-proof .signal-stems{
+  background:linear-gradient(#c9dae4 1px,transparent 1px) 0 100%/100% 44%;
+  position:relative;height:138px;margin:11px 9px 38px;border-bottom:1px solid #637788
+}
+body main .quick-proof .signal-stems i{position:absolute;bottom:0;width:4px;transform:translateX(-50%);background:#315c97}
+body main .quick-proof .signal-stems i.key{background:#ac4622}
+body main .quick-proof .signal-stems span{position:absolute;top:100%;transform:translateX(-50%);font-size:13px;white-space:nowrap}
+@media (max-width:840px){body main .quick-proof .signal-pair{grid-template-columns:minmax(0,1fr);gap:10px}}
+@media (max-width:430px){body main .quick-proof .signal-windows button{font-size:13px;padding:3px 7px}}
+@media (max-width:360px){
+  body.river-v2 main .quick-proof .signal-sheet pre{font-size:13px;padding:10px 8px}
+}

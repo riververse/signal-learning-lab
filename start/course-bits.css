@@ -1,0 +1,34 @@
+/* 实验可以出现在窄阅读栏里，断点以操作题本身为准。 */
+.cb-lab{container-type:inline-size;min-width:0;background:#e8f0e9;color:#174744;border:1px solid #cfddd3;border-radius:10px;padding:clamp(12px,2cqi,20px);margin:12px 0;font-size:15px;line-height:1.65}
+.cb-modes,.cb-actions{display:flex;gap:6px;flex-wrap:wrap}
+.cb-lab button{min-height:44px;padding:8px 16px;font-family:inherit;font-size:14px;font-weight:600;line-height:1.4;color:#174744;background:#fffdf6;cursor:pointer;border:1px solid #b8cec5;border-radius:5px}
+.cb-lab button:hover{border-color:#13534a}
+.cb-lab button[aria-pressed=true],.cb-lab .cb-next{background:#126459;border-color:#126459;color:white}
+.cb-lab .cb-next{min-width:122px}
+.cb-lab .cb-next:hover{background:#114b44}
+.cb-lab .cb-flip[aria-pressed=true]{background:#a34420;border-color:#a34420}
+.cb-path{display:flex;gap:4px;margin:13px 0 10px;text-align:center;color:#49645d;font-size:14px}
+.cb-path span{flex:1;padding-bottom:4px;border-bottom:3px solid #c5d7ce}
+.cb-path .cb-past{border-color:#80a79a}
+.cb-path [aria-current]{border-color:currentColor;color:#10584c;font-weight:700}
+.cb-bits,.cb-values{display:flex;align-items:end;justify-content:space-around;gap:6px;text-align:center}
+.cb-bits{color:#395953;font-size:14px;line-height:1.55}
+.cb-bits b,.cb-values b{font:600 clamp(16px,4cqi,23px)/1.4 Consolas,monospace;color:#103f43}
+.cb-bits b{display:block}
+.cb-bits mark{color:#943614;background:#ffdfac;text-decoration:underline}
+.cb-values{border-top:1px solid #c0d3c9;margin:12px 0 6px;padding-top:9px;font-size:14px}
+.cb-values b{color:#0b554d;margin-left:5px}
+.cb-lab:is([data-state=rejected],[data-state=recovered]) :is(.cb-candidate,[aria-current]){color:#a03f20}
+.cb-note{min-height:3.3em;margin-bottom:10px;overflow-wrap:anywhere}
+@container(max-width:420px){
+  .cb-lab button{flex:1;min-width:0;padding:7px 4px;font-size:13px}
+  .cb-lab .cb-next{min-width:0}
+  .cb-path,.cb-bits,.cb-values{font-size:13px}
+  .cb-bits{gap:3px}
+  .cb-bits b{font-size:clamp(13px,5.8cqi,16px)}
+  .cb-note{font-size:14px;min-height:4.95em}
+}
+@container(max-width:220px){
+  .cb-bits{flex-wrap:wrap}
+  .cb-values b{display:block;margin:0}
+}

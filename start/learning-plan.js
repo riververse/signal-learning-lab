@@ -105,9 +105,12 @@
       const index=Number(panel.id.slice(7))-1;
       stage=Math.floor(index/4);
       const day=target.closest('.rc-days>li')?.id.split('-')[2];
-      course.show(index,day);
+      course.show(index,day,!!target.closest('#freshness'));
     }
-    if(section===panels[0]&&!panel)stage=Math.floor(course.current/4);
+    if(section===panels[0]&&!panel){
+      stage=Math.floor(course.current/4);
+      course.show(course.current);
+    }
     const week=target.closest('.weeks > li[id^="week-"]');
     if(week){
       week.querySelector('details').open=true;
@@ -115,7 +118,18 @@
     paint();
     // pushState 不会发送 hashchange。等步骤展开后，通知具体的复盘入口先恢复表单高度。
     if(target.classList.contains('week-reflection'))target.dispatchEvent(new Event('river-plan-target'));
-    if(scroll)requestAnimationFrame(()=>{const dest=target===panel?$('.rc-nav'):target; dest.scrollIntoView({block:'start',behavior:'instant'})});
+    const returnTo=window.RiverCourseReader?.whereFrom(target,history.state?.fromLesson);
+    if(scroll)requestAnimationFrame(()=>{
+      let dest=target===panel?$('.rc-nav'):target;
+      // 从工具课返回时回到布置练习的那一段。普通书签和换日仍从课程标题开始。
+      if(target.matches('.rc-days>li')){
+        dest=(history.state?.resumeWork?target.querySelector('.w1-work'):panel.querySelector('.w1-guide'))||target;
+      }else if(returnTo&&target.matches('.pw-page')){
+        dest=target.querySelector('h3')||target;
+      }
+      dest.scrollIntoView({block:'start',behavior:'instant'});
+      if(returnTo&&dest!==section&&dest.id!=='freshness')window.scrollBy({top:-returnTo.offsetHeight,behavior:'instant'});
+    });
   }
   document.addEventListener('click',ev=>{
     const a=ev.target.closest('a[href^="#"]');
@@ -123,7 +137,13 @@
     const target=document.getElementById(a.hash.slice(1));
     if(!target?.closest('.plan-chapter'))return;
     ev.preventDefault();
-    if(a.hash!==location.hash)history.pushState({riverScene:history.state?.riverScene,planStage:stage},'',a.hash);
+    if(a.hash!==location.hash){
+      // 从哪一天进入工具就回到哪一天。用本次历史记录保存出处，不覆盖今日推荐或学习进度。
+      const fromLesson=window.RiverCourseReader?.origin(a,target,history.state?.fromLesson);
+      const fromWork=!!fromLesson&&(!!a.closest('.rc-action')||!!history.state?.fromWork);
+      const resumeWork=a.matches('.w1-back')&&history.state?.fromWork;
+      history.pushState({riverScene:history.state?.riverScene,planStage:stage,fromLesson,fromWork,resumeWork},'',a.hash);
+    }
     reveal(a.hash,true);
     target.setAttribute('tabindex','-1');target.focus({preventScroll:true});
   });
@@ -133,6 +153,19 @@
   // 复盘表由后加载的脚本生成，刷新收藏链接时需要等它进入所属周次。
   document.addEventListener('DOMContentLoaded',()=>{
     if(/^#(?:reflection-|course-|freshness|biss-lab|week-)/.test(location.hash))reveal(location.hash,true);
+  },{once:true});
+  // 刷新时浏览器可能在 pageshow 之后再恢复旧页的绝对滚动量。上方动态栏目高度已变，
+  // 只纠正落在日期栏边缘的偏差，保留用户已经读到正文中段的位置和往返页面的现场。
+  const initial=location.hash;
+  if(/^#course-\d+-[1-6]$/.test(initial))addEventListener('pageshow',e=>{
+    if(e.persisted)return;
+    requestAnimationFrame(()=>{
+      if(location.hash!==initial||history.state?.resumeWork)return;
+      const menu=document.getElementById(initial.slice(1))?.closest('.rc-panel')?.querySelector('.w1-guide');
+      const pos=menu?.getBoundingClientRect();
+      if(pos&&pos.height&&pos.top<0&&pos.bottom>-30)
+        menu.scrollIntoView({block:'start',behavior:'instant'});
+    });
   },{once:true});
   // 时间与原始位置取自读者看到的同一张表。窗口以内实际位移小于半圈。
   const rows = [...document.querySelectorAll('#samples tbody tr')];
@@ -156,8 +189,8 @@
     const low = Math.min(...speeds), high = Math.max(...speeds);
     result.textContent = (low === high ? high.toFixed(2) : low + ' ～ ' + high.toFixed(2)) + ' rpm';
   }
-  document.querySelector('.controls').hidden = false;
-  document.querySelector('fieldset').addEventListener('change', measure);
+  document.querySelector('#practice .controls').hidden = false;
+  document.querySelector('#practice fieldset').addEventListener('change', measure);
   measure();
   const download = document.querySelector('#download');
   const csv = ['time_us,position_count', ...data.map(pair => pair.join(','))].join('\r\n') + '\r\n';

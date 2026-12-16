@@ -1,0 +1,72 @@
+/* 第 12 周的双输入回放。以练习栏宽度为准，序号始终在原来的格子里。 */
+.cr-replay{container-type:inline-size;min-width:0;margin:16px 0;padding:clamp(12px,2.4vw,22px);border:1px solid #d4dacc;border-radius:10px;background:#f3f2e8;color:#254843;font-size:15px;line-height:1.6;font-variant-numeric:tabular-nums}
+.cr-replay [hidden]{display:none!important}
+.cr-replay :is(.cr-tools,.cr-import,.cr-check,.cr-detail,.cr-device){display:flex;align-items:center;flex-wrap:wrap;gap:5px 13px}
+.cr-replay .cr-tools{gap:5px;margin:9px 0}
+.cr-replay .cr-tools button,.cr-replay .cr-import button,.cr-replay .cr-point,.cr-replay .cr-copy{font-family:inherit;font-size:14px;font-weight:600;line-height:1.4;min-height:43px;cursor:pointer;border-radius:6px;color:#175c51;background:#fffef7;border:1px solid #bdcec3;padding:8px 13px}
+.cr-replay .cr-tools button[aria-pressed=true]{background:#135b52;color:#fffef5;border-color:#135b52}
+.cr-replay .cr-tools .cr-drop{margin-left:auto;color:#983c1c;border-color:#dcb89b}
+.cr-replay .cr-check{margin:10px 0 0}
+.cr-replay .cr-check b,.cr-replay .cr-device b{color:#135b52;font-size:14px}
+.cr-check[data-gap=true] span{color:#953c18;font-weight:600}
+.cr-replay .cr-track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.cr-replay .cr-caption{font-size:13px;margin-bottom:5px;color:#4c635b}
+.cr-replay .cr-stack{display:none}
+.cr-replay .cr-point{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;min-width:0;padding:7px 0;font-weight:500}
+.cr-replay .cr-point b{font:600 clamp(16px,3.5cqi,20px)/1.25 Consolas,monospace}
+.cr-replay .cr-point :is(b,.cr-state){flex-basis:100%}
+.cr-replay .cr-use:before{content:' → ';white-space:pre}
+.cr-replay .cr-point[data-valid=false]{color:#98411d}
+.cr-replay .cr-point[aria-pressed=true]{background:#e1ece3;box-shadow:inset 0 -3px currentColor;border-color:currentColor}
+.cr-replay .cr-point[aria-pressed=true][data-valid=false]{background:#feebd8}
+.cr-replay .cr-point:disabled{cursor:default;color:#95461e;border-color:#c78861;border-style:dashed;background:transparent;opacity:1}
+.cr-replay button:enabled:hover{border-color:currentColor}
+.cr-replay button:focus-visible{outline:2px solid #12584f;outline-offset:2px}
+.cr-replay .cr-detail{margin-top:6px;font-size:14px}
+.cr-replay .cr-detail b{color:#153e3d}
+.cr-replay .cr-note{margin-top:3px;font-size:14px}
+.cr-replay .cr-device{margin-top:3px;font-size:14px}
+.cr-replay .cr-device span{flex:1 1 220px}
+.cr-replay .cr-python{margin-top:12px;padding:9px 0 13px;border-block:1px solid #d0dacf}
+.cr-replay .cr-title,.cr-replay .cr-expected{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px 12px}
+.cr-replay .cr-title{margin-bottom:7px;color:#133f3b;font-size:16px}
+.cr-replay .cr-example{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:8px 18px}
+.cr-replay .cr-example pre{background:#12393b;color:#fffdf6;font:14px/1.55 Consolas,monospace;border-radius:7px;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;margin:0;align-content:center;min-width:0;tab-size:4}
+.cr-replay .cr-example pre code{font:inherit;white-space:inherit;overflow-wrap:inherit;background:none;padding:0;color:inherit}
+.cr-replay .cr-guide{display:grid;align-content:center;gap:6px;font-size:14px}
+.cr-replay .cr-guide .cr-expected{justify-content:flex-start;color:#0f5148}
+.cr-replay .cr-output{font:600 14px/1.6 Consolas,monospace;background:#e0ebe0;color:#15483f;border-radius:4px;padding:3px 7px}
+.cr-replay .cr-hint{color:#82411e}
+.cr-replay .cr-optional{margin:4px 0 -4px}
+.cr-replay .cr-optional>summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:7px 2px;font-size:14px;color:#455e56;list-style:none;cursor:pointer;gap:8px}
+.cr-replay details.cr-optional>summary:after{content:'+';font-size:18px;transform:none;transition:none;border:0;width:auto;height:auto}
+.cr-replay .cr-optional[open]>summary:after{content:'−'}
+.cr-replay .cr-import{margin-top:6px;gap:6px 10px}
+.cr-replay .cr-status,.cr-replay .cr-file-help{font-size:13px;color:#47615b}
+@container(max-width:675px){
+  .cr-replay .cr-example{grid-template-columns:minmax(0,1fr)}
+}
+@container(max-width:570px){
+  .cr-replay .cr-stack{display:inline}
+  .cr-replay .cr-wide{display:none}
+  .cr-replay .cr-track{gap:4px}
+  .cr-replay .cr-point{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:1px;min-height:86px;padding:6px 0}
+  .cr-replay .cr-point :is(.cr-sample,.cr-use){font:clamp(11px,4.4cqi,15px)/1.4 Arial,sans-serif;color:#1d3d34}
+  .cr-replay .cr-use:before{content:none}
+}
+@container(max-width:420px){
+  .cr-replay .cr-tools button{padding:7px 9px}
+  .cr-replay .cr-point{font-size:13px}
+  .cr-replay .cr-example pre{font-size:13px;padding:9px}
+  .cr-replay .cr-title{font-size:15px;gap:4px;margin-bottom:4px}
+  .cr-replay .cr-title button{padding:6px 8px}
+  .cr-replay .cr-guide{line-height:1.5}
+  .cr-replay .cr-python{margin-top:9px;padding-top:6px}
+  .cr-replay .cr-output{font-size:13px}
+  .cr-replay :is(.cr-check,.cr-detail,.cr-device){gap:2px 8px;font-size:14px}
+}
+@container(max-width:275px){
+  .cr-replay .cr-tools button{padding-inline:4px;font-size:13px;flex:1 0 auto}
+  .cr-replay .cr-point b{font-size:14px}
+  .cr-replay .cr-example pre{font-size:12px;padding:8px}
+}

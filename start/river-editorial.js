@@ -219,6 +219,13 @@
   // 只收录公开题目，不读取用户完成记录、复盘表单或本机项目笔记。
   window.RiverCourse.forEach((w,i)=>register('plan','#course-'+(i+1),'第 '+(i+1)+' 周 · '+w.title,'',
     ['第'+(i+1)+'周',w.goal,w.output,...w.days.map(d=>d.title),RiverBoard.weeks[i].task].join(' ')));
+  // 搜到“Python 查缺行”等课内问题时，直接进入当天，不让读者再翻一次课表。
+  document.querySelectorAll('.w1-day').forEach(a=>{
+    const [,week,day]=a.hash.split('-');
+    const task=RiverCourse[week-1].days[day-1];
+    register('plan',a.hash,'第 '+week+' 周 · '+a.querySelector('small').textContent+' '+a.querySelector('strong').textContent,'',
+      [task.title,document.querySelector(a.hash+' summary strong').textContent,week==='1'?'第一周 Python 随课脚本':''].join(' '));
+  });
   // 直接落到工具页，能力检索仅使用课程数据，不从已挂载的个人复盘区取词。
   register('plan','#python-environment','Windows 离线练习包 · Python 环境与下载来源','','自动化测试 安装 便携包 版本 校验值 下载 Python');
   register('plan','#python-compare','同样相隔 500 微秒，怎么用帧号判断缺口？','','缺行 对照实验 时间戳 帧号 采样');
@@ -238,7 +245,8 @@
     ['vibration','均方根相同，怎样识别异常振动？','频谱 特征提取 机器学习 分类 端侧 AI'],
     ['control','反馈晚到，原来的 PI 还合适吗？','速度 反馈延迟 控制器 整定']
   ])register('plan','#confluence-'+id,'百川汇流 · '+title,'',keys+' 工程实践');
-  for (const chapter of $$('.plan-chapter:not(#weeks):not(#classic)')) {
+  register('plan','#method-book','我的方法手册','','十二周 方法论 学习路线 实践记录 工程验证');
+  for (const chapter of $$('.plan-chapter:not(#weeks):not(#classic):not(#method-book)')) {
     register('plan','#'+chapter.id,chapter.querySelector('h2').textContent,'',chapter.textContent);
   }
   for (const item of window.LIBRARY.topics) {

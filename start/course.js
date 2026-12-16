@@ -2,6 +2,7 @@
 (()=>{
   'use strict';
   const weeks=window.RiverCourse,board=window.RiverBoard,host=document.querySelector('#course-host');
+  const reader=window.RiverCourseReader;
   const key='river.course.days.v2',days=['周一','周二','周三','周四','周五','周末'];
   const refs=[[1,3],[2],[4,5],[6,9],[7],[8],[10],[11],[],[],[],[12]];
   const $=s=>document.querySelector(s);
@@ -66,14 +67,19 @@
       const action=node('div','','rc-action');
       const check=node('p');check.append(node('b','如何验收　'),d.check);
       const go=link(d.href.startsWith('#confluence')?'进入工程对照 ↗':d.href==='#freshness'?'回放位置帧 ↓':'打开配套示例 ↗',d.href);
-      action.append(node('p',d.do),check,go);
+      if(reader)reader.teach(i,j,action);
+      else action.append(node('p',d.do),check,go);
       detail.append(action);
-      detail.ontoggle=()=>{
-        if(detail.open&&window.RiverStudy&&!action.querySelector('.rv-study')){
+      const attachFeedback=()=>{
+        if(detail.open&&window.RiverStudy&&!row.querySelector('.rv-study')){
           const S=RiverStudy;
-          action.append(S.bar({url:S.home+'#'+anchor,title:'第 '+n+' 周 · '+d.title}));
+          const slot=row.querySelector('.w1-notes')||action;
+          slot.append(S.bar({url:S.home+'#'+anchor,title:'第 '+n+' 周 · '+d.title}));
         }
       };
+      detail.ontoggle=attachFeedback;
+      // 脚本延迟加载，初次定位时学习记录模块可能还未初始化。
+      document.addEventListener('DOMContentLoaded',attachFeedback,{once:true});
       row.append(box,detail);list.append(row);
     });
     if(i===0)panel.append(create('div',{id:'freshness'}));
@@ -88,6 +94,7 @@
       panel.append(links);
     }
     panel.append(create('div',{class:'rc-turn'},[link(i?'← 上一周':'← 查看八个方向',i?'#course-'+i:'#overview'),link(i===11?'到百川汇流验收 →':'下一周 →',i===11?'#confluence':'#course-'+(n+1))]));
+    reader?.setup(i,panel);
   });
   refs.forEach((items,i)=>items.forEach(k=>{
     const a=link('配套新课 · 第 '+(i+1)+' 周 '+weeks[i].title+' ↗','#course-'+(i+1));
@@ -95,14 +102,15 @@
     archive[k-1].querySelector('.task > details > div').append(a);
   }));
   // 视图切换、展开示范和自测均不写入学习进度。
-  function show(i,day){
+  function show(i,day,lab=false){
     if(!panels[i])return;
     current=i;
     tabs.forEach((tab,k)=>{
       panels[k].hidden=i!==k;
       if(i===k)tab.setAttribute('aria-current','step');else tab.removeAttribute('aria-current');
     });
-    if(day)$('#course-'+(i+1)+'-'+day+' details').open=true;
+    if(reader)reader.show(i,Number(day),lab);
+    else if(day)$('#course-'+(i+1)+'-'+day+' details').open=true;
   }
   function paint(){
     const total=done().length,whole=weeks.filter((_,i)=>count(i)===6).length;
@@ -111,6 +119,7 @@
     $('.study progress').value=total;
     if(sessionOnly)$('#storage-note').textContent='本机存储暂不可用。新任务进度只在本页保留，原有记录不会被改写。';
     boxes.forEach((b,i)=>dots[i].classList.toggle('lit',b.checked));
+    reader?.progress();
     tabs.forEach((t,i)=>{
       const label=count(i)+' / 6 项';
       t.setAttribute('aria-label','第 '+(i+1)+' 周 '+weeks[i].title+'，完成 '+label);
@@ -132,6 +141,6 @@
     task(){
       const pendingIndex=next();if(pendingIndex<0)return null;
       const i=Math.floor(pendingIndex/6),j=pendingIndex%6,day=weeks[i].days[j];
-      return {week:i+1,title:day.title,url:'/signal-learning-lab/start/#course-'+(i+1)+'-'+(j+1),why:'第 '+(i+1)+' 周 · '+days[j]+'练习',step:day.do};
+      return {week:i+1,title:day.title,url:'/signal-learning-lab/start/#course-'+(i+1)+'-'+(j+1),why:'第 '+(i+1)+' 周 · '+days[j]+'练习',step:window.RiverCourseLinks?.[i].days[j].bridge||day.do};
     }};
 })();
