@@ -146,6 +146,7 @@
     const notes=node('div','w1-notes');
     notes.append(node('small','','点「记实践」把你的条件和结果收进方法手册。完成本课后再勾选进度。'));
     action.append(quizBlock(j,q),take,notes);
+    window.RiverLessonScenes?.mount(i,j,action);
   }
 
   function setup(i,host){

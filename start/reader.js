@@ -4,7 +4,7 @@
   const settings=document.querySelector('.interests');
   if(!settings)return;
   const tags={
-    software:['MCU 软件',/内存(管理|保护|复用)|DMA|双缓冲|内核|静态规划|并发|时钟漂移|形式化|虚拟机|RCU|SRAM|TinyML|Tock|MPU|MCU\s*软件/i],
+    software:['软件原理与工程',/内存(管理|保护|复用)|指针|调用栈|递归|哈希|堆|编译器|字节码|寄存器分配|操作系统|调度|软件原理|DMA|双缓冲|内核|静态规划|并发|时钟漂移|形式化|虚拟机|RCU|SRAM|TinyML|Tock|MPU|MCU\s*软件/i],
     kitchen:['烹饪',/厨房|做菜|下厨|鸡翅|排骨|口水鸡|羊肉|鸡蛋|番茄|青椒|土豆|拌面|冰箱|炒菜|烹饪|火候|菜谱|收汁/],
     photo:['摄影',/摄影|拍照|照片|取景|曝光|镜头|构图|快门|感光度|白平衡|光圈|景深/],
     python:['Python 工具',/python|numpy|scipy|pandas|pyserial|pytest|pyside|matplotlib|cantools|时间戳|相邻差|采样间隔|自动化测试/i],
@@ -23,6 +23,7 @@
   // 第四项给出在该页可以复核的动作和判断，供每日任务和候选问题共用。
   const bank={
     mcu:[
+      ...(window.RiverSoftwareGuide||[]).map(l=>['#cs-'+l.id,l.subtitle,'software',l.step]),
       ['#dma','DMA 没停，为什么时间戳却配上了下一帧？','software sample','推迟处理双缓冲的通知，对比只排队指针和提前快照，找出复制也来不及的时刻。'],
       ['#arena','采样、计算和发报文，7 KiB 内存够吗？','software','把采样区 A 的最后读取从第 3 步推迟到第 4 步，看报文区何时失去复用空间。'],
       ['#reclaim','采样中断还在读，旧校准系数能覆盖吗？','software','把旧块的复用时刻从第 3 步移到第 5 步，找出读者不再混读两版系数的条件。'],

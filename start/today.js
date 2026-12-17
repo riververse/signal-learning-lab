@@ -4,7 +4,7 @@
   const S=window.RiverStudy;if(!S)return;
   const $=s=>document.querySelector(s),{el,home}=S;
   const owner=$('#today'),notebook=$('#td-notebook'),toggle=$('#td-history');
-  const sites={plan:'工具',signal:'信号',sensor:'传感器',ai:'AI 现场',hardware:'硬件',mcu:'MCU',kitchen:'厨房',photo:'摄影'};
+  const sites={plan:'工具',signal:'信号',sensor:'传感器',ai:'AI 现场',hardware:'硬件',mcu:'软件',kitchen:'厨房',photo:'摄影'};
   const roots={signal:'/signal-learning-lab/',sensor:'/sensor-engineering-lab/',ai:'/ai-fieldnotes/',hardware:'/hardware-learning-lab/',mcu:'/mcu-software-lab/',kitchen:'/culinary-learning-lab/',photo:'/photography-learning-lab/'};
   // 每周只抽一道有终点的小题。链接是示教页的原始锚点，无需完成整周即可练习。
   const practice=[
@@ -222,14 +222,16 @@
   }
   function paint(){
     const previous=current;
-    day=S.date();current=plan();
+    day=S.date();
+    const assigned=plan();
+    current=window.RiverDaybook?.pick(assigned)||assigned;
     const rows=S.load(),waiting=rows.filter(r=>r.state==='ask').length;
     const count=rows.filter(r=>solved(r)&&r.date===day).length;
     const asking=current.state==='ask';
     const stamp=$('#td-date');stamp.dateTime=day;
     stamp.textContent=day.slice(5).replace('-',' / ')+'　周'+'日一二三四五六'[new Date(day).getUTCDay()];
     text('#td-why',current.why);
-    text('#td-count',waiting?waiting+' 个疑问待解决':count?'今天已完成 '+count+' 项':'今天先做一件事');
+    text('#td-count',waiting?waiting+' 个疑问待解决':count?'今天已读懂或解决 '+count+' 项':'按学习进度继续');
     text('#td-task',current.question||current.title);
     text('#td-do',(asking?current.title+'　·　':'')+current.step);
     if(previous&&(previous.url!==current.url||previous.why!==current.why)&&matchMedia('(prefers-reduced-motion:no-preference)').matches){
@@ -246,9 +248,11 @@
     const entry=$('#td-entry');
     if(entry.dataset.url!==current.url){entry.replaceChildren();entry.dataset.url=current.url}
     if(!notebook.hidden)renderNotes();
+    window.RiverDaybook?.show(current,assigned);
     questions();
     document.dispatchEvent(new Event('river-today-ready'));
   }
+  document.addEventListener('river-day-switch',()=>{if(source){status('');paint()}});
   $('#td-ask').onclick=()=>{
     const host=$('#td-entry');
     if(host.querySelector('.rv-edit:not([hidden])')){host.replaceChildren();return}

@@ -25,7 +25,8 @@
   <script defer src="week-one.js?v=r223"></script>
   <script defer src="course-links.js?v=r225"></script>
   <script defer src="course-replay.js?v=r224"></script>
-  <script defer src="course-reader.js?v=r226"></script>
+  <script defer src="lesson-scenes.js?v=1"></script>
+  <script defer src="course-reader.js?v=r227"></script>
   <script defer src="course.js?v=r223"></script>
   <script defer src="freshness.js?v=r223"></script>
   <script defer src="learning-plan.js?v=r223"></script>
@@ -52,9 +53,13 @@
   <script defer src="flow-kits.js?v=r221"></script>
   <script defer src="flow-works.js?v=r221"></script>
   <script defer src="confluence.js?v=r222"></script>
-  <script defer src="today.js?v=r221"></script>
+  <script defer src="daily-motor.js?v=1"></script>
+  <script defer src="software-guide.js?v=1"></script>
+  <script defer src="computing-art.js?v=1"></script>
+  <script defer src="daybook.js?v=1"></script>
+  <script defer src="today.js?v=r228"></script>
   <script defer src="trail.js?v=1215a"></script>
-  <script defer src="reader.js?v=1215a"></script>
+  <script defer src="reader.js?v=r228"></script>
   <script defer src="biss-lab.js?v=weekly1"></script>
   <link rel="stylesheet" href="daily.css?v=20261213">
   <script defer src="daily.js?v=r221"></script>
@@ -73,8 +78,10 @@
   <link rel="stylesheet" href="confluence.css?v=r221">
   <link rel="stylesheet" href="week-one.css?v=r223">
   <link rel="stylesheet" href="course-reader.css?v=r224">
+  <link rel="stylesheet" href="lesson-scenes.css?v=1">
   <link rel="stylesheet" href="course-replay.css?v=r224">
   <link rel="stylesheet" href="course-bits.css?v=r225">
+  <link rel="stylesheet" href="daybook.css?v=1">
 </head>
 <body id="top">
   <a class="skip" href="#main">跳到正文</a>
@@ -155,7 +162,7 @@
       <a class="shelf mcu" data-site="mcu" href="../../mcu-software-lab/">
         <span class="folio">05 <i></i> <span class="site-type">软件研究</span></span>
         <strong>MCU 软件技术探索实验室</strong>
-        <span>从源码到实验，推演内存与并发</span>
+        <span>软件原理 16 讲与 9 个工程实验</span>
         <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
         <img src="plate-duo.webp" alt="" width="1402" height="1122">
       </a>
@@ -180,12 +187,23 @@
         <time id="td-date"></time>
         <button type="button" id="td-history" aria-expanded="false" aria-controls="td-notebook">学习记录</button>
       </header>
+      <div class="day-track" role="group" aria-label="切换今日学习内容">
+        <button type="button" value="plan" aria-pressed="true">今日主线</button>
+        <button type="button" value="software" aria-pressed="false">软件原理</button>
+        <span id="day-track-note"></span>
+      </div>
       <div class="td-spread">
         <div class="td-assignment">
           <div class="td-label"><span id="td-why"></span><span id="td-count"></span></div>
           <div class="td-river" aria-hidden="true"></div>
           <h3 id="td-task"></h3>
           <p id="td-do"></p>
+          <div id="day-visual" hidden>
+            <div id="day-scene"></div>
+            <div id="day-options" role="group" aria-label="切换图解"></div>
+            <div id="day-caption" aria-live="polite"></div>
+          </div>
+          <div id="day-practice"></div>
           <div class="td-actions">
             <a id="td-go"></a>
             <button type="button" id="td-done"></button>
@@ -196,6 +214,7 @@
           <div id="td-entry"></div>
           <div role="status" id="td-status"></div>
         </div>
+        <nav id="day-path" aria-label="相邻课程"></nav>
         <section class="td-suggest" aria-label="猜你想问">
           <div><h3>猜你想问</h3><button type="button" id="td-switch">换一组</button></div>
           <div class="td-sites" role="group" aria-label="问题方向"></div>

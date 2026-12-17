@@ -162,3 +162,79 @@ body main .quick-proof .signal-stems span{position:absolute;top:100%;transform:t
 @media (max-width:360px){
   body.river-v2 main .quick-proof .signal-sheet pre{font-size:13px;padding:10px 8px}
 }
+
+/* 小屏按标题、选择条件、图、解释依次阅读。以题目可用宽度切换，兼容侧栏与案例双栏正文。 */
+body main .quick-proof {container-type:inline-size}
+body main .quick-proof .lesson-story {
+  margin:16px 0 14px;background:#fbfdfe;box-shadow:0 1px 0 #dae5ed;
+  border-radius:8px;display:grid;grid-template-columns:minmax(0,1fr);
+  gap:10px;padding:14px;align-items:center;color:#143756;
+}
+body main .lesson-story .story-guide {display:contents}
+body main .lesson-story .story-title {
+  color:#173c60;font:650 17px/1.5 system-ui,"Microsoft YaHei",sans-serif
+}
+body main .lesson-story .story-steps {
+  display:flex;gap:4px;align-items:stretch;flex-wrap:wrap;min-width:0;
+}
+body main .lesson-story button {
+  box-sizing:border-box;min-height:42px;height:auto;padding:6px 10px;
+  border:1px solid #bacdda;border-radius:6px;cursor:pointer;
+  width:auto;color:#214c6f;background:transparent;
+  font:600 14px/1.4 system-ui,"Microsoft YaHei",sans-serif;
+  box-shadow:none;letter-spacing:0;transition:background .18s ease;
+}
+body main .lesson-story button:hover{background:#ecf4f8}
+body main .lesson-story button[aria-pressed=true]{background:#1d527e;color:#fff;border-color:transparent}
+body main .lesson-story .story-plot {
+  width:100%;max-width:490px;min-width:0;align-self:center;justify-self:center
+}
+body main .lesson-story .story-plot svg {
+  position:static;display:block;height:auto;max-height:none;width:100%;max-width:none;
+  font:500 12px/1.3 system-ui,"Microsoft YaHei",sans-serif;letter-spacing:0;
+  font-variant-numeric:tabular-nums;overflow:visible;aspect-ratio:320/152
+}
+body main .lesson-story .story-playback:not([hidden]) {
+  display:flex;gap:10px;align-items:center;justify-content:center;
+  min-height:42px;margin-top:4px;border-top:1px solid #dfebf2;
+  font-size:12px;color:#506b80;
+}
+body main .lesson-story .story-playback button {
+  background:none;color:#1b5587;font-size:14px;border:none;padding-inline:6px
+}
+body main :is(#knowledge-overview, .quick-proof) .lesson-story .story-playback input[type=range] {
+  appearance:none;min-width:40px;flex:1;width:auto;max-width:240px;cursor:ew-resize;
+  margin:0;padding:0;accent-color:#215681;min-height:36px;background:none;border:0
+}
+body main :is(#knowledge-overview, .quick-proof) .lesson-story .story-playback input[type=range]::-webkit-slider-runnable-track {
+  height:4px;background:#d1e2ed;border-radius:4px
+}
+body main :is(#knowledge-overview, .quick-proof) .lesson-story .story-playback input[type=range]::-webkit-slider-thumb {
+  appearance:none;width:16px;height:16px;border-radius:50%;margin-top:-6px;
+  background:#245987;box-shadow:0 0 0 2px #fff;border:0
+}
+body main :is(#knowledge-overview, .quick-proof) .lesson-story .story-playback input[type=range]::-moz-range-track {
+  height:4px;background:#d1e2ed;border-radius:4px
+}
+body main .lesson-story .story-note {
+  order:1;
+  padding-left:12px;border-left:2px solid #6cab9c;
+  font:400 15px/1.8 system-ui,"Microsoft YaHei",sans-serif;color:#254056;
+}
+@container (min-width:660px){
+  body main .quick-proof .lesson-story {
+    grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px 24px;
+    padding:18px;
+  }
+  body main .lesson-story .story-plot{grid-area:1 / 1}
+  body main .lesson-story .story-guide{display:grid;gap:12px}
+}
+@container (max-width:380px){
+  body main .quick-proof .lesson-story {margin-inline:-9px;padding:12px 8px}
+  body main .lesson-story .story-steps button{font-size:13px;padding:5px 7px}
+}
+@media (prefers-reduced-motion:reduce){body main .lesson-story button{transition:none}}
+
+body main #knowledge-overview .quick-proof .signal-cap button {color:#adfff0;background:none;border:0}
+/* 站内旧图的深色文字规则不适用于本组深色底的数字。 */
+body.math-studio main .lesson-story .story-plot svg text[fill="#fff"] {fill:#fff}

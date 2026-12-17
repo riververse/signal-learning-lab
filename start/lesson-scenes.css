@@ -1,0 +1,61 @@
+/* 每课开场图，尺寸跟随正文容器。静态画面和动图使用相同的坐标与配色。 */
+.rv-lesson-art{
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:2;
+  background-color:#f2f6ef;
+  background-image:radial-gradient(#a3bfb44d .8px,transparent .9px);
+  background-size:14px 14px;
+  font:500 13px/1.4 system-ui,"Microsoft YaHei",sans-serif;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:normal;
+}
+.rc-action .rv-lesson{
+  margin:0 0 22px;
+  padding:0;
+  display:grid;
+  grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);
+  gap:clamp(14px,2vw,24px);
+  align-items:center;
+  color:#13343e;
+}
+.rv-lesson .rv-lesson-art{border-radius:10px;box-shadow:inset 0 0 0 1px #b6cbc477}
+.rv-lesson figcaption{padding:0;min-width:0;text-align:left;font-size:14px;line-height:1.7;color:#30514f}
+.rv-lesson figcaption>strong{display:block;font-size:16px;color:#13343e;line-height:1.5}
+.rv-lesson-notes{display:grid;margin:6px 0 12px}
+.rv-lesson-notes>span{grid-area:1/1}
+.rv-lesson-notes>span[aria-hidden=true]{visibility:hidden}
+.rv-lesson-controls{display:flex;align-items:center;gap:5px}
+.rv-lesson-controls button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:42px;
+  height:38px;
+  padding:0;
+  margin:0;
+  cursor:pointer;
+  border:1px solid #b6cbc4;
+  background:transparent;
+  border-radius:7px;
+  font:600 14px/1 system-ui,"Microsoft YaHei",sans-serif;
+  color:#12574f;
+}
+.rv-lesson-controls button[aria-pressed=true]{background:#07665e;color:#fffdf6;border-color:#07665e}
+.rv-lesson-controls button:last-child{gap:7px;width:84px;border-color:transparent}
+.rv-lesson-controls button:last-child::before{content:'';border-left:9px solid currentColor;border-block:6px solid transparent}
+.rv-lesson-controls button[data-playing]::before{border:0;border-inline:3px solid currentColor;width:4px;height:12px;box-sizing:content-box}
+.rv-lesson-controls button:focus-visible{outline:2px solid #ad401e;outline-offset:2px}
+@media(hover:hover){
+  .rv-lesson-controls button:hover{border-color:#07665e}
+}
+@media(prefers-reduced-motion:no-preference){
+  .rv-lesson-controls button{transition:transform .14s,background-color .18s,color .18s}
+  .rv-lesson-controls button:active{transform:scale(.94)}
+}
+@media(max-width:780px){
+  .rc-action .rv-lesson{grid-template-columns:100%;gap:12px;max-width:520px;margin-inline:auto}
+  .rv-lesson-notes{margin:5px 0 8px}
+  .rv-lesson-controls button{height:42px}
+}

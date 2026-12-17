@@ -427,6 +427,9 @@ for f in range(50,53,step):
     const label=make('div','','proof-caption');
     label.append(make('span','试算'),make('b',title));
     card.append(label,make('div',given));
+    // 旧缓存或图片脚本未能加载时，保留文字、程序和结果。
+    const scene=window.drawSignalLesson?.(key,make);
+    if(scene)card.append(scene);
     if(key==='spectrum'){
       card.append(make('div',answer,'proof-answer'));
       spectrum(card);
