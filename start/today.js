@@ -79,6 +79,7 @@
       '仅给一个今日任务，说明理由、站内入口、操作和通过标准。没看见实际验证时，不推断已掌握，也不替我勾选一周。公开站内路径的前缀是 https://riververse.github.io 。',
       '记录日期 '+S.date()+'。原练习已勾选 '+(completed().join('、')||'无')+'。今日入口 '+current.url,
       '主线已勾选 '+RiverPath.done().length+' / 72 项。'+(RiverPath.task()?.title?'接下来 '+RiverPath.task().title:'可安排迁移复测。'),
+      window.RiverMethods?.summary()||'',
       window.RiverFlow?.summary()||'',
       '待解答的疑问（最新 5 条，共 '+qs.length+' 条）',
       ...qs.slice(0,5).map(r=>line(r)+'\n'+r.question),
@@ -176,7 +177,8 @@
   $('#td-switch').onclick=()=>{offset+=2;questions()};
   // 未解疑问与重练始终优先。完成小题只更新自评，下一步可继续但不要求一天完成多题。
   function plan(){
-    const records=S.load(),pending=records.filter(r=>r.state==='ask'),weeks=completed();
+    // 软件方法有自己的答疑与轮换，保持主线的任务和产出可见。
+    const records=S.load().filter(r=>!r.url.startsWith('/mcu-software-lab/#way-')),pending=records.filter(r=>r.state==='ask'),weeks=completed();
     const retry=records.find(r=>r.state==='review');
     const fresh=practice.filter(p=>!weeks.includes(p.week)&&!solved(S.get(p.url)||{}));
     const candidate=pending[0]||retry;
@@ -187,14 +189,14 @@
     const route=RiverPath.task(); // 工程跟进只在百川汇流保留，不替换每天的任务。
     const pinned=source.rows.filter(r=>r.labels.some(k=>source.chosen.has(k))&&!solved(S.get(r.url)||{}));
     // 已选兴趣仍会影响右侧问题栏。每个工作日保留主线入口，不因刷新重排进度。
-    if(pinned.length&&(!route||new Date(day).getUTCDay()===5)){
+    if(pinned.length&&!route){
       const r=pinned[(Date.parse(day)/86400000)%pinned.length];
       const lesson=follow[r.site]?.find(([path])=>roots[r.site]+path===r.url);
       return {title:r.title,url:r.url,why:'你选的方向 · '+sites[r.site],step:r.step||lesson?.[1]};
     }
     // 读者的求助和明确选择优先。已看懂但尚未自己做过的题目，到期才回到今日任务。
     const spaced=S.nextPractice?.();
-    if(spaced&&(!route||new Date(day).getUTCDay()===4)){
+    if(spaced&&!route&&!spaced.url.startsWith('/mcu-software-lab/#way-')){
       const entry=source.rows.find(r=>r.url===spaced.url);
       return {...spaced,step:entry?.step||spaced.step};
     }

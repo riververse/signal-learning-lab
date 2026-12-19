@@ -1,0 +1,55 @@
+/* 将阅读段落、仪表、可复制代码分层。按实际栏宽排版，不依赖整页视口。 */
+#py-signal{--ps-ink:#123745;--ps-green:#126358;--ps-line:#c1d2c9;container:py-signal / inline-size;min-width:0;margin:28px 0;padding:12px 0 20px;border-block:2px solid var(--ps-ink);scroll-margin-top:95px;color:var(--ps-ink);font-size:16px;line-height:1.8;overflow-wrap:anywhere}
+#py-signal :is(.ps-head,.ps-controls,.ps-nav,.ps-screen>div,.ps-bar){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
+#py-signal :is(.ps-head,.ps-controls,.ps-nav,.ps-source,.ps-bar){font-size:14px}
+#py-signal button{border:0;cursor:pointer;min-height:42px;padding:5px 8px;font-family:inherit;font-size:inherit;line-height:1.5;font-weight:600;color:var(--ps-green);background:transparent;touch-action:manipulation}
+#py-signal button:disabled{color:#5d6a69;opacity:.78;cursor:default}
+#py-signal :is(button,a,pre):focus-visible{outline:3px solid #c55a22;outline-offset:3px}
+#py-signal .ps-head{color:var(--ps-green)}
+#py-signal .ps-file{padding-inline:0;text-decoration:underline;text-underline-offset:4px}
+#py-signal h3{font:700 clamp(23px,3.6cqi,32px)/1.48 var(--serif);margin:8px 0;color:var(--ps-ink)}
+#py-signal p{margin:9px 0 15px;line-height:1.83;max-width:52em}
+#py-signal .ps-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:20px 0;scroll-margin-top:95px}
+#py-signal .ps-steps button{padding:8px 0 10px;border-bottom:2px solid var(--ps-line);border-radius:5px 5px 0 0;font-size:clamp(14px,2.2cqi,16px)}
+#py-signal .ps-steps button[aria-current]{background:#e0ece6;border-color:var(--ps-green);color:#044d45}
+#py-signal .ps-steps small{margin-right:9px;font:14px Consolas,monospace}
+#py-signal .ps-lead{font-size:clamp(18px,2.55cqi,22px);line-height:1.48;margin:15px 0 6px;color:var(--ps-ink)}
+#py-signal .ps-controls{justify-content:flex-start;margin:16px 0 10px;gap:6px}
+#py-signal .ps-controls button{padding:7px clamp(8px,2cqi,18px);border:1px solid #92b3a8;border-radius:5px}
+#py-signal :is(.ps-controls button[aria-pressed=true],.ps-next:enabled){background:var(--ps-green);color:#fff;border-color:var(--ps-green)}
+#py-signal .ps-screen{background:linear-gradient(130deg,#103b43,#112d39);color:#def6ed;border-radius:8px;padding:14px clamp(8px,2.5cqi,21px);font-size:14px;line-height:1.5}
+#py-signal .ps-side{color:#ffda9f}
+#py-signal .ps-screen .ps-plot{display:block;max-width:none;margin:8px 0}
+#py-signal .ps-plot svg{display:block;width:100%;max-width:none;height:auto;font:12px Consolas,monospace;overflow:visible}
+#py-signal .ps-hint{font-size:13px;color:#c1dadc}
+#py-signal .ps-compare{margin-top:17px;font-size:14px;font-variant-numeric:tabular-nums}
+#py-signal .ps-compare>*{display:grid;grid-template-columns:.85fr 1fr 1fr 1fr 2fr;gap:4px;width:100%;padding:9px 6px;text-align:left;align-items:center;border-top:1px solid var(--ps-line)}
+#py-signal .ps-compare>div{color:#44635c;font-size:13px;border:0}
+#py-signal .ps-compare button[aria-pressed=true]{background:#e0ede7;box-shadow:inset 3px 0 var(--ps-green)}
+#py-signal .ps-compare small{font-size:13px}
+#py-signal .ps-summary{margin:16px 0 7px;color:var(--ps-green);font-weight:700}
+#py-signal .ps-bad{color:#9c421e}
+#py-signal .ps-bar{margin-top:18px;gap:2px 7px;padding:4px 14px;background:#1b4350;color:#f4f9f2;border-radius:7px 7px 0 0}
+#py-signal .ps-copy{color:#b0f5db;padding-inline:0}
+#py-signal pre{margin:0;padding:15px;overflow:auto;overscroll-behavior-inline:contain;background:#102c37;color:#e9f6f6;border-radius:0 0 7px 7px;font:14px/1.74 Consolas,monospace}
+#py-signal pre code{white-space:pre;font:inherit;color:inherit;background:none;padding:0}
+#py-signal .ps-trap{padding:13px 16px;border-left:3px solid #bd703c;background:#f6efe0;margin:18px 0 10px;font-size:15px}
+#py-signal .ps-trap b{color:#963f1e}
+#py-signal .ps-source{font-size:14px;color:#46635c}
+#py-signal .ps-source a{color:var(--ps-green);display:inline-block;line-height:2.4;text-underline-offset:4px}
+#py-signal .ps-nav{padding-top:13px;border-top:1px solid var(--ps-line)}
+#py-signal .ps-next{border-radius:5px;padding-inline:16px}
+@container py-signal (max-width:550px){
+  #py-signal .ps-steps small{display:block;margin:0 0 3px;font-size:12px}
+  #py-signal .ps-compare>*{grid-template-columns:.9fr 1fr 1fr 1fr;font-size:13px}
+  #py-signal .ps-compare small{grid-column:1/-1}
+  #py-signal .ps-compare button{padding-left:10px}
+  #py-signal .ps-bar{padding-inline:10px;font-size:13px}
+  #py-signal pre{padding:12px;font-size:13px}
+  #py-signal .ps-controls button{flex:1 0 auto;font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #py-signal :is(button,.ps-steps button){transition:color .2s,background-color .2s,border-color .2s}
+  #py-signal .ps-plot svg{animation:ps-replot .21s ease-out}
+  @keyframes ps-replot{from{opacity:.65}}
+}

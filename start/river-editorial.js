@@ -229,6 +229,7 @@
   // 直接落到工具页，能力检索仅使用课程数据，不从已挂载的个人复盘区取词。
   register('plan','#python-environment','Windows 离线练习包 · Python 环境与下载来源','','自动化测试 安装 便携包 版本 校验值 下载 Python');
   register('plan','#python-compare','同样相隔 500 微秒，怎么用帧号判断缺口？','','缺行 对照实验 时间戳 帧号 采样');
+  register('plan','#py-signal','Python 信号分析 · 从采样检查到滤波验收','','信号处理手册 离线读本 FFT 频谱 采样日志 CSV NumPy SciPy 滑动平均 延迟 板端比对');
   for(const [pkg,g] of Object.entries(window.RiverPythonGuide)){
     const id='py-'+pkg.toLowerCase(),panel=document.getElementById(id);
     register('plan','#'+id,panel.dataset.studyTitle.split(' · ')[0]+' · '+panel.querySelector('h3').textContent,'',
@@ -298,7 +299,12 @@
   ];
 
   function showLatest(group) {
-    const rows = [...directory.values()].filter(row => row.group===group && row.date && !row.href.startsWith('#daily-')).sort(byDate).slice(0,3);
+    // 软件方法组共享一个问题，更新栏只列一次。搜索仍能精确打开组内每种方法。
+    const rows = [...directory.values()].filter(row => {
+      if(row.group!==group||!row.date||row.href.startsWith('#daily-'))return false;
+      const id=Number(row.href.match(/#way-(\d+)$/)?.[1]);
+      return !id||!window.RiverMethodPath||RiverMethodPath.lookup(id)?.key===id;
+    }).sort(byDate).slice(0,3);
     for (const list of $$('[data-feed="'+group+'"]')) {
       if (rows.length < 3 || list.contains(document.activeElement)) continue;
       // 数据没有变化时不重新创建链接，避免按下、抬起之间丢掉点击。
@@ -439,7 +445,11 @@
       if(scope!=='all'&&scope!==row.group) {outside++;continue;}
       // 精确输入库名时，先打开该工具的教学页。只在标题中提过它的旧周次仍留在结果里。
       const exactPackage=query.text && row.href==='#py-'+query.text;
-      ranked.push({weight:weight+(exactPackage?30:0),row});
+      // 单独查术语时，中文全称和缩写都优先命中对应专题。复合问题仍使用完整相关性排序。
+      const anchor=row.href.split('#')[1];
+      const exactSubject=query.text && (anchor===query.text||
+        (query.terms?.length===1&&query.terms[0].includes(anchor)));
+      ranked.push({weight:weight+(exactPackage||exactSubject?100:0),row});
     }
     matches=ranked.sort((a,b)=>b.weight-a.weight||byDate(a.row,b.row)).map(item=>item.row);
     filters.forEach(button => button.setAttribute('aria-pressed',String(scope === button.dataset.filter)));

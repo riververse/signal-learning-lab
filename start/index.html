@@ -12,26 +12,29 @@
   <link rel="stylesheet" href="search.css?v=1215a">
   <link rel="stylesheet" href="learning-plan.css?v=1215a-home3">
   <link rel="stylesheet" href="python-workshop.css?v=r218">
+  <link rel="stylesheet" href="signal-workbench.css?v=1">
   <link rel="stylesheet" href="home.css?v=20261212-home3">
   <link rel="stylesheet" href="motion.css?v=river1213d">
   <script defer src="library.js?v=20261212-home3"></script>
   <script defer src="atlas.js?v=r220"></script>
   <script defer src="python-guide.js?v=r217"></script>
   <script defer src="python-workshop.js?v=r223"></script>
-  <script defer src="course-days.js?v=r225"></script>
+  <script defer src="signal-workbench.js?v=1"></script>
+  <script defer src="course-days.js?v=sw8"></script>
   <script defer src="board-track.js?v=r216"></script>
   <script defer src="biss-model.js?v=weekly1"></script>
   <script defer src="course-bits.js?v=r225"></script>
-  <script defer src="week-one.js?v=r223"></script>
-  <script defer src="course-links.js?v=r225"></script>
+  <script defer src="week-one.js?v=sw8"></script>
+  <script defer src="course-links.js?v=sw8"></script>
   <script defer src="course-replay.js?v=r224"></script>
   <script defer src="lesson-scenes.js?v=1"></script>
-  <script defer src="course-reader.js?v=r227"></script>
+  <script defer src="system-lab.js?v=sw8"></script>
+  <script defer src="course-reader.js?v=sw8"></script>
   <script defer src="course.js?v=r223"></script>
   <script defer src="freshness.js?v=r223"></script>
-  <script defer src="learning-plan.js?v=r223"></script>
+  <script defer src="learning-plan.js?v=sw8"></script>
   <script defer src="search.js?v=1215a"></script>
-  <script defer src="river-editorial.js?v=r223"></script>
+  <script defer src="river-editorial.js?v=sw8"></script>
   <script defer src="motion.js?v=r216"></script>
   <script defer src="bridge.js?v=river1213d"></script>
   <script defer src="junk.js?v=river1213d"></script>
@@ -53,13 +56,26 @@
   <script defer src="flow-kits.js?v=r221"></script>
   <script defer src="flow-works.js?v=r221"></script>
   <script defer src="confluence.js?v=r222"></script>
-  <script defer src="daily-motor.js?v=1"></script>
+  <script defer src="daily-motor.js?v=sw8"></script>
   <script defer src="software-guide.js?v=1"></script>
+  <script defer src="computing-path.js?v=cs3"></script>
   <script defer src="computing-art.js?v=2"></script>
-  <script defer src="daybook.js?v=1"></script>
-  <script defer src="today.js?v=r228"></script>
+  <script defer src="methods-data.js?v=sw8"></script>
+  <script defer src="method-path.js?v=sw8"></script>
+  <script defer src="method-answers.js?v=sw8"></script>
+  <script defer src="bridge-lab.js?v=sw8"></script>
+  <script defer src="queue-lab.js?v=sw8"></script>
+  <script defer src="methods.js?v=sw8"></script>
+  <script defer src="depth-offset.js?v=sw8"></script>
+  <script defer src="depth-rta.js?v=sw8"></script>
+  <script defer src="depth-range.js?v=sw8"></script>
+  <script defer src="depth-grace.js?v=sw8"></script>
+  <script defer src="depth-cancel.js?v=sw8"></script>
+  <script defer src="proof-inset.js?v=sw8"></script>
+  <script defer src="daybook.js?v=sw8"></script>
+  <script defer src="today.js?v=sw8"></script>
   <script defer src="trail.js?v=1215a"></script>
-  <script defer src="reader.js?v=r228"></script>
+  <script defer src="reader.js?v=sw8"></script>
   <script defer src="biss-lab.js?v=weekly1"></script>
   <link rel="stylesheet" href="daily.css?v=20261213">
   <script defer src="daily.js?v=r221"></script>
@@ -77,11 +93,16 @@
   <link rel="stylesheet" href="freshness.css?v=r218">
   <link rel="stylesheet" href="confluence.css?v=r221">
   <link rel="stylesheet" href="week-one.css?v=r223">
-  <link rel="stylesheet" href="course-reader.css?v=r224">
+  <link rel="stylesheet" href="course-reader.css?v=sw8">
   <link rel="stylesheet" href="lesson-scenes.css?v=1">
   <link rel="stylesheet" href="course-replay.css?v=r224">
   <link rel="stylesheet" href="course-bits.css?v=r225">
-  <link rel="stylesheet" href="daybook.css?v=1">
+  <link rel="stylesheet" href="daybook.css?v=sw8">
+  <link rel="stylesheet" href="methods.css?v=sw8">
+  <link rel="stylesheet" href="bridge-lab.css?v=sw8">
+  <link rel="stylesheet" href="queue-lab.css?v=sw8">
+  <link rel="stylesheet" href="system-lab.css?v=sw8">
+  <link rel="stylesheet" href="proof-inset.css?v=sw8">
 </head>
 <body id="top">
   <a class="skip" href="#main">跳到正文</a>
@@ -162,7 +183,7 @@
       <a class="shelf mcu" data-site="mcu" href="../../mcu-software-lab/">
         <span class="folio">05 <i></i> <span class="site-type">软件研究</span></span>
         <strong>MCU 软件技术探索实验室</strong>
-        <span>软件原理 16 讲与 9 个工程实验</span>
+        <span>软件设计、系统推演与工程实验</span>
         <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
         <img src="plate-duo.webp" alt="" width="1402" height="1122">
       </a>
@@ -189,7 +210,8 @@
       </header>
       <div class="day-track" role="group" aria-label="切换今日学习内容">
         <button type="button" value="plan" aria-pressed="true">今日主线</button>
-        <button type="button" value="software" aria-pressed="false">软件原理</button>
+        <a href="#daily-method">每日软件方法 ↓</a>
+        <a href="signal-book.html">Python 信号处理手册 ↗</a>
         <span id="day-track-note"></span>
       </div>
       <div class="td-spread">
@@ -215,6 +237,7 @@
           <div role="status" id="td-status"></div>
         </div>
         <nav id="day-path" aria-label="相邻课程"></nav>
+        <section id="daily-method" aria-label="每日软件方法"></section>
         <section class="td-suggest" aria-label="猜你想问">
           <div><h3>猜你想问</h3><button type="button" id="td-switch">换一组</button></div>
           <div class="td-sites" role="group" aria-label="问题方向"></div>
@@ -315,9 +338,9 @@
           <li><a href="/hardware-learning-lab/#harmonics"><span>逐次添加谐波，拼出方波的棱角</span><time datetime="2026-12-12">12/12</time></a></li>
         </ol></section>
         <section class="mcu" aria-labelledby="update-mcu"><h3 id="update-mcu">MCU 软件技术探索实验室</h3><ol data-feed="mcu">
-          <li><a href="/mcu-software-lab/#arena"><span>内存差了 2 KiB，能保住全部采样吗？</span><time datetime="2026-12-14">12/14</time></a></li>
-          <li><a href="/mcu-software-lab/#reclaim"><span>只改了一套参数，为什么读出了第三种结果？</span><time datetime="2026-12-14">12/14</time></a></li>
-          <li><a href="/mcu-software-lab/#clock"><span>两块板同时记时，为什么会越差越多？</span><time datetime="2026-12-14">12/14</time></a></li>
+          <li><a href="/mcu-software-lab/#way-111"><span>换一颗 MCU，驱动的「读取成功」还算数吗？</span><time datetime="2026-12-18">12/18</time></a></li>
+          <li><a href="/mcu-software-lab/#cs-priority"><span>控制任务优先级最高，为什么还会超时？</span><time datetime="2026-12-18">12/18</time></a></li>
+          <li><a href="/mcu-software-lab/#way-507"><span>DMA 持续送数，增大队列能解决丢帧吗？</span><time datetime="2026-12-18">12/18</time></a></li>
         </ol></section>
         <section class="kitchen" aria-labelledby="update-kitchen"><h3 id="update-kitchen">烟火厨房</h3><ol data-feed="kitchen">
           <li><a href="/culinary-learning-lab/#wings"><span>可乐鸡翅，什么时候该停火？</span><time datetime="2026-12-14">12/14</time></a></li>
@@ -351,6 +374,10 @@
         <li data-keywords="硬件学习实验室 电子电路 噪声 接地 去耦 回流 布局 PCB MCU"><a href="../../hardware-learning-lab/index.html#noise"><span>引脚翻转，采样值怎么也跳？</span></a></li>
       </ul></section>
       <section id="mcu" data-group="mcu" class="river-directory-group mcu"><h3><span>05</span> MCU 软件技术探索实验室</h3><ul>
+        <li><a href="/mcu-software-lab/#home"><span>每日软件方法 · 按问题查阅 48 组案例</span></a></li>
+        <li><a href="/mcu-software-lab/#way-111"><span>桥接模式 · 如何分离驱动和 MCU 平台？</span></a></li>
+        <li><a href="/mcu-software-lab/#cs-priority"><span>优先级反转 · 比较两种锁对控制期限的影响</span></a></li>
+        <li><a href="/mcu-software-lab/#proof-offset"><span>系统推演 · 估算值够快，为什么不能直接放行？</span></a></li>
         <li><a href="/mcu-software-lab/#arena"><span>内存差了 2 KiB，能保住全部采样吗？</span></a></li>
         <li><a href="/mcu-software-lab/#reclaim"><span>只改了一套参数，为什么读出了第三种结果？</span></a></li>
         <li><a href="/mcu-software-lab/#clock"><span>两块板同时记时，为什么会越差越多？</span></a></li>
@@ -408,7 +435,7 @@
         </div>
         <nav class="path-links" aria-label="学习计划目录">
           <a href="#weeks">每周任务</a>
-          <a href="#python">Python 工具课</a>
+          <a href="#python">Python 信号处理</a>
           <a href="#overview">八个方向</a>
           <a href="#confluence">百川汇流 ↗</a>
         </nav>
@@ -845,13 +872,23 @@
           <div class="links"><a href="../../hardware-learning-lab/index.html#sampling">实验 · 采样后频率为什么变了 ↗</a><a href="../../hardware-learning-lab/index.html#opamp">实验 · 运放削顶 ↗</a><a href="../../hardware-learning-lab/index.html#noise">实验 · 接地与噪声 ↗</a></div>
         </section>
         <section class="plan-chapter" id="python">
-          <h2>Python 与自动化测试</h2>
-          <p class="lead">编码器每隔 250 微秒记录一次位置。日志里突然出现 500 微秒的间隔，能断定设备漏采了吗？先算时间差，再对照帧号，最后把判断写成每次改固件都能重跑的测试。</p>
+          <h2>Python 信号处理与自动化测试</h2>
+          <p class="lead">手边有一份采样文件，怎样判断峰值来自振动还是干扰？先在这里试一段合成信号，再把同一套判据带到本机。手册按工作步骤编排，包含读表、查错、选滤波器和逐点比对固件输出。</p>
           <div class="w1-python-start">
-            <a href="#py-numpy-example">先在网页试一次 NumPy →</a>
+            <a href="signal-book.html">打开信号处理手册 ↗</a>
+            <a href="river-handbook.zip" download>下载离线读本与源码 ↓</a>
+            <a href="#python-methods">九个工具速查</a>
+            <a href="#python-environment">Windows 环境</a>
             <a href="#course-1-2">第一周 · 九行日志练习</a>
             <a href="#week-1">原版 Python 绘图作业与进度</a>
           </div>
+          <section id="py-signal" data-study-title="Python 信号分析 · 从采样检查到滤波验收"></section>
+          <div class="w1-python-start">
+            <a href="signal_workbench.py" download>下载分析脚本 ↓</a>
+            <a href="compare_board.py" download>下载板端比对脚本 ↓</a>
+            <a href="signal-book.html#csv">怎样换成自己的列名和采样率？</a>
+          </div>
+          <p class="pw-brief">在已有 NumPy、SciPy 和 Matplotlib 的环境中运行 <code>python signal_workbench.py --taps 9 --out run9</code>。不带文件时用合成数据。离线读本附两份脚本、两组采样和软件站课程，解压后打开 <code>signal-book.html</code> 即可阅读，无需安装 Python。实际日志请留在获准使用的本地环境。</p>
           <div id="python-environment" class="pw-kit">
             <div class="pw-kit-main">
               <div><strong>Windows 练习包</strong><span>64 位 x64　·　Python 3.14.11　·　9 个工具</span></div>

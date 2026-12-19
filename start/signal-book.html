@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0e333c">
+<title>Python 信号处理手册 · 江河奔涌</title>
+<link rel="stylesheet" href="signal-workbench.css">
+<script defer src="signal-workbench.js"></script>
+<style>
+:root{--ink:#122f39;--dim:#45615e;--tea:#00665e;--rule:#cad6ce;--serif:"Songti SC","STSong","SimSun",serif;--paper:#faf9f3;scroll-padding-top:28px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.92 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;overflow-wrap:anywhere}
+button,select,input{font:inherit;color:inherit}
+a{color:var(--tea);text-underline-offset:4px;text-decoration-thickness:1px}
+:is(button,a,select,input,pre):focus-visible{outline:3px solid #c45727;outline-offset:3px}
+.banner{background:#0e333c;color:#fdfaf0}
+.banner>div,.spread{width:min(1152px,91%);margin:auto}
+.banner>div{display:flex;gap:12px 24px;flex-wrap:wrap;align-items:center;padding:17px 0}
+.banner a{color:#bcf4e1;text-decoration:none;font-size:14px}
+.banner a:first-child{font:700 19px/1.6 var(--serif);margin-right:auto;color:#fff8e6}
+.banner a[download]{border-bottom:1px solid #8caeaa}
+.spread{display:grid;grid-template-columns:243px minmax(0,768px);gap:clamp(32px,6vw,92px);align-items:start}
+aside{position:sticky;top:20px;padding-top:24px;max-height:calc(100dvh - 25px);overflow:auto;font-size:14px}
+aside strong{font:700 20px/1.8 var(--serif)}
+aside a{display:block;padding:9px 6px;border-bottom:1px solid var(--rule);text-decoration:none;color:var(--ink)}
+aside a[aria-current],aside a:hover{background:#e1ede5;box-shadow:inset 3px 0 var(--tea);color:#02594b;font-weight:650}
+aside b{color:var(--tea);font:13px Consolas,monospace;margin-right:12px}
+aside small{display:block;color:var(--dim);line-height:1.8;font-size:13px;margin:15px 0}
+aside button,.tools button{background:transparent;border:0;color:var(--tea);font-size:14px;padding:4px 0;cursor:pointer}
+.tools{display:flex;gap:18px;margin-top:10px}
+#find{display:block;width:100%;background:transparent;border:0;border-bottom:2px solid var(--ink);border-radius:0;padding:10px 4px;margin:9px 0}
+#hits{color:var(--dim)}
+section{min-width:0}
+main{min-width:0;padding:40px 0 100px}
+main>section+section{border-top:1px solid var(--rule);margin-top:52px;padding-top:18px}
+h1,h2,h3{font-family:var(--serif);line-height:1.45;text-wrap:pretty;letter-spacing:.02em;margin:12px 0}
+h1{font-size:clamp(30px,3.3vw,46px);font-weight:750}
+h2{font-size:clamp(24px,2.2vw,32px)}
+h3{font-size:21px;margin-top:30px}
+p{margin:12px 0}
+.eyebrow{display:flex;align-items:center;gap:14px;letter-spacing:.05em;color:var(--tea);font-weight:650;font-size:14px}
+.eyebrow:before{content:"";width:35px;height:2px;background:#bd6034}
+.lead{font-size:18px;color:#294954}
+.ribbon{display:flex;gap:10px 22px;flex-wrap:wrap;margin:18px 0;font-size:14px;font-weight:600}
+figure{margin:22px 0}
+#strip{display:block;width:100%;height:150px;border-radius:7px;background:#103641}
+figcaption{font-size:14px;color:var(--dim);margin-top:6px}
+blockquote{margin:20px 0;background:#e5eee7;border-left:3px solid #1b7a6a;padding:13px 18px;font-size:16px}
+.warn{background:#f6eddd;border-color:#be5f30}
+code,pre{font:14px/1.8 Consolas,"Cascadia Mono",monospace}
+p code,li code,td code{padding:.13em .25em;background:#edf0e9;color:#005951}
+pre{max-width:100%;overflow:auto;overscroll-behavior-inline:contain;margin:0}
+.snip{background:#102d39;color:#effbf7;position:relative;border-radius:7px;overflow:hidden;margin:14px 0 22px}
+.snip pre{padding:14px 18px 16px;white-space:pre}
+.cap{display:flex;background:#19424c;justify-content:space-between;align-items:center;font-size:14px;letter-spacing:.02em;padding:3px 18px}
+.cap button{background:transparent;color:#b3f4de;padding:6px 0;border:0;cursor:pointer}
+table{width:100%;border-collapse:collapse;line-height:1.75;margin:18px 0;font-size:15px}
+th,td{padding:10px;border-bottom:1px solid var(--rule);vertical-align:top;text-align:left}
+th{color:#126057;background:#e9f0e9}tr.good{color:#005849;font-weight:bold;background:#f0f4e9}
+td:first-child{width:25%}
+.mobile{display:none}
+[hidden]{display:none!important}
+#py-signal{border-top:0;margin-top:0}
+body.large main{font-size:19px}
+body.large main pre code{font-size:16px}
+@media(max-width:850px){
+ :root{scroll-padding-top:68px}
+ aside{display:none}
+ .mobile{display:flex;position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--rule);padding:6px 4%;gap:12px;align-items:center;font-size:14px}
+ .mobile select{flex:1;min-width:0;padding:6px 10px;min-height:42px;border:1px solid #b7cfc1;background:#fefff9;border-radius:4px;font-size:16px}
+ .spread{display:block}
+ main{padding-top:22px}
+ .banner>div{gap:6px 16px;padding:11px 0}
+ .banner a:first-child{font-size:17px}
+ .banner a{font-size:13px}
+ .lead{font-size:16px}
+ th,td{font-size:14px;padding:7px 4px}
+ td:first-child{width:25%}
+ .snip pre{padding:13px}
+ code,pre{font-size:13px}
+ #strip{height:126px}
+}
+@media print{
+ body{background:#fff;color:#182526;font-size:11pt}
+ .spread{display:block;width:100%}
+ main{padding:0}
+ .banner,aside,.mobile,button,.ribbon,.ps-steps{display:none!important}
+ .snip,.cap,pre,code,#py-signal pre{white-space:pre-wrap;overflow-wrap:anywhere;color:black;background:#eee;overflow:visible}
+ table,figure,.snip,blockquote{break-inside:avoid}
+ h2,h3{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<header class="banner"><div>
+<a id="river" href="./#python">江河奔涌 · RIVER</a>
+<a id="software" href="/mcu-software-lab/#cs-priority">MCU 软件原理 ↗</a>
+<a id="pack" href="river-handbook.zip" download>下载离线读本与源码 ↓</a>
+</div></header>
+<label class="mobile">目录<select aria-label="按章节定位"></select></label>
+<div class="spread">
+<aside><strong>查阅目录</strong>
+<input id="find" type="search" placeholder="查关键字，如分块" aria-label="按正文筛选目录">
+<nav aria-label="手册目录"></nav><span id="hits" role="status"></span>
+<div class="tools"><button type="button" id="zoom" aria-pressed="false">放大正文</button><button type="button" id="print">打印本书</button></div>
+<small>按任务查阅，或用 Ctrl + F 查正文。示例数据为合成信号。自己的记录只在本机运行脚本时读取。</small>
+</aside>
+<main>
+<section id="start" data-title="拿到一份采样记录">
+<div class="eyebrow">测量与验证　/　工作手册</div>
+<h1>Python 信号处理手册</h1>
+<p class="lead">一段振动记录，能不能直接放进控制算法？从采样时间、信号幅度和延迟预算开始，一直核对到固件输出的第一处偏差。</p>
+<figure><svg id="strip" role="img" aria-label="前 25 毫秒合成输入与 9 点平均的输出"></svg>
+<figcaption>同一份合成记录的前 25 毫秒。浅灰为采样，青色为 9 点平均。峰值变小、出现得更晚，这两项都要量。</figcaption></figure>
+<div class="ribbon"><a href="#py-signal">先用浏览器试算</a><a href="#csv">换成我的数据</a><a href="#blocks">查分块接缝</a><a href="#board">查板端偏差</a></div>
+<h3>桌面上只需要一份输入、一份脚本</h3>
+<p>先用合成数据跑通，再换自己的文件。解压离线包，双击 <code>signal-book.html</code> 即可阅读、查例子和操作图表。浏览器用本地代码演算。运行下面的完整分析脚本需要 Python 3、NumPy、SciPy 和 Matplotlib。</p>
+<div class="ribbon"><a href="signal_workbench.py" download>分析脚本 ↓</a><a href="compare_board.py" download>逐点比对脚本 ↓</a><a id="environment" href="./#python-environment">站内环境与来源</a></div>
+<pre data-lang="终端 · 在解压目录执行"><code>python -c "import numpy, scipy, matplotlib; print(numpy.__version__, scipy.__version__, matplotlib.__version__)"
+python signal_workbench.py --taps 9 --out run9</code></pre>
+<p>没有传文件名时，脚本会生成一段已知成分的振动。打开 <code>run9/report.txt</code>，找 80 Hz、0.8 和 1 ms。若提示文件已存在，改用 <code>--out run9_b</code> 保留上一次结果。</p>
+<blockquote>内网电脑已有批准的 Python 环境时，直接用该环境。若用站内 Windows 练习包，先完成环境准备，再将读本文件夹放在 RIVER 下，在读本目录把命令开头的 <code>python</code> 换成 <code>..\runtime\python.exe</code>。没有第三方库也能先做第 07 节比对。书和脚本不上传日志。</blockquote>
+</section>
+<section id="csv" data-title="换列名与查采样缺口">
+<div class="eyebrow">02　/　输入</div>
+<h2>拿到日志，先看时间列来自哪里</h2>
+<p>一次批量串口传输可能让多个采样点在电脑上同时到达。频谱需要的是各点的采样间隔。先找采集定时器或采样序号，分开设备、通道和时钟，再讨论是否等间隔。只有电脑收包时刻时，先查采样协议，不能把到达抖动直接当成轴在抖。</p>
+<h3>改列名就能用的命令</h3>
+<p>假设 <code>capture.csv</code> 是带表头的 UTF-8 逗号分隔文件。<code>tick_us</code> 用微秒，<code>adc</code> 记录原始码值。保留记录原序，先取稳定工况下的一段。不要先排序或删除重复行。</p>
+<pre data-lang="终端 · 换成你的列名和目标频率"><code>python signal_workbench.py capture.csv --time tick_us --value adc --period-us 250 --target-hz 80 --reject-hz 600 --taps 9 --out capture9</code></pre>
+<p>把 <code>--period-us</code> 改成设备的预期采样周期。若整段恰好只记下偶数帧，数据仍然等间隔，只看间隔中位数会把 4 kHz 错认成 2 kHz。另查帧号可帮助区分采样、传输和保存环节。</p>
+<pre data-lang="Python · 在读本目录保存为 inspect_samples.py"><code>import numpy as np
+
+a = np.genfromtxt("samples_gap.csv", names=True, delimiter=",")
+t = a["t_us"].astype(np.int64)  # 本例时刻是整数微秒
+dt = np.diff(t)
+for i in np.flatnonzero(dt != 250):
+    print(i + 2, i + 3, t[i], t[i+1], dt[i])</code></pre>
+<p>运行 <code>python inspect_samples.py</code> 会得到 <b>26 27 6000 6500 500</b>。表头占第一行，差分的第 i 项连接样本 i 和 i+1，所以文件行号要分别加 2 和 3。离线包已附两份 CSV。在线阅读时，可在下方先删去一个点，再下载这份缺样记录。</p>
+<blockquote class="warn">这份脚本严格要求等间隔。计数器回绕、时钟量化或采样本身不均匀时都会停下。先解释异常，必要时只取连续片段。直接压紧时间轴、补零或插值都会改变频谱，请保留未处理的原件。</blockquote>
+</section>
+<section id="try" data-title="四步实验与代码">
+<div class="eyebrow">03　/　边试边对照</div>
+<div id="py-signal"></div>
+</section>
+<section id="fft" data-title="把频谱读成工程量">
+<div class="eyebrow">04　/　频域</div>
+<h2>80 Hz 那一根，为什么是 0.8 V？</h2>
+<p>这段合成信号每秒采 4000 点，截取 1000 点。频率轴每格为 4000 ÷ 1000 = 4 Hz。数组从零开始，第 20 号频点正好对应 80 Hz。第 150 号才是 600 Hz。时间列一旦把微秒误当成毫秒，所有峰的频率都会跟着错一千倍。</p>
+<p>实数正弦的振幅分在正负频率两侧。用汉宁窗削弱截断边界时，也会降低未经校正的谱峰幅值。对落在格点、远离边界且充分分开的单一正弦，先除以窗系数之和，再把成对频率的单边幅值乘 2。直流与偶数点序列的奈奎斯特频率没有另一半，保持原值。</p>
+<pre data-lang="Python · 直接读 run9 的结果"><code>import numpy as np
+
+s = np.genfromtxt("run9/spectrum.csv", names=True, delimiter=",")
+for k in (19, 20, 21, 150):
+    print(k, s["frequency_hz"][k], round(s["amplitude"][k], 3))</code></pre>
+<table><thead><tr><th>频点</th><th>频率</th><th>峰值</th><th>含义</th></tr></thead><tbody>
+<tr><td>19、21</td><td>76、84 Hz</td><td>各 0.4 V</td><td>本例中来自窗的主瓣</td></tr>
+<tr class="good"><td>20</td><td>80 Hz</td><td>0.8 V</td><td>要保留的振动</td></tr>
+<tr><td>150</td><td>600 Hz</td><td>0.25 V</td><td>待抑制的成分</td></tr>
+</tbody></table>
+<p><strong>怎样排除误读？</strong> 把目标改为 82 Hz，它落在两格中间。先用 1000 点，再采足 2000 点。第二组的间隔是 2 Hz，82 Hz 正好落在格点。下面把真实加长记录和补零放到一起算。</p>
+<pre data-lang="Python · 只需 NumPy 和 SciPy"><code>import numpy as np
+from scipy.signal.windows import hann
+
+for n, length in [(1000, 1000), (1000, 2000), (2000, 2000)]:
+    x = .8 * np.sin(2*np.pi*82*np.arange(n)/4000)
+    w = hann(n, sym=False)
+    a = abs(np.fft.rfft(x*w, n=length)) * 2 / w.sum()
+    # 只比较远离直流和奈奎斯特频率的区域
+    k = 1 + np.argmax(a[1:-1])
+    print(n, length, k*4000/length, round(a[k], 4))</code></pre>
+<p>第一次的 80、84 Hz 两格几乎等高，读到的最大值约为 0.6791。后两次都能在 82 Hz 读到约 0.8。补零能让你在更密的频率格上查看同一段观测。增加真实观测时长才会缩窄同款窗的主瓣。试着再叠加一个 86 Hz 分量，看相邻的峰有多难区分。检查峰位随转速变化还是固定在某个频率，才能进一步判断干扰来源。</p>
+</section>
+<section id="filter" data-title="定窗口与延迟预算">
+<div class="eyebrow">05　/　设计取舍</div>
+<h2>平滑之后，控制器还来得及吗？</h2>
+<p>先定三条要求。80 Hz 振幅至少保留 90%，600 Hz 最多剩 25%，滤波能占用 1 ms。这里的百分比用幅度比计算。滤波器选取最近 M 点等权平均，每个权值为 1/M。</p>
+<table><thead><tr><th>点数</th><th>目标保留</th><th>干扰残留</th><th>群延迟</th></tr></thead><tbody>
+<tr><td>5</td><td>98.43%</td><td>31.15%</td><td>0.5 ms</td></tr>
+<tr class="good"><td>9</td><td>94.82%</td><td>21.81%</td><td>1 ms</td></tr>
+<tr><td>21</td><td>73.46%</td><td>4.76%</td><td>2.5 ms</td></tr>
+</tbody></table>
+<p>9 点窗口跨过 8 个间隔，中心在当前点之前 4 拍。每拍 250 μs，因此群延迟为 1000 μs。第一个样本在 0 μs 进入，第九个样本在 2000 μs 进入，这一刻才首次凑齐窗口。<strong>启动等待、信号群延迟、代码执行时间要分开记。</strong></p>
+<p>按幅度比预测 9 点平均的稳态输出，目标为 0.8 × 0.94817 ≈ 0.7585 V，干扰约为 0.0545 V。输出仍包含原来的直流分量。只在看交流频谱时去均值，别把测量需要的偏置也从实时链上删掉。</p>
+<blockquote class="warn">如果 1 ms 是从采样到使用的全部预算，传输用掉 120 μs，排队和计算合计 80 μs，那么滤波最多只剩 800 μs。这时三组都不满足条件。若要改成陷波方案，先确认干扰频率的漂移范围，再检查附近的幅度和相位。两点频率的通过不能代表整条频带合格。</blockquote>
+<h3>用时域记录独立复核预测</h3>
+<p>剔除启动区后取最后 900 点。这里 80 Hz 恰好有 18 个周期，600 Hz 有 135 个周期。分别求出正弦和余弦方向的投影，合成振幅，就能与系数的理论响应对照。</p>
+<pre data-lang="Python · 使用第 01 节生成的文件"><code>import numpy as np
+
+r = np.genfromtxt("run9/filtered.csv", names=True, delimiter=",")
+valid = r[r["ready"] == 1][-900:]
+t = valid["t_us"] * 1e-6
+for f in [80, 600]:
+    phi = 2*np.pi*f*t
+    y = valid["filtered"]
+    c = 2*np.mean(y*np.cos(phi))
+    s = 2*np.mean(y*np.sin(phi))
+    print(f, round(np.hypot(c, s), 4))</code></pre>
+<p>换成非整数周期的记录后，直流和其他分量会泄漏到这两个方向。可以同时拟合一列常数和两组正余弦，再看残差。若实际转速不稳，先缩短分析段，检查频率随时间如何变化。</p>
+</section>
+<section id="blocks" data-title="查 DMA 分块滤波接缝">
+<div class="eyebrow">06　/　流式实现</div>
+<h2>离线曲线很干净，为什么每隔 64 点就跳一下？</h2>
+<p>假设直接存储器访问控制器（DMA）每满 64 个样本就通知程序。64 点在这里是 16 ms。处理函数每次从空状态启动，就把数据块的边界当成了一次重新上电。要验证这个猜测，同一份数据用三种方式算。</p>
+<pre data-lang="Python · 保存为 blocks.py 后运行"><code>import numpy as np
+from scipy import signal
+
+r = np.genfromtxt("run9/filtered.csv", names=True, delimiter=",")
+x = r["value"]
+b = np.ones(9) / 9
+whole = signal.lfilter(b, [1.0], x)
+reset, stream = [], []
+state = np.zeros(len(b)-1)
+for i in range(0, len(x), 64):
+    block = x[i:i+64]
+    reset.extend(signal.lfilter(b, [1.0], block))
+    y, state = signal.lfilter(b, [1.0], block, zi=state)
+    stream.extend(y)
+
+bad = np.flatnonzero(abs(np.asarray(reset) - whole) > 1e-10)
+print("first mismatch", bad[0], "at", r["t_us"][bad[0]], "us")
+np.testing.assert_allclose(stream, whole, rtol=0, atol=1e-10)
+print("continuous state OK")</code></pre>
+<p>第一次不一致出现在下标 64，也就是 16000 μs。前一块结束时，<code>state</code> 保存了滤波器下一次计算所需的内部状态。把它作为 <code>zi</code> 传给下一块，输出就与整段计算一致。这个状态的存储形式由实现决定，不能直接当成原始的八个历史样本塞进另一套 C 库。</p>
+<p>把步长和切片长度同时改为 37，再试一次。错误位置跟着块长移动，是排查状态重置的有用证据。若每块都刚好在同一采样号跳变，还应检查缓存覆盖、通道交错和时间戳错位。</p>
+<blockquote>本段先对比两种实现的内部输出，所以从第 0 项开始比较。对外发布时，整条连续流仍要屏蔽起始 8 点。遇到数据真实中断，是否重置以及何时重新置为有效，必须另定规则。</blockquote>
+</section>
+<section id="board" data-title="找板端第一处超差">
+<div class="eyebrow">07　/　回归验收</div>
+<h2>板上曲线看着一样，能交付了吗？</h2>
+<p>以同一批输入、同一个采样编号、相同初始状态运行两套实现。先比时间与有效标志，再逐个比较有效输出。这个练习只需要 Python 3 标准库。</p>
+<pre data-lang="终端 · 第一份故意失败，第二份应通过"><code>python compare_board.py --demo
+python compare_board.py compare_demo/reference.csv compare_demo/board_bad.csv --atol 0.0001
+python compare_board.py compare_demo/reference.csv compare_demo/board_ok.csv --atol 0.0001</code></pre>
+<p>第一处超差在 2500 μs，偏差是 0.125。最大绝对误差却出现在 3000 μs，达到 0.25。定位原因从第一处查，衡量影响再看最大值。只追最大的波峰，常常会错过状态从哪一拍开始分叉。</p>
+<h3>核对本机导出的板端记录</h3>
+<p>在本机用同一批原始数据重跑分析脚本。固件端 CSV 至少导出下面三列，<code>t_us</code> 是输入样本的整数微秒时刻，<code>ready</code> 是有效标志，<code>filtered</code> 与参考输出使用同一单位。预热行保留时间，数值可以留空。</p>
+<pre data-lang="终端 · 文件名按实际情况替换"><code>python compare_board.py run9/filtered.csv board.csv --atol 0.0001</code></pre>
+<p>退出码 0 表示对比通过，1 表示有效位或数值不符，2 表示输入或对齐失败。示例容差只便于演示。定点化要根据量化步距、累加位宽、舍入和饱和方式重新推算误差界。为板端计算做时限验收，还要另测最坏处理时长。</p>
+<blockquote>建议保存一次验证用到的原始输入、采样配置、系数和初始状态、两端版本、容差依据、首错样本与最坏耗时。改一处实现，再对同一组输入重跑，才能判断这次修改是否值得保留。</blockquote>
+</section>
+<section id="reference" data-title="查输出、异常与原文">
+<div class="eyebrow">08　/　桌边速查</div>
+<h2>拿到一份结果，下一步看哪里？</h2>
+<table><thead><tr><th>文件</th><th>先看什么</th></tr></thead><tbody>
+<tr><td>report.txt</td><td>样本数、周期、频率格、增益和理论延迟。教学判据只适用于这组目标。</td></tr>
+<tr><td>signal.png</td><td>首 200 点的输入和滤波波形，以及整段输入的频谱。横坐标一个是毫秒，一个是赫兹。</td></tr>
+<tr><td>spectrum.csv</td><td>每个频点的峰值振幅。原始数据若为码值，谱幅也为码值。没有转换系数时别写成伏。</td></tr>
+<tr><td>filtered.csv</td><td>按输入时间戳保留原值、就绪标志和滤波值。与固件对比时先找首次分叉。</td></tr>
+</tbody></table>
+<h3>常见现象与最小检查</h3>
+<p><b>只有直流输入，却想找主峰。</b> 检查原始最小值和最大值。若完全相同，先确认接线、通道和采样代码。去均值后没有交流主峰。</p>
+<p><b>改变采样率，峰位跟着移。</b> 先确认频率轴用了实际周期，再改变采样率做对照。4 kHz 采样时，3.4 kHz 的正弦也可能落在 600 Hz。已混叠的分量无法仅凭这一份采样区分，需要核查模拟前端和带宽。</p>
+<p><b>画图很平滑，移植后却滞后。</b> 检查对照算法有没有使用未来数据。前后双向滤波常用于离线处理，不能直接拿它的零相位结果代表在线控制器。</p>
+<p><b>窗口变长，干扰反而增大。</b> 滑动平均有旁瓣和零点。比较候选窗口在干扰带各频点的增益，尤其要看干扰频率漂移后是否还在零点附近。</p>
+<h3>继续核对实现</h3>
+<p>示例、脚本和图表均为本站编写的教学内容。以下是接口原文，联网时可查。读本和脚本不依赖这些网页加载。</p>
+<div class="ribbon"><a href="https://numpy.org/doc/stable/reference/generated/numpy.fft.rfft.html">NumPy 实数频谱</a><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.windows.hann.html">SciPy 汉宁窗</a><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.freqz.html">频率响应</a><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.lfilter.html">滤波器与状态</a><a href="https://docs.scipy.org/doc/scipy/tutorial/signal.html">信号处理指南</a><a href="https://matplotlib.org/stable/api/_as_gen/matplotlib.figure.Figure.savefig.html">Matplotlib 导图</a></div>
+<a href="#start">回到开篇 ↑</a>
+</section>
+</main>
+</div>
+<script>
+(() => {
+  'use strict';
+  const get=s=>document.querySelector(s);
+  // 打开本地文件时只在书包内导航，不主动访问外部站点或读取读者的日志。
+  if(location.protocol==='file:'){
+    get('#river').href='#start';get('#pack').hidden=true;get('#environment').hidden=true;
+    get('#software').href='software/index.html#cs-priority';
+  }
+  const chapters=Array.from(document.querySelectorAll('main>section'));
+  const menu=get('.mobile select');
+  const links=chapters.map((chapter,i)=>{
+    const a=document.createElement('a'),num=document.createElement('b');
+    num.textContent=String(i+1).padStart(2,'0');
+    a.href='#'+chapter.id;
+    a.append(num,chapter.dataset.title);
+    get('aside nav').append(a);
+    menu.add(new Option(num.textContent+'　'+chapter.dataset.title,a.hash));
+    return a;
+  });
+  menu.onchange=()=>{location.hash=menu.value};
+  const locate=()=>{
+    const active=window.scrollY+innerHeight>=document.body.scrollHeight-3 ? chapters.length-1 :
+      chapters.reduce((acc,c,i)=>c.getBoundingClientRect().top<innerHeight*.22?i:acc,0);
+    links.forEach((a,i)=>i===active?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
+    menu.selectedIndex=active;
+  };
+  addEventListener('scroll',locate,{passive:true});
+  addEventListener('load',locate);locate();
+  get('#find').oninput=e=>{
+    const q=e.target.value.toLowerCase().trim();
+    links.forEach((a,i)=>a.hidden=!(a.textContent+chapters[i].textContent).toLowerCase().includes(q));
+    const n=links.filter(a=>!a.hidden).length;
+    get('#hits').textContent=q?(n?'找到 '+n+' 章':'未找到，可换用其他关键词'):'';
+  };
+  get('#zoom').onclick=e=>{
+    const large=document.body.classList.toggle('large');
+    e.currentTarget.textContent=large?'还原字号':'放大正文';
+    e.currentTarget.setAttribute('aria-pressed',String(large));
+  };
+  get('#print').onclick=()=>window.print();
+  // 代码显示和复制共用一份文本，受限浏览器下选中文本供手动复制。
+  for(const pre of document.querySelectorAll('pre[data-lang]')){
+    const box=document.createElement('div'),cap=document.createElement('div'),b=document.createElement('button');
+    box.className='snip';cap.className='cap';pre.tabIndex=0;
+    pre.before(box);box.append(cap,pre);cap.append(pre.dataset.lang,b);
+    b.textContent='复制';
+    b.onclick=async()=>{
+      try{await navigator.clipboard.writeText(pre.textContent);b.textContent='已复制'}
+      catch{const r=document.createRange(),s=getSelection();r.selectNodeContents(pre);s.removeAllRanges();s.addRange(r);b.textContent='已选中'}
+      setTimeout(()=>b.textContent='复制',2200);
+    };
+  }
+  // 以实际九点因果均值绘制封面，启动前八点留空。两条曲线使用相同的纵轴。
+  function draw(){
+    const svg=get('#strip'),w=svg.clientWidth,h=svg.clientHeight;
+    const x=i=>12+(w-24)*i/100,y=v=>h*.43-(v-1.5)*h*.33;
+    const raw=Array.from({length:101},(_,n)=>1.5+.8*Math.sin(2*Math.PI*80*n/4000)+.25*Math.sin(2*Math.PI*600*n/4000));
+    const curve=(array,i,color,width)=>'<polyline stroke="'+color+'" stroke-width="'+width+'" fill="none" points="'+array.map((v,k)=>x(i+k)+','+y(v)).join(' ')+'"/>';
+    svg.innerHTML=[0,5,10,15,20,25].map(t=>'<path stroke="#44606b" d="M'+x(t*4)+' 10 V'+(h-27)+'"/><text x="'+x(t*4)+'" y="'+(h-9)+'" fill="#dce9e8" text-anchor="middle" font-size="12">'+t+'</text>').join('')+
+      curve(raw,0,'#aab9be',1.4)+curve(raw.slice(8).map((_,i)=>raw.slice(i,i+9).reduce((a,v)=>a+v,0)/9),8,'#7de5c9',2.6);
+  }
+  draw();addEventListener('resize',draw);
+})();
+</script>
+</body>
+</html>

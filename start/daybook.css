@@ -1,38 +1,79 @@
-/* 每日规划先看场景，再换一组输入，最后决定是否进入全课。
- * 这组样式只约束首页导读，保留原记录、换题与课程导航。 */
-#today .day-track{display:flex;align-items:center;gap:4px;margin:17px 0 15px;flex-wrap:wrap}
-#today .day-track button{padding:0 17px;border-radius:5px;color:#385956}
-#today .day-track button[aria-pressed=true]{background:#dcece3;color:#005e52;font-weight:700}
-#day-track-note{font:14px/1.65 system-ui;color:#426361;margin-left:auto}
+/* 首页每日主线。左边连续阅读，右边换输入、看结论，底部始终是同一周的课表。
+ * 样式限定在 with-scene，个人疑问和跨站复习仍可沿用原来的山水背景。 */
+#today .day-track{display:flex;align-items:center;gap:8px 16px;margin:12px 0 10px;flex-wrap:wrap}
+#today .day-track button{padding:0 12px;border-radius:5px;color:#385956}
+#today .day-track button[aria-pressed=true]{background:#e4efe7;color:#005e52;font-weight:700}
+#today #day-track-note{font:14px/1.65 system-ui;color:#426361;margin-left:auto}
 #today .td-spread{display:flex;flex-direction:column;gap:0;padding:0}
-#today .td-assignment.with-scene{background:radial-gradient(ellipse 55% 140% at 76% 42%,#17505a70,transparent),#102e3b;display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);align-content:center;justify-content:normal;column-gap:clamp(24px,4vw,70px);padding:clamp(24px,2.5vw,40px);border-radius:11px 11px 0 0}
-#today .td-assignment.with-scene>*{grid-column:1;align-self:start}
-#today .td-assignment.with-scene #day-visual{grid-column:2;grid-row:1 / span 6;align-self:center;min-width:0;width:100%;max-width:505px;justify-self:center}
-#today .td-assignment.with-scene .td-label{align-self:end}
-#today .with-scene #td-task,#today .with-scene #td-do{width:auto;max-width:40em;-webkit-line-clamp:unset}
-#today .with-scene #td-task{font-size:clamp(24px,2.1vw,34px);margin:10px 0}
-#today .with-scene #td-do{font-size:16px;line-height:1.8;margin:0 0 16px}
-#today #day-practice:not(:empty){display:grid;gap:8px;border-top:1px solid #b3d2ce3b;padding:14px 0 18px}
-#today #day-practice p{display:flex;gap:13px;color:#edf5f1;font-size:14px;line-height:1.76;margin:0;overflow-wrap:anywhere}
-#day-practice b{flex:none;color:#9ae1ce}
-#day-scene{display:grid;place-items:center;background-image:radial-gradient(#7ddfdb24 .9px,transparent 1px);background-size:15px 15px;border-radius:8px;overflow:hidden}
-#day-scene svg{display:block;margin:auto;width:100%;height:auto;max-height:265px}
-#day-options{display:flex;gap:4px;justify-content:center;margin:10px 0 7px;flex-wrap:wrap}
-#today #day-options button{color:#e2f5ec;padding:1px 17px;border:1px solid #84a7a9;border-radius:5px;min-width:44px;font-variant-numeric:tabular-nums}
-#today #day-options button[aria-pressed=true]{background:#fae2b9;color:#152d37;border-color:transparent}
-#day-caption{color:#e3ede9;line-height:1.65;font-size:14px;text-align:center;min-height:3.3em;text-wrap:pretty}
+#today .td-assignment.with-scene{
+  display:grid;grid-template-columns:minmax(0,1.07fr) minmax(0,1fr);
+  align-content:center;align-self:stretch;justify-content:normal;column-gap:clamp(26px,4.4vw,78px);
+  padding:7px 0 23px;overflow:visible;background:transparent;border-radius:0;
+}
+#today .td-assignment.with-scene>*{grid-column:1;align-self:start;min-width:0}
+#today .td-assignment.with-scene .td-label{align-self:end;row-gap:4px}
+#today .td-assignment.with-scene #td-why{font-size:14px;color:#a6411b;letter-spacing:0;font-variant-numeric:tabular-nums}
+#today .td-assignment.with-scene #td-why:before{width:6px;height:6px;box-shadow:none}
+#today .td-assignment.with-scene #td-count{border-color:#cfdbd5;color:#596b6a;font-size:13px}
+#today .with-scene #td-task,#today .with-scene #td-do{width:100%;max-width:40em;-webkit-line-clamp:unset;text-wrap:pretty}
+#today .with-scene #td-task{font-size:clamp(25px,2.45vw,37px);color:var(--ink);margin:9px 0 10px;line-height:1.38}
+#today .with-scene #td-do{font-size:clamp(16px,1.22vw,18px);color:#294651;line-height:1.82;margin:0 0 17px;font-weight:400}
+#today #day-practice:not(:empty){display:grid;gap:10px;border-top:1px solid var(--rule);padding:17px 0 21px}
+#today #day-practice p{display:grid;grid-template-columns:auto 1fr;gap:16px;color:#294651;font-size:15px;line-height:1.8;margin:0;overflow-wrap:anywhere;text-wrap:pretty}
+#day-practice b{color:#07645d}
+#today .td-assignment.with-scene>.td-actions{align-self:center;gap:8px 21px;display:flex}
+#today .td-assignment.with-scene>.td-actions #td-go{color:#fffdf7;background:#103e45;border-radius:5px;padding:10px 22px}
+#today .td-assignment.with-scene>.td-actions #td-go:hover{background:#006c62}
+#today .td-assignment.with-scene>.td-actions button{color:#185b58}
+#today .td-assignment.with-scene>.td-actions button:hover,#today .with-scene #course-return:hover{color:#9e3e16}
+#today .with-scene #course-return:not([hidden]){color:#145b58;align-self:flex-start;line-height:1.75}
 #today .td-assignment.with-scene :is(#td-entry,#td-status){grid-column:1/-1}
-#today #course-return:not([hidden]){color:#b2ebde;align-self:flex-start;line-height:1.75}
-#today #course-return:hover{color:#ffe3b3}
-#today .td-assignment.with-scene>.td-actions{align-self:center;gap:8px 18px;display:flex}
-#today .td-assignment.with-scene>.td-actions button{color:white}
-#today .td-assignment.with-scene>.td-actions button:hover{color:#ffd398}
-#today #day-path{display:flex;align-items:stretch;background:#eaf0e9;border-radius:0 0 10px 10px;overflow:hidden}
-#today #day-path button{flex:1;min-width:0;font-size:14px;text-align:left;padding:13px clamp(10px,1.35vw,21px);display:grid;align-content:start;gap:4px;border-left:1px solid #cddcd6;border-top:3px solid transparent;color:#264b51;line-height:1.55;overflow-wrap:anywhere}
-#today #day-path button:first-child{border-left:0}
-#today #day-path button[aria-pressed=true]{border-top-color:#db772f;background:#d0e5dc;color:#053f39}
-#today #day-path button:hover{background:#d0e5dc}
-#day-path small{font-weight:500;font-size:12px}
+#today .with-scene #td-entry .rv-study{--rv-mark:#146459;--rv-txt:#173d41;--rv-edge:#b8d0c9;padding-top:0}
+#today .with-scene #td-entry .rv-edit{background:#edf3ec}
+#today .with-scene #td-entry .rv-edit .rv-line button:first-child{color:#fff}
+#today .with-scene #td-status:not(:empty),#today .with-scene #td-entry .rv-msg{color:#12665e;background:transparent}
+/* 同一视觉区容纳课程图、采样仪表。切换参数保留坐标系，结果与图像相邻。 */
+#today .td-assignment.with-scene #day-visual{
+  grid-column:2;grid-row:1 / span 6;align-self:center;min-width:0;width:100%;max-width:570px;justify-self:end;
+  display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:14px;
+  padding:clamp(16px,1.45vw,24px);border:1px solid #d3dfd6;border-radius:10px;
+  background-color:#f2f6ef;font-variant-numeric:tabular-nums;
+}
+#day-scene{display:grid;place-items:center;border-radius:6px;overflow:hidden}
+#day-scene svg{display:block;margin:auto;width:100%;height:auto;max-height:260px}
+#day-options,.motor-speed{display:flex;justify-content:center;gap:5px;flex-wrap:wrap}
+#today #day-options button,#today .motor-speed button{color:#245752;padding:1px 16px;border-radius:5px;min-width:44px;font-variant-numeric:tabular-nums;background:#e5eee5}
+#today #day-options button[aria-pressed=true]{background:#116259;color:#fff}
+#today #day-options button[aria-pressed=false]:hover{background:#dbe9df}
+#today #day-caption{color:#24494b;line-height:1.7;font-size:15px;min-height:3.4em;text-wrap:pretty;max-width:34em;justify-self:center}
+#today .td-assignment.with-scene #day-visual:has(.day-motor){
+  --lit:#fce7c0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 20px;
+  background:radial-gradient(ellipse at 25% 10%,#225262,transparent 66%),#112e3b;
+  border-color:#123744;color:#fff;
+}
+#day-scene:has(.day-motor),.day-motor{display:contents}
+.day-motor svg{grid-column:1/-1;background:radial-gradient(#95d6d527 .9px,transparent 1px) 0 0/15px 15px}
+#today #day-visual:has(.day-motor) :is(.motor-speed,#day-options){display:grid;grid-template-columns:1fr 1fr;gap:5px;align-self:stretch}
+#today #day-visual:has(.day-motor) #day-options::before,.motor-speed::before{grid-column:1/-1;text-align:center;font-size:13px;color:#d8eceb}
+#today #day-visual:has(.day-motor) #day-options::before{content:"数据年龄"}
+.motor-speed::before{content:"转速（转/分）"}
+#today #day-visual:has(.day-motor) button{background:#102d3b;color:#e2f5ec;border:1px solid #63838a;padding:0 4px;white-space:nowrap}
+#today #day-visual:has(.day-motor) button[aria-pressed=true]{color:#122f3c;background:var(--lit);border-color:var(--lit)}
+#today #day-visual:has(.day-motor) button:hover{border-color:#fbe4c0}
+#today #day-visual:has(.day-motor) button:focus-visible{outline:2px solid #ffbe70;outline-offset:2px}
+#today #day-visual:has(.day-motor) #day-caption{grid-column:1/-1;color:#e6f3ec;line-height:1.7}
+#today #day-path{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:stretch;border-block:1px solid #cddcd6}
+#today #day-path:has(>:last-child:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
+#today #day-path button{
+  min-width:0;font-size:15px;text-align:left;padding:12px clamp(9px,1vw,18px) 14px;
+  display:grid;grid-template-rows:auto 1fr;gap:4px;
+  color:#264b51;line-height:1.55;overflow-wrap:anywhere;
+}
+#today #day-path button[aria-pressed=true]{background:#e4efe8;color:#055950;box-shadow:0 -2px currentColor;font-weight:700}
+#today #day-path button:hover{background:#e4efe8}
+#today #day-path small{font-weight:500;font-size:13px;color:#516d6d}
+#today #day-path button[aria-pressed=true] small{color:inherit}
+#today #day-path button[aria-pressed=true] small::before{content:"";width:6px;height:6px;background:#08665f;display:inline-block;border-radius:50%;vertical-align:middle;margin:-1px 6px 0 0}
 #today .td-suggest{display:grid;grid-template-columns:auto 1fr auto;gap:8px 32px;align-items:center;margin-top:24px}
 #today .td-suggest>div:first-child{gap:22px}
 #today .td-sites{justify-content:flex-start;gap:clamp(15px,2vw,34px);border:0}
@@ -40,57 +81,66 @@
 #today #td-links li{border:0}
 #today .edit-topics{grid-column:3;grid-row:1}
 @media(prefers-reduced-motion:no-preference){
-#today :is(#day-options,#day-path,.day-track) button{transition:background-color .2s,color .2s,transform .24s cubic-bezier(.32,1.52,.52,1)}
-#today :is(#day-options,#day-path,.day-track) button:active{transform:scale(.965)}
+  #today :is(#day-options,#day-path,.motor-speed,.day-track) button{transition:background-color .19s,color .19s,transform .24s cubic-bezier(.32,1.52,.52,1)}
+  #today :is(#day-options,#day-path,.motor-speed,.day-track) button:active{transform:scale(.965)}
+  #today .day-motor,#today #day-scene .rv-lesson-art{animation:day-scene-in .25s ease-out}
+  @keyframes day-scene-in{from{opacity:.68;transform:translateY(3px)}}
 }
 @media(max-width:1030px){
-#today .td-suggest{gap:8px 22px;grid-template-columns:1fr auto}
-#today .td-suggest>div:first-child{justify-content:flex-start}
-#today .edit-topics{grid-column:2}
-#today .td-sites{grid-column:1/-1;justify-content:space-between}
-#today .td-assignment.with-scene{grid-template-columns:1fr 1fr;column-gap:20px}
-#today .with-scene #td-do{font-size:15px}
-#today .td-assignment.with-scene>.td-actions{gap:6px 12px}
-#today #day-options button{padding:0 11px}
+  #today .td-suggest{gap:8px 22px;grid-template-columns:1fr auto}
+  #today .td-suggest>div:first-child{justify-content:flex-start}
+  #today .edit-topics{grid-column:2}
+  #today .td-sites{grid-column:1/-1;justify-content:space-between}
+  #today .td-assignment.with-scene{grid-template-columns:1fr 1fr;column-gap:22px}
+  #today .td-assignment.with-scene>.td-actions{gap:6px 12px}
+  #today #day-options button{padding:0 10px}
+  #today #day-path button{font-size:14px}
 }
 @media(max-width:800px){
-#today .td-assignment.with-scene{display:flex;flex-direction:column;gap:0;padding:20px}
-#today .td-assignment.with-scene>.td-label{align-self:flex-start}
-#today .td-assignment.with-scene>.td-actions{width:100%;align-self:start}
-#today .td-assignment.with-scene :is(#td-entry,#td-status,#day-practice){width:100%}
-#today .td-assignment.with-scene #day-visual{padding-bottom:12px}
-#today .td-assignment.with-scene #day-scene svg{max-height:210px}
-#today #day-path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-#today #day-path:has(>:last-child:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
-#today #day-path button{padding:8px 12px;border-bottom:1px solid #cddcd6;font-size:13px;gap:2px}
-#today #td-links{display:block}
-#today #td-links li+li{border-top:1px solid var(--rule)}
-#today .td-suggest{margin-top:19px}
-#day-caption{min-height:0}
+  #today .td-assignment.with-scene{display:flex;flex-direction:column;gap:0;padding:4px 0 20px}
+  #today .td-assignment.with-scene>.td-label{align-self:flex-start}
+  #today .td-assignment.with-scene>.td-actions{width:100%;align-self:start}
+  #today .td-assignment.with-scene :is(#td-entry,#td-status,#day-practice){width:100%}
+  #today .td-assignment.with-scene #day-visual{gap:10px;max-width:100%;padding:14px 16px}
+  #today .td-assignment.with-scene #day-scene svg{max-height:214px}
+  #today #day-caption{min-height:0}
+  #today #day-practice:not(:empty){border-top:0;padding:14px 0 16px}
+  #today #day-path{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #today #day-path:has(>:last-child:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
+  #today #day-path button{padding:9px 12px;gap:2px}
+  #today #td-links{display:block}
+  #today #td-links li+li{border-top:1px solid var(--rule)}
+  #today .td-suggest{margin-top:19px}
 }
 @media(max-width:620px){
   #today #td-date{display:block;white-space:nowrap}
   #today .td-head{flex-wrap:wrap;gap:2px 9px}
   #today .td-head h2{font-size:21px}
   #today #td-history{margin-left:auto}
-#today .day-track{margin:12px 0;row-gap:8px}
-#day-track-note{margin:0;width:100%;font-size:13px}
-#today .td-assignment.with-scene{padding:18px 15px}
-#today .td-assignment.with-scene .td-label{gap:8px}
-#today .td-assignment.with-scene #td-count{padding-left:0;border:0}
-#today .td-assignment.with-scene #td-task{font-size:22px}
-#today .td-assignment.with-scene #td-do{margin-bottom:10px}
-#today .td-assignment.with-scene #td-go{font-size:14px;padding:8px 11px}
-#today .td-assignment.with-scene>.td-actions button{font-size:13px}
-#today #day-path button{padding:7px}
-#today .td-suggest>div:first-child{gap:12px}
-#today .td-suggest{column-gap:6px}
-#today .td-sites{gap:0}
-#today #day-options button{padding-inline:8px;min-width:40px}
+  #today .day-track{margin:9px 0 12px;column-gap:8px;row-gap:4px}
+  #today .day-track button{padding-inline:8px}
+  #today #day-track-note{font-size:13px;text-align:left;flex:1}
+  #today .td-assignment.with-scene .td-label{gap:8px}
+  #today .td-assignment.with-scene :is(#td-count,#td-why){font-size:13px}
+  #today .td-assignment.with-scene #td-count{padding-left:8px}
+  #today .td-assignment.with-scene #td-task{font-size:24px}
+  #today .td-assignment.with-scene #td-do{margin-bottom:12px;font-size:15px}
+  #today #day-practice p{font-size:15px;gap:12px;line-height:1.72}
+  #today .td-assignment.with-scene>.td-actions #td-go{font-size:15px;padding:9px 16px}
+  #today #day-path button{padding:8px}
+  #today .td-suggest>div:first-child{gap:12px}
+  #today .td-suggest{column-gap:6px}
+  #today .td-sites{gap:0}
+  #today #day-options button{padding-inline:8px}
+  #today .td-assignment.with-scene #day-visual:has(.day-motor){padding:12px 14px;gap:10px 16px}
+  #today #day-caption{font-size:14px}
 }
 @media(max-width:370px){
   #today #td-date{width:100%;order:1}
-#today .td-assignment.with-scene>.td-actions{gap:6px 9px}
-#today #td-ask:before,#today #td-done:before{display:none}
-#today .edit-topics{font-size:12px}
+  #today .td-assignment.with-scene>.td-actions{gap:6px 9px}
+  #today #td-ask:before,#today #td-done:before{display:none}
+  #today .edit-topics{font-size:12px}
+  #today .td-assignment.with-scene #day-visual:has(.day-motor){padding:10px;gap:10px}
+  #today #day-visual:has(.day-motor) button{padding-inline:1px;font-size:13px}
+  #today #day-path small{font-size:12px}
 }

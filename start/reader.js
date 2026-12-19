@@ -23,7 +23,7 @@
   // 第四项给出在该页可以复核的动作和判断，供每日任务和候选问题共用。
   const bank={
     mcu:[
-      ...(window.RiverSoftwareGuide||[]).map(l=>['#cs-'+l.id,l.subtitle,'software',l.step]),
+      ...(window.RiverMethodPath?.groups||[]).filter(g=>g.week).map(g=>['#way-'+g.key,g.title,'software',g.task]),
       ['#dma','DMA 没停，为什么时间戳却配上了下一帧？','software sample','推迟处理双缓冲的通知，对比只排队指针和提前快照，找出复制也来不及的时刻。'],
       ['#arena','采样、计算和发报文，7 KiB 内存够吗？','software','把采样区 A 的最后读取从第 3 步推迟到第 4 步，看报文区何时失去复用空间。'],
       ['#reclaim','采样中断还在读，旧校准系数能覆盖吗？','software','把旧块的复用时刻从第 3 步移到第 5 步，找出读者不再混读两版系数的条件。'],
@@ -54,6 +54,7 @@
       ['#color','湖面晨光偏暖，白平衡要全调回来吗？','photo','找一块灰色参照，调节冷暖再拖动分界线，比较色彩还原和清晨氛围。']
     ],
     plan:[
+      ['#py-signal','振动记录里的 600 Hz 干扰，怎么压下去又保住 80 Hz？','python signal sample','用 Python 查采样、画频谱，对照 5、9、21 点滑动平均的保真度和延迟。'],
       ['#py-numpy','采样日志缺一行，怎样用 NumPy 找到它？','python sample','删掉 500 微秒那条记录，用数值计算库算相邻时间差，找出翻倍的间隔。'],
       ['#py-matplotlib','电压曲线画成平线，就能排除尖峰吗？','python sample','在 Matplotlib 绘图示例中删掉波峰，看看平线上哪些位置有真实采样点。'],
       ['#py-pandas','日志断过一次，怎么找到恢复后的首条记录？','python mcu','用 pandas 表格库筛选超过 250 微秒的间隔，再回看上一条记录，确定缺口范围。'],

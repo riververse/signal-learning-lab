@@ -1,0 +1,70 @@
+/* 只作用于课内推演。覆盖外层日课 summary 的栅格与箭头，使嵌套折叠各自反映状态。 */
+.rc-action details.proof-inset{
+  --pi-ink:#103c40;--pi-accent:#0d6358;--pi-line:#c4d8ce;
+  margin:22px 0 0;border:1px solid var(--pi-line);border-radius:9px;
+  background:#f0f5ed;color:var(--pi-ink);overflow-wrap:anywhere;scroll-margin-top:62px
+}
+.rc-action .proof-inset summary{
+  grid-template-columns:auto minmax(0,1fr) auto;gap:5px 14px;min-height:46px;
+  cursor:pointer;padding:13px clamp(12px,2.4cqi,22px);color:var(--pi-ink);border-radius:8px
+}
+.rc-action .proof-inset summary b{font-size:13px;color:var(--pi-accent);letter-spacing:.035em}
+.rc-action details.proof-inset>summary>span{font-size:16px;font-weight:650;color:inherit;opacity:1}
+.rc-action details.proof-inset summary::after{grid-area:1/3;transform:rotate(45deg);margin:0 2px 4px 0}
+.rc-action details.proof-inset[open]>summary::after,
+.rc-action details.proof-inset .pi-trace[open]>summary::after{transform:rotate(225deg);margin:4px 2px 0 0}
+.rc-action .proof-inset .pi-body{padding:0 clamp(12px,2.4cqi,22px) 9px;min-width:0}
+.rc-action .proof-inset p{margin:0;color:#213f43;font-size:15px;line-height:1.8}
+.proof-inset .pi-buttons{display:flex;gap:5px;flex-wrap:wrap;margin:14px 0 8px}
+.proof-inset .pi-buttons button{
+  cursor:pointer;flex:1 0 auto;border:1px solid #b6ccc2;border-radius:6px;
+  background:#fffef8;color:#174946;min-height:44px;max-width:100%;padding:8px 10px;
+  font:600 14px/1.45 system-ui,sans-serif
+}
+.proof-inset .pi-buttons button:hover{border-color:var(--pi-accent)}
+.proof-inset .pi-buttons button[aria-pressed=true]{background:var(--pi-accent);border-color:var(--pi-accent);color:white}
+.proof-inset .pi-params{display:flex;flex-wrap:wrap;gap:2px 17px;font-size:13px;color:#3d5c5a;line-height:1.6;margin-bottom:10px}
+.proof-inset .pi-figure{background:#102d39;border-radius:7px;color:#ebf9f4;container:proof-figure / inline-size}
+.proof-inset .pi-ruler{display:none}
+.proof-inset .pi-chart{max-width:100%;overflow-x:auto;scrollbar-color:#b6d6ca #22424a;border-radius:7px 7px 0 0}
+.proof-inset .pi-chart svg{display:block;width:100%;height:auto;max-width:none}
+.proof-inset .pi-chart.pi-zoom svg{min-width:660px}
+.proof-inset .pi-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:13px 3px;gap:0;border-top:1px solid #38545c}
+.proof-inset .pi-stats div{display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;gap:4px;line-height:1.5;padding-inline:3px;font-variant-numeric:tabular-nums}
+.proof-inset .pi-stats div+div{border-left:1px solid #47696c}
+.proof-inset .pi-stats small{font-size:13px;color:#c3dfd9}
+.proof-inset .pi-stats strong{font-size:clamp(15px,2.5cqi,20px);color:#ffdfa9;font-weight:650}
+.proof-inset .pi-result{margin:14px 0 7px}
+.proof-inset .pi-result strong{display:block;font-size:17px;color:#8e421e;line-height:1.6;margin-bottom:4px}
+.rc-action .proof-inset .pi-trace{margin:9px 0 13px;border-block:1px solid var(--pi-line)}
+.rc-action .proof-inset .pi-trace>summary{color:var(--pi-accent);font-size:14px;font-weight:600;min-height:44px;padding:7px 2px;display:flex;justify-content:space-between}
+.proof-inset .pi-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:8px;padding-bottom:10px}
+.proof-inset .pi-values>div{background:#fcfcf6;border-radius:6px;padding:10px 13px;font-size:14px;line-height:1.6;font-variant-numeric:tabular-nums}
+.proof-inset .pi-values>.pi-focus{box-shadow:inset 3px 0 #ad542e}
+.proof-inset .pi-values>div>div{display:flex;justify-content:space-between;gap:12px}
+.proof-inset .pi-values span{color:#4c6363;flex:none;max-width:44%}
+.proof-inset .pi-values b{text-align:right;font-weight:550}
+.rc-action .proof-inset .pi-rule{margin:7px 0}
+.proof-inset .pi-rule b{margin-right:.75em;font-size:14px;color:var(--pi-accent)}
+.proof-inset .pi-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;margin-top:6px}
+.proof-inset .pi-footer small{font-size:13px;color:#486462}
+.rc-action .proof-inset .pi-link{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:var(--pi-accent)}
+@container proof-figure (max-width:660px){
+  .proof-inset .pi-ruler{display:flex;align-items:center;justify-content:space-between;padding:2px 5px 0 12px;color:#cdeddf;font-size:13px}
+  .proof-inset .pi-ruler button{min-height:44px;padding:0 8px;font:600 14px/1.4 system-ui,sans-serif;color:#ffdfa9;cursor:pointer;background:none;border:0}
+}
+@container (max-width:650px){
+  .rc-action .proof-inset>summary{grid-template-columns:minmax(0,1fr) 12px;gap:3px 12px}
+  .rc-action details.proof-inset>summary>span{grid-area:2/1/3/-1}
+  .rc-action details.proof-inset>summary::after{grid-area:1/2}
+}
+@container (max-width:420px){
+  .proof-inset .pi-stats{grid-template-columns:1fr;padding:9px 13px}
+  .proof-inset .pi-stats div{flex-direction:row;text-align:left;gap:8px;padding:3px 0}
+  .proof-inset .pi-stats div+div{border-left:0}
+  .proof-inset .pi-stats strong{text-align:right}
+}
+@media(prefers-reduced-motion:no-preference){
+  .proof-inset .pi-buttons button{transition:background .2s,color .2s,border-color .2s}
+  .proof-inset .pi-buttons button:active{transform:scale(.98)}
+}

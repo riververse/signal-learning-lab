@@ -154,16 +154,20 @@
   document.addEventListener('DOMContentLoaded',()=>{
     if(/^#(?:reflection-|course-|freshness|biss-lab|week-)/.test(location.hash))reveal(location.hash,true);
   },{once:true});
-  // 刷新时浏览器可能在 pageshow 之后再恢复旧页的绝对滚动量。上方动态栏目高度已变，
-  // 只纠正落在日期栏边缘的偏差，保留用户已经读到正文中段的位置和往返页面的现场。
+  // 刷新时浏览器可能在 pageshow 之后再恢复绝对滚动量。小屏展开“回看”时会自动
+  // 把按钮居中，重载后回看框却已合上。若仍在开场导语/图解，回到本课的日期栏。
+  // 一旦第一段实验或原理已到视口顶部，就保留中段位置和浏览器前进后退的现场。
   const initial=location.hash;
   if(/^#course-\d+-[1-6]$/.test(initial))addEventListener('pageshow',e=>{
     if(e.persisted)return;
     requestAnimationFrame(()=>{
       if(location.hash!==initial||history.state?.resumeWork)return;
-      const menu=document.getElementById(initial.slice(1))?.closest('.rc-panel')?.querySelector('.w1-guide');
+      const row=document.getElementById(initial.slice(1));
+      const menu=row?.closest('.rc-panel')?.querySelector('.w1-guide');
       const pos=menu?.getBoundingClientRect();
-      if(pos&&pos.height&&pos.top<0&&pos.bottom>-30)
+      const first=row?.querySelector('.w1-read,.w1-lab')?.getBoundingClientRect();
+      const inIntro=performance.getEntriesByType('navigation')[0]?.type==='reload'&&first?.height&&first.top>60;
+      if(pos&&pos.height&&pos.top<0&&(pos.bottom>-30||inIntro))
         menu.scrollIntoView({block:'start',behavior:'instant'});
     });
   },{once:true});

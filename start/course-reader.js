@@ -26,10 +26,225 @@
   function step(k,title,mins){
     const h=node('h5');h.append(node('span','','0'+k),title,node('small','',mins+' 分钟'));return h;
   }
+  // 课首只放这一次任务的检验目标。周计划仍用原来的题目、勾选键和实际成果，
+  // 静态文字不会把浏览过、选择答案或切换进度条计作完成。
+  const targets=[
+    ['从 1° 误差预算反推整数时限，找出刚好越界的那 1 μs。','用时间差定位缺行，再造一个时间差查不出的缺口。','分开验证位流完整、设备状态正常、寄存器事务完成三个条件。','让 499、500、501 μs 三帧过同一条规则，再查缓存能否继续用。','计算校准误差下的年龄区间，找出无法判断的一帧。','交付五帧回放报告，区分乱序、数据损坏和过期。'],
+    ['把排队和执行时间拆开，预测增加队列容量能多撑多久。','对比单次抢占和持续过载，定位等待首次达到 4 ms 的帧。','用同一份事件记录，区分交付正确、错配和主动拒收。','交换采样与参数提交次序，检查同一帧能否绑定同一版本。','分别为实时显示和完整归档定一条丢帧规则。','给 CANopen 写入注入一次过期应答，再用读回结果验收。'],
+    ['构造两种采样等价的振动，只改采样率把它们分开。','改变观察时长，分清频率格号、实际频率和频率间隔。','比较加窗、补零与延长记录，判断相邻谱峰能否分开。','故意删去连续四点，阻止不等间隔输入进入常规频谱计算。','只改转速，预测哪一条谱线保持阶次不变。','把谱峰与线路时延写进同一份报告，列清各自能排除的原因。'],
+    ['从脉冲响应推算阶跃响应，定位输出达到终值九成的采样点。','同一段输入试两个卷积核，用标准差和响应时间一起选窗口。','在两段数据接缝处检查一阶递推的状态是否延续。','把模拟低通和采样率分开调，找出数字域已经无法分离的干扰。','用同一条响应曲线复核 10 ms 与 5 ms 两种整机预算。','把增益、偏置、模拟截止频率与数字滤波的代价放在一起验收。'],
+    ['用重复测量构造一个无法同时确定增益和偏置的方程组。','在未参与拟合的位置，对比最小二乘直线与分段插值。','分离偏置和幅度误差，再用校正前后的角度残差检验。','故意引入 3° 相位偏差，检查逐路校正的适用边界。','把量程内的独立验证与量程外的外推结论分开。','绘制带符号的最短角误差，找出最大误差对应的验证点。'],
+    ['给正反两个跨零样本解方向，再指出半圈处缺少的先验。','用相同时间戳计算两种差分窗口的量化台阶。','先校正椭圆，再把正反向过零的角度序列分别展开。','在同样的计数增量下测试变间隔和重复时间戳。','用速度阶跃定位短窗和长窗都追上真实转速的第一拍。','拿未参与选窗的反转序列，验收误差、延迟和拒收数。'],
+    ['给每个中间乘积定范围，找到 32 位有符号整数的第一个越界输入。','冻结带单位、有效标记、容差和反例的参考向量。','让两路数据交错调用同一算法，确认历史状态互不污染。','用回绕、零时间差和半圈角差分别验证计时与位置规则。','用三个测点把中断响应变慢拆成等待和执行两项。','故意改错换算系数，让回归报告指出第一处不一致。'],
+    ['按抢占顺序重排时间线，核对任务占用与响应时间的差距。','从一百次执行里找出被均值掩盖的超期帧。','画出缓冲所有权交接，确定复制完成与下一次覆盖之间的边界。','在恢复中途插入坏帧，检查连续好帧的计数是否重置。','让过期应答跨过下一次请求，复核编号复用的风险。','在每个提交点模拟重启，验证旧版、新版与双份损坏三条路径。'],
+    ['用时间常数预测三个时刻的阶跃响应，再指出模型假设。','把欧拉步长减半，在相同物理时刻与连续解比较。','从精确递推推到 Z 域，标出输入生效的第一拍。','让步长跨过稳定边界，区分离散误差和对象失稳。','用归一化时间比较两个相差千倍的一阶系统。','在同一条曲线上切换步号与时间，识别漏算的一拍。'],
+    ['手算前两拍，检查比例项、积分状态和对象更新的先后顺序。','比较末段平均误差与峰值，判断积分带来的收益。','只改变反馈延迟，按同一容差带比较超调和稳定时间。','看清控制量限幅后积分累积的过程，验证退出限幅的速度。','分别回放观测有效和缺失的一拍，标明估计值的来源。','给超调、恢复时间设界，靠最先出现差异的一列查原因。'],
+    ['构造均方根相同、谐波成分不同的一对振动样本。','计算频带能量占比，并检查零能量窗口的无效分支。','分开训练和检验分组，找出最近中心判决的等距点。','保留整个转速批次做验证，查出固定频带失效的位置。','互换误报、漏报的代价，检查方案排名会不会改变。','按新窗口到达间隔定时限，单列样本与变换工作区开销。'],
+    ['区分单点年龄、窗首年龄与窗尾年龄，明示时基和单位。','共用一套检查规则，分辨合法重复数值和记录缺失。','用事务编号重排回包，排除迟到应答误认。','缩短失败轨迹，确认复现的仍是同一种错配。','把错交、拒交和未测量的代价分开，判断能否交付。','从空目录运行两次，留下可复现输入、判据与首个失败位置。']
+  ];
+  const shortTitles=['时间一致性','实时调度','采样与频谱','卷积与滤波','建模与标定','速度估计','算法移植','并发恢复','离散系统','反馈控制','振动分类','迁移验收'];
+  const focusWeeks=new Set([3,4,6,7,9,10,11]);
+  // 同一堂课的示范、迁移练习与交互推演有各自的输入。先讲模型适用条件，
+  // 换数据时在题面给出新条件。原有的直观解释保留在当前段落，随时可回看。
+  const reference={
+    alias:['采样定理','https://www.dspguide.com/ch3/2.htm'],
+    dft:['离散傅里叶变换的约定','https://numpy.org/doc/stable/reference/routines.fft.html'],
+    window:['频谱分析中的窗与分辨率','https://www.dspguide.com/ch9/1.htm'],
+    order:['变速条件下的阶次跟踪','https://www.mathworks.com/help/signal/ref/ordertrack.html'],
+    phase:['频率与相位','https://www.dspguide.com/ch10/2.htm'],
+    avg:['移动平均的频率响应','https://www.dspguide.com/ch15/3.htm'],
+    noise:['降噪与阶跃响应','https://www.dspguide.com/ch15/2.htm'],
+    recursive:['单极点递归滤波器','https://www.dspguide.com/ch19/2.htm'],
+    analog:['抗混叠滤波器的选择','https://www.dspguide.com/ch3/5.htm'],
+    delay:['群延迟的定义和边界','https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.group_delay.html'],
+    adc:['模数转换与量化','https://www.dspguide.com/ch3/1.htm']
+  };
+  const signals={
+    '3-1':[
+      '每秒采 1000 点，频谱上有一条 60 Hz 的峰。有人建议加一个数字陷波器。先把振动源换成 940 Hz，假设它和原信号都从波峰开始，原来的采样结果能支持这个决策吗？',
+      '采样点完全相同的条件','x[n] = cos(2πfn / s) = cos(2π(s − f)n / s)',
+      '这里 s 是采样率，n 是整数。第二个角度比第一个角度的相反数多出 n 个整圈，余弦又是偶函数，所以两列样本逐点相同。若存在初相位，镜像频率应配相反的初相位。这说明只看这列数，后续任何确定性算法都分不清两种来源。',
+      '换成 80 Hz 与 944 Hz，先按每秒 1024 点采样，再只把采样率改成每秒 1200 点。','alias'],
+    '3-2':[
+      '同一台机器，半秒记录的最大交流峰在第 40 格，一秒记录却跑到第 80 格。转速真的翻倍了？判断前先核对采样率、有效点数和变换长度。',
+      '格号如何变成物理频率','Δf = s / N　　f[k] = k × Δf　　T = M / s',
+      's 是采样率，M 是有效采样点数，N 是离散傅里叶变换的长度，k 从 0 开始。未补零时 N = M，每隔 1/T 赫兹估算一次频率分量。对整周期、矩形窗且不含直流与奈奎斯特频率的单一正弦，默认未归一化的正频率峰值还要乘 2/N 才是振幅。原始格号和峰高都不能直接跨窗比较。',
+      '这次每秒采 1024 点，底值 2、振幅 0.1、频率 80 Hz。比较 1024 点与 256 点。','dft'],
+    '3-3':[
+      '一条峰从 80 Hz 移到 80.5 Hz，旁边忽然出现一排小峰。给同一段记录补零后，峰形更清楚了。要判断是否多出一个振动源，还缺哪组对照？',
+      '采样时间和绘图密度分开算','记录时长 T = M / s　　变换网格 Δf = s / N',
+      '截取 M 个样本，相当于把原信号乘上一个有限长的窗。频域中每条理想谱线都会被这个窗的频谱展宽。换汉宁窗能压低远处旁瓣，同时会拓宽主瓣。补零增大 N，只让我们在更多频率上观察同一条曲线。若想分辨更近的两个峰，需要比较延长有效记录后的峰形，并确认两者在观察期间足够稳定。',
+      '把示范的 40.5 Hz 换成 80.5 Hz，固定有效记录为一秒。两种窗都补到 65536 点。','window'],
+    '3-4':[
+      '一份波形中间少了几行，绘图软件把剩余记录首尾连在一起。变换仍能给出漂亮的峰。应当在执行变换之前做哪项检查，才能让频率轴仍有物理意义？',
+      '缺行会压缩时间轴','丢失 m 点时，跨缺口间隔 = (m + 1) / s　　漏算相位 = 360° × f × m / s',
+      '普通快速傅里叶变换只接收有序数列，采样时刻并没有作为独立输入参与计算。删掉中间几个点后把两端直接拼接，相当于强行缩短跨缺口的时间。对固定频率 f，这会在拼接处引入相位偏差。若偏差恰好是整圈，波形甚至看不出异常。时间戳或序号检查应当独立进行。',
+      '上面的示范少了三行。本次改为每秒采 1024 点，删掉四行。','dft'],
+    '3-5':[
+      '三叶风扇旁有一个固定的 45 Hz 干扰源。转到每分钟 900 转时，两者恰好重合。单看这一组频谱，能把 45 Hz 归因于叶片吗？',
+      '让两种解释给出不同预测','阶次 q = 60 × 峰频率（Hz） / 转速（转/分）',
+      '对于跟轴同步、每圈重复 q 次的激励，改变转速后 q 应近似不变。独立时钟产生的窄带干扰通常保持频率不变。两次记录各自要在近似恒速下采集，峰位变化还要大于频率估计误差。若一窗内持续加速，应先利用转角对齐数据，直接用平均转速可能会把同一阶次摊到多个频率格。',
+      '两次观测的峰分别为 20 → 30 Hz 和 50 → 50 Hz，仍取 600 → 900 转/分。先独立预测第三次的结果。','order'],
+    '3-6':[
+      '两次振动测试的最大频率格相同，示波器看到的返回边沿却相差几百纳秒。哪一组证据能约束通信时延？哪一组只能说明振动的频率范围？',
+      '幅度谱不能单独给出延迟','纯延时 τ 对应的相移 Δφ = −2πfτ（弧度）',
+      '让一个周期信号整体延迟，若观察完整周期，幅度谱可以完全不变。即使取得同频相位差，单频测量也无法区分相差整数周期的延时。实际测线路应明确起点、终点、阈值和公共时基。一个峰不能代替两道边沿，也不能把收发器等待时间自动从测量中扣掉。',
+      '把两次延时换成 0.30 μs 和 0.48 μs，峰位与边沿分列记录。','phase'],
+    '4-1':[
+      '五点平均既能摊开单拍突跳，也会拖慢真实的重量变化。只测一次单位脉冲，能否事先算出加砝码后第几拍到达目标值的九成？',
+      '从脉冲响应得到任意输入的输出','y[n] = Σ h[k] x[n−k]　　k = 0…4，h[k] = 1/5',
+      '对线性、时不变且初始静止的系统，每个样本都可以视作一个缩放并推迟的单位脉冲。把对应输出相加就是卷积。单位阶跃从第 0 拍起每拍都有一个单位脉冲，所以阶跃响应是脉冲响应的累加和。若刚上电时程序按实际有效点数做平均，起始几拍的权重随时间变，这个固定核推导就要重算。',
+      '实作切换成单位脉冲与单位阶跃。之前四个样本均为零，分母始终取 5。','avg'],
+    '4-2':[
+      '窗口从 5 点增到 9 点，静止噪声一定按相同比例下降吗？先对交替变化的干扰和独立随机噪声分别作预测，再用同一份记录复核。',
+      '只有不相关噪声才能这样估算','方差 var(y) = σ² / M　　标准差 σᵧ = σ / √M',
+      '假设 M 个噪声样本互不相关且方差相同，求和后方差变为 Mσ²，除以 M 做平均后方差再除以 M²。由 5 点改为 9 点，理论标准差比例约为 0.745。有固定节奏的干扰不满足这个前提，取决于各拍权重和干扰相位怎样抵消。不能拿一组交替输入代表所有噪声。',
+      '实作把交替干扰换成随机噪声，采样周期换成 1 ms。有限样本的统计比例只需比较趋势。','noise'],
+    '4-3':[
+      '两段相同的数据，整段处理和分块处理的输出在接缝处差了 10 克。是浮点舍入造成的，还是分块接口丢失了滤波器状态？',
+      '用递推误差判断接缝原因','y[n] = x[n]/3 + 2y[n−1]/3　　Δy[n] = 2Δy[n−1]/3',
+      '让两条路径从不同初值出发，此后喂给它们相同输入。两式相减后，输入项抵消，差值每拍只剩原来的三分之二。若差异只在接缝突然出现，随后按这个比例衰减，先查上次的末值有没有传入。若新一段输入并不相同，就不能直接套用这个判断。',
+      '实作用单位阶跃替代 27 克输入，改在三拍后断开。','recursive'],
+    '4-4':[
+      '有效信号是 100 Hz，干扰是 2000 Hz。采样率若选 1900 Hz，两者会叠在同一格。把滤波器放到采样后，还能保持有用分量并单独去掉干扰吗？',
+      '把抑制要求放在正确的位置','一阶低通幅度比 |H(f)| = 1 / √(1 + (2πfRC)²)',
+      '理想一阶电阻电容低通只能削弱经过它的信号。先用通带允许的损失约束 RC，再用干扰残量给出反方向的约束。若二者没有交集，需要提高滤波阶数、更改采样率或抑制干扰源。若干扰在低通之后进入，增大电容并不能解决这个耦合点。',
+      '实作用实际电阻和电容计算幅度比，示范中的 95% 与 15% 只是用来区分干扰注入位置的假设。','analog'],
+    '4-5':[
+      '同一个五点平均，算法评审说延迟两拍，阶跃测试却要等四拍才到九成。两个结果可以同时成立。该把哪个数字放进整机验收表？',
+      '先指定被测事件，再计算延迟','对称 M 点平均的群延迟 = (M−1)/2 拍　　阶跃九成时间 = (⌈0.9M⌉−1) 拍',
+      '群延迟描述频带内包络推迟多少，在响应零点处无定义。阶跃测试关注第一次达到某个阈值。五点平均遇到阶跃后，每拍多出 0.2，首个新样本记为第 0 拍，第 4 拍才到 1。若验收从物理变化时刻开始，还要加等待采样、调度、计算和传输的时间。先定义起点和终点，才能选指标。',
+      '本次固定采样和传输合计 1.5 ms，单独比较 10 ms 与 5 ms 两个总时限。','delay'],
+    '4-6':[
+      '输入端已经顶到量程上限，数字平均却给出一条漂亮的平线。先核对模拟各级的可用摆幅，再判断软件还能保留多少信息。',
+      '在量化之前检查可逆性','理想输出电压 = 2 × 输入电压 + 0.5 V　　码值 ≈ round(4095 × 输出电压 / 3.3 V)',
+      '这里采用两端点分别对应 0 和 4095 的教学换算。真实的模数转换器应按手册定义的码边界、参考电压和误差核算。超过允许电压的样本先标为越界，不把截断后的码值当成真实测量。若两种输入都压成相同的最大码，后端再多次平均也无法重建超出量程的部分。',
+      '实作改用 0、0.5、1 V 三个输入，再加入 1.5 V 作越界对照。','adc']
+  };
+  /** 给原生周标签补上可读的主题。保留原节点和六格进度指示，避免两套导航
+   * 对勾选、浏览器返回或多标签页同步给出不同答案。 */
+  function weekIndex(host){
+    const nav=host.parentElement.querySelector('.rc-nav');
+    const label=node('div','cr-trail');
+    label.append(node('b','','信号与系统 · 数字信号处理'),node('span','','沿标记的周次，跟踪一段信号从采样、滤波到估计、控制与分类的全过程。'));
+    nav.before(label);
+    nav.classList.add('cr-week-index');
+    nav.setAttribute('aria-label','十二周学习主题及完成进度');
+  }
+
+  // 目录在长课文里只标记“正在读哪里”。不写本机进度，也不为定位制造新的 URL。
+  const aside=document.querySelector('.study .reading aside');
+  const rail=node('div','cr-rail');
+  aside?.prepend(rail);
+  let targetRow,points=[],cursor=-1,queued=false;
+  function locate(){
+    queued=false;
+    if(!targetRow?.getClientRects().length)return;
+    const threshold=Math.min(190,innerHeight*.27);
+    let current=0;
+    for(let i=1;i<points.length;i++){
+      if(points[i].section.getBoundingClientRect().top>threshold)break;
+      current=i;
+    }
+    if(cursor===current)return;
+    points.forEach(({buttons},k)=>buttons.forEach(b=>{
+      if(k===current)b.setAttribute('aria-current','location');
+      else b.removeAttribute('aria-current');
+    }));
+    cursor=current;
+  }
+  function schedule(){
+    if(queued||!targetRow)return;
+    queued=true;requestAnimationFrame(locate);
+  }
+  addEventListener('scroll',schedule,{passive:true});
+  addEventListener('resize',schedule);
+  // 页面上方的动态栏目可能在刷新时改变高度。离开时只在当前标签页临时保留在读段落
+  // 及其视口偏移，刷新同一课才恢复。浏览器返回、切课和回到工具的行为交由原路由处理。
+  const positionKey='river.course.position';
+  addEventListener('pagehide',()=>{
+    if(!targetRow||location.hash!=='#'+targetRow.id||!targetRow.getClientRects().length)return;
+    locate();
+    const section=points[cursor]?.section;
+    const position=section?.getBoundingClientRect();
+    const saved=cursor>0&&position?.height&&targetRow.getBoundingClientRect().bottom>0?
+      {lesson:targetRow.id,step:cursor,top:Math.round(position.top)}:null;
+    try{
+      if(saved)sessionStorage.setItem(positionKey,JSON.stringify(saved));
+      else sessionStorage.removeItem(positionKey);
+    }catch{}
+  });
+  addEventListener('pageshow',event=>{
+    let saved;
+    try{
+      saved=JSON.parse(sessionStorage.getItem(positionKey)||'null');
+      sessionStorage.removeItem(positionKey);
+    }catch{return}
+    if(event.persisted||!saved||performance.getEntriesByType('navigation')[0]?.type!=='reload')return;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(targetRow?.id!==saved.lesson||location.hash!=='#'+saved.lesson)return;
+      const section=points[saved.step]?.section;
+      const rect=section?.getBoundingClientRect();
+      if(!rect?.height||!Number.isFinite(saved.top))return;
+      // 重载时附加推演和“回看”可能恢复为折叠，偏移不能把用户带出当前课文。
+      const target=Math.max(Math.min(saved.top,150),Math.min(0,92-rect.height));
+      window.scrollBy({top:rect.top-target,behavior:'instant'});
+    }));
+  },{once:true});
+  function navigate(section){
+    const main=targetRow.querySelector('details');
+    main.open=true;
+    if(section.matches('.proof-inset > summary'))section.parentElement.open=true;
+    if(!section.matches('summary'))section.setAttribute('tabindex','-1');
+    section.focus({preventScroll:true});
+    section.scrollIntoView({block:'start',behavior:'instant'});
+    schedule();
+  }
+  /** 课文控件在切换日期后保留。只替换这一课的目录按钮，不能重建实验，
+   * 否则会清空已填写的笔记、切换过的输入和刚刚做出的判断。 */
+  function annotate(i,j,row){
+    if(targetRow===row){schedule();return}
+    targetRow=row;cursor=-1;
+    const body=row.querySelector('.rc-action');
+    const mobile=row.querySelector('.cr-steps')||node('div','cr-steps');
+    mobile.setAttribute('role','navigation');mobile.setAttribute('aria-label','本课步骤');
+    mobile.replaceChildren();
+    row.querySelector('details').before(mobile);
+    const sub=node('div','cr-progress');
+    sub.setAttribute('role','navigation');sub.setAttribute('aria-label','本课阅读位置');
+    const task=weeks[i].days[j];
+    const waypoint=(section,small,long)=>{
+      const buttons=[node('button','',long),node('button','',small)];
+      for(const b of buttons){b.type='button';b.onclick=()=>navigate(section);}
+      sub.append(buttons[0]);mobile.append(buttons[1]);
+      return {section,buttons};
+    };
+    points=[waypoint(row.querySelector('summary'),'题目','问题与动态图解')];
+    for(const el of body.children){
+      if(el.matches('.w1-read'))points.push(waypoint(el,'原理',i?'原理与假设':'原理与推导'));
+      if(el.matches('.w1-lab'))points.push(waypoint(el,i?'例题':'实验',i?'对照算例':'交互实验'));
+      if(el.matches('.w1-work'))points.push(waypoint(el,'实作','实作与核对'));
+      if(el.matches('.cr-systems')&&el.childElementCount)points.push(waypoint(el,'推演','信号与系统推演'));
+      if(el.matches('.proof-inset'))points.push(waypoint(el.querySelector('summary'),'推演','系统进阶推演'));
+      if(el.matches('.w1-quiz'))points.push(waypoint(el,'自测','自测与记录'));
+    }
+    const product=node('div','cr-delivery');
+    product.append(node('b','','本周交付'),node('p','',weeks[i].output));
+    rail.replaceChildren(link('← 十二周总览','#weeks','cr-up'),node('small','','第 '+(i+1)+' 周　/　'+days[j]),node('strong','',task.title),sub,product);
+    schedule();
+  }
+  // 开场直达进阶日课时，附加推演在 DOMContentLoaded 的另一监听器中挂载。
+  // 等所有模块各自就位后补一次目录即可，不重建正文或覆盖输入状态。
+  document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>{
+    if(!targetRow?.querySelector('.proof-inset')||points.some(p=>p.section.matches('.proof-inset > summary')))return;
+    const row=targetRow,[,week,day]=row.id.split('-');
+    targetRow=null;
+    annotate(+week-1,+day-1,row);
+  }),{once:true});
   // 用的是上一课的成果或另一周的具体方法，无需补勾任何一周就能直接学习。
   // 索引从 1 开始，对应可分享的周、日书签。第一周的过期反例在后续多次复用。
   const reuse={
-    '1-4':[1,1],'1-6':[1,4],'2-3':[1,4],'2-6':[2,4],'3-4':[1,2],'4-4':[3,1],
+    '1-4':[1,1],'1-6':[1,4],'2-3':[1,4],'2-6':[2,4],'3-1':[1,2],'3-4':[1,2],'4-1':[3,3],'4-4':[3,1],
     '4-5':[1,1],'5-6':[5,4],'6-2':[1,2],'6-3':[5,3],'6-4':[1,5],
     '7-2':[5,6],'7-6':[6,6],'8-2':[7,5],'8-5':[2,6],'9-6':[8,1],
     '10-3':[4,5],'10-5':[1,4],'10-6':[9,6],'11-2':[3,2],'11-4':[5,2],
@@ -112,16 +327,31 @@
     let q;
     if(i===0){
       q=first.teach(j,action);
-      if(d.bridge)action.querySelector('.w1-lead').before(node('p','course-bridge',d.bridge));
+      if(d.bridge){
+        const background=disclosure('补充 · '+d.tag+'的前提','w1-fold cr-brief');
+        background.append(node('p','course-bridge',d.bridge));
+        action.querySelector('.w1-lead').after(background);
+      }
     }else{
       const long=j===5;
-      action.append(node('p','w1-lead',d.bridge));
+      const signal=signals[(i+1)+'-'+(j+1)];
+      action.append(node('p','w1-lead',signal?.[0]||d.bridge));
       const read=node('div','w1-read');
-      read.append(step(1,'先弄懂原理',long?20:10),node('p','',d.explain));
+      if(signal){
+        const [,heading,formula,reason,,key]=signal;
+        const [label,url]=reference[key];
+        const background=disclosure('直观解释与公式出处','w1-fold cr-brief cr-prereq');
+        const source=link(label+' ↗',url);
+        source.target='_blank';source.rel='noopener noreferrer';
+        background.append(node('p','',d.bridge),node('p','',d.explain),source);
+        read.append(step(1,heading,long?20:10),node('p','cr-equation',formula),node('p','',reason),background);
+      }else read.append(step(1,'原理与适用条件',long?20:10),node('p','',d.explain));
       const example=node('div','w1-lab');
-      example.append(step(2,'跟着例子推一遍',long?30:15),node('p','',d.example));
+      example.append(step(2,'对照算例',long?30:15),node('p','',d.example));
       const work=node('div','w1-work');
-      work.append(step(3,task.title,long?70:25),node('p','',d.inline?.task||task.do));
+      work.append(step(3,task.title,long?70:25));
+      if(signal)work.append(node('p','cr-switch',signal[4]));
+      work.append(node('p','',d.inline?.task||task.do));
       const check=node('div','cw-answer');
       check.append(node('b','','核对结果'),node('p','',task.check));
       action.append(read,example,work);
@@ -136,7 +366,10 @@
       q={title:d.question,quiz:question,answers:correct?answers.reverse():answers,correct};
     }
     const from=sourceLink(i,j);
-    if(from)action.querySelector('.w1-lead').after(from);
+    if(from)(action.querySelector('.cr-brief')||action.querySelector('.w1-lead')).after(from);
+    const aim=node('p','cr-aim');
+    aim.append(node('b','','本课目标'),node('span','',targets[i][j]));
+    action.prepend(aim);
     action.dataset.title=q.title;
     const take=node('div','course-keep');
     take.append(node('b','','今天留下什么'),node('p','',d.keep));
@@ -145,17 +378,26 @@
     }
     const notes=node('div','w1-notes');
     notes.append(node('small','','点「记实践」把你的条件和结果收进方法手册。完成本课后再勾选进度。'));
-    action.append(quizBlock(j,q),take,notes);
+    action.append(node('div','cr-systems'),quizBlock(j,q),take,notes);
     window.RiverLessonScenes?.mount(i,j,action);
   }
 
   function setup(i,host){
     const w=guide[i],rows=[...host.querySelectorAll('.rc-days>li')];
+    if(i===0)weekIndex(host);
+    const tab=host.parentElement.querySelector('.rc-nav').children[i];
+    tab.firstChild.replaceWith(node('span','cr-number',String(i+1).padStart(2,'0')));
+    tab.append(node('b','',shortTitles[i]));
+    if(focusWeeks.has(i+1)){
+      tab.classList.add('cr-signal');
+      tab.title+=' · 信号与系统、数字信号处理';
+    }
     const header=node('div','w1-guide'),bar=node('div','w1-bar');
     const tools=node('div','course-help');
     if(!i)tools.append(link('Python 工具课','#python'));
+    if([2,3,6,10].includes(i))tools.append(link('Python 信号分析','#py-signal'));
     tools.append(link('方法手册 →','#method-week-'+(i+1)));
-    bar.append(node('b','',name(i)+' · '+weeks[i].title),tools);
+    bar.append(link('第 '+(i+1)+' 周 ↑','#weeks','cr-weeks'),node('b','',shortTitles[i]),tools);
     const nav=node('nav');nav.setAttribute('aria-label',name(i)+'每日课程');
     header.append(bar,nav);
     host.querySelector('.rc-days').before(header);
@@ -174,7 +416,8 @@
       const next=j<5?link(days[j+1]+' · '+w.days[j+1].tag+' →',id(i,j+1),'w1-next'):
         i===11?link('复盘十二周 →','#method-book','w1-next'):
         link('进入第 '+(i+2)+' 周 →','#course-'+(i+2),'w1-next');
-      row.append(input,label,next);
+      const previous=j?link('← '+days[j-1],id(i,j-1),'cr-prev'):i?link('← 第 '+i+' 周末',id(i-1,5),'cr-prev'):link('← 十二周总览','#weeks','cr-prev');
+      row.append(input,label,previous,next);
       return day;
     });
     const board=host.querySelector('.rc-bench');
@@ -198,9 +441,12 @@
   }
   function show(i,day,lab){
     const view=views[i],{host,rows,tabs}=view;
-    const active=day>=1&&day<=6?day-1:Math.max(0,rows.findIndex(row=>!row.querySelector('input').checked));
+    // 阅读中的“十二周总览”只将视口带回目录；重新进入整周时再定位第一项未完成的任务。
+    const keepDay=location.hash==='#weeks'&&rows.includes(targetRow);
+    const active=day>=1&&day<=6?day-1:keepDay?view.active:Math.max(0,rows.findIndex(row=>!row.querySelector('input').checked));
     view.active=active;
     host.classList.toggle('w1-replay',lab);
+    host.classList.toggle('cr-reading',day>=1&&day<=6);
     if(!i)host.querySelector('#freshness').hidden=!lab;
     rows.forEach((row,j)=>{
       const on=j===active;
@@ -210,6 +456,13 @@
         row.querySelector('details').open=true;
       }else tabs[j].removeAttribute('aria-current');
     });
+    if(!lab){
+      // 首次选中某个日课时再挂载该日的频域或系统响应实验。其他日期保留空节点，
+      // 切回同一课时保留实验选择，反复导航不会重绑监听器或触碰练习勾选。
+      const row=rows[active],slot=row.querySelector('.cr-systems');
+      if(slot&&!slot.hasChildNodes())window.RiverSystems?.mount(i+1,active+1,slot);
+      annotate(i,active,row);
+    }
   }
   function progress(){
     views.forEach(({rows,tabs})=>rows.forEach((row,j)=>{

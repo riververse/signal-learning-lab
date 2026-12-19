@@ -2,26 +2,19 @@
  * 复用原课程的稳定网址、图解和反馈控件，避免首页的展示顺序改变真实记录。 */
 (()=>{
   'use strict';
-  const $=s=>document.querySelector(s),S=window.RiverStudy,cs=window.RiverSoftwareGuide;
+  const $=s=>document.querySelector(s),S=window.RiverStudy,cs=window.RiverTheoryPath.order(window.RiverSoftwareGuide);
   if(!S||!cs?.length)return;
   const scene=$('#day-scene'),options=$('#day-options'),caption=$('#day-caption');
   const path=$('#day-path'),track=$('.day-track'),work=$('#day-practice'),visual=$('#day-visual');
   const url=l=>'/mcu-software-lab/#cs-'+l.id;
   const num=i=>String(i).padStart(2,'0');
   const course=(i,j)=>S.home+'#course-'+(i+1)+'-'+(j+1);
-  const axes=['变量与数据结构','操作系统与并发','编译器与虚拟机','时间与形式化验证'];
   let mode='plan',preview=null,base='',was='',drawId=0;
   const studied=state=>['resolved','done'].includes(state);
-  // 今日主线优先保留已有的答疑、复习和兴趣推荐。纯软件读本也独立计算下一讲。
-  function software(){
-    const records=S.load().filter(r=>cs.some(l=>r.url===url(l)));
-    const revisit=records.find(r=>r.state==='ask')||records.find(r=>r.state==='review');
-    const at=revisit?cs.findIndex(l=>url(l)===revisit.url):cs.findIndex(l=>!studied(records.find(r=>r.url===url(l))?.state));
-    return Math.max(0,at);
-  }
+  // 保留旧读本的用户提问和主动回看，首选的每日软件方法由 methods.js 单独展示。
   function pick(assigned){
     if(base!==assigned.url){preview=null;base=assigned.url}
-    const active=preview||(mode==='software'?url(cs[software()]):assigned.url);
+    const active=preview||assigned.url;
     if(active===assigned.url&&mode==='plan')return assigned;
     const data=S.get(active),state=data?.state;
     const idx=cs.findIndex(l=>url(l)===active);
@@ -63,8 +56,7 @@
   function diagram(i,j){
     if(!i&&!j){
       controls(['200 微秒','2 毫秒'],k=>{
-        window.renderMotor(scene,k?2000:200);
-        return k?'等了 2 毫秒，轴已多转 7.2°。时间变成十倍，转角也变成十倍。':'每秒转 10 圈，也就是 3600°。等 0.0002 秒，轴就多转了 0.72°。';
+        return window.renderMotor(scene,k?2000:200);
       });
     }else{
       controls(['01 起点','02 变化','03 结果'],(k,from)=>{
@@ -109,16 +101,17 @@
     const note=$('#day-track-note');
     cancelAnimationFrame(drawId);
     if(csActive){
-      const l=cs[index],group=Math.floor(index/4);
+      const l=cs[index],group=l.group;
       const states=cs.map(l=>studied(S.get(url(l))?.state));
-      note.textContent=axes[group]+'　·　已读懂 '+states.filter(Boolean).length+' / 16 讲';
+      const inGroup=cs.map((item,n)=>({item,n})).filter(x=>x.item.group===group);
+      note.textContent=l.section+'　·　已读懂 '+inGroup.filter(x=>states[x.n]).length+' / '+inGroup.length+' 讲';
       if(!current.question)$('#td-do').textContent=l.hook;
       instruction('试一试',l.step);
       if(!same)controls(l.steps.map((_,n)=>num(n+1)),k=>{
         scene.innerHTML=window.computingArt?.(l,k)||'';
         return l.steps[k][0]+'　·　'+l.steps[k][4];
       });
-      tasks(current,cs.slice(group*4,group*4+4).map((item,n)=>[url(item),item.title,'第 '+num(group*4+n+1)+' 讲',states[group*4+n]]));
+      tasks(current,inGroup.map(({item,n})=>[url(item),item.title,'第 '+num(n+1)+' 讲',states[n]]));
     }else if(m){
       const i=+m[1]-1,j=+m[2]-1,w=RiverCourse[i],d=w.days[j],done=RiverPath.done();
       note.textContent=w.title+'　·　本周 '+RiverPath.count(i)+' / 6 课';
