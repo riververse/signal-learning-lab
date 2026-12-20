@@ -1,0 +1,16 @@
+/* 课前插图只占题干旁的小块纸面，页面不跟随动画改变颜色。 */
+river-lesson-sketch{display:block;width:100%;max-width:284px;margin-inline:auto}
+river-lesson-sketch button.rs-plate{
+  display:block;box-sizing:border-box;width:100%;margin:0;padding:0;
+  color:#155b53;background:transparent;border:0;box-shadow:none;
+  cursor:pointer;touch-action:manipulation;border-radius:6px
+}
+river-lesson-sketch .rs-plate svg{display:block;width:100%;height:auto;max-height:155px}
+river-lesson-sketch .rs-plate text{font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-weight:550}
+river-lesson-sketch .rs-plate:focus-visible{outline:2px solid #147261;outline-offset:3px}
+river-lesson-sketch .rs-plate:disabled{opacity:1;cursor:default}
+river-lesson-sketch .rs-plate:disabled .rs-again{display:none}
+@media(prefers-reduced-motion:no-preference){
+  river-lesson-sketch .rs-again{transform-origin:241px 15px;transition:transform .4s cubic-bezier(.19,1,.22,1)}
+  river-lesson-sketch .rs-plate:is(:hover,:focus-visible) .rs-again{transform:rotate(-30deg)}
+}

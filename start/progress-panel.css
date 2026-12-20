@@ -1,0 +1,89 @@
+/* 状态栏留在学习记录内。窄屏先展示开关、时间和待发数，授权步骤仅在主动展开时出现。 */
+#progress-panel{
+  --ps-ink:#12373b;--ps-green:#0e6556;--ps-note:#4b635f;--ps-warn:#8c3e20;--ps-rule:#ceddd2;
+  font-size:14px;color:var(--ps-ink);margin:16px 0 20px;min-width:0;overflow-wrap:anywhere;line-height:1.72
+}
+#progress-panel:empty{display:none}
+#progress-panel *{box-sizing:border-box}
+#progress-panel details{margin:0;border:0;padding:0}
+#progress-panel>details{border-top:1px solid var(--ps-rule);border-bottom:1px solid var(--ps-rule)}
+#progress-panel summary{list-style:none;min-height:44px;cursor:pointer}
+#progress-panel summary::-webkit-details-marker{display:none}
+#progress-panel>details>summary{
+  display:grid;grid-template-columns:auto auto auto minmax(0,1fr) 12px;gap:6px 20px;
+  align-items:center;padding:13px 14px;background:#edf3ec;font-size:14px;line-height:1.6
+}
+#progress-panel>details>summary::after{
+  content:'';width:8px;height:8px;border:solid var(--ps-green);border-width:0 1.5px 1.5px 0;
+  transform:rotate(45deg);justify-self:center;margin-top:-3px
+}
+#progress-panel>details[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+#progress-panel strong{font-size:16px;font-weight:650}
+#progress-panel .ps-state{display:inline-flex;align-items:center;gap:8px;color:var(--ps-note)}
+#progress-panel .ps-state::before{
+  content:'';width:9px;height:9px;border:1.5px solid currentColor;box-sizing:border-box;
+  border-radius:50%;flex:none
+}
+#progress-panel[data-state=on] .ps-state{color:var(--ps-green)}
+#progress-panel[data-state=on] .ps-state::before{background:currentColor}
+#progress-panel:is([data-state=paused],[data-state=error]) .ps-state{color:var(--ps-warn)}
+#progress-panel[data-state=paused] .ps-state::before{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+#progress-panel[data-state=error] .ps-state::before{background:var(--ps-warn)}
+#progress-panel :is(.ps-stamp,.ps-tally){color:var(--ps-note);font-variant-numeric:tabular-nums;font-weight:500}
+#progress-panel .ps-stamp{text-align:right}
+#progress-panel .ps-area{padding:12px 14px 10px}
+#progress-panel p{max-width:60em;margin:4px 0 8px;line-height:1.75;font-size:14px;color:#344e4d}
+#progress-panel .ps-status:empty{display:none}
+#progress-panel :is(.ps-warn,.ps-status){color:var(--ps-warn)}
+#progress-panel .ps-status{border-left:3px solid;padding:6px 12px;background:#f9eedb}
+#progress-panel .ps-main h4{margin:8px 0 6px;font:600 16px/1.6 "Microsoft YaHei",system-ui,sans-serif}
+#progress-panel .ps-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0}
+#progress-panel .ps-more{margin:4px 0;max-width:63em}
+#progress-panel .ps-more summary{font-size:14px;padding:10px 0;color:var(--ps-green)}
+#progress-panel .ps-more summary::before{content:'＋';margin-right:7px}
+#progress-panel .ps-more[open] summary::before{content:'−'}
+#progress-panel .ps-privacy{max-width:60em;margin:10px 0;padding:10px 16px;border-inline-start:2px solid #97b7a5;background:#f1f4ed}
+#progress-panel .ps-privacy p{margin:5px 0}
+#progress-panel :is(.ps-path,.ps-fields){font-size:13px;color:var(--ps-note);font-variant-numeric:tabular-nums}
+#progress-panel code{display:inline-block;max-width:100%;background:#e8f0ea;color:var(--ps-ink);font:14px/1.75 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;padding:6px 12px;border-radius:4px}
+#progress-panel .ps-preview{max-width:58em;margin:10px 0 12px;max-height:min(40dvh,300px);overflow:auto;overscroll-behavior:contain;padding:0;scrollbar-width:thin}
+#progress-panel .ps-preview li{display:flex;gap:0 20px;flex-wrap:wrap;border-top:1px solid var(--ps-rule);padding:8px 0}
+#progress-panel .ps-preview li span{color:var(--ps-note)}
+#progress-panel label{min-height:44px;display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.7;padding-block:10px;cursor:pointer}
+#progress-panel input[type=checkbox]{width:18px;height:18px;min-height:0;margin:3px 0 0;flex:none;accent-color:var(--ps-green);cursor:pointer}
+#today #progress-panel button{
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  min-height:43px;font-size:14px;border-radius:6px;border:1px solid transparent;padding:6px 11px;
+  font-weight:600;line-height:1.55;color:var(--ps-green);background:transparent
+}
+#today #progress-panel .ps-primary{background:var(--ps-green);color:white}
+#today #progress-panel .ps-danger{background:#91371c;color:white}
+#today #progress-panel .ps-line{border-color:#abc0b4}
+#today #progress-panel .ps-quiet{color:var(--ps-warn);margin-right:22px;padding-left:0}
+#today #progress-panel .ps-manual{padding:4px 0}
+#today #progress-panel button:disabled{opacity:.6;cursor:not-allowed}
+#today #progress-panel :is(button,summary,input,ul):focus-visible{outline:2px solid #be5626;outline-offset:3px}
+@media(hover:hover){
+  #today #progress-panel button:not(:disabled):hover{text-decoration:underline;text-underline-offset:4px}
+  #progress-panel>details>summary:hover{background:#e6efe6}
+}
+@media(max-width:750px){
+  #progress-panel>details>summary{grid-template-columns:auto minmax(0,1fr) 10px;gap:5px 13px;padding:11px 12px}
+  #progress-panel>details>summary::after{grid-row:1;grid-column:3}
+  #progress-panel .ps-state{font-size:13px}
+  #progress-panel :is(.ps-tally,.ps-stamp){font-size:13px}
+  #progress-panel .ps-tally{grid-row:2;grid-column:1}
+  #progress-panel .ps-stamp{grid-row:2;grid-column:2/-1;text-align:left}
+  #progress-panel .ps-area{padding-inline:4px}
+  #progress-panel .ps-privacy{padding:8px 12px}
+  #progress-panel strong{font-size:15px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #progress-panel>details[open]>.ps-area{animation:ps-arrive .24s cubic-bezier(.16,.75,.32,1)}
+  #progress-panel>details>summary::after{transition:transform .23s cubic-bezier(.25,1.35,.42,1)}
+  #progress-panel[data-state=on] .ps-state::before{animation:ps-mark .4s cubic-bezier(.2,1.42,.38,1)}
+  #today #progress-panel button{transition:transform .3s cubic-bezier(.2,1.45,.45,1)}
+  #today #progress-panel button:not(:disabled):active{transform:scale(.96);transition-duration:.08s}
+  @keyframes ps-arrive{from{opacity:.4;transform:translateY(-5px)}}
+  @keyframes ps-mark{from{opacity:.45;transform:scale(.5)}}
+}

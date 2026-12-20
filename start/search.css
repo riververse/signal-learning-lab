@@ -11,3 +11,11 @@
 #search .matched-context mark { color:var(--ink); background:#f8dfae80; }
 #search .results a>span:last-child { min-width:0 }
 #search.short .matched-context { margin-top:1px; }
+#search .matched-kind {
+  display:block;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:500;
+  margin-top:2px;
+}
+#search .results a>span:first-child:has(.matched-kind){min-width:5em}

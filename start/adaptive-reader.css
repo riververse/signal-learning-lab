@@ -1,0 +1,78 @@
+/* 沿用课程页的字色与留白。主课、旧例和手动完成标记彼此独立。 */
+.w1-ready .rc-days>li>details>summary small{font-variant-numeric:tabular-nums;color:#496460;font-size:14px}
+.w1-ready .w1-day.ar-skipped small:after{content:'快进';margin-left:5px;color:#955022;font-size:11px;font-weight:650}
+.w1-ready .w1-day.ar-skipped[aria-current] small:after{color:#ffdeae}
+.w1-ready :is(.ar-tutor,.ar-example,.w1-notes){scroll-margin-block-start:20px;min-width:0}
+.w1-ready .rc-action .ar-example{margin:20px 0;border-block:1px solid #cbdad1}
+.w1-ready .rc-action .ar-example>summary{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  font-size:15px;font-weight:650;color:#126156;cursor:pointer;min-height:52px;padding:10px 4px;
+  scroll-margin-top:18px
+}
+.w1-ready .ar-example>summary:after{transform:rotate(45deg);flex:none;margin-right:4px}
+.w1-ready .ar-example[open]>summary:after{transform:rotate(225deg)}
+.w1-ready .ar-example>summary:hover{color:#914426}
+.w1-ready .ar-context{font-size:14px;color:#4c6664;margin:2px 0 14px}
+.w1-ready .ar-reading{min-width:0;overflow-wrap:anywhere;padding-bottom:14px}
+.w1-ready .ar-reading .w1-lead{margin:8px 0 14px}
+.w1-ready .ar-reading .cr-aim{line-height:1.7;font-size:16px;color:#224e4c}
+.w1-ready .ar-reading .cr-aim b{margin-right:10px}
+.w1-ready .ar-reading .w1-run .w1-proof{margin:20px 0}
+.w1-ready .ar-reading .cw-answer summary{font-size:15px}
+.w1-ready .ar-reading .cw-answer{margin:16px 0}
+.w1-ready .ar-reading .cw-answer p{margin:0 0 14px}
+.w1-ready .ar-reading .rv-lesson{margin-inline:0}
+.w1-ready .rc-days .w1-notes{margin:13px 0 4px}
+.w1-ready .rc-days .w1-mark{line-height:1.5}
+@container(max-width:740px){
+  .w1-ready .rc-days>li>details>summary{
+    grid-template-columns:minmax(0,1fr) 12px;gap:4px 10px;
+    padding:13px 2px 5px 0
+  }
+  .w1-ready .rc-days>li>details>summary small{grid-area:1/1;font-size:13px}
+  .w1-ready .rc-days>li>details>summary::after{grid-area:1/2}
+  .w1-ready .rc-days>li>details>summary strong{grid-area:2/1/3/-1;text-wrap:pretty}
+  .w1-ready .ar-reading .cr-aim{font-size:15px}
+}
+
+/* 手册按周展开。每课只列判断题，解析和相邻课程的条件另放复盘层。 */
+#method-list .method-day{grid-template-columns:minmax(130px,22%) minmax(0,1fr);padding:18px 0;gap:4px 16px}
+#method-list .method-input{font-size:15px;margin:0 0 4px;color:#305953}
+#method-list .method-day>a{font-size:14px;line-height:1.65;min-height:38px}
+#method-list .ar-prepare{min-width:0;overflow-wrap:anywhere}
+#method-list .ar-prepare>strong{display:block;font-size:17px;color:#143844;line-height:1.65}
+#method-list .ar-prepare>p{line-height:1.8;font-size:15px;color:#3f5d5a;margin-top:5px}
+#method-list .ar-review{margin:3px 0 0}
+#method-list .ar-prepare .ar-review:not([open]){display:inline-block;vertical-align:top;margin-right:18px}
+#method-list .ar-steps p{margin:5px 0 10px;font-size:15px;line-height:1.8;color:#234948}
+#method-list .ar-review>summary{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:650;min-height:42px;padding:7px 0}
+#method-list .ar-review>summary:after{font-size:17px;font-weight:400}
+#method-list .ar-review[open]>summary{color:#92401f}
+#method-list .ar-review dl{margin:2px 0 8px;border-left:2px solid #a8c6bf;padding:0 0 0 clamp(12px,2.2cqi,22px)}
+#method-list .ar-review dt{font-size:14px;font-weight:650;color:#11645b}
+#method-list .ar-review dd{margin:3px 0 14px;line-height:1.85;font-size:15px;overflow-wrap:anywhere}
+#method-list .ar-review .ar-evidence{padding:10px 13px;margin:14px 0 0;background:#e7eee7;color:#174841;font-size:14px}
+#method-list .method-week>.method-final{margin:0 0 13px;font-size:14px}
+#method-list .ar-review .course-proof{margin-top:14px}
+#method-list .method-rule label{overflow-wrap:anywhere}
+#method-list .method-rule [role=status]{margin-left:8px}
+#method-preview{padding:18px 0 16px;border-bottom:1px solid #b9d0c5;scroll-margin-top:18px}
+#method-preview[hidden]{display:none}
+.ar-export-controls{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;line-height:1.5;color:#1b534b}
+.ar-export-controls label{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer;min-height:42px}
+.ar-export-controls input{height:18px;width:18px;margin:0;accent-color:#17675d}
+.ar-export-controls select{max-width:100%;border-radius:7px;border:1px solid #a9c4bb;background:#fffdf8;font-size:16px;padding:8px 6px;min-height:42px;color:#1d4748}
+#method-preview small{display:block;font-size:14px;color:#486360;margin:10px 0}
+#method-preview textarea{
+  display:block;box-sizing:border-box;width:100%;max-width:100%;min-height:11em;max-height:50vh;
+  margin:10px 0;resize:vertical;background:#fffdf8;border:1px solid #b7d1c6;border-radius:7px;
+  padding:14px;font:16px/1.75 "PingFang SC","Microsoft YaHei",sans-serif;color:#173d3f;overflow-wrap:anywhere
+}
+#method-preview button{font-size:15px;min-height:44px;margin-right:8px;padding:7px 14px;border-radius:7px;color:#fffefa;background:#10594e;cursor:pointer}
+#method-preview button:last-child{color:#10594e;background:#e4eee7}
+@container(max-width:600px){
+  #method-list .method-day{display:block;padding:12px 0}
+  #method-list .method-day>a{min-height:40px}
+  .ar-export-controls select{width:100%}
+  #method-list .ar-review dd{margin-bottom:10px}
+}

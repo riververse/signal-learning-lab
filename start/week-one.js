@@ -208,8 +208,8 @@
       });
       controls.append(group);
     });
-    // 综合回放在课表之后挂载，等它暴露同一套纯计算函数再初始化周四与周末。
-    if(j===3||j===5)document.addEventListener('DOMContentLoaded',draw,{once:true});
+    // 既兼容首次载入，又允许读者在加载完成后第一次展开周四或周末的回放。
+    if((j===3||j===5)&&!window.RiverFreshness)document.addEventListener('DOMContentLoaded',draw,{once:true});
     else draw();
   }
 
@@ -289,8 +289,8 @@
    * 展开和作答都不写本地存储，只有原任务的完成框会触发 course.js 的保存。 */
   function teach(j,action){
     const d=lessons[j],n=j+1;
-    const parts=j===5?[20,30,70,30]:[10,15,25,10];
-    const step=(i,name)=>'<h5><span>0'+i+'</span>'+name+'<small>'+parts[i-1]+' 分钟</small></h5>';
+    // 补充读本是供按需回查的例题，实际课时由日课六个环节统一标注。
+    const step=(i,name)=>'<h5><span>0'+i+'</span>'+name+'</h5>';
     action.innerHTML='<p class="w1-lead">'+d.lead+'</p>'+
       '<div class="w1-lab">'+step(1,d.lab)+'<p>'+d.action+'</p><div class="w1-controls"></div><div class="w1-plot" role="status" aria-atomic="true"></div><small>合成教学数据 · '+['时间单位为微秒（μs）','同一份九行测速表','BiSS-C 单从站教学位流','时限 500 μs，允许相等','假定两只钟走速相同','上限 1000 μs，102 帧耗时 2000 μs'][j]+'</small></div>'+
       '<div class="w1-read">'+step(2,d.idea)+d.notes.map(([title,note])=>'<p><b>'+title+'</b>'+note+'</p>').join('')+'</div>'+
@@ -314,7 +314,10 @@
     const here=element('div','w1-local');
     if(j===1)chart(here);
     if(j===2)window.RiverCourseBits?.mount(here);
-    if(j===3||j===5)document.addEventListener('DOMContentLoaded',()=>replayHere(here,j===5),{once:true});
+    if(j===3||j===5){
+      if(window.RiverFreshness)replayHere(here,j===5);
+      else document.addEventListener('DOMContentLoaded',()=>replayHere(here,j===5),{once:true});
+    }
     if([1,2,3,5].includes(j))action.append(here);
     const file='week-one.py '+n;
     const run=element('div','w1-run',
@@ -329,7 +332,13 @@
       '<pre><code>runtime\\python.exe '+file+'\nruntime\\python.exe '+file+' '+d.args+'</code></pre>'+
       '<p>环境来自 Python 官方与 PyPI。<a href="python-sources.html" target="_blank" rel="noopener">查看原件出处和许可 ↗</a></p></details>');
     run.querySelector('.w1-offline').ontoggle=e=>{
-      if(e.target.open)document.dispatchEvent(new Event('river-request-python-kit'));
+      if(!e.target.open)return;
+      // 工具页仅校验一次环境包。后打开的例题复用已显示的链接，不重复请求文件。
+      const source=document.querySelector('#python-environment .pw-get[href]:not([hidden])');
+      const target=e.target.querySelector('.pw-get');
+      if(source){
+        target.href=source.href;target.textContent=source.textContent;target.hidden=false;
+      }else document.dispatchEvent(new Event('river-request-python-kit'));
     };
     const sample=run.querySelector('.w1-code code');
     sample.textContent=d.code;

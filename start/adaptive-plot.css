@@ -1,0 +1,128 @@
+/* 日课实验读数。尺寸跟随正文列宽，控制条或辅助栏挤窄正文时也会自动转为单栏。 */
+.rlp{
+  --plot-paper:#fffdf8;--plot-grid:#d6e3dc;--plot-mint:#79efd6;--plot-warm:#ffd293;
+  --plot-type:"Cascadia Mono","SFMono-Regular",Consolas,"Microsoft YaHei",monospace;
+  display:block;min-width:0;max-width:100%;margin:0;color:#193f44;line-height:1.45;
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;container-type:inline-size
+}
+.rlp,.rlp *{box-sizing:border-box}
+.rlp .rlp-view{
+  min-width:0;background:linear-gradient(115deg,#0c293b,#0d3341);color:#e9f8f4;
+  padding:14px 16px 13px;border-radius:12px 12px 0 0;font-size:13px
+}
+.rlp .rlp-head,.rlp .rlp-axes,.rlp .rlp-spread{
+  display:flex;align-items:baseline;justify-content:space-between;gap:4px 8px;flex-wrap:wrap
+}
+.rlp .rlp-head{padding-bottom:10px;border-bottom:1px solid #385965;line-height:1.6}
+.rlp .rlp-head b{font-size:15px;font-weight:600;color:#f2fbf7}
+.rlp .rlp-key{font-size:12px;color:var(--plot-warm)}
+.rlp .rlp-body{display:flex;align-items:center;gap:12px}
+.rlp .rlp-plots{flex:1;min-width:0;align-self:stretch}
+.rlp .rlp-board{min-width:0;margin-top:12px}
+.rlp .rlp-extra,.rlp .rlp-board+.rlp-board{border-top:1px solid #3d616d;margin-top:12px;padding-top:10px}
+.rlp .rlp-extra{font-size:14px;font-weight:600}
+.rlp .rlp-legend,.rlp .rlp-point{display:flex;flex-wrap:wrap;gap:5px 16px}
+.rlp :is(.rlp-legend,.rlp-point) span{display:flex;align-items:center;gap:6px;min-width:0}
+.rlp .rlp-legend span::before{content:'';width:15px;flex:none;border-top:2px solid var(--rlp-color)}
+.rlp .rlp-legend .rlp-dashed::before{border-top-style:dashed}
+.rlp .rlp-legend .rlp-late::before{width:10px;height:11px;background:#653e42;border-top:0;border-inline-start:2px dashed var(--rlp-color)}
+.rlp .rlp-axes{font-size:12px;color:#a6c8cd;margin-top:9px}
+.rlp .rlp-canvas{width:100%;min-width:0;margin-block:2px}
+.rlp .rlp-canvas svg,.rlp .rlp-spindle svg{width:100%;height:auto;display:block;overflow:visible;max-width:100%;color:inherit}
+.rlp .rlp-view svg text{fill:#c1dbda;stroke:none;font:12px var(--plot-type)}
+.rlp .rlp-legend .rlp-equal{color:#c4ddde;font-size:12px}
+.rlp .rlp-legend .rlp-equal::before{display:none}
+.rlp .rlp-extra+.rlp-board{margin-top:5px}
+.rlp .rlp-note{font-size:12px;line-height:1.5;margin-top:6px;color:#b4d3d0}
+.rlp .rlp-nodata{padding:18px 0;color:#e2edeb}
+.rlp .rlp-point{margin-top:4px;font-size:12px;font-family:var(--plot-type);white-space:pre-wrap;color:#fffdf4}
+.rlp .rlp-point span::before{content:'';width:6px;height:6px;flex:none;border-radius:50%;background:var(--rlp-color)}
+.rlp .rlp-compare,.rlp .rlp-euler,.rlp .rlp-chain{
+  color:var(--plot-warm);font-size:14px;line-height:1.6;margin-top:11px;padding-top:9px;border-top:1px solid #436371
+}
+.rlp .rlp-euler{color:#f5fff6;font-family:var(--plot-type)}
+.rlp .rlp-chain{padding-top:0;border:0}
+/* 角度盘、样本窗、剩余差距和双缓冲使用课文中同一行的值。 */
+.rlp .rlp-spindle,.rlp .rlp-balance{width:25%;max-width:145px;flex:none;text-align:center}
+.rlp .rlp-spindle-value{display:grid;gap:3px;color:#c1dedb}
+.rlp .rlp-spindle-value b{font:650 18px/1.3 var(--plot-type);color:var(--plot-mint)}
+.rlp .rlp-window{margin-top:10px}
+.rlp .rlp-spread{color:#cbe4e5;font-size:12px}
+.rlp .rlp-cells,.rlp .rlp-slots,.rlp .rlp-trace{display:flex;gap:4px;margin-top:6px}
+.rlp .rlp-cells{flex-wrap:wrap}
+.rlp .rlp-cells span,.rlp .rlp-slots>div{
+  flex:1 1 27px;text-align:center;border:1px solid #476877;border-radius:4px;
+  padding:5px 0;background:#1e404f;color:#d6e8eb;font:13px/1.4 var(--plot-type)
+}
+.rlp .rlp-cells .rlp-new{color:#103845;background:#93ead5;border-color:#93ead5}
+.rlp .rlp-sum{font:14px/1.5 var(--plot-type);padding-top:5px;text-align:right;color:var(--plot-mint)}
+.rlp .rlp-meter{display:flex;flex-direction:column-reverse;gap:0;height:120px;width:26px;margin:8px auto;border-radius:4px;overflow:hidden}
+.rlp .rlp-meter span{min-width:0}
+.rlp .rlp-reached{background:#75efd6}
+.rlp .rlp-rest{background:repeating-linear-gradient(-45deg,#594d43,#594d43 3px,#bca178 3px,#bca178 4px)}
+.rlp .rlp-rest-text{color:var(--plot-warm)}
+.rlp .rlp-got{color:var(--plot-mint)}
+.rlp .rlp-trace{align-items:center;flex-wrap:wrap;margin-top:10px;gap:4px}
+.rlp .rlp-trace span{background:#143847;color:#a9c4cd;border-radius:4px;line-height:1.5;padding:4px 7px}
+.rlp .rlp-trace .rlp-current{background:#ffd28c;color:#15333c}
+.rlp .rlp-trace .rlp-past{color:#d0eee9}
+.rlp .rlp-slots>div{font-family:inherit;font-size:12px}
+.rlp .rlp-slots b{display:block;margin-top:3px;font:650 16px var(--plot-type);color:inherit}
+.rlp .rlp-slots .rlp-slot-active{border-color:#57beaf;color:#86f3d8;background:#174b51}
+/* 始终提供结构化文本。宽表只在自身区域横向滚动，首列固定，键盘可聚焦。 */
+.rlp .rlp-record{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,103px),1fr));
+  gap:12px 15px;padding:12px 16px;background:#ebf2ef;border:1px solid var(--plot-grid);border-width:0 1px
+}
+.rlp .rlp-field{min-width:0;display:grid;align-content:start;gap:2px}
+.rlp .rlp-field span{font-size:12px;color:#4e6b69}
+.rlp .rlp-field b{color:#113939;font:600 14px/1.55 var(--plot-type)}
+.rlp details.rlp-table{margin:0;border:1px solid var(--plot-grid);padding:0;background:var(--plot-paper);min-width:0}
+.rlp .rlp-table+.rlp-table{border-top:0}
+.rlp .rlp-table:last-child{border-radius:0 0 10px 10px}
+.rlp details.rlp-table>summary{
+  display:flex;justify-content:space-between;align-items:center;min-height:44px;
+  margin:0;padding:9px 15px;color:#0e6458;font-size:14px;font-weight:600;cursor:pointer;list-style:none
+}
+.rlp details.rlp-table>summary::before{display:none}
+.rlp details.rlp-table>summary::after{content:'＋';transform:none;width:auto;height:auto;border:0}
+.rlp details.rlp-table[open]>summary::after{content:'−';transform:none}
+.rlp :is(.rlp-scroll,summary):focus-visible{outline:2px solid #067869;outline-offset:-3px;border-radius:5px}
+.rlp .rlp-scroll{overflow:auto;max-height:min(52vh,320px);margin:0 4px 6px;scrollbar-width:thin;scrollbar-color:#9ebbb5 transparent}
+.rlp .rlp-scroll table{display:table;margin:0;border-collapse:separate;border-spacing:0;width:100%;font-size:13px;line-height:1.5}
+.rlp .rlp-scroll :is(td,th){
+  padding:8px 12px;white-space:nowrap;background:var(--plot-paper);border:0;border-bottom:1px solid #dae4de;
+  font:inherit;text-align:left;color:#25494c;vertical-align:middle
+}
+.rlp .rlp-scroll th{position:sticky;z-index:1;left:0;font-weight:600}
+.rlp .rlp-scroll thead th{top:0;left:auto;background:#ebf2ef;color:#164d47}
+.rlp .rlp-scroll thead th:first-child{z-index:2;left:0}
+.rlp .rlp-scroll .rlp-important>*{background:#fff0d8;color:#7f420e}
+.rlp .rlp-scroll tr[aria-current=step]>*{box-shadow:inset 0 -2px #268878;background:#e3f5ec;color:#06473d}
+@container(max-width:480px){
+  .rlp .rlp-body{display:block}
+  .rlp .rlp-spindle,.rlp .rlp-balance{display:flex;align-items:center;justify-content:center;width:100%;max-width:none;gap:12px;margin-top:9px}
+  .rlp .rlp-spindle svg{width:86px;flex:none}
+  .rlp .rlp-balance{flex-wrap:wrap;justify-content:space-between;gap:4px}
+  .rlp .rlp-rest-text{order:2}
+  .rlp .rlp-meter{flex-direction:row;width:100%;height:11px;order:3;margin:0}
+  .rlp .rlp-view{padding:12px}
+  .rlp .rlp-point,.rlp .rlp-legend{gap:5px 12px}
+  .rlp .rlp-record{padding:10px;gap:9px 12px}
+}
+@container(max-width:300px){
+  .rlp .rlp-view{padding-inline:9px}
+  .rlp .rlp-head b{font-size:14px}
+  .rlp .rlp-legend,.rlp .rlp-trace{font-size:12px}
+  .rlp .rlp-record{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:no-preference){
+  .rlp .rlp-current,.rlp .rlp-slot-active,.rlp .rlp-new:last-child{animation:rlp-lit .26s ease-out both}
+  @keyframes rlp-lit{from{transform:translateY(2px);opacity:.78}to{transform:none;opacity:1}}
+}
+@media print{
+  .rlp .rlp-view{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .rlp .rlp-scroll{max-height:none;overflow:visible}
+  .rlp .rlp-scroll :is(td,th){white-space:normal}
+}

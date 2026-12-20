@@ -92,7 +92,14 @@
         record.followUps=[...(record.followUps||[]),date()].slice(-100);
       next.unshift(record);
     }
-    return writeRows(next);
+    const error=writeRows(next);
+    if(!error&&window.RiverFacts){
+      // 只上报明确变化的自评类别。自动补齐的「仅有实践」记录不算一次自评。
+      const before=old?.proofOnly?null:old?.state;
+      if((before||null)!==(state||null))window.RiverFacts.self(item.url,state||'none');
+      if(!state&&old?.proof)window.RiverFacts.proof(item.url,'none');
+    }
+    return error;
   }
   /** 仅替换本知识点最近一份实践记录。撤回时还原原先的自评和问题，
    * 若之前只有这份实践，删除空条目，避免把撤回解读为读者点过「我看懂了」。 */
@@ -101,15 +108,21 @@
     if(proof&&!validProof(proof))return '请写下做了什么，以及实际看到的结果。';
     const rows=load(),old=rows.find(r=>r.url===item.url);
     const next=rows.filter(r=>r.url!==item.url);
+    // 只把本人填报的实践来源转换成枚举。条件、结果和设备描述始终留在浏览器。
+    const source=p=>p?.stage==='field'?'field':p?.stage==='solo'?(p.source==='电脑独立复跑'?'desktop':'solo'):'none';
+    const before=source(old?.proof),after=source(proof);
+    let updated=next;
     if(proof){
       const base=old||{url:item.url,title:item.title.slice(0,160),state:'done',date:date(),
         weeks:completedWeeks(),question:'',answer:'',proofOnly:true};
       next.unshift({...base,proof});
     }else if(old&&!old.proofOnly){
       delete old.proof;
-      return writeRows(rows);
+      updated=rows;
     }
-    return writeRows(next);
+    const error=writeRows(updated);
+    if(!error&&before!==after)window.RiverFacts?.proof(item.url,after);
+    return error;
   }
   // 每个方向用不同的迁移练习，给出可观察的判断依据，不把浏览时长当成分数。
   function practiceHint(url){
@@ -135,6 +148,10 @@
     return {url,title,why:'隔了 '+due.age+' 天 · 再试一次',step:practiceHint(url)};
   }
   function target(url){
+    if(location.protocol==='file:'&&document.getElementById('today')){
+      if(url.startsWith(home+'#'))return url.slice(home.length);
+      if(url.startsWith('/mcu-software-lab/#')&&window.RiverReading)return RiverReading.softwareHref(url.slice('/mcu-software-lab/'.length));
+    }
     if(separate){
       if(url.startsWith(publicPath))return './'+url.slice(publicPath.length);
       if(url.startsWith('/'))return 'https://riververse.github.io'+url;
@@ -170,7 +187,8 @@
       ask.textContent=!edit.hidden&&!practicing?'收起':curr?.question?(curr.answer?'查看解答':'查看疑问'):'记疑问';
       ask.setAttribute('aria-expanded',String(!edit.hidden&&!practicing));
       ask.classList.toggle('rv-pending',active==='ask');
-      proof.textContent=practicing?'收起':curr?.proof?(curr.proof.stage==='solo'?'独立完成':realLabel(item.url)):'记实践';
+      proof.textContent=practicing?'收起':curr?.proof?(curr.proof.stage==='solo'?
+        (curr.proof.source==='电脑独立复跑'?'电脑独立复跑':'独立完成'):realLabel(item.url)):'记实践';
       proof.setAttribute('aria-expanded',String(practicing));
       proof.classList.toggle('rv-proven',!!curr?.proof);
     };
@@ -198,7 +216,7 @@
       q.placeholder='写下输入、预期和实际现象。可分行追加追问。';
       a.placeholder='可以粘贴 GPT 的解释，记下自己换条件后的结果。';
       const submit=el('button','保存疑问'),reset=el('button','删除本条记录'),actions=el('div','','rv-line');
-      const hint=el('small','只存在当前浏览器，不会自动发给 GPT。');
+      const hint=el('small','疑问与解答的原文只存在当前浏览器，不会自动发给 GPT。');
       const extra=el('textarea'),append=el('button','追加追问'),follow=el('label','新的追问');
       extra.rows=2;extra.maxLength=600;extra.placeholder='换了哪些条件后，又卡在了哪里？';
       follow.hidden=true;follow.append(extra);append.hidden=!curr?.question;
@@ -221,8 +239,12 @@
     function openPractice(){
       const previous=get(item.url)?.proof;
       const level=el('select'),kind=el('label','我做到了哪一步？');
-      level.append(new Option('独立完成 · 不看示例也能做','solo'),new Option(realLabel(item.url)+' · 在真实条件下复现','field'));
-      level.value=previous?.stage||'solo';
+      // 保留旧版 solo / field 的含义。只有明确选择本地复跑才记录电脑来源。
+      const course=item.url.startsWith(home+'#course-');
+      level.append(new Option('独立完成 · 不看示例也能做','solo'));
+      if(course)level.append(new Option('电脑独立复跑 · 本地程序验证','computer'));
+      level.append(new Option(realLabel(item.url)+' · 在真实条件下复现','field'));
+      level.value=course&&previous?.source==='电脑独立复跑'?'computer':previous?.stage||'solo';
       kind.append(level);
       const conditions=el('textarea'),result=el('textarea');
       conditions.placeholder='写下对象、条件和自己做的关键一步';
@@ -233,7 +255,8 @@
       context.append(conditions);observation.append(result);
       const hint=el('small'),actions=el('div','','rv-line');
       level.onchange=()=>{hint.textContent=level.value==='field'?
-        '请记录真实设备或实际任务中的观察。仅在网页上模拟时，选择「独立完成」。':practiceHint(item.url)};
+        '请记录真实设备或实际任务中的观察。仅在网页上模拟时，选择「独立完成」。':
+        level.value==='computer'?'记录使用的合成输入、复跑命令和首次差异。请勿粘贴内部文件或真实设备标识。':practiceHint(item.url)};
       level.onchange();
       const submit=el('button','保存实践','rv-proof-save'),remove=el('button','撤回实践','rv-proof-remove');
       remove.hidden=!previous;
@@ -246,12 +269,13 @@
         for(const field of [conditions,result]){
           if(!field.value.trim()){msg.textContent='请补充条件和实际结果。';field.focus();return}
         }
-        commit({stage:level.value,conditions:conditions.value.trim(),result:result.value.trim(),date:date()});
+        const evidence=level.value==='computer'?{stage:'solo',source:'电脑独立复跑'}:{stage:level.value};
+        commit({...evidence,conditions:conditions.value.trim(),result:result.value.trim(),date:date()});
       };
       remove.onclick=()=>{if(remove.textContent==='确认撤回')commit(null);else remove.textContent='确认撤回'};
       actions.append(submit,remove);
       edit.classList.add('rv-proof-editor');
-      edit.replaceChildren(kind,hint,context,observation,el('small','每个知识点只保留最近一份实践。仅存本机，不写入 GPT 摘要。'),actions);
+      edit.replaceChildren(kind,hint,context,observation,el('small','每个知识点只保留最近一份实践。条件和结果的原文仅存本机。'),actions);
       edit.hidden=false;msg.textContent='';label();level.focus({preventScroll:true});
     }
     ask.onclick=()=>{if(edit.hidden||edit.classList.contains('rv-proof-editor'))open();else{edit.hidden=true;label()}};
@@ -385,7 +409,8 @@
     if(!panel||!root)return;
     let selected='all',period='recent';
     function render(){
-      if(!panel.open)return;
+      // 跨标签的历史同步不能清空正在填写的实验条件或解答。
+      if(!panel.open||$('.rv-edit:not([hidden])',root))return;
       const rows=load();
       const stamp=r=>r.proof&&r.proof.date>r.date?r.proof.date:r.date;
       const recentRows=rows.filter(r=>recent(stamp(r)));
@@ -400,7 +425,7 @@
       when.setAttribute('aria-label','档案时间范围');when.append(new Option('近 90 天','recent'),new Option('全部时间','all'));
       when.value=period;when.onchange=()=>{period=when.value;selected='all';render();$('.rv-period select',root).focus({preventScroll:true})};
       head.append(el('strong','我的实践记录'),when);
-      const intro=el('p','每个知识点保留最新自评与一份实践。可以做过实验，也仍有疑问。','rv-privacy');
+      const intro=el('p','以下为本人填报的自评和实践，每项保留最近一份。实机与实作结果未经网页核验，不自动计入日课独立证据。','rv-privacy');
       const records=el('div','','rv-records'),tabs=el('div','','rv-filters'),items=el('div','','rv-items');
       const buttons=[];
       function list(){
@@ -436,7 +461,7 @@
         buttons.push(btn);tabs.append(btn);
       }
       list();tabs.hidden=!source.length;
-      records.append(head,intro,tabs,items,el('small','只保存在本机当前浏览器。实践由你自己记录，网页无法核验实物。'));
+      records.append(head,intro,tabs,items,el('small','个人笔记只保存在本机。实践由你自己记录，网页无法核验实物。'));
       root.replaceChildren(records,quickCheck(source));
     }
     panel.addEventListener('toggle',render);
@@ -446,7 +471,7 @@
       requestAnimationFrame(()=>panel.scrollIntoView({block:'start'}));
     }
     addEventListener('hashchange',openProfile);openProfile();
-    document.addEventListener('river-study-change',render);
+    document.addEventListener('river-study-change',()=>queueMicrotask(render));
     render();
   }
   window.RiverStudy={load,date,canonical,save,get,bar,el,target,states,home,nextPractice};

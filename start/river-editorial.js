@@ -118,7 +118,7 @@
   let restore = null;
 
   // 同一地址可能同时出现在推荐、目录和更新中。合并搜索词并优先保留有日期的标题。
-  function register(group, href, title, date = '', keywords = '', exercise = '', context = []) {
+  function register(group, href, title, date = '', keywords = '', exercise = '', context = [], kind = '') {
     if (!title || typeof title !== 'string' || !href) return;
     href=localLink(href);
     // 目录内同一文档可能用绝对或相对路径指向，统一后再合并推荐与搜索。
@@ -129,10 +129,12 @@
     // 同一周的基础题和分日题共用周锚点，分别索引才能直接打开命中的那一题。
     const key = exercise ? href+'@'+exercise : href;
     const previous = directory.get(key);
-    const words = normalize([labels[group],siteTypes.get(group),title,keywords,previous?.words].join(' '));
+    const words = normalize([labels[group],siteTypes.get(group),title,keywords,kind,previous?.words].join(' '));
     // 各站的发布和缓存刷新并不同步。较旧的索引只补搜索词，不覆盖较新的标题和日期。
     const newer=!!date&&date>=(previous?.date||'');
-    const row={href,exercise,group,words,title:newer?title:previous?.title||title,date:newer?date:previous?.date||''};
+    const canonical=!!kind||(!previous?.kind&&newer);
+    const row={href,exercise,group,words,kind:kind||previous?.kind||'',
+      title:canonical?title:previous?.title||title,date:newer?date:previous?.date||''};
     row.record=engine?.prepare(row,context,previous?.record);
     directory.set(key,row);
   }
@@ -161,6 +163,50 @@
   }
   const signalRoot = '/signal-learning-lab/';
   const sensorRoot = '/sensor-engineering-lab/';
+
+  // 只读取离线副本里的公开目录字段，避免为检索展开正文或初始化实验。
+  // 同一问题既可读也能动手，按两个真实目标分别注册，旧问题继续作为检索词。
+  function addReading(){
+    const index=window.RiverReadingIndex,methods=window.RiverMethodPath;
+    const mcu=(anchor,...args)=>register('mcu','/mcu-software-lab/'+anchor,...args);
+    for(const a of index?.items||[]){
+      mcu('#read-'+a.id,a.title,a.date,[a.topic,a.method,...a.aliases].join(' '),'',a.summary,
+        a.kind==='专栏'?'文章':a.kind);
+    }
+    for(const g of index?.cases||[]){
+      const number=String(g.index+1).padStart(2,'0');
+      for(const id of g.ids){
+        const unit=methods.units[id];
+        const title=g.title.startsWith(unit.name)?g.title:unit.name+' · '+g.title;
+        const first=id===g.key, type=id===111||id===507?'实验':'案例 '+number;
+        mcu('#way-'+id,title,'',[id,'案例'+number,'案例 '+number,first?g.question:'',first?g.software:'',unit.name,unit.language].join(' '),
+          '',[first?g.question:'',methods.practice[g.key],unit.problem],type);
+      }
+    }
+    // 理论专题与推演仍使用各自旧地址。双击本机文件也能直接检索，无需读取跨站 JSON。
+    if(window.RiverTheoryPath&&window.RiverSoftwareGuide){
+      for(const row of RiverTheoryPath.order(RiverSoftwareGuide)){
+        mcu('#cs-'+row.id,row.title,'',[row.subtitle,row.section,row.question,'Python'].join(' '),
+          '',[row.caseText,row.hook,row.step],row.id==='priority'?'实验':'原理');
+      }
+    }
+    for(const [id,model] of Object.entries(window.RiverDepth||{})){
+      mcu('#proof-'+id,model.title,'',[model.question,id==='rta'?'RTA':'','C11'].join(' '),
+        '',model.lead,'系统推演');
+    }
+    for(const link of $$('#mcu a[href]')){
+      const id=link.hash.slice(1);
+      if(!/^(arena|dma|reclaim|clock|isolate|replay|check|logical|budget|lab)$/.test(id))continue;
+      mcu(link.hash,link.querySelector('span').textContent,'',id==='dma'?'DMA 双缓冲 指针 快照':'','',[],'工程实验');
+    }
+    for(const a of window.RiverLessonReading?.items||[]){
+      const [,week,day]=a.id.split('-');
+      register('plan','#read-'+a.id,a.title,'',[a.topic,'第'+week+'周',...(a.aliases||[]),RiverCourse[week-1]?.days[day-1]?.title].join(' '),
+        '',a.summary,'短读');
+    }
+  }
+  if(document.readyState!=='complete')document.addEventListener('DOMContentLoaded',addReading,{once:true});
+  else addReading();
   // 补充没有独立更新时间的实验锚点，不将静态专题当作新闻。
   register('sensor','#speed-trail','五站联合排查 · 编码器匀速旋转，为什么转速周期性波动？','','匀速转 速度波动 测速抖动 速度纹波','','从机械偏心查到滤波、频谱、时间戳和日志，用同一个问题串联五站。');
   register('sensor',sensorRoot+'encoder/#ripple','明明匀速转，为什么算出的速度周期性波动？','','编码器 机械偏心 正余弦 增益失配 一次谐波 二倍频','','按转角对齐速度纹波，分辨不同误差留下的周期。');
@@ -340,6 +386,12 @@
           const practice=group==='photo'&&row.practice&&row.base==='/photography-learning-lab/#practice/';
           const chain=group==='hardware'&&row.id==='chain/ripple';
           if ((!valid(row.id)&&!chain) || !row.title || (!practice&&!/^\d{4}-\d{2}-\d{2}$/.test(row.date))) continue;
+          // 软件案例和选读已随首页发布。跨站旧缓存中同一案例的每个子项都带了
+          // 全部方法名，直接并入会让“桥接模式”错误地指向同组的依赖注入实验。
+          if(group==='mcu'&&/^(read-|way-)/.test(row.id)&&directory.get(row.base+row.id)?.kind){
+            count++;
+            continue;
+          }
           register(group,row.base + row.id,row.title,practice?'':row.date,row.keywords,'',row.context);
           count++;
         }
@@ -405,10 +457,17 @@
       const li = document.createElement('li'), a = document.createElement('a');
       const tag = document.createElement('span');
       tag.textContent = labels[row.group];
+      if(row.kind){
+        const type=document.createElement('small');
+        type.className='matched-kind';
+        type.textContent=row.kind;
+        tag.append(type);
+      }
       a.className = row.group; a.href = row.href;
       if (row.exercise) a.dataset.exercise = row.exercise;
       const title=markedTitle(row.title,terms);
-      const snippet=engine?.excerpt(row.record,query);
+      const summary=query.text&&['文章','短读'].includes(row.kind)?row.record?.excerpts[0]:'';
+      const snippet=engine?.excerpt(row.record,query)||summary;
       if(snippet) {
         const detail=document.createElement('small');
         detail.className='matched-context';
@@ -438,9 +497,35 @@
   function refresh(saved) {
     query=engine?.parse(input.value)||{marks:normalize(input.value).split(/\s+/).filter(Boolean)};
     const ranked=[];
+    // 软件目录和全站搜索共用知识名、旧问题与编号解析。按序号查第 1 组，
+    // 不应串到含“01”的方法 201。其余站点仍用原来的中文分词和同义词。
+    const library=window.RiverReadingIndex;
+    const useLibrary=library&&(scope==='all'||scope==='mcu')&&/[a-z0-9\u3400-\u9fff]/i.test(query.text||'');
+    const extra=new Map();
+    const ordinal=useLibrary&&/^(?:第|案例|组合案例|方法|way)?\s*-?\s*(\d{1,4})(?:组|号)?$/.exec(query.text);
+    if(useLibrary){
+      const hits=library.search(query.text);
+      for(const [i,item] of hits.entries())extra.set(item.href,ordinal?160:!i?80:1);
+      if(ordinal){
+        const method='#way-'+Number(ordinal[1]);
+        if(library.resolve(method))extra.set(method,158);
+        else for(const g of library.searchCases(query.text))extra.set('#way-'+g.key,162);
+      }else{
+        // 精确命中旧问题、方法名或缩写时，让解释和它的原实验挨在一起。
+        // 仅靠宽泛上下文关联的结果不加权，以免抢走其他分站的同名专题。
+        const first=hits[0];
+        if(first&&[first.title,...first.aliases].some(text=>normalize(text)===query.text)){
+          extra.set(first.href,142);
+          if(first.lab)extra.set(first.lab,137);
+        }
+      }
+    }
     outside=0;
     for(const row of directory.values()) {
-      const weight=engine?engine.score(row.record,query):(query.marks.every(term=>row.words.includes(term))?0:-1);
+      const hash=row.href.slice(row.href.lastIndexOf('#'));
+      const boost=row.group==='mcu'?extra.get(hash):0;
+      if(ordinal&&extra.size&&row.group==='mcu'&&!boost)continue;
+      const weight=Math.max(boost||-1,engine?engine.score(row.record,query):(query.marks.every(term=>row.words.includes(term))?0:-1));
       if(weight<0) continue;
       if(scope!=='all'&&scope!==row.group) {outside++;continue;}
       // 精确输入库名时，先打开该工具的教学页。只在标题中提过它的旧周次仍留在结果里。
@@ -449,7 +534,8 @@
       const anchor=row.href.split('#')[1];
       const exactSubject=query.text && (anchor===query.text||
         (query.terms?.length===1&&query.terms[0].includes(anchor)));
-      ranked.push({weight:weight+(exactPackage||exactSubject?100:0),row});
+      const reading=query.text&&row.kind==='文章'&&!ordinal;
+      ranked.push({weight:weight+(exactPackage||exactSubject?100:reading?12:0),row});
     }
     matches=ranked.sort((a,b)=>b.weight-a.weight||byDate(a.row,b.row)).map(item=>item.row);
     filters.forEach(button => button.setAttribute('aria-pressed',String(scope === button.dataset.filter)));

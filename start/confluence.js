@@ -138,6 +138,7 @@
   </div>
   <div id="cf-work" hidden>
     <nav class="cf-picker" aria-label="工程案例"></nav>
+    <section id="cf-handoff" aria-label="课程带来的待复核问题" hidden></section>
     <div class="cf-foundation" hidden>
       <strong>回看天见其明</strong>
       <div class="cf-context"><div class="cf-first"></div>
@@ -467,6 +468,7 @@
   }
   function display(id){
     current=ranking().find(r=>r.id===id)||firstProject();selected=0;
+    window.RiverDelivery?.showHandoff($('#cf-handoff'),current.id);
     const p=catalog[current.id];
     $('.cf-foundation details').open=false;longView=false;
     range.dataset.project='';

@@ -1,0 +1,78 @@
+/* 保留每日山水的昼夜插画。课前只有一个问题、理由和验收条件，课内再展示计算结果。 */
+#today .td-assignment [hidden],#today #day-path[hidden]{display:none!important}
+#today .td-spread{padding-top:18px}
+#today .td-assignment{padding:clamp(21px,2.5vw,38px) clamp(20px,3.2vw,54px);overflow-wrap:anywhere}
+#today .td-assignment .td-river{max-width:520px;width:45%}
+#today .td-learning .td-river svg{width:auto;height:100%;max-height:420px;min-width:0;max-width:none;mask-image:linear-gradient(90deg,transparent,#000 26%)}
+#today .td-learning .td-river{mask-image:linear-gradient(90deg,transparent 6%,#000 63%),linear-gradient(0deg,#000 0 340px,transparent 418px);mask-composite:intersect}
+#today .td-learning :is(#td-task,#td-do,#day-practice,.td-label,.td-actions,#td-reason,#course-return){max-width:min(68%,46rem);width:auto}
+#today .td-learning #td-task{font-size:clamp(23px,2.35vw,36px);line-height:1.43;text-wrap:pretty;margin:14px 0 10px;-webkit-line-clamp:unset}
+#today .td-learning #td-do{color:#ebf5f1;font-size:16px;line-height:1.75;margin:0}
+#today .td-learning :is(#td-why,#td-count){font-size:14px;line-height:1.6}
+#today .td-learning #day-practice:not(:empty){padding:10px 0 0;border:0}
+#today .td-learning #day-practice p{font-size:15px;line-height:1.75;color:#e2f0ed;gap:12px;grid-template-columns:max-content minmax(0,1fr)}
+#today .td-learning #day-practice b{color:#ffdfa4}
+#today .td-learning>.td-actions{display:flex;align-items:center;gap:5px 22px;margin:21px 0 4px}
+#today .td-learning #td-go{font-size:16px;padding:10px 20px;line-height:1.55;border-radius:7px;min-height:46px;transition:background-color .18s}
+#today .td-learning #td-go:hover{background:#fff0d5}
+#today .td-learning :is(#td-short,#td-focus,#td-ask,#td-share,#course-return),
+#today .td-secondary :is(a,button){color:#f0f6ef;display:inline-flex;gap:4px;align-items:center;font-size:14px;font-weight:500;line-height:1.6;min-height:42px}
+#today #td-reason{margin:4px 0 0;color:#dbece6;font-size:14px;max-width:45rem}
+#today #td-reason summary{display:inline-flex;align-items:center;gap:10px;cursor:pointer;color:#d3e8e1;font-size:14px;line-height:1.6;min-height:40px;list-style:none}
+#td-reason summary::-webkit-details-marker{display:none}
+#td-reason summary::after{content:"";display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+#td-reason[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+#today .td-secondary{display:flex;align-items:center;flex-wrap:wrap;gap:0 17px}
+#today .td-secondary button,#today .td-secondary a{color:#fff2d1}
+#today .td-assignment :is(#td-reason summary,.td-secondary button,.td-secondary a,#td-short,#course-return):hover{color:#ffda9a;text-decoration:underline;text-underline-offset:5px}
+#today .td-assignment #td-reason[open]{width:100%;background:color-mix(in srgb,var(--left),#0a2333 46%);padding:5px 16px 10px;border-radius:8px;margin-top:12px}
+#td-reason-body p{font-size:14px;line-height:1.8;margin:5px 0;text-wrap:pretty}
+#td-reason-body p span{display:inline-block;margin-inline-end:1.2em}
+#today .td-assignment #course-return{color:#ffe4b1}
+#today .td-assignment #td-status{font-size:14px}
+#today .td-learning :is(button,a,summary):focus-visible{outline:2px solid #f5cf99;outline-offset:3px;border-radius:4px}
+#today .day-track{margin-top:15px}
+#today #day-path{margin-top:2px}
+#today #day-path button{font-size:14px;line-height:1.55}
+#today #day-path small{font-variant-numeric:tabular-nums}
+#today #day-path button[aria-pressed=true]{box-shadow:0 -2px #12665e}
+#today .td-label{font-variant-numeric:tabular-nums}
+.study .path-meta{flex-wrap:wrap;row-gap:4px}
+.study .path-pace{font-size:14px;line-height:1.8;color:#3e6262}
+.study .path-pace a{color:#075f56;text-decoration:underline;text-underline-offset:4px}
+.study .path-next p{line-height:1.6;overflow-wrap:anywhere}
+@media(min-width:621px) and (max-width:940px){
+  #today .td-assignment .td-river{width:38%}
+  #today .td-learning :is(#td-task,#td-do,#day-practice,.td-label,.td-actions,#course-return){max-width:77%}
+  #today .td-learning #td-task{font-size:26px}
+  #today .td-learning>.td-actions{gap:4px 13px}
+}
+@media(max-width:620px){
+  #today .td-spread{padding-top:12px}
+  #today .td-assignment{padding:18px 16px 10px}
+  #today .td-learning :is(#td-task,#td-do,#day-practice,.td-label,.td-actions,#course-return,#td-reason){width:auto;max-width:100%}
+  #today .td-learning :is(#td-why,#td-count){font-size:13px}
+  #today .td-learning .td-label{gap:4px 12px}
+  #today .td-learning #td-count{padding:0;border:none}
+  #today .td-learning #td-task{font-size:23px;line-height:1.45;margin-top:11px}
+  #today .td-learning #td-do,#today .td-learning #day-practice p{font-size:15px;line-height:1.72}
+  #today .td-learning #day-practice p{display:block}
+  #today .td-learning #day-practice b{margin-right:8px}
+  #today .td-assignment .td-river{width:55%;height:100px;opacity:.7;mask-image:linear-gradient(90deg,transparent 8%,#000 75%),linear-gradient(0deg,#000 0 75%,transparent);mask-composite:intersect}
+  #today .td-learning>.td-actions{gap:3px 14px;margin:13px 0 0}
+  #today .td-learning #td-go{font-size:15px;padding:9px 14px}
+  #today .td-learning :is(#td-short,#td-focus,#td-ask,#td-share,#course-return){text-shadow:0 1px 3px var(--left)}
+  #today .td-learning:has(#td-reason[open]) .td-river{display:none}
+  #today .day-track{row-gap:2px;margin:8px 0 12px}
+  #today #day-track-note{min-width:100%;display:block}
+  #today #day-path button{padding:10px 8px}
+  #today .day-track{display:flex;flex-wrap:wrap;justify-content:space-between}
+  #today .day-track>a{font-size:13px}
+  .study .path-meta{line-height:1.6}
+  .study .path-meta span:before{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  #today .td-learning #td-go{transition:transform .25s cubic-bezier(.17,.9,.3,1.3),background-color .18s}
+  #today .td-learning #td-go:active{transform:scale(.98)}
+  #today #td-reason[open] #td-reason-body{animation:td-reveal .2s ease-out}
+}

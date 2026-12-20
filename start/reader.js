@@ -168,7 +168,7 @@
     button.value=id;button.type='button';button.textContent=label;
     button.onclick=()=>{
       if(chosen.has(id))chosen.delete(id);else chosen.add(id);
-      message.textContent='已更新本周选题和今日推荐。';persist();refresh();
+      message.textContent='已更新本周选题和探索问题。';persist();refresh();
     };
     choices.append(button);
   }

@@ -61,6 +61,7 @@
   }
   const riverBox=$('.td-river');
   riverBox.innerHTML=river();
+  riverBox.querySelector('svg').setAttribute('preserveAspectRatio','xMaxYMid slice');
   // 水面与任务卡的单次交互互不抢占。离屏后暂停装饰动画。
   if('IntersectionObserver' in window){
     const view=new IntersectionObserver(rows=>rows.forEach(r=>r.target.classList.toggle('on-paper',r.isIntersecting)));

@@ -55,14 +55,31 @@
       b.setAttribute('aria-label',b.textContent.trim()+'，完成 '+counts.reduce((a,c)=>a+c,0)+' 项，共 24 项');
       b.querySelectorAll('b').forEach((bar,j)=>bar.className=counts[j]===6?'done':j===first?'next':'');
     });
-    const index=course.pending(stage),num=Math.floor(index/6)+1;
-    const open=index>=0?'#course-'+num+'-'+(index%6+1):'#confluence';
-    resume.href=open;
-    resume.querySelector('span').textContent=index<0?'组合一项工程':(course.done().length?'继续':'开始')+'第 '+num+' 周';
-    $('.path-next p').textContent=index<0?'72 项已完成，换一组条件复验':RiverCourse[num-1].days[index%6].title;
+    paintResume();
     const active=location.hash==='#reliability'&&chapter.id==='firmware'?'#reliability':'#'+chapter.id;
     links.forEach(a=>a.hash===active?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
     mobile.value=active;
+  }
+  /** 阶段按钮只改变目录当前显示的章节。封面、总首页画卷和今日规划始终指向同一建议；
+   * 在验收过程中只更新链接，不强制切课，避免替换答题中的 DOM。 */
+  function paintResume(){
+    const pick=window.RiverAdaptive?.recommend(),old=pick?null:course.task();
+    const id=pick?.action==='transfer'?null:pick?.lessonId||old?.url.split('#course-')[1];
+    const model=window.RiverLessons?.[id],week=id?.split('-')[0];
+    const path=id?'#course-'+id:'#confluence';
+    if(resume.getAttribute('href')!==path)resume.href=path;
+    const name=!id?'组合一项工程':(pick?.action==='review'?'复验':pick?.action==='diagnose'?'进入':'继续')+'第 '+week+' 周';
+    const label=resume.querySelector('span');
+    if(label.textContent!==name)label.textContent=name;
+    const title=id?(model?.question||old?.title||'回到今日建议'):'带上两类样本，换一个工程约束复验';
+    const copy=$('.path-next p');
+    if(copy.textContent!==title)copy.textContent=title;
+    const browse=$('.path-links a');
+    const index=course.pending(stage);
+    const selected=index>=0&&Math.floor(index/24)===stage?Math.floor(index/6)+1:stage*4+1;
+    const target='#course-'+selected,text='浏览第 '+selected+' 周';
+    if(browse.getAttribute('href')!==target)browse.href=target;
+    if(browse.textContent!==text)browse.textContent=text;
   }
   function restore(first=false){
     try {
@@ -77,13 +94,27 @@
   }
   restore(true);
   document.addEventListener('river-course-change',paint);
+  document.addEventListener('river-adaptive-change',paintResume);
+  document.addEventListener('river-study-change',paintResume);
+  document.addEventListener('river-today-ready',paintResume);
   addEventListener('storage',e=>{if(e.key===key||!e.key)restore()});
   addEventListener('pageshow',e=>{if(e.persisted)restore()});
   tasks.forEach(box=>{
     box.setAttribute('aria-label','完成原练习 '+box.value+' · '+box.closest('.task').querySelector('h3').textContent);
     box.onchange=()=>{
+      // 旧练习也只写这一项。保存前合并其他标签页勾选，页面恢复本身不触发采集。
+      const checked=box.checked;
+      let previous;
+      try{
+        const raw=JSON.parse(localStorage.getItem(key)||'[]');
+        if(Array.isArray(raw))previous=new Set(raw.map(String));
+      }catch{/* 旧值损坏时沿用当前画面的勾选，仅尝试恢复本地保存。 */}
+      if(previous)tasks.forEach(t=>{if(t!==box)t.checked=previous.has(t.value)});
       paint();
-      try{localStorage.setItem(key,JSON.stringify(tasks.filter(t=>t.checked).map(t=>t.value)))}
+      try{
+        localStorage.setItem(key,JSON.stringify(tasks.filter(t=>t.checked).map(t=>t.value)));
+        if(previous&&previous.has(box.value)!==checked)window.RiverFacts?.check('week-'+box.value,checked);
+      }
       catch{unavailable()}
     };
   });
@@ -123,7 +154,7 @@
       let dest=target===panel?$('.rc-nav'):target;
       // 从工具课返回时回到布置练习的那一段。普通书签和换日仍从课程标题开始。
       if(target.matches('.rc-days>li')){
-        dest=(history.state?.resumeWork?target.querySelector('.w1-work'):panel.querySelector('.w1-guide'))||target;
+        dest=(history.state?.resumeWork&&target.querySelector('.ar-example[open] .w1-work'))||panel.querySelector('.w1-guide')||target;
       }else if(returnTo&&target.matches('.pw-page')){
         dest=target.querySelector('h3')||target;
       }
@@ -158,6 +189,16 @@
   // 把按钮居中，重载后回看框却已合上。若仍在开场导语/图解，回到本课的日期栏。
   // 一旦第一段实验或原理已到视口顶部，就保留中段位置和浏览器前进后退的现场。
   const initial=location.hash;
+  // 旧周课和工具页刷新后，浏览器会先按折叠前的高度滚动。只修复标题刚好被遮住的情形，
+  // 已经深入正文、从历史返回或切换其他章节时，保留读者当前的位置。
+  if(/^#(?:week-\d+|python)$/.test(initial))addEventListener('pageshow',e=>{
+    if(e.persisted||performance.getEntriesByType('navigation')[0]?.type!=='reload')return;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(location.hash!==initial)return;
+      const top=document.getElementById(initial.slice(1))?.getBoundingClientRect().top;
+      if(top<0&&top>-180)reveal(initial,true);
+    }));
+  },{once:true});
   if(/^#course-\d+-[1-6]$/.test(initial))addEventListener('pageshow',e=>{
     if(e.persisted)return;
     requestAnimationFrame(()=>{

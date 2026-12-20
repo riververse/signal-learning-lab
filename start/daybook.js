@@ -1,5 +1,5 @@
-/* 每日规划只展示当前任务与相邻几课。切换预习不会写入进度，点击自评和勾选长线任务分别处理。
- * 复用原课程的稳定网址、图解和反馈控件，避免首页的展示顺序改变真实记录。 */
+/* 课前只取场景问题与验收目标。正式推荐由 RiverAdaptive 决定，预览只换当前视图；
+ * 原始实验的末帧、演算和验收答案均留在课内，避免屏幕或读屏在预测前揭示结果。 */
 (()=>{
   'use strict';
   const $=s=>document.querySelector(s),S=window.RiverStudy,cs=window.RiverTheoryPath.order(window.RiverSoftwareGuide);
@@ -9,9 +9,9 @@
   const url=l=>'/mcu-software-lab/#cs-'+l.id;
   const num=i=>String(i).padStart(2,'0');
   const course=(i,j)=>S.home+'#course-'+(i+1)+'-'+(j+1);
-  let mode='plan',preview=null,base='',was='',drawId=0;
+  let mode='plan',preview=null,base='',was='';
   const studied=state=>['resolved','done'].includes(state);
-  // 保留旧读本的用户提问和主动回看，首选的每日软件方法由 methods.js 单独展示。
+  // 保留旧读本的用户提问和主动回看，每日阅读只由 reading-home.js 选取。
   function pick(assigned){
     if(base!==assigned.url){preview=null;base=assigned.url}
     const active=preview||assigned.url;
@@ -25,12 +25,15 @@
     }
     const match=active.match(/#course-(\d+)-(\d+)$/);
     if(!match)return assigned;
-    const i=+match[1]-1,j=+match[2]-1,d=RiverCourse[i].days[j];
-    const checked=RiverPath.done().includes((i+1)+'-'+(j+1));
-    return {url:active,title:d.title,why:(checked?'回顾':reason)+' · 第 '+(i+1)+' 周第 '+(j+1)+' 课',step:RiverCourseLinks[i].days[j].bridge,...(state==='ask'?data:{})};
+    const id=match[1]+'-'+match[2],model=window.RiverLessons?.[id];
+    const checked=RiverPath.done().includes(id);
+    const title=model?.question||RiverCourse[match[1]-1].days[match[2]-1].title;
+    return {url:active,title,why:(checked?'回顾':'预览')+' · 第 '+match[1]+' 周第 '+match[2]+' 课',
+      step:'只看题目不会改变今天的任务。',preview:true,lessonId:id,minutes:match[2]==='6'?150:45,
+      goal:model?.goal||'用一组新条件验证自己的判断。'};
   }
   function change(to,ref=null){
-    const input=[...document.querySelectorAll('#td-entry textarea')].find(n=>n.value.trim()&&n.getClientRects().length);
+    const input=document.querySelector('#td-entry .rv-edit:not([hidden]) textarea');
     if(input){
       $('#td-status').textContent='正在编辑疑问，先保存或取消再切换。';input.focus();return;
     }
@@ -38,40 +41,17 @@
     document.dispatchEvent(new Event('river-day-switch'));
   }
   for(const b of track.querySelectorAll('button'))b.onclick=()=>change(b.value);
-  /** 选中状态与朗读说明来自同一帧。只在手势触发时插值，减少动态模式直接绘制终态。 */
+  /** 仅原软件读本的主动回看需要预览图解。 */
   function controls(labels,draw){
     options.replaceChildren();scene.replaceChildren();caption.textContent='';
-    let at=0;
     const paint=k=>{
-      const previous=at;at=k;cancelAnimationFrame(drawId);
       [...options.children].forEach((b,n)=>b.setAttribute('aria-pressed',String(k===n)));
-      const step=k===previous||matchMedia('(prefers-reduced-motion: reduce)').matches;
-      caption.textContent=draw(k,step?null:previous)||'';
+      caption.textContent=draw(k)||'';
     };
     labels.forEach((text,k)=>{
       const b=S.el('button',text);b.type='button';b.onclick=()=>paint(k);options.append(b);
     });
     paint(0);
-  }
-  function diagram(i,j){
-    if(!i&&!j){
-      controls(['200 微秒','2 毫秒'],k=>{
-        return window.renderMotor(scene,k?2000:200);
-      });
-    }else{
-      controls(['01 起点','02 变化','03 结果'],(k,from)=>{
-        const note=RiverLessonScenes.preview(i,j,scene,k/2);
-        if(from!==null){
-          const start=performance.now(),frame=t=>{
-            const x=Math.min(1,Math.max(0,(t-start)/520));
-            RiverLessonScenes.preview(i,j,scene,(from+(k-from)*x*x*(3-2*x))/2);
-            if(x<1)drawId=requestAnimationFrame(frame);
-          };
-          drawId=requestAnimationFrame(frame);
-        }
-        return note;
-      });
-    }
   }
   function tasks(current,entries){
     const focused=path.contains(document.activeElement);
@@ -89,17 +69,20 @@
   }
   function show(current,assigned){
     const m=current.url.match(/#course-(\d+)-(\d+)$/),index=cs.findIndex(l=>url(l)===current.url);
-    const csActive=index>=0,sceneOn=!!m||csActive;
-    for(const b of track.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.value===mode));
+    const csActive=index>=0;
+    for(const b of track.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.value===mode&&!current.preview));
     const same=was===current.url;was=current.url;
-    const box=$('.td-assignment');
-    box.classList.toggle('with-scene',sceneOn);
-    visual.hidden=!sceneOn;
-    path.hidden=!sceneOn;
-    $('.td-river').hidden=sceneOn;
+    const box=$('.rh-course');
+    box.classList.toggle('with-scene',csActive);
+    box.classList.toggle('td-learning',!!m||!!current.lessonId);
+    visual.hidden=!csActive;
+    path.hidden=!m&&!csActive;
+
     work.replaceChildren();
     const note=$('#day-track-note');
-    cancelAnimationFrame(drawId);
+    if(!csActive){
+      scene.replaceChildren();options.replaceChildren();caption.textContent='';
+    }
     if(csActive){
       const l=cs[index],group=l.group;
       const states=cs.map(l=>studied(S.get(url(l))?.state));
@@ -113,22 +96,20 @@
       });
       tasks(current,inGroup.map(({item,n})=>[url(item),item.title,'第 '+num(n+1)+' 讲',states[n]]));
     }else if(m){
-      const i=+m[1]-1,j=+m[2]-1,w=RiverCourse[i],d=w.days[j],done=RiverPath.done();
-      note.textContent=w.title+'　·　本周 '+RiverPath.count(i)+' / 6 课';
-      if(current.why?.endsWith('练习'))$('#td-why').textContent='第 '+(i+1)+' 周 · 第 '+(j+1)+' 课';
-      $('#td-why').append('　'+(j===5?'150':'60')+' 分钟');
-      if(!current.question){
-        $('#td-do').textContent=RiverCourseLinks[i].days[j].bridge;
-        instruction('动手',d.do);
-        instruction('验收',d.check);
-      }
-      if(!same)diagram(i,j);
-      tasks(current,w.days.map((item,n)=>[course(i,n),RiverCourseLinks[i].days[n].tag||item.title,n===5?'周末':'周'+'一二三四五'[n],done.includes((i+1)+'-'+(n+1))]));
+      const i=+m[1]-1,w=RiverCourse[i],done=RiverPath.done();
+      note.textContent=w.title+'　·　已勾选 '+RiverPath.count(i)+' / 6 课';
+      if(current.goal)instruction('过关',current.goal);
+      const skips=window.RiverAdaptive?.read().skips||{};
+      tasks(current,w.days.map((item,n)=>{
+        const id=(i+1)+'-'+(n+1),tag=n===5?'综合实践':'第 '+(n+1)+' 课';
+        const name=window.RiverLessons?.[id]?.name||RiverCourseLinks[i].days[n].tag||item.title;
+        return [course(i,n),name,skips[id]&&!done.includes(id)?'已快进 · '+tag:tag,done.includes(id)];
+      }));
     }else{
       note.textContent=current.why;
       path.replaceChildren();
     }
     if(current.url!==assigned.url&&mode==='plan'&&preview)note.textContent='正在预览 · 点「今日主线」回到当前任务';
   }
-  window.RiverDaybook={pick,show};
+  window.RiverDaybook={pick,show,reset(){preview=null;mode='plan'}};
 })();

@@ -32,6 +32,7 @@
     if(latest)boxes.forEach(x=>x.checked=x===box?checked:latest.has(x.value));
     if(latest)try{localStorage.setItem(key,JSON.stringify(done()))}catch{sessionOnly=true}
     if(!latest)sessionOnly=true;
+    if(!sessionOnly&&checked!==latest.has(box.value))window.RiverFacts?.check('course-'+box.value,checked);
     paint();
     document.dispatchEvent(new Event('river-course-change'));
     document.dispatchEvent(new Event('river-study-change'));
@@ -59,27 +60,16 @@
     w.days.forEach((d,j)=>{
       const code=n+'-'+(j+1),anchor='course-'+code;
       const row=node('li');row.id=anchor;
-      const box=create('input',{type:'checkbox',value:code,'aria-label':'完成第 '+n+' 周'+days[j]+' · '+d.title});
+      const question=window.RiverLessons?.[code]?.question||d.title;
+      const box=create('input',{type:'checkbox',value:code,'aria-label':'完成第 '+n+' 周'+days[j]+' · '+question});
       boxes.push(box);box.onchange=()=>save(box);
-      const title=node('strong',d.title);
-      const summary=create('summary',{},[node('span',days[j]),title,node('small',j===5?'150 分钟':'60 分钟')]);
+      const title=node('strong',question);
+      const summary=create('summary',{},[node('span',days[j]),title,node('small',j===5?'150 分钟 · 可分段':'核心 45 分钟 · 选做 15 分钟')]);
       const detail=create('details',{},[summary]);
       const action=node('div','','rc-action');
-      const check=node('p');check.append(node('b','如何验收　'),d.check);
-      const go=link(d.href.startsWith('#confluence')?'进入工程对照 ↗':d.href==='#freshness'?'回放位置帧 ↓':'打开配套示例 ↗',d.href);
       if(reader)reader.teach(i,j,action);
-      else action.append(node('p',d.do),check,go);
+      else action.append(node('p',d.do),create('details',{},[node('summary','展开核对结果'),node('p',d.check)]),link('打开配套示例 ↗',d.href));
       detail.append(action);
-      const attachFeedback=()=>{
-        if(detail.open&&window.RiverStudy&&!row.querySelector('.rv-study')){
-          const S=RiverStudy;
-          const slot=row.querySelector('.w1-notes')||action;
-          slot.append(S.bar({url:S.home+'#'+anchor,title:'第 '+n+' 周 · '+d.title}));
-        }
-      };
-      detail.ontoggle=attachFeedback;
-      // 脚本延迟加载，初次定位时学习记录模块可能还未初始化。
-      document.addEventListener('DOMContentLoaded',attachFeedback,{once:true});
       row.append(box,detail);list.append(row);
     });
     if(i===0)panel.append(create('div',{id:'freshness'}));
@@ -132,15 +122,18 @@
     paint();
   }
   restore();
-  show(Math.floor(Math.max(next(),0)/6));
   function sync(){restore();document.dispatchEvent(new Event('river-course-change'));document.dispatchEvent(new Event('river-study-change'))}
   addEventListener('storage',e=>{if(!e.key||e.key===key)sync()});
   addEventListener('pageshow',e=>{if(e.persisted)sync()});
   window.RiverPath={done,count,pending,show,refs,get current(){return current},
-    // 返回尚未勾选的第一项。仅在没有未解问题时作为首页推荐的默认入口。
+    // 保留旧接口的“首项未勾选”语义，正式推荐由 RiverAdaptive.recommend 决定。
     task(){
       const pendingIndex=next();if(pendingIndex<0)return null;
       const i=Math.floor(pendingIndex/6),j=pendingIndex%6,day=weeks[i].days[j];
       return {week:i+1,title:day.title,url:'/signal-learning-lab/start/#course-'+(i+1)+'-'+(j+1),why:'第 '+(i+1)+' 周 · '+days[j]+'练习',step:window.RiverCourseLinks?.[i].days[j].bridge||day.do};
     }};
+  // 主线推荐与手动进度是两份记录。预选目录不写入断点或勾选状态。
+  const preferred=window.RiverAdaptive?.recommend()?.lessonId;
+  const week=Number(preferred?.split('-')[0]);
+  show(week>=1&&week<=weeks.length?week-1:Math.floor(Math.max(next(),0)/6));
 })();

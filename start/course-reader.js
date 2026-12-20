@@ -23,8 +23,8 @@
   const disclosure=(title,cls='w1-fold')=>{
     const el=node('details',cls);el.append(node('summary','',title));return el;
   };
-  function step(k,title,mins){
-    const h=node('h5');h.append(node('span','','0'+k),title,node('small','',mins+' 分钟'));return h;
+  function step(k,title){
+    const h=node('h5');h.append(node('span','','0'+k),title);return h;
   }
   // 课首只放这一次任务的检验目标。周计划仍用原来的题目、勾选键和实际成果，
   // 静态文字不会把浏览过、选择答案或切换进度条计作完成。
@@ -168,7 +168,7 @@
     const section=points[cursor]?.section;
     const position=section?.getBoundingClientRect();
     const saved=cursor>0&&position?.height&&targetRow.getBoundingClientRect().bottom>0?
-      {lesson:targetRow.id,step:cursor,top:Math.round(position.top)}:null;
+      {lesson:targetRow.id,step:cursor,top:Math.round(position.top),part:section.dataset.readPart,example:targetRow.querySelector('.ar-example').open}:null;
     try{
       if(saved)sessionStorage.setItem(positionKey,JSON.stringify(saved));
       else sessionStorage.removeItem(positionKey);
@@ -183,7 +183,9 @@
     if(event.persisted||!saved||performance.getEntriesByType('navigation')[0]?.type!=='reload')return;
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       if(targetRow?.id!==saved.lesson||location.hash!=='#'+saved.lesson)return;
-      const section=points[saved.step]?.section;
+      // 不为迁移旧滚动位置自动打开答案。只有这次阅读明确展开过补充讲解才恢复。
+      if(saved.example)targetRow.querySelector('.ar-example').open=true;
+      const section=points.find(p=>p.section.dataset.readPart===saved.part)?.section||points[saved.step]?.section;
       const rect=section?.getBoundingClientRect();
       if(!rect?.height||!Number.isFinite(saved.top))return;
       // 重载时附加推演和“回看”可能恢复为折叠，偏移不能把用户带出当前课文。
@@ -194,7 +196,7 @@
   function navigate(section){
     const main=targetRow.querySelector('details');
     main.open=true;
-    if(section.matches('.proof-inset > summary'))section.parentElement.open=true;
+    if(section.matches('.ar-example > summary'))section.parentElement.open=true;
     if(!section.matches('summary'))section.setAttribute('tabindex','-1');
     section.focus({preventScroll:true});
     section.scrollIntoView({block:'start',behavior:'instant'});
@@ -206,41 +208,25 @@
     if(targetRow===row){schedule();return}
     targetRow=row;cursor=-1;
     const body=row.querySelector('.rc-action');
-    const mobile=row.querySelector('.cr-steps')||node('div','cr-steps');
-    mobile.setAttribute('role','navigation');mobile.setAttribute('aria-label','本课步骤');
-    mobile.replaceChildren();
-    row.querySelector('details').before(mobile);
     const sub=node('div','cr-progress');
     sub.setAttribute('role','navigation');sub.setAttribute('aria-label','本课阅读位置');
-    const task=weeks[i].days[j];
-    const waypoint=(section,small,long)=>{
-      const buttons=[node('button','',long),node('button','',small)];
-      for(const b of buttons){b.type='button';b.onclick=()=>navigate(section);}
-      sub.append(buttons[0]);mobile.append(buttons[1]);
-      return {section,buttons};
+    const waypoint=(section,part,label)=>{
+      const button=node('button','',label);
+      section.dataset.readPart=part;
+      button.type='button';button.onclick=()=>navigate(section);
+      sub.append(button);
+      return {section,buttons:[button]};
     };
-    points=[waypoint(row.querySelector('summary'),'题目','问题与动态图解')];
-    for(const el of body.children){
-      if(el.matches('.w1-read'))points.push(waypoint(el,'原理',i?'原理与假设':'原理与推导'));
-      if(el.matches('.w1-lab'))points.push(waypoint(el,i?'例题':'实验',i?'对照算例':'交互实验'));
-      if(el.matches('.w1-work'))points.push(waypoint(el,'实作','实作与核对'));
-      if(el.matches('.cr-systems')&&el.childElementCount)points.push(waypoint(el,'推演','信号与系统推演'));
-      if(el.matches('.proof-inset'))points.push(waypoint(el.querySelector('summary'),'推演','系统进阶推演'));
-      if(el.matches('.w1-quiz'))points.push(waypoint(el,'自测','自测与记录'));
-    }
+    // 日课内已有六步导航。窄屏不叠加另一条悬浮步骤栏，宽屏只保留四个目的地。
+    points=[waypoint(row.querySelector('summary'),'start','回到本课问题'),
+      waypoint(body.querySelector('.ar-tutor'),'exercise','当前练习'),
+      waypoint(body.querySelector('.ar-example>summary'),'example','补充讲解与例题'),
+      waypoint(body.querySelector('.w1-notes'),'practice','记录疑问与实践')];
     const product=node('div','cr-delivery');
     product.append(node('b','','本周交付'),node('p','',weeks[i].output));
-    rail.replaceChildren(link('← 十二周总览','#weeks','cr-up'),node('small','','第 '+(i+1)+' 周　/　'+days[j]),node('strong','',task.title),sub,product);
+    rail.replaceChildren(link('← 十二周总览','#weeks','cr-up'),node('small','','第 '+(i+1)+' 周　/　'+days[j]),node('strong','',guide[i].days[j].tag),sub,product);
     schedule();
   }
-  // 开场直达进阶日课时，附加推演在 DOMContentLoaded 的另一监听器中挂载。
-  // 等所有模块各自就位后补一次目录即可，不重建正文或覆盖输入状态。
-  document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>{
-    if(!targetRow?.querySelector('.proof-inset')||points.some(p=>p.section.matches('.proof-inset > summary')))return;
-    const row=targetRow,[,week,day]=row.id.split('-');
-    targetRow=null;
-    annotate(+week-1,+day-1,row);
-  }),{once:true});
   // 用的是上一课的成果或另一周的具体方法，无需补勾任何一周就能直接学习。
   // 索引从 1 开始，对应可分享的周、日书签。第一周的过期反例在后续多次复用。
   const reuse={
@@ -265,7 +251,7 @@
     const answers=node('div'),feedback=node('p');
     answers.setAttribute('role','group');answers.setAttribute('aria-label','选择答案');
     feedback.setAttribute('role','status');
-    quiz.append(step(4,'换个条件，自己判断',j===5?30:10),node('p','',q.quiz),answers,feedback);
+    quiz.append(step(4,'例题自测 · 不计独立证据'),node('p','',q.quiz),answers,feedback);
     q.answers.forEach(([answer,hint],k)=>{
       const btn=node('button','',answer);btn.type='button';
       btn.setAttribute('aria-pressed','false');
@@ -321,8 +307,8 @@
     host.append(controls,lines);select(0);
     return host;
   }
-  /** 每一课都有明确的输入和交付对象，周末从单点验证转到整周验收。 */
-  function teach(i,j,action){
+  /** 读者主动展开才生成例题、结论和旧实验。例题与独立变式的记录隔离。 */
+  function example(i,j,action){
     const w=guide[i],d=w.days[j],task=weeks[i].days[j];
     let q;
     if(i===0){
@@ -333,7 +319,6 @@
         action.querySelector('.w1-lead').after(background);
       }
     }else{
-      const long=j===5;
       const signal=signals[(i+1)+'-'+(j+1)];
       action.append(node('p','w1-lead',signal?.[0]||d.bridge));
       const read=node('div','w1-read');
@@ -344,16 +329,16 @@
         const source=link(label+' ↗',url);
         source.target='_blank';source.rel='noopener noreferrer';
         background.append(node('p','',d.bridge),node('p','',d.explain),source);
-        read.append(step(1,heading,long?20:10),node('p','cr-equation',formula),node('p','',reason),background);
-      }else read.append(step(1,'原理与适用条件',long?20:10),node('p','',d.explain));
+        read.append(step(1,heading),node('p','cr-equation',formula),node('p','',reason),background);
+      }else read.append(step(1,'原理与适用条件'),node('p','',d.explain));
       const example=node('div','w1-lab');
-      example.append(step(2,'对照算例',long?30:15),node('p','',d.example));
+      example.append(step(2,'对照算例'),node('p','',d.example));
       const work=node('div','w1-work');
-      work.append(step(3,task.title,long?70:25));
+      work.append(step(3,task.title));
       if(signal)work.append(node('p','cr-switch',signal[4]));
       work.append(node('p','',d.inline?.task||task.do));
-      const check=node('div','cw-answer');
-      check.append(node('b','','核对结果'),node('p','',task.check));
+      const check=disclosure('核对原例结果','cw-answer w1-fold');
+      check.append(node('p','',task.check));
       action.append(read,example,work);
       if(d.inline?.cases.length)action.append(comparison(d.inline.cases));
       if(i===11&&j===1&&window.RiverCourseReplay){
@@ -370,17 +355,54 @@
     const aim=node('p','cr-aim');
     aim.append(node('b','','本课目标'),node('span','',targets[i][j]));
     action.prepend(aim);
-    action.dataset.title=q.title;
     const take=node('div','course-keep');
     take.append(node('b','','今天留下什么'),node('p','',d.keep));
     if(j===5){
       take.append(node('b','','这一周的方法'),node('p','',w.method),node('b','',i===11?'换个场景再试':'下一周怎么用'),node('p','',w.next),ruleEditor(i,true));
     }
-    const notes=node('div','w1-notes');
-    notes.append(node('small','','点「记实践」把你的条件和结果收进方法手册。完成本课后再勾选进度。'));
-    action.append(node('div','cr-systems'),quizBlock(j,q),take,notes);
+    const systems=node('div','cr-systems');
+    action.append(systems,quizBlock(j,q),take);
     window.RiverLessonScenes?.mount(i,j,action);
+    window.RiverSystems?.mount(i+1,j+1,systems);
+    document.dispatchEvent(new Event('river-course-archive-mounted'));
+    refresh();
   }
+
+  /** 目录仅建立轻量容器，课题可检索。日课、原读本与学习反馈分别在需要时挂载。
+   * 初始状态没有旧示范的 SVG、末帧读屏说明或 check 文本。 */
+  function teach(i,j,action){
+    const tutor=node('div','ar-tutor');
+    const fold=disclosure((j===5?'综合实践资料':'选做 15 分钟')+' · '+(i?'原例、推导与对照实验':'Python 源码、推导与回放'),'ar-example');
+    const notes=node('div','w1-notes');
+    notes.append(node('small','','「记实践」保留自己填写的条件与结果。下方勾选只记进度。'));
+    action.append(tutor,fold,notes);
+    fold.ontoggle=()=>{
+      if(!fold.open||fold.querySelector('.ar-reading'))return;
+      const reading=node('div','ar-reading');
+      fold.append(node('p','ar-context','以下为合成示范，参数以各例为准。先对照输入条件，再读计算结果。'),reading);
+      example(i,j,reading);
+    };
+  }
+  const plan=document.querySelector('.plan-fold');
+  function mountCurrent(){
+    if(!targetRow||plan&&!plan.open||targetRow.closest('[hidden]')||targetRow.closest('.w1-replay'))return;
+    const detail=targetRow.querySelector(':scope>details');
+    if(!detail.open)return;
+    const lessonId=targetRow.id.slice(7);
+    const tutor=detail.querySelector('.ar-tutor');
+    if(!tutor.hasChildNodes()&&window.RiverLessons?.[lessonId]&&window.RiverTutor){
+      window.RiverTutor.mount(tutor,lessonId);
+    }
+    const notes=detail.querySelector('.w1-notes'),S=window.RiverStudy;
+    if(S&&!notes.querySelector('.rv-study')){
+      notes.append(S.bar({url:S.home+'#'+targetRow.id,title:'第 '+lessonId.split('-')[0]+' 周 · '+detail.querySelector('summary strong').textContent}));
+    }
+  }
+  plan?.addEventListener('toggle',()=>plan.open?mountCurrent():window.RiverTutor?.stop());
+  document.addEventListener('DOMContentLoaded',mountCurrent,{once:true});
+  const chapter=document.querySelector('#weeks');
+  if(chapter)new MutationObserver(()=>chapter.hidden?window.RiverTutor?.stop():mountCurrent())
+    .observe(chapter,{attributeFilter:['hidden']});
 
   function setup(i,host){
     const w=guide[i],rows=[...host.querySelectorAll('.rc-days>li')];
@@ -409,8 +431,12 @@
     const tabs=rows.map((row,j)=>{
       const day=link('',id(i,j),'w1-day');
       day.append(node('small','',days[j]),node('strong','',w.days[j].tag));nav.append(day);
-      const input=row.querySelector('input');
-      row.querySelector('summary strong').textContent=row.querySelector('.rc-action').dataset.title;
+      const input=row.querySelector(':scope>input[type=checkbox]');
+      const detail=row.querySelector(':scope>details');
+      detail.ontoggle=()=>{
+        if(targetRow!==row)return;
+        if(detail.open)mountCurrent();else window.RiverTutor?.stop();
+      };
       input.id='done-'+(i+1)+'-'+(j+1);
       const label=node('label','w1-mark');label.htmlFor=input.id;
       const next=j<5?link(days[j+1]+' · '+w.days[j+1].tag+' →',id(i,j+1),'w1-next'):
@@ -443,7 +469,20 @@
     const view=views[i],{host,rows,tabs}=view;
     // 阅读中的“十二周总览”只将视口带回目录；重新进入整周时再定位第一项未完成的任务。
     const keepDay=location.hash==='#weeks'&&rows.includes(targetRow);
-    const active=day>=1&&day<=6?day-1:keepDay?view.active:Math.max(0,rows.findIndex(row=>!row.querySelector('input').checked));
+    const requested=day>=1&&day<=6;
+    let active=requested?day-1:view.active;
+    if(!requested&&!keepDay){
+      // 指定周次内优先返回建议课，不把已快进但未手动勾选的练习当成欠账。
+      const A=window.RiverAdaptive;
+      const suggested=A?.recommend()?.lessonId;
+      const skipped=A?.read()?.skips||{};
+      const preferred=rows.findIndex(row=>row.id==='course-'+suggested);
+      active=preferred>=0?preferred:Math.max(0,rows.findIndex(row=>{
+        const input=row.querySelector(':scope>input[type=checkbox]');
+        return !input.checked&&!skipped[input.value];
+      }));
+    }
+    if(lab||rows[active]!==targetRow)window.RiverTutor?.stop();
     view.active=active;
     host.classList.toggle('w1-replay',lab);
     host.classList.toggle('cr-reading',day>=1&&day<=6);
@@ -457,19 +496,21 @@
       }else tabs[j].removeAttribute('aria-current');
     });
     if(!lab){
-      // 首次选中某个日课时再挂载该日的频域或系统响应实验。其他日期保留空节点，
-      // 切回同一课时保留实验选择，反复导航不会重绑监听器或触碰练习勾选。
-      const row=rows[active],slot=row.querySelector('.cr-systems');
-      if(slot&&!slot.hasChildNodes())window.RiverSystems?.mount(i+1,active+1,slot);
-      annotate(i,active,row);
+      annotate(i,active,rows[active]);
+      mountCurrent();
     }
   }
+  let previousSkips='';
   function progress(){
+    const skipped=window.RiverAdaptive?.read()?.skips||{};
+    previousSkips=Object.keys(skipped).sort().join(',');
     views.forEach(({rows,tabs})=>rows.forEach((row,j)=>{
-      const checked=row.querySelector('input').checked;
+      const input=row.querySelector(':scope>input[type=checkbox]');
+      const {checked}=input,fast=!!skipped[input.value];
       tabs[j].classList.toggle('w1-done',checked);
-      tabs[j].setAttribute('aria-label',days[j]+' '+tabs[j].querySelector('strong').textContent+(checked?'，已完成':'，未完成'));
-      row.querySelector('label.w1-mark').textContent=checked?'本课已完成':'标记本课完成';
+      tabs[j].classList.toggle('ar-skipped',fast&&!checked);
+      tabs[j].setAttribute('aria-label',days[j]+' '+tabs[j].querySelector('strong').textContent+(checked?'，已完成':fast?'，已快进，未勾选':'，未完成'));
+      row.querySelector('label.w1-mark').textContent=checked?'本课已完成':fast?'已快进 · 另记完成':'标记本课完成';
     }));
   }
 
@@ -519,7 +560,7 @@
     return saved;
   }
   function describe(p){
-    return [p.stage==='field'?'实机验证':'独立完成',p.date,p.conditions,p.result].join('\n');
+    return ['个人填报 · '+(p.stage==='field'?'实机验证':'独立完成')+'　'+p.date,'条件　'+p.conditions,'结果　'+p.result].join('\n');
   }
   function fillProof(slot,proof){
     slot.hidden=!proof;
@@ -527,7 +568,9 @@
   }
   // 每周单独存一条可修订的判断规则。草稿留在编辑区，明确点保存后才带入后续练习。
   const ruleKey=i=>'river.method.week.v1.'+(i+1);
+  const volatileRules=new Map();
   function savedRule(i){
+    if(volatileRules.has(i))return volatileRules.get(i);
     try{return localStorage.getItem(ruleKey(i))||''}catch{return ''}
   }
   function ruleEditor(i,inClass=false){
@@ -535,8 +578,9 @@
     if(!inClass)note.id='method-rule-'+(i+1);
     const prompt=node('label','','在什么条件下，我先检查什么？遇到什么反例就得换方法？');
     const input=node('textarea'),save=node('button','','保存到本机'),status=node('span');
-    input.rows=3;input.maxLength=1000;input.autocomplete='off';input.value=savedRule(i);
-    input.placeholder=i?'用自己的例子改写这条方法。'+guide[i].method:'例如，先查时间戳间隔。即使间隔都正常，只要记录比预期少，还要查首尾有没有缺行。';
+    input.rows=3;input.maxLength=1000;input.autocomplete='off';
+    input.value=editors[i][0]?.input.value??savedRule(i);
+    input.placeholder='当……成立时，我先……。如果观察到……，需要改用……。';
     status.setAttribute('role','status');
     const sync=()=>{
       note.querySelector('summary').textContent=savedRule(i)?'修改我的判断规则':'写下我自己的判断规则';
@@ -555,11 +599,12 @@
       try{
         if(value)localStorage.setItem(ruleKey(i),value);
         else localStorage.removeItem(ruleKey(i));
+        volatileRules.delete(i);
       }catch{
-        status.textContent='浏览器拒绝了保存。请先复制这条规则。';return;
+        volatileRules.set(i,value);
       }
       for(const item of editors[i]){
-        item.input.value=value;item.status.textContent=value?'已保存，下次回看这周练习时可见。':'已移除规则，实践仍保留。';
+        item.input.value=value;item.status.textContent=volatileRules.has(i)?'存储不可用，仅在本页保留。可预览并导出。':value?'已保存，下次回看这周练习时可见。':'已移除规则，实践仍保留。';
         item.sync();
       }
       refresh();
@@ -590,22 +635,141 @@
     });
     document.querySelector('#method-count').textContent=rules.filter(Boolean).length+' 条个人规则 · '+total+' 条实践';
   }
-  function exportBook(){
-    const saved=proofs();
-    const lines=['江河奔涌 · 我的方法手册','每周的建议与我的实际验证分开列出。'];
-    guide.forEach((w,i)=>{
-      lines.push('',name(i)+'  '+weeks[i].title,w.from,'方法　'+w.method,'交付　'+weeks[i].output);
-      if(savedRule(i))lines.push('我的判断规则　'+savedRule(i));
-      w.days.forEach((d,j)=>{
-        lines.push(days[j]+'　'+d.tag+'　'+d.keep);
-        const p=saved.get(id(i,j));
-        if(p)lines.push('我的实践',describe(p));
-      });
-      lines.push('继续应用　'+w.next);
+  // 课前页与复盘页共用课内模型。创建目录时仅读取公开配置，不提前演算或生成独立考题。
+  const modelOf=(i,j)=>window.RiverLessons?.[(i+1)+'-'+(j+1)];
+  function conditions(m,changes){
+    const labels=m?.controls.filter(c=>!changes||Object.hasOwn(changes,c.key)).map(c=>{
+      const value=changes?.[c.key]??c.value;
+      return c.label+' '+(c.options?.[value]??(value+' '+(c.unit||''))).toString().trim();
     });
-    const url=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/plain;charset=utf-8'}));
+    return labels?.join('，')||'以题中给定条件为准';
+  }
+  /** 复盘和 TXT 共用日课的公开参数与计算，绝不读学员最近一次输入。
+   * 仅在有意展开或导出时运行示范，防止初次开页就计算整册 72 课。 */
+  const workedExamples=new WeakMap();
+  function walkthrough(m){
+    if(!m)return [];
+    if(!workedExamples.has(m)){
+      const base=Object.fromEntries(m.controls.map(c=>[c.key,c.value]));
+      const result=m.run(base),contrast=m.run({...base,...m.fault});
+      workedExamples.set(m,[
+        ['起始结果 · 模拟',result.verdict],
+        ['对照结果 · 模拟',conditions(m,m.fault)+'。'+contrast.verdict]
+      ]);
+    }
+    return workedExamples.get(m);
+  }
+  function article(i,j){
+    const task=weeks[i].days[j],d=guide[i].days[j],m=modelOf(i,j);
+    const previous=reuse[(i+1)+'-'+(j+1)]||(j?[i+1,j]:i?[i,6]:null);
+    const links=[];
+    if(previous){
+      const [w,k]=previous.map(n=>n-1);
+      links.push(['复用第 '+(w+1)+' 周'+days[k]+' · '+guide[w].days[k].tag,id(w,k),conditions(modelOf(w,k))]);
+    }
+    const a=j===5?i+1:i,b=(j+1)%6;
+    if(a<weeks.length)links.push(['下一课 · '+guide[a].days[b].tag,id(a,b),conditions(modelOf(a,b))]);
+    else links.push(['进入百川汇流','#confluence','带上未解决的反例和判断标准']);
+    return {
+      title:days[j]+' · '+d.tag,src:id(i,j),
+      question:m?.question||task.title,
+      prepare:m?.prediction||d.bridge,
+      steps:m?[m.scene,'先独立选一个答案。'+m.options.join(' / '),
+        '对照起始输入，改动以下条件，重算并核对原来的判断。'+conditions(m,m.fault)] : [],
+      analysis:()=>[
+        ['适用条件',m?.scene||d.bridge],['起始输入',conditions(m)],
+        ['判断方法',m?.principle||d.explain],...walkthrough(m),['最容易错在哪',m?.trap||d.keep],
+        ['如何独立验证',m?[m.practice,m.goal].join(' '):task.check],
+        ['下次怎么用',m?.next||guide[i].next]
+      ],links
+    };
+  }
+  function lessonStatus(src,snapshot){
+    const A=window.RiverAdaptive,code=src.slice(8);
+    return ['浏览器模拟','原理 · '+(A?.status(code,'theory',snapshot)||'待验证'),
+      '工程判断 · '+(A?.status(code,'practice',snapshot)||'待验证')].join('　');
+  }
+  /** 选择性组装手册。课前、复盘完全分段，公开链接只含稳定周次和日号。
+   * 默认版本不读取个人规则、问答或成绩，输入个人内容必须在本次预览中逐项同意。 */
+  function bookText(options){
+    const saved=options.practice?proofs():null;
+    const snapshot=options.practice?window.RiverAdaptive?.read():null;
+    const url=src=>'https://riververse.github.io/signal-learning-lab/start/'+src;
+    const before=['江河奔涌 · 十二周方法手册','课前判断　先读问题和步骤，再到原课验证。'];
+    const after=['','复盘　以下是通用示范。板上性能须另做实测。'];
+    guide.forEach((w,i)=>{
+      if(options.week&&options.week!==i+1)return;
+      const label=name(i)+'  '+weeks[i].title;
+      before.push('',label,'本周交付　'+weeks[i].output);
+      after.push('',label,w.from,'本周方法　'+w.method);
+      if(options.rules&&savedRule(i))after.push('我的判断规则　'+savedRule(i));
+      w.days.forEach((d,j)=>{
+        const a=article(i,j);
+        before.push('',a.title+'　'+a.question,a.prepare,...a.steps,url(a.src));
+        after.push('',a.title+'　'+a.question,url(a.src));
+        for(const [field,value] of a.analysis())after.push(field+'　'+value);
+        for(const [title,src,terms] of a.links)after.push(title+'　'+terms,url(src));
+        if(options.practice){
+          const p=saved.get(a.src);
+          after.push(lessonStatus(a.src,snapshot),p?describe(p):'个人实践　待验证');
+        }
+      });
+      after.push('继续应用　'+w.next);
+    });
+    return before.concat(after).join('\n');
+  }
+  function downloadBook(text){
+    const blob=new Blob(['\uFEFF'+text.replace(/\r?\n/g,'\r\n')],{type:'text/plain;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
     const download=link('',url);download.download='江河奔涌-我的方法手册.txt';download.click();
     setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+  function exportPanel(){
+    const trigger=document.querySelector('#method-save');
+    const panel=node('section','ar-export');
+    panel.id='method-preview';panel.hidden=true;
+    trigger.setAttribute('aria-controls',panel.id);trigger.setAttribute('aria-expanded','false');
+    const scope=node('select');
+    scope.setAttribute('aria-label','导出周次');scope.add(new Option('十二周全册','0'));
+    weeks.forEach((w,i)=>scope.add(new Option(name(i)+' · '+w.title,i+1)));
+    const choices=node('div','ar-export-controls');
+    choices.append(scope);
+    const option=(label,key)=>{
+      const wrapper=node('label'),box=node('input');
+      box.type='checkbox';box.id='method-include-'+key;box.autocomplete='off';
+      wrapper.append(box,label);choices.append(wrapper);
+      return box;
+    };
+    const rules=option('加入我的判断规则','rules'),practice=option('加入个人实践与模拟结果','practice');
+    const preview=node('textarea');
+    preview.setAttribute('aria-label','方法手册 TXT 预览');preview.rows=11;preview.readOnly=true;
+    const hint=node('small','','只下载预览中显示的文本。个人记录默认不加入，关闭预览后清空选择。');
+    const download=node('button','','下载预览文本 ↓'),close=node('button','','收起');
+    download.type=close.type='button';
+    const update=()=>{
+      preview.value=bookText({week:Number(scope.value),rules:rules.checked,practice:practice.checked});
+      preview.scrollTop=0;
+    };
+    choices.onchange=update;
+    const open=(visible,focus=true)=>{
+      panel.hidden=!visible;
+      trigger.setAttribute('aria-expanded',String(visible));
+      rules.checked=practice.checked=false;
+      if(visible){update();scope.focus()}
+      else{preview.value='';if(focus)trigger.focus()}
+    };
+    trigger.onclick=()=>open(panel.hidden);
+    close.onclick=()=>open(false);
+    // 仅保存读者已看见的版本。另一标签页的新记录不会悄悄混入当前预览。
+    download.onclick=()=>downloadBook(preview.value);
+    panel.append(choices,hint,preview,download,close);
+    document.querySelector('#method-tools').after(panel);
+    // 通过课次链接离开手册或收起计划时清除选择和快照，不抢走新课焦点。
+    const chapter=trigger.closest('.plan-chapter');
+    if(chapter)new MutationObserver(()=>{
+      if(chapter.hidden&&!panel.hidden)open(false,false);
+    }).observe(chapter,{attributeFilter:['hidden']});
+    plan?.addEventListener('toggle',()=>{if(!plan.open&&!panel.hidden)open(false,false)});
   }
   function buildBook(){
     const host=document.querySelector('#method-list');
@@ -616,19 +780,45 @@
       const count=node('small');
       row.firstElementChild.append(node('span','',String(i+1).padStart(2,'0')),node('strong','',weeks[i].title),count);
       const personal=node('div','course-rule-text personal-rule');
-      row.append(node('p','method-input',w.from),node('p','method-main',w.method),personal,ruleEditor(i));
-      const slots=w.days.map((d,j)=>{
-        const item=node('div','method-day'),src=id(i,j),mine=node('div','course-proof');
-        item.append(link(days[j]+' · '+d.tag,src),node('p','',d.keep),mine);
+      row.append(node('p','method-input','本周交付　'+weeks[i].output),ruleEditor(i));
+      const slots=w.days.map((_,j)=>{
+        const a=article(i,j);
+        const item=node('div','method-day'),mine=node('div','course-proof');
+        const lead=node('div','ar-prepare');
+        lead.append(node('strong','',a.question),node('p','',a.prepare));
+        if(a.steps.length){
+          const prepare=disclosure('题设、选项与步骤','ar-review ar-steps');
+          prepare.append(...a.steps.map(text=>node('p','',text)));
+          lead.append(prepare);
+        }
+        const review=disclosure('复盘方法与反例','ar-review');
+        const status=node('p','ar-evidence');
+        // 只有点击复盘才载入方法与解析，预习列表和读屏顺序都不包含结论。
+        review.ontoggle=()=>{
+          if(!review.open)return;
+          status.textContent=lessonStatus(a.src);
+          if(review.querySelector('dl'))return;
+          const list=node('dl');
+          for(const [field,value] of a.analysis())list.append(node('dt','',field),node('dd','',value));
+          for(const [title,src,terms] of a.links){
+            const ref=node('dt');
+            ref.append(link(title+' ↗',src));
+            list.append(ref,node('dd','',terms));
+          }
+          review.append(list,status,mine);
+          refresh();
+        };
+        lead.append(review);
+        item.append(link(a.title,a.src),lead);
         row.append(item);
-        return {mine,src};
+        return {mine,src:a.src,status,review};
       });
-      const pass=node('div','method-next');
-      pass.append(node('p','',w.next),link(i===11?'去百川汇流 →':'接着看第 '+(i+2)+' 周 →',i===11?'#confluence':'#method-week-'+(i+2)));
-      row.append(pass);
+      const pass=disclosure('本周复盘与个人规则','ar-review');
+      pass.append(node('p','',w.from),node('p','method-main',w.method),personal,node('p','',w.next));
+      row.append(pass,link(i===11?'去百川汇流 →':'接着看第 '+(i+2)+' 周 →',i===11?'#confluence':'#method-week-'+(i+2),'method-final'));
       host.append(row);bookRows.push({slots,count,personal});
     });
-    document.querySelector('#method-save').onclick=exportBook;
+    exportPanel();
   }
   // 方向目录从同一个问题的两组输入开始，复用课表的代码与结果组件。
   const starts={
@@ -752,5 +942,25 @@
   buildBook();
   document.addEventListener('DOMContentLoaded',refresh,{once:true});
   document.addEventListener('river-study-change',refresh);
+  // 刷新只改读数。不重绘作答区、当前导出文本或尚未保存的规则。
+  document.addEventListener('river-adaptive-change',()=>{
+    const snapshot=window.RiverAdaptive?.read();
+    const skipped=Object.keys(snapshot?.skips||{}).sort().join(',');
+    if(skipped!==previousSkips)progress();
+    for(const {slots} of bookRows)for(const {review,status,src} of slots){
+      if(review.open)status.textContent=lessonStatus(src,snapshot);
+    }
+  });
+  window.addEventListener('storage',e=>{
+    if(e.key&&!e.key.startsWith('river.method.week.v1.'))return;
+    editors.forEach((items,i)=>{
+      if(e.key&&ruleKey(i)!==e.key)return;
+      for(const {input,sync,status} of items){
+        if(status.textContent==='尚未保存')continue;
+        input.value=savedRule(i);status.textContent='已同步';sync();
+      }
+    });
+    refresh();
+  });
   window.RiverCourseReader={teach,setup,show,progress,origin,whereFrom};
 })();

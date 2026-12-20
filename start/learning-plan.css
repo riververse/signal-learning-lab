@@ -94,10 +94,10 @@ tbody th{font-weight:600;color:#193b45;width:31%}
 .controls{flex-wrap:wrap}
 fieldset{border:0;margin:0;padding:0;min-width:0}
 legend{font-weight:600;margin-bottom:8px}
-fieldset input{position:absolute;width:1px;height:1px;opacity:0}
-fieldset label{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid #a9bdb3;padding:4px 16px;font-size:15px;cursor:pointer;border-radius:5px}
-fieldset input:checked+label{color:white;background:var(--green);border-color:var(--green)}
-fieldset input:focus-visible+label{outline:2px solid var(--orange);outline-offset:3px}
+.experiment fieldset input[type=radio]{position:absolute;width:1px;height:1px;opacity:0}
+.experiment fieldset label{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid #a9bdb3;padding:4px 16px;font-size:15px;cursor:pointer;border-radius:5px}
+.experiment fieldset input:checked+label{color:white;background:var(--green);border-color:var(--green)}
+.experiment fieldset input:focus-visible+label{outline:2px solid var(--orange);outline-offset:3px}
 output{color:var(--green);font-weight:700;font-size:20px;align-self:flex-end}
 #samples{text-align:right;margin:14px 0 10px}
 #samples th,#samples td{width:33%;padding-block:8px}

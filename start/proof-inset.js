@@ -134,6 +134,8 @@
       quiz.before(box);
     }
   }
+  // 题解由读者展开后才创建。mount 内按已存在的节点去重，不重复绑定按钮。
+  document.addEventListener('river-course-archive-mounted',mount);
   if(document.readyState==='complete')mount();
   else document.addEventListener('DOMContentLoaded',mount,{once:true});
 })();
