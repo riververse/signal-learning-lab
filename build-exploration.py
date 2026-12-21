@@ -14,7 +14,7 @@ import json
 import re
 
 ROOT=Path(__file__).resolve().parent
-EXTERNAL_HOSTS={'www.nxp.com','mcuxpresso.nxp.com','community.nxp.com','www.analog.com','wiki.analog.com','github.com','docs.acconeer.com','developer.acconeer.com','www.ti.com','dr-download-cdn.ti.com','arm-software.github.io','liquidsdr.org','www.gnuradio.org','radarsimx.com','radarsimx.github.io'}
+EXTERNAL_HOSTS={'www.nxp.com','mcuxpresso.nxp.com','community.nxp.com','www.analog.com','wiki.analog.com','github.com','docs.acconeer.com','developer.acconeer.com','www.ti.com','dr-download-cdn.ti.com','arm-software.github.io','liquidsdr.org','www.gnuradio.org','radarsimx.com','radarsimx.github.io','iopscience.iop.org'}
 LOCAL_PAGES={'engineering-cases.html','hardware-filters.html','knowledge.html','simulation.html','notes-iir-fir.html','next-learning.html','exploration.html'}
 
 def text(value):

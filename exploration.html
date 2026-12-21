@@ -21,10 +21,16 @@
 <div class="radar-jump"><a href="#recent-updates">近期值得关注：新版本、真实修复与学习入口 <span aria-hidden="true">↓</span></a></div>
 <div class="radar-jump"><a href="#radar-guide">雷达入门导读：处理链、算法分工与起步顺序 <span aria-hidden="true">↓</span></a></div>
 <section class="radar-guide" id="recent-updates" aria-labelledby="recent-updates-title">
-<div class="radar-guide-heading"><span class="exploration-state">近期值得关注 · <time datetime="2026-12-14">2026-12-14</time> 核验</span>
+<div class="radar-guide-heading"><span class="exploration-state">近期值得关注 · <time datetime="2026-12-21">2026-12-21</time> 核验</span>
 <h2 id="recent-updates-title">从新发布与真实修复里，找下一步。</h2>
 <p>这次挑选与滤波、状态估计和雷达学习有关的具体变化。发布日期与本次核验日期分别标注；这是基于官方来源的学习推荐，不是按 Stars 或热度排名。保留原有方向，新条目仍待动手验证。</p></div>
-<div class="radar-cases"><article class="radar-case" id="esphome-wake-calibration-dec2026">
+<div class="radar-cases"><article class="radar-case" id="cecht-phase-paper-dec2026">
+<p class="radar-architecture">期刊论文发表于 2026-12-18</p><h3>把最新采样点的相位误差拆成两项</h3>
+<p><strong>论文与公开源码 · 窄带相位估计</strong></p><p>端点校正可以减轻可预测的幅相偏差，但一个固定复系数不能抹掉所有频谱泄漏。作者实现与源码许可已核对，未在本站运行。</p>
+<p><strong>从这里开始：</strong>用两个相反方向的简化相位误差说明为什么一个固定校正角不能修复所有输入相位。</p>
+<div class="project-links" aria-label="近期更新官方来源"><a href="https://iopscience.iop.org/article/10.1088/1741-2552/aecafc" rel="noopener noreferrer">论文：端点误差与标定</a><a href="https://github.com/eikeosmers/cecHT/blob/75cc65b29fe8afa43310baad7179fcc0867507cf/phase.py" rel="noopener noreferrer">固定提交：核心实现</a><a href="exploration.html?category=dsp#cecht-endpoint-phase-calibration">查看项目、先修与许可</a></div>
+<p class="project-verification">来源核验 <time datetime="2026-12-21">2026-12-21</time> · 待学习 · 未在本站复现</p>
+</article><article class="radar-case" id="esphome-wake-calibration-dec2026">
 <p class="radar-architecture">v2026.12.1-dev 发布于 2026-12-13</p><h3>换一段输入再验，别拿拟合成绩放行</h3>
 <p><strong>开源预览 · 嵌入式标定的留出验证</strong></p><p>作者用两段播放激励分别拟合与检查。这个案例的重点不是唤醒率，而是为何拟合误差为零仍不足以启用新滤波参数。</p>
 <p><strong>从这里开始：</strong>先用恒定参考让两个 FIR 模型输出一致，再用交替参考比较残差；最后说明哪段数据用于决定是否提交新参数。</p>
@@ -123,7 +129,7 @@
 </article></div>
 </section>
 <section aria-label="筛选探索项目"><div class="exploration-toolbar" id="exploration-toolbar" hidden><div class="exploration-filters" role="group" aria-label="项目分类"><button class="exploration-filter" type="button" data-category-filter="all" aria-pressed="true">全部方向</button><button class="exploration-filter" type="button" data-category-filter="radar" aria-pressed="false">民用雷达</button><button class="exploration-filter" type="button" data-category-filter="dsp" aria-pressed="false">DSP 基础</button><button class="exploration-filter" type="button" data-category-filter="estimation" aria-pressed="false">状态估计</button></div><label class="exploration-search" for="exploration-search">搜索项目或算法<input id="exploration-search" type="search" maxlength="120" placeholder="例如：雷达、FFT、IIR、Python" autocomplete="off"></label></div>
-<p class="exploration-count" id="exploration-count" role="status" aria-live="polite">显示 18 个学习方向</p>
+<p class="exploration-count" id="exploration-count" role="status" aria-live="polite">显示 19 个学习方向</p>
 <noscript><p>所有项目均可直接阅读；开启 JavaScript 后可按分类和关键词筛选。</p></noscript>
 <div class="exploration-empty" id="exploration-empty" hidden><p>没有匹配的方向。试试更短的关键词，或清除筛选。</p><button type="button" class="exploration-reset" id="exploration-reset">清除筛选</button></div>
 <div class="exploration-grid" id="exploration-projects"><article class="project-card" id="a121-presence" data-category="radar" aria-labelledby="a121-presence-title">
@@ -377,6 +383,20 @@
 <p class="project-warning">合成的两抽头例子不是项目算法复现，也不说明一次留出测试足够覆盖所有声学条件。改变麦克风增益、扬声器位置或处理链后，应按文档重新标定并验证实际效果。</p>
 <div class="project-links" aria-label="外部官方来源"><a href="https://github.com/n-IA-hane/esphome-audio-stack/releases/tag/v2026.12.1-dev" rel="noopener noreferrer">预览版发布说明</a><a href="https://github.com/n-IA-hane/esphome-audio-stack/blob/v2026.12.1-dev/docs/WAKE_FILTER.md" rel="noopener noreferrer">固定版本：两段标定及适用条件</a><a href="https://github.com/n-IA-hane/esphome-audio-stack/blob/v2026.12.1-dev/tests/test_wake_calibration.py" rel="noopener noreferrer">固定版本：作者的主机端标定测试</a></div>
 </details><p class="project-verification">来源核验 <time datetime="2026-12-14">2026-12-14</time> · 未在本站复现</p>
+</article>
+<article class="project-card" id="cecht-endpoint-phase-calibration" data-category="dsp" aria-labelledby="cecht-endpoint-phase-calibration-title">
+<div class="project-meta"><span>DSP 基础 / 公开源码 · 论文研究原型</span><span class="project-state">待学习</span></div>
+<h2 id="cecht-endpoint-phase-calibration-title">只看过去的采样，怎样估计此刻的相位？</h2><p class="project-name">cecHT · 端点修正希尔伯特变换与标定</p>
+<ol class="project-chain" aria-label="简化的处理流程"><li>保留截至当前采样点的窗口</li><li>用频域希尔伯特乘子和带通响应构造复信号</li><li>取窗口末端的复数估计</li><li>用参考频率求复标定系数，再核对残差</li></ol>
+<p class="project-application">想在最新采样点估计窄带振荡的相位，却不能等未来样本到齐。普通 FFT 希尔伯特变换把窗口按周期延拓，窗口尾部不应直接当作可靠相位。研究用端点修正及可选标定，区分固定相位偏差与校不掉的泄漏。</p>
+<p class="project-first"><strong>起步：</strong>不用跑作者代码。设合成估计 z = eʲᶿ + 0.1 e⁻ʲᶿ，主项已校为 1 倍。分别取真实相位 θ = +45° 和 −45°，把估计值除以真实相量。得到 1 − 0.1j 和 1 + 0.1j，对应相位误差约 −5.71° 和 +5.71°。比较为什么一个固定角度不能同时抵消这两种误差。</p>
+<div class="project-links" aria-label="本站学习入口"><a href="knowledge.html">本站知识图谱：先补 FFT 与频率的对应</a></div>
+
+<details class="project-details"><summary>先修、算法、硬件与来源</summary>
+<dl class="project-facts"><dt>先修知识</dt><dd><ul><li>FFT 与有限窗口</li><li>复数幅值、相位与正负频率</li><li>窄带滤波与频率偏移</li></ul></dd><dt>关键算法</dt><dd><ul><li>论文把端点输出拆成期望正频率项和残留负频率项，用一个按均方误差优化的复数系数校正端点；标定不能消除所有相位相关的泄漏。</li><li>在固定版本的 phase.py 中对照 fit、_calibration 和 transform，看窗口长度与参考频率在哪里进入。上方手算只是解释两项模型，不是论文数值复现。</li></ul></dd><dt>硬件与环境</dt><dd>合成手算不需要板卡或数据集。作者的复现环境建议 Python 3.12+，依赖包括 NumPy 和 SciPy；更完整的实验另需作者说明中的数据和依赖。</dd><dt>成熟度与复现边界</dt><dd>预印本早于期刊版；同行评审论文于 2026-12-18 正式发表。固定提交有核心 Python 实现和作者的仿真脚本。本站未运行作者代码，未验证 MCU 耗时、内存或相位精度。</dd><dt>许可范围</dt><dd>自定义许可：明确不授予以获取经济利润为目的或军事用途的权利，并有署名、分发和背书条件。不是标准 BSD，也不是可直接商用的开源库；数据和依赖另看各自条款。<br><a href="https://github.com/eikeosmers/cecHT/blob/75cc65b29fe8afa43310baad7179fcc0867507cf/LICENSE" rel="noopener noreferrer">固定提交：自定义许可原文</a></dd></dl>
+<p class="project-warning">只把它当作窄带相位估计的研究参考。换窗口长度、参考频率失配、噪声或波形含多种频率时，要另算误差；不能把只用过去样本等同于零延迟。</p>
+<div class="project-links" aria-label="外部官方来源"><a href="https://iopscience.iop.org/article/10.1088/1741-2552/aecafc" rel="noopener noreferrer">论文：端点误差与标定</a><a href="https://github.com/eikeosmers/cecHT/blob/75cc65b29fe8afa43310baad7179fcc0867507cf/phase.py" rel="noopener noreferrer">固定提交：核心实现</a><a href="https://github.com/eikeosmers/cecHT/blob/75cc65b29fe8afa43310baad7179fcc0867507cf/README.md" rel="noopener noreferrer">固定提交：环境与作者实验</a></div>
+</details><p class="project-verification">来源核验 <time datetime="2026-12-21">2026-12-21</time> · 未在本站复现</p>
 </article></div></section>
 <section class="radar-guide" id="radar-guide" aria-labelledby="radar-guide-title">
 <div class="radar-guide-heading"><span class="exploration-state">雷达入门导读</span><h2 id="radar-guide-title">读懂雷达：从回波到判断</h2><p>先问每一步在解决什么问题，再看算法名字。雷达中的“滤波”只是处理链的一部分；变换、检测、测角和跟踪各有自己的任务。</p></div>
