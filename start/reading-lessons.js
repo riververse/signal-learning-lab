@@ -176,6 +176,7 @@
         p('如果只显示两位小数，越界的 1.0008° 看起来恰好等于 1.00°。判断要放在显示取整之前。下面这个 Python 3 示例用整数微度核对边界，1° 对应一百万微度。')+
         '<pre><code>'+escape(m.code)+'</code></pre>'+
         p('返回的三项依次是最大年龄、最大排队时间和本次排队是否合格。若第二项为负，说明仅通信就已超出预算，把排队降到零也救不回来。')),
+      section('travel','换成直线运动，多久要更新一次位置？',p('磁栅尺的读头经过刻度时锁存位置。要知道主站拿到的位置落后多少，得从锁存时刻开始计时。相邻两次锁存的间隔是更新周期，这一帧从锁存到被使用的时间才是帧龄。')),
       section('limit','把预算带到真实的转轴上',p('若编码器自身的最坏偏差已占 0.2°，且两项误差可能同向，就只给时间滞后留 0.8°。在相同转速下，允许的整数年龄缩到 111 μs，原先的 120 μs 通信已经太慢。')+
         p('变速时可用该段最高转速的绝对值做保守估计。轴停下时，位置不变也可能是通信中断。工程里要分别记录“最后收到合格数据的时刻”和“本次使用的原始采样时刻”，分别查失联和角度预算。'))
     ];
@@ -316,7 +317,11 @@
     const out = m.run(values);
     if(key==='1-1')return ageSections(m,out);
     const terms = m.terms.map(([name,description])=>'<strong>'+escape(name)+'</strong>　'+escape(description)).join('<br>');
-    let example = exampleTable(key,out)+prose(out.explain)+'<blockquote>'+prose(out.verdict)+'</blockquote>';
+    // 选读页直接解释两个采样点之间发生的事，完整日课仍可切换视图核查。
+    const explanation=key==='3-1'
+      ?'相邻记录隔 0.9765625 ms。两点之间，80 Hz 走过 28.125°，944 Hz 已经走过 331.875°。到下一拍时，两者一个在波峰右边，一个在波峰左边，高度恰好相等。记录里的直线段只连接读数，不能据此断定中间没有起伏。'
+      :out.explain;
+    let example = exampleTable(key,out)+prose(explanation)+'<blockquote>'+prose(out.verdict)+'</blockquote>';
     if(key==='1-2'){
       example+=p('删去中间 500 μs 那一行，250 到 750 μs 就会隔开整整两个周期。删去最后一行，最后留下的间隔仍是 250 μs。拿独立的发送清单核对，才能把这两种缺口都找出来。')+
         p('下面用 Python 3 和数值计算库 NumPy 复跑。np.diff 把相邻时刻做差，np.flatnonzero 给出异常间隔的起点下标，np.setdiff1d 找出清单里存在而日志里没有的时刻。先使用有符号整数，避免时间倒退时无符号减法回绕。')+
@@ -351,14 +356,15 @@
     const dayInfo=window.RiverCourse?.[week-1]?.days[day-1];
     const next=day===6?(week===12?'':'course-'+(week+1)+'-1'):'course-'+week+'-'+(day+1);
     let sections;
-    items.push({
+    const article={
       id,title,summary,reason,next,kind:'主线选读',version:1,
       topic:'第 '+week+' 周 · 第 '+day+' 课',aliases:[m.name,m.question,dayInfo?.title].filter(Boolean),
       mins:key==='1-1'||key==='1-2'?4:Math.max(3,Math.ceil((m.scene.length+m.principle.length+m.trap.length+370)/215)),
       lab:'#'+id,labLabel:day===6?'周末实践':'完整日课核心',labMins:day===6?150:45,
       quiz:quizzes[key],sources:(sources[key]||[]).map(name=>refs[name]),
       get sections(){return sections ||= articleSections(key,m,meta);}
-    });
+    };
+    items.push(window.RiverWorkshop?.extend(article)||article);
   }
   const byId=new Map(items.map(item=>[item.id,item]));
   window.RiverLessonReading={items,get:id=>byId.get(id)||null};

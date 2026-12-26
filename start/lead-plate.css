@@ -1,0 +1,58 @@
+/* 首页随课图只负责内部排版，外层根据封面宽度分栏。 */
+.river-plate {
+  position:relative;isolation:isolate;overflow:hidden;
+  max-width:100%;border-radius:14px;padding:15px clamp(12px,1.4vw,22px);
+  background:radial-gradient(ellipse at 22% 20%, #2d83863f,transparent 66%),linear-gradient(130deg,#103442,#0e2c3b 78%);
+  box-shadow:inset 0 0 0 1px #114151,0 7px 19px -14px #0a2f40;
+  color:#f5f6e9;font:500 15px/1.5 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+.river-plate:before {
+  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(#b9e7ec0b 1px,transparent 1px),linear-gradient(90deg,#b9e7ec0b 1px,transparent 1px);
+  background-size:19px 19px;background-position:center;
+  mask-image:linear-gradient(transparent,black 35%,black 70%,transparent);
+}
+.river-plate .rp-title {
+  display:flex;align-items:center;justify-content:space-between;gap:5px;
+  letter-spacing:.04em;color:#f7f4de;
+}
+.river-plate .rp-title small {
+  font:500 12px/1.6 system-ui,sans-serif;color:#a9ddda;letter-spacing:.08em;
+  display:flex;align-items:center;gap:7px;white-space:nowrap;
+}
+.river-plate .rp-title small:before {
+  content:'';width:6px;height:6px;border-radius:50%;background:#84dcc2;box-shadow:0 0 0 4px #84dcc21a;
+}
+.river-plate .rp-window {margin:10px 0;position:relative;display:grid;place-items:center;min-height:126px}
+.river-plate .rp-caption {
+  position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap;
+}
+#today .rh-cover .river-plate .rp-window svg,.river-plate .rp-window svg {
+  display:block;position:static;height:auto;max-width:375px;width:100%;margin:auto;overflow:visible;
+  font-family:system-ui,sans-serif;font-weight:530;letter-spacing:0;
+}
+.river-plate .rp-options {
+  padding:3px;border-radius:9px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;background:#041d29a8;border:1px solid #b5d7db26;
+}
+#today .rh-cover .river-plate .rp-options button,.river-plate .rp-options button {
+  margin:0;padding:5px 2px;min-height:42px;font:550 clamp(13px,1.1vw,15px)/1.3 system-ui,sans-serif;letter-spacing:0;
+  cursor:pointer;display:block;width:100%;color:#daecea;background:none;text-align:center;
+  border:0;border-radius:6px;touch-action:manipulation;
+}
+#today .rh-cover .river-plate .rp-options button:hover {color:#fff4d6;background:#c4fff018}
+#today .rh-cover .river-plate .rp-options button[aria-pressed=true],.river-plate .rp-options button[aria-pressed=true] {
+  color:#063c3c;background:#99e0cf;font-weight:700;
+}
+#today .rh-cover .river-plate .rp-options button:focus-visible {outline:2px solid #ffcb83;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+  .river-plate .rp-hand,.river-plate .rp-line {stroke-dasharray:140;animation:rp-draw .58s cubic-bezier(.19,1,.22,1)}
+  .river-plate .rp-window rect {animation:rp-rise .32s ease-out}
+  .river-plate .rp-window text {animation:rp-ink .32s ease-out}
+  .river-plate .rp-options button {transition:color .19s,background-color .2s,transform .22s cubic-bezier(.2,.7,.3,1.5)}
+  .river-plate .rp-options button:active {transform:scale(.95)}
+}
+@keyframes rp-draw{from{stroke-dashoffset:140}to{stroke-dashoffset:0}}
+@keyframes rp-rise{from{transform:translateY(4px);opacity:.4}}
+@keyframes rp-ink{from{opacity:.55}}

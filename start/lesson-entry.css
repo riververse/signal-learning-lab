@@ -1,0 +1,104 @@
+/* 完整日课。场景、图解和练习由同一课次串联，窄栏按实际可用宽度重新排列。 */
+.at-root>.at-intro{
+  --paper:#f3f6ed;
+  border-radius:14px;
+  margin:0 0 20px;
+  padding:clamp(16px,3cqi,29px);
+  background:
+    radial-gradient(ellipse at 88% 80%,#dbece1,transparent 46%),
+    linear-gradient(112deg,var(--paper),#eaf3ea);
+  grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);
+  gap:clamp(16px,3cqi,28px);
+}
+.at-root .at-scene-label{display:block;font-size:13px;color:#44675f;letter-spacing:.035em}
+.at-root .at-measure{white-space:nowrap;font-variant-numeric:tabular-nums}
+.at-root>.at-intro .at-scenario{
+  margin:6px 0 18px;line-height:1.85;font-size:clamp(16px,2cqi,18px);color:#153b3a;
+}
+.at-root .at-reading{
+  display:inline-flex;
+  max-width:100%;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  padding:10px 17px;
+  min-height:46px;
+  background:#0c584f;
+  color:#fff;
+  border:0;
+  border-radius:9px;
+  font:600 16px/1.5 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  text-decoration:none;
+  text-underline-offset:4px;
+}
+.at-root .at-reading-arrow{display:inline-block;font-size:1.25em;line-height:1}
+.at-root .at-reading-duration{
+  padding-left:12px;border-left:1px solid #bedcd675;font-size:13px;font-weight:400;color:#e3f5e8;
+}
+.at-root .at-page .at-reading{
+  padding:4px 0;font-size:15px;background:none;color:var(--ag);
+}
+.at-root .at-page .at-reading-duration{display:none}
+.at-root .at-page .at-intro{margin-bottom:14px}
+.at-root .at-page .at-intro .at-goal{margin-bottom:0}
+/* 让思考题与演示有明确的层级，连续阅读时只保留一行主要操作。 */
+.at-root>.at-intro ~ .at-page{margin-top:5px}
+.at-root>.at-intro ~ .at-page>.at-meta{font-size:14px;justify-content:space-between}
+.at-root .at-meta .at-link{font-weight:500;font-size:14px;min-height:44px}
+.at-root .at-recall{
+  margin:5px 0 18px;
+  padding:0 0 0 16px;
+  max-width:42em;
+  border-radius:0;
+  border-left:3px solid #c18452;
+  background:transparent;
+  font-size:clamp(16px,2cqi,18px);
+  line-height:1.85;
+}
+.at-root .at-recall:before{content:none}
+.at-root>.at-intro ~ .at-page>.at-actions{margin-block:16px}
+.at-root>.at-intro ~ .at-page>.at-actions :is(.at-secondary,.at-primary,.at-link){min-height:44px}
+.at-root>.at-intro ~ .at-page>.at-details{border-top:1px solid var(--al);border-bottom:0;margin:0}
+.at-root>.at-intro ~ .at-page+.at-tail{margin-top:0}
+.at-root :is(.at-problem,.at-goal,.at-report .at-text,.at-pair .at-text){font-size:16px}
+.at-root .at-page>.at-text,.at-root .at-derivation>.at-text,.at-root .at-explain>.at-text,.at-root .at-problem{
+  line-height:1.95;font-size:clamp(16px,1.95cqi,18px);max-width:42em;margin-block:16px;
+}
+.at-root .at-pivot{
+  font:650 clamp(17px,2.2cqi,20px)/1.65 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  margin:24px 0 10px;color:#134f4a;
+}
+.at-root .at-derivation+.at-pivot{border-top:1px solid var(--al);padding-top:20px}
+.at-root .at-derivation .at-pivot+.at-text{margin-top:0}
+.at-root .at-page>.at-pivot+.at-callout{font-size:clamp(16px,1.95cqi,18px);line-height:1.9}
+.at-root .at-field legend{font-size:16px}
+.at-root .at-terms>.at-details>summary{font-size:16px;min-height:48px}
+.at-root .at-code pre{font-size:15px}
+@container(max-width:630px){
+  .at-root>.at-intro{
+    grid-template-columns:minmax(0,1fr);
+    padding:14px 17px 17px;
+    gap:10px;
+    margin-bottom:14px;
+    background:radial-gradient(ellipse at 60% 0%,#dbece1,transparent 60%),var(--paper);
+  }
+  .at-root>.at-intro .at-scenario{margin-block:2px 14px;line-height:1.8}
+  .at-root>.at-intro .at-reading{display:flex;width:100%}
+  .at-root .at-recall{padding-left:12px;margin-bottom:14px}
+  .at-root .at-page .at-intro .at-goal{font-size:15px}
+  .at-root .at-code pre{font-size:14px}
+}
+@container(max-width:340px){
+  .at-root .at-reading{gap:7px;padding-inline:7px;font-size:15px}
+  .at-root .at-reading-duration{padding-left:7px}
+  .at-root>.at-intro ~ .at-page>.at-actions{gap:5px 8px}
+}
+@media(hover:hover){
+  .at-root>.at-intro .at-reading:hover{color:#fff;background:#0a6d60}
+  .at-root .at-page .at-reading:hover{text-decoration:underline}
+}
+@media(prefers-reduced-motion:no-preference){
+  .at-root .at-reading,.at-root .at-reading-arrow{transition:background-color .18s,transform .3s cubic-bezier(.2,1.5,.4,1)}
+  .at-root .at-reading:is(:hover,:focus-visible) .at-reading-arrow{transform:translateX(3px)}
+  .at-root .at-reading:active{transform:scale(.98);transition-duration:.08s}
+}

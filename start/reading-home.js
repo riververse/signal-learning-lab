@@ -76,6 +76,7 @@
     else selected={article:resolve(state.current())||current};
     const a=current=selected.article;
     if(!a)return;
+    window.RiverWorkshop?.preview($('#rh-plate'),a);
     const r=state.record(a.id),section=r.section&&a.sections.find(s=>s.id===r.section);
     const done=selected.closed||r.status==='read',reading=r.status==='reading',ask=selected.reason==='ask';
     let status=done?(isManual?'已读':'今天读完了'):ask?'回看疑问':reading?'接着上次':
@@ -104,6 +105,11 @@
     if(!options.hidden)selection(true);
     if($('#rh-bookmarks').open)bookmarks();
   }
+  $('#rh-ask').onclick=()=>{
+    const plate=$('#rh-plate');
+    const condition=plate.dataset.readout||plate.querySelector('.rp-caption')?.textContent||'';
+    window.RiverAsk?.open({title:current.title,section:'今日阅读',context:[current.summary,condition].filter(Boolean).join('\n')});
+  };
   $('#rh-change').onclick=()=>selection(options.hidden);
   $('#rh-skip').onclick=()=>{
     state.skip();selection(false);paint();align();

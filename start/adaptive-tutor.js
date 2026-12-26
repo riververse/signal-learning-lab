@@ -14,7 +14,19 @@
     if(text!=null)n.textContent=text;
     return n;
   };
-  const box=cls=>el('div',cls), p=(text,cls='text')=>el('p',cls,text);
+  const box=cls=>el('div',cls);
+  // 同一行保留量值和单位。用文本节点保持复制、朗读与变量原文一致。
+  function p(text,cls='text'){
+    if(!text||typeof text!=='string')return el('p',cls,text);
+    const node=el('p',cls);
+    let at=0;
+    for(const m of text.matchAll(/\d+(?:\.\d+)? (?:μs|ms|ns|s|MHz|kHz|Hz|KiB|MiB|mV|μV|V|转\/分|转\/秒|°\/s|mm|g)(?![a-zA-Z])/g)){
+      node.append(text.slice(at,m.index),el('span','measure',m[0]));
+      at=m.index+m[0].length;
+    }
+    node.append(text.slice(at));
+    return node;
+  }
   const heading=t=>el('h4','heading',t);
   const fold=(title,...nodes)=>{
     const d=el('details','details');d.append(el('summary','',title),...nodes);return d;
@@ -27,6 +39,94 @@
   }
   function row(...nodes){
     const n=box('actions');n.append(...nodes.filter(Boolean));return n;
+  }
+  // 每节推导的两个分段点分别取自原理正文的句首。以原句为锚，避免换行时
+  // 拆散公式或把含小数点的数值截断。原文修订后，失效的锚点不生成小标题。
+  // 格式为 [推导开头，推导小标题，适用条件或复核步骤开头（可选）]。
+  const breaks={
+    '1-1':['给定剩余','从允许的角差倒推等待时间','若有标定'],
+    '1-2':['若固定周期','间隔里少了几次采样','末尾缺行'],
+    '1-3':['位置和两状态位','先画出每段校验覆盖的位','两种教学计算'],
+    '1-4':['控制环使用','再检查控制任务真正用的那一帧','序号回绕'],
+    '1-5':['先将 S','把两个时间戳换到同一只钟上','上界不超过'],
+    '1-6':['接收才','拒收时，缓存里的数据仍在变旧','这里的校验'],
+    '2-1':['开始必须','一帧最早何时能开工','两条曲线'],
+    '2-2':['有限队列','等待时间怎样变成队列占用','这里不含'],
+    '2-3':['安全交付','从重写与读取两头夹住复制时间','真实读取'],
+    '2-4':['约定同拍','给同拍的参数更新排顺序','本例只有'],
+    '2-5':['停读期间','保最新和保顺序各丢掉什么'],
+    '2-6':['再分别检查','怎样证明应答属于这次写入','测试编号'],
+    '3-1':['余弦每步','用每步转过的角度解释混叠','把 f 到'],
+    '3-2':['第 k 格','从一段里的圈数读出频率','用矩形窗'],
+    '3-3':['矩形窗','窗函数决定谱线会铺多宽'],
+    '3-4':['把保留点','压紧缺口相当于把相位提前','这里的单频'],
+    '3-5':['要先排除','哪些转速下反推阶次不可靠'],
+    '3-6':['对稳速记录','把线路时差与频谱间隔分开','当前模拟'],
+    '4-1':['于是 y','为什么权重之和必须是 1','先用脉冲'],
+    '4-2':['历史为','九成响应需要几拍新样本','这里测的'],
+    '4-3':['先算差距','从剩余差距看每拍的衰减','0<α'],
+    '4-4':['对一阶','电容先改变幅度','均匀采样'],
+    '4-5':['如果每拍','把整链期限分给滤波器','前面各拍'],
+    '4-6':['先检验','先确定电压有没有越界','低通截止'],
+    '5-1':['每行 y','两行标定点能否定出一条线','若 Δx'],
+    '5-2':['让 Σ','同一组点，拟合与插值怎样算','残差 e'],
+    '5-3':['取齐极值','先消偏置，再校正两路幅度','atan2'],
+    '5-4':['第二项','纵路里为什么会出现横路分量','若 δ 随'],
+    '5-5':['设区间外','通过端点的直线可以有多少条','若要承诺'],
+    '5-6':['当 d＞','把跨零角差折回短弧','先以正交'],
+    '6-1':['若最高速度','什么时候可以选较短的方向'],
+    '6-2':['先确保','窗口应满足哪些条件'],
+    '6-3':['用 atan2','从单圈方向到连续转角','例中只查'],
+    '6-4':['设 Δc','让分子和分母取自同一对样本','首次采样'],
+    '6-5':['新行程','新行程要多久才能替掉旧行程','若已有'],
+    '6-6':['匀速误差','哪些行能参与匀速误差统计'],
+    '7-1':['若按 32','先核对两个乘积能否装下','C 根据'],
+    '7-2':['冻结独立','把状态判定和数值容差分开'],
+    '7-3':['第一次调用','每个轴各自保留哪一次历史','参数可以'],
+    '7-4':['它仅在','取余能恢复的时间范围','位置取'],
+    '7-5':['对照两次','变慢发生在进入之前还是之后'],
+    '7-6':['仅当预期','何时才有资格比较数值误差','首次异常'],
+    '8-1':['从就绪','把高优先级占用计入响应','只有在这个'],
+    '8-2':['逐帧时限','单列超期帧和失踪帧','平均下降'],
+    '8-3':['设 L','读完之前，原缓冲会不会被重写','S 为零'],
+    '8-4':['处于正常','失效与恢复各要连续几拍','若检测'],
+    '8-5':['然后核对','编号相同，怎样排除旧应答','不能修改'],
+    '8-6':['先筛掉','先筛有效副本，再比较版本','相加校验'],
+    '9-1':['做一个可','从剩余差距推到指数响应','等价地'],
+    '9-2':['当前斜率','沿拍初切线走完一步','最后取'],
+    '9-3':['在一个区间','保持一拍的指令怎样影响下一拍','零初值下'],
+    '9-4':['代入欧拉','能收敛与不越过目标各要什么条件','这个界限'],
+    '9-5':['横坐标','把两条曲线换到相同的尺度','若两条'],
+    '9-6':['若初始值','漏算一拍会多留下多少差距','同一时刻'],
+    '10-1':['先在表里','这一拍用新积分还是旧积分','若先积'],
+    '10-2':['稳定无载','在平衡点反推纯比例残差','加入积分'],
+    '10-3':['反馈送入','为什么闭环曲线不能平移','目标 r'],
+    '10-4':['若 v≥','只拦住使饱和加剧的增量'],
+    '10-5':['估计取','怎样让校正后的方差最小','每 1 ms'],
+    '10-6':['验收时','回到真实状态核对超调与时限','换到百川'],
+    '11-1':['将 (a sin','两个谐波为什么可以给出相同强度','固定 a²'],
+    '11-2':['带内 E','分母究竟包含哪些频点','两段以外'],
+    '11-3':['a ≠ b','由等距位置划出未判区','若中心重合'],
+    '11-4':['转速改变','固定频带与跟踪频带如何公平比较'],
+    '11-5':['为后三项','把每一种错误换算成代价','这里配对'],
+    '11-6':['每窗开始','算完一窗，还能否接住下一窗','训练中心'],
+    '12-1':['等间隔','一段振动记录有多旧','若使用方'],
+    '12-2':['其余按','同样算年龄，两类数据起点不同','若系统允许'],
+    '12-3':['收到同号','到期前收到应答还要查什么','两次相减'],
+    '12-4':['每次在','缩短记录时必须保留哪几次写入','完整批次'],
+    '12-5':['源槽可','空间够用，还要看复制能否完成','无论交付'],
+    '12-6':['将三种','先追到第一处不一致，再判定成因']
+  };
+  /** 仅分段原理文字，示例和验收仍从当前课次读取，绝不预先计算独立题。 */
+  function derivation(id,text){
+    const [start,subtitle,last]=breaks[id]||[];
+    const mid=start?text.indexOf('。'+start)+1:0;
+    const tail=last?text.indexOf('。'+last,mid)+1:0;
+    if(!mid)return p(text);
+    const group=box('derivation');
+    group.append(p(text.slice(0,mid)),el('h5','pivot',subtitle),p(text.slice(mid,tail||undefined)));
+    if(tail)group.append(p(text.slice(tail)));
+    return group;
   }
   function copyable(code){
     const n=box('code'),pre=el('pre','',code);
@@ -136,12 +236,39 @@
     const goTest=()=>test(gap()||'practice','challenge',!gap());
     const seen=()=>see(2,{prediction:state.prediction||'先看示范'});
     const mini=()=>{save({short:!state.short},true);render(false)};
-    function intro(){
+    /** 导读只读取文章标题和时长。沿用原课程锚点往返，不读取独立题，
+     * 不替读者记录预测，也不把打开讲解当成任何能力证据。 */
+    function readingLink(){
+      const link=el('a','reading'),key='course-'+id;
+      link.href='#read-'+key;
+      const caption=el('span','reading-caption','看图解与推导');
+      const duration=el('span','reading-duration');
+      const arrow=el('span','reading-arrow','→');
+      arrow.setAttribute('aria-hidden','true');
+      link.append(caption,duration,arrow);
+      // 直接输入日课网址时，课表有可能比文章索引先挂载。
+      function fill(){
+        const entry=window.RiverLessonReading?.get(key);
+        if(!entry){link.hidden=true;return}
+        duration.textContent='约 '+entry.mins+' 分钟';
+        link.title=entry.title;
+        link.setAttribute('aria-label',caption.textContent+'，'+entry.title+'，'+duration.textContent);
+      }
+      if(window.RiverLessonReading||document.readyState==='complete')fill();
+      else document.addEventListener('DOMContentLoaded',fill,{once:true});
+      return link;
+    }
+    function intro(opening=false){
       const lead=box('intro'),sketch=box('scene');
       const text=box('setup');
-      text.append(p(m.scene,'scenario'),p(m.goal,'goal'));
+      if(opening)text.append(el('span','scene-label','实验条件 · 合成数据'));
+      text.append(p(m.scene,'scenario'));
+      if(!opening)text.append(p(m.goal,'goal'));
+      text.append(readingLink());
       lead.append(text,sketch);
-      body.append(lead);window.RiverSketch?.mount(sketch,id);
+      // 首次打开先看场景，再选择练习。独立题一律不复用此前的示意图。
+      if(opening)root.insertBefore(lead,nav);else body.append(lead);
+      window.RiverSketch?.mount(sketch,id);
     }
     function options(){
       const form=box('predict');form.setAttribute('role','group');form.setAttribute('aria-label',m.prediction);
@@ -177,27 +304,29 @@
       body.append(form);
     }
     function start(){
-      intro();
+      intro(true);
       if(state.short){
         body.append(p('15 分钟 · 先做一个小验证。'+m.practice,'callout'));
       }
       if(due){
-        body.append(p(review.reason,'callout'),row(btn('换条件复验 · '+tracks[review.track],()=>test(review.track,'review',true),'primary')));
+        body.append(p(m.goal,'goal'),p(review.reason,'callout'),row(btn('换条件复验 · '+tracks[review.track],()=>test(review.track,'review',true),'primary')));
         return;
       }
       body.append(p(m.recall,'recall'));
       const next=btn('先做判断 →',()=>see(1),'primary');
       const diag=btn('我会了，做短测',()=>test(gap()||'theory','diagnose',!gap()),'secondary');
       const rec=proposed;
-      if(recommended&&suggested.reason)body.append(p(suggested.reason,'tip'));
+      const actions=row();
       if(rec?.action==='repair'||(recommended&&suggested.action==='repair')){
         const focus=rec?.track||suggested.track||gap()||'practice';
-        body.append(row(btn('只补'+tracks[focus],()=>test(focus),'primary'),next));
+        actions.append(btn('只补'+tracks[focus],()=>test(focus),'primary'),next);
       }else if(passed('theory')||passed('practice')){
-        body.append(row(btn(gap()?'只测'+tracks[gap()]:'换条件挑战 →',goTest,'primary'),btn('从头讲',()=>see(1))));
-      }else body.append(row(next,diag));
-      body.append(row(btn('先看示范',seen),btn('直接挑战',goTest),btn(state.short?'恢复完整课':'今天只有 15 分钟',mini)));
-      body.append(fold('约 3 分钟的短测怎么判？',p('原理、工程判断各一题。先用新条件做判断，再核对依据。分开记证，不替你勾选课程。已看过提示的题可换成新题再测。'),p(label('theory')+'　'+label('practice'))));
+        actions.append(btn(gap()?'只测'+tracks[gap()]:'换条件挑战 →',goTest,'primary'),btn('从头讲',()=>see(1)));
+      }else actions.append(next,diag);
+      actions.append(btn('先看示范',seen));
+      body.append(actions);
+      // 具体目标与计分规则原地展开。推荐依据已有独立入口，避免重复展示同一段话。
+      body.append(fold('练习目标、短测规则与独立挑战',p(m.goal,'goal'),p('短测约 3 分钟。原理、工程判断各一题，分开记录。用过提示可以换题再测，通过后仍需自己勾选完成。'),p(label('theory')+'　'+label('practice')),btn('直接挑战',goTest)));
     }
     function history(){
       const next=A.recommend(),block=box('recap');
@@ -211,11 +340,11 @@
       body.append(block);
     }
     function render(scroll){
-      stop();body.replaceChildren();root.dataset.step=step;
+      stop();root.querySelector(':scope > .at-intro')?.remove();body.replaceChildren();root.dataset.step=step;
       Array.from(nav.children).forEach((b,k)=>{if(k===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
       const topline=box('meta');
       topline.append(el('span','',track?(state.mode==='diagnose'?'入口短测 · 约 3 分钟':tracks[track]):names[step]+' · '+(state.short?'15 分钟小练习':times[step]+' 分钟')),
-        el('span','',track?'独立题 '+id+' · '+(track==='theory'?'A':'B'):'合成演示 '+id));
+        !track&&step===0&&!due?btn(state.short?'恢复完整课':'今天只有 15 分钟',mini):el('span','',track?'独立题 '+id+' · '+(track==='theory'?'A':'B'):'合成演示 '+id));
       body.append(topline);
       if(suggested.review&&recommended&&!track){
         const link=a('今日可复验 · '+models[review.lessonId].name,'#course-'+review.lessonId);
@@ -240,12 +369,12 @@
     }
     function understand(){
       const current=params(m,state.params),out=m.run(current);
-      body.append(heading('把现象还原成一步计算'),p(config(m,current),'tip'));
+      body.append(heading(m.name),p(config(m,current),'tip'));
       const terms=box('terms');
       for(const [term,plain,ex,trap] of m.terms){
         const def=fold(term,p(plain),p(ex),p(trap,'warning'));def.open=state.depth==='slow';terms.append(def);
       }
-      body.append(terms,p(m.principle),p(out.explain,'callout'),copyable(m.code),p(m.trap,'warning'));
+      body.append(terms,derivation(id,m.principle),el('h5','pivot','代入当前参数'),p(out.explain,'callout'),copyable(m.code),p(m.trap,'warning'));
       body.append(row(btn('做反例 →',()=>see(4),'primary'),btn(state.depth==='slow'?'收起术语':'讲慢一点',()=>{
         save({depth:state.depth==='slow'?'normal':'slow'},true);render(false);
       }),btn('直接挑战',goTest)));
@@ -400,6 +529,11 @@
       const calc=fold('这组参数怎么算？',formula);
       calc.open=state.depth==='slow';
       body.append(panel,challenge,calc,details,report);
+      if(window.RiverAsk)body.append(btn('带着当前实验问 GPT ↗',()=>{
+        stop();
+        window.RiverAsk.open({title:m.question,section:'第 '+week+' 周 · 第 '+day+' 课',
+          context:[m.scene,'合成条件　'+config(m,current),result.verdict].join('\n')});
+      }));
       if(id==='1-6')body.append(a('下载回放脚本','feedback_lab.py'));
       if(failure){
         body.append(p(m.trap,'warning'));
