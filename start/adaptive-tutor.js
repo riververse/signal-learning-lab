@@ -531,8 +531,19 @@
       body.append(panel,challenge,calc,details,report);
       if(window.RiverAsk)body.append(btn('带着当前实验问 GPT ↗',()=>{
         stop();
+        // 冻结播放器后记录所在行。整段演算的最终判据与当前这一拍分开，避免把终值当成当前值。
+        const sample='第 '+(index+1)+' 行　'+result.columns.map((label,i)=>label+' = '+result.rows[index][i]).join('，');
+        const [name,definition,example,caution]=m.terms[0];
+        const same=m.controls.every(c=>current[c.key]===baseline[c.key]);
+        const comparison=same?'当前输入和基线相同。'+m.practice:
+          '基线输入为 '+config(m,baseline)+'。'+locked.verdict+'\n本次输入为 '+config(m,current)+'。'+result.verdict;
         window.RiverAsk.open({title:m.question,section:'第 '+week+' 周 · 第 '+day+' 课',
-          context:[m.scene,'合成条件　'+config(m,current),result.verdict].join('\n')});
+          context:['合成条件　'+config(m,current),sample,'整组结果　'+result.verdict,'验收目标　'+m.goal,result.explain].join('\n'),
+          hints:[
+            {question:name+'是什么意思？',answer:[definition,example,caution].filter(Boolean).join('\n')},
+            {question:'第 '+(index+1)+' 行和整组结果怎么看？',answer:[sample,result.verdict,result.explain].join('\n')},
+            {question:same?'换什么条件检验结论？':'和锁定的基线相比呢？',answer:comparison+'\n'+m.trap}
+          ]});
       }));
       if(id==='1-6')body.append(a('下载回放脚本','feedback_lab.py'));
       if(failure){

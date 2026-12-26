@@ -59,7 +59,8 @@ table{width:100%;border-collapse:collapse;line-height:1.75;margin:18px 0;font-si
 th,td{padding:10px;border-bottom:1px solid var(--rule);vertical-align:top;text-align:left}
 th{color:#126057;background:#e9f0e9}tr.good{color:#005849;font-weight:bold;background:#f0f4e9}
 td:first-child{width:25%}
-.mobile{display:none}
+.bk-toggle{display:none}
+.bk-sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
 [hidden]{display:none!important}
 #py-signal{border-top:0;margin-top:0}
 body.large main{font-size:19px}
@@ -67,8 +68,6 @@ body.large main pre code{font-size:16px}
 @media(max-width:850px){
  :root{scroll-padding-top:68px}
  aside{display:none}
- .mobile{display:flex;position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--rule);padding:6px 4%;gap:12px;align-items:center;font-size:14px}
- .mobile select{flex:1;min-width:0;padding:6px 10px;min-height:42px;border:1px solid #b7cfc1;background:#fefff9;border-radius:4px;font-size:16px}
  .spread{display:block}
  main{padding-top:22px}
  .banner>div{gap:6px 16px;padding:11px 0}
@@ -85,12 +84,18 @@ body.large main pre code{font-size:16px}
  body{background:#fff;color:#182526;font-size:11pt}
  .spread{display:block;width:100%}
  main{padding:0}
- .banner,aside,.mobile,button,.ribbon,.ps-steps{display:none!important}
+ .banner,aside,#bk-pager,button,.ribbon,.ps-steps{display:none!important}
  .snip,.cap,pre,code,#py-signal pre{white-space:pre-wrap;overflow-wrap:anywhere;color:black;background:#eee;overflow:visible}
  table,figure,.snip,blockquote{break-inside:avoid}
  h2,h3{break-after:avoid}
 }
 </style>
+<link rel="stylesheet" href="function-desk.css">
+<link rel="stylesheet" href="ask-reader.css">
+<link rel="stylesheet" href="desk-entry.css">
+<script defer src="ask-reader.js"></script>
+<script defer src="function-desk.js"></script>
+<script defer src="desk-entry.js"></script>
 </head>
 <body>
 <header class="banner"><div>
@@ -98,18 +103,35 @@ body.large main pre code{font-size:16px}
 <a id="software" href="/mcu-software-lab/#cs-priority">MCU 软件原理 ↗</a>
 <a id="pack" href="river-handbook.zip" download>下载离线读本与源码 ↓</a>
 </div></header>
-<label class="mobile">目录<select aria-label="按章节定位"></select></label>
 <div class="spread">
-<aside><strong>查阅目录</strong>
+<aside>
+<button class="bk-toggle" type="button" aria-expanded="false" aria-controls="bk-index"><span>目录</span><span id="bk-current"></span></button>
+<div id="bk-index"><strong>Python 信号处理手册</strong>
 <input id="find" type="search" placeholder="查关键字，如分块" aria-label="按正文筛选目录">
 <nav aria-label="手册目录"></nav><span id="hits" role="status"></span>
 <div class="tools"><button type="button" id="zoom" aria-pressed="false">放大正文</button><button type="button" id="print">打印本书</button></div>
-<small>按任务查阅，或用 Ctrl + F 查正文。示例数据为合成信号。自己的记录只在本机运行脚本时读取。</small>
+<small>搜索会查找全书。示例使用合成信号，自己的记录只在本机运行脚本时读取。</small>
+</div>
 </aside>
 <main>
+<section id="functions" data-title="从一个函数开始">
+<h1 class="bk-sr">Python 信号处理手册</h1>
+<div id="desk-functions">
+<div class="eyebrow">NumPy　/　相邻差分</div>
+<h2>np.diff 算的是相邻两项的差</h2>
+<p>输入五个时刻，输出四段间隔。先把第三项 500 删掉，再看两段 250 怎样并成一段 500。</p>
+<pre data-lang="Python"><code>import numpy as np
+t = np.array([0, 250, 500, 750, 1000])
+print(np.diff(t))  # [250 250 250 250]
+print(np.diff(np.delete(t, 2)))  # [250 500 250]</code></pre>
+<p>时间单位是微秒。500 微秒的间隔表明相邻记录相距两个标称周期。仅凭间隔，无法断定是漏采，还是丢了一条记录。</p>
+<a href="#start">继续看采样记录 →</a>
+</div>
+</section>
 <section id="start" data-title="拿到一份采样记录">
-<div class="eyebrow">测量与验证　/　工作手册</div>
-<h1>Python 信号处理手册</h1>
+<div class="eyebrow">01　/　测量与验证</div>
+<h2>怎样读懂第一段振动记录？</h2>
+<p class="bk-primer" data-try="mean" data-demo="换一组数求平均"><code>np.mean([1, 4, 1]) → 2.0</code>NumPy 把三个数相加再除以 3。每来一个样本就把窗口向前挪一格，重复求均值，就能画出平滑曲线。</p>
 <p class="lead">一段振动记录，能不能直接放进控制算法？从采样时间、信号幅度和延迟预算开始，一直核对到固件输出的第一处偏差。</p>
 <figure><svg id="strip" role="img" aria-label="前 25 毫秒合成输入与 9 点平均的输出"></svg>
 <figcaption>同一份合成记录的前 25 毫秒。浅灰为采样，青色为 9 点平均。峰值变小、出现得更晚，这两项都要量。</figcaption></figure>
@@ -125,6 +147,7 @@ python signal_workbench.py --taps 9 --out run9</code></pre>
 <section id="csv" data-title="换列名与查采样缺口">
 <div class="eyebrow">02　/　输入</div>
 <h2>拿到日志，先看时间列来自哪里</h2>
+<p class="bk-primer" data-try="diff" data-demo="改变一个时间戳"><code>np.diff([0, 250, 750]) → [250, 500]</code>NumPy 只减相邻两项，单位沿用输入的微秒。第二段间隔加倍，先核对时间是在哪一步记下的。</p>
 <p>一次批量串口传输可能让多个采样点在电脑上同时到达。频谱需要的是各点的采样间隔。先找采集定时器或采样序号，分开设备、通道和时钟，再讨论是否等间隔。只有电脑收包时刻时，先查采样协议，不能把到达抖动直接当成轴在抖。</p>
 <h3>改列名就能用的命令</h3>
 <p>假设 <code>capture.csv</code> 是带表头的 UTF-8 逗号分隔文件。<code>tick_us</code> 用微秒，<code>adc</code> 记录原始码值。保留记录原序，先取稳定工况下的一段。不要先排序或删除重复行。</p>
@@ -137,7 +160,7 @@ t = a["t_us"].astype(np.int64)  # 本例时刻是整数微秒
 dt = np.diff(t)
 for i in np.flatnonzero(dt != 250):
     print(i + 2, i + 3, t[i], t[i+1], dt[i])</code></pre>
-<p>运行 <code>python inspect_samples.py</code> 会得到 <b>26 27 6000 6500 500</b>。表头占第一行，差分的第 i 项连接样本 i 和 i+1，所以文件行号要分别加 2 和 3。离线包已附两份 CSV。在线阅读时，可在下方先删去一个点，再下载这份缺样记录。</p>
+<p>运行 <code>python inspect_samples.py</code> 会得到 <b>26 27 6000 6500 500</b>。表头占第一行，差分的第 i 项连接样本 i 和 i+1，所以文件行号要分别加 2 和 3。离线包已附两份 CSV。在线阅读时，可在<a href="#py-signal">四步实验</a>中删去一个点，再下载这份缺样记录。</p>
 <blockquote class="warn">这份脚本严格要求等间隔。计数器回绕、时钟量化或采样本身不均匀时都会停下。先解释异常，必要时只取连续片段。直接压紧时间轴、补零或插值都会改变频谱，请保留未处理的原件。</blockquote>
 </section>
 <section id="try" data-title="四步实验与代码">
@@ -147,6 +170,7 @@ for i in np.flatnonzero(dt != 250):
 <section id="fft" data-title="把频谱读成工程量">
 <div class="eyebrow">04　/　频域</div>
 <h2>80 Hz 那一根，为什么是 0.8 V？</h2>
+<p class="bk-primer" data-try="rfft" data-demo="试算一个已知频率的波形"><code>np.fft.rfft([0, 1, 0, -1]) → [0, -2j, 0]</code>NumPy 对实数序列做快速傅里叶变换。中间的复数对应一整周期，模是 2。换回这条正弦的峰值，得到 2 × 2 ÷ 4 = 1。加窗后还要校正窗的影响。</p>
 <p>这段合成信号每秒采 4000 点，截取 1000 点。频率轴每格为 4000 ÷ 1000 = 4 Hz。数组从零开始，第 20 号频点正好对应 80 Hz。第 150 号才是 600 Hz。时间列一旦把微秒误当成毫秒，所有峰的频率都会跟着错一千倍。</p>
 <p>实数正弦的振幅分在正负频率两侧。用汉宁窗削弱截断边界时，也会降低未经校正的谱峰幅值。对落在格点、远离边界且充分分开的单一正弦，先除以窗系数之和，再把成对频率的单边幅值乘 2。直流与偶数点序列的奈奎斯特频率没有另一半，保持原值。</p>
 <pre data-lang="Python · 直接读 run9 的结果"><code>import numpy as np
@@ -175,6 +199,7 @@ for n, length in [(1000, 1000), (1000, 2000), (2000, 2000)]:
 <section id="filter" data-title="定窗口与延迟预算">
 <div class="eyebrow">05　/　设计取舍</div>
 <h2>平滑之后，控制器还来得及吗？</h2>
+<p class="bk-primer" data-try="rolling" data-demo="改窗口，观察阶跃响应"><code>pd.Series([0, 2, 4]).rolling(2).mean() → [NaN, 1, 3]</code>pandas 每次取最近两项求均值。第一拍还凑不齐两项，NaN 表示没有可用结果。凑齐后，最新输出仍包含过去的读数。</p>
 <p>先定三条要求。80 Hz 振幅至少保留 90%，600 Hz 最多剩 25%，滤波能占用 1 ms。这里的百分比用幅度比计算。滤波器选取最近 M 点等权平均，每个权值为 1/M。</p>
 <table><thead><tr><th>点数</th><th>目标保留</th><th>干扰残留</th><th>群延迟</th></tr></thead><tbody>
 <tr><td>5</td><td>98.43%</td><td>31.15%</td><td>0.5 ms</td></tr>
@@ -202,6 +227,7 @@ for f in [80, 600]:
 <section id="blocks" data-title="查 DMA 分块滤波接缝">
 <div class="eyebrow">06　/　流式实现</div>
 <h2>离线曲线很干净，为什么每隔 64 点就跳一下？</h2>
+<p class="bk-primer" data-try="sosfilt" data-demo="对照另一种实现中的清零和接续"><code>y, z = signal.lfilter([0.5, 0.5], [1], [2], zi=[1])</code>SciPy 把本次输入的一半与上次留下的 1 相加，输出 2，并为下一拍留下 1。把初态改成 0，同一输入只得到 1。不同滤波结构的状态不能直接互换。</p>
 <p>假设直接存储器访问控制器（DMA）每满 64 个样本就通知程序。64 点在这里是 16 ms。处理函数每次从空状态启动，就把数据块的边界当成了一次重新上电。要验证这个猜测，同一份数据用三种方式算。</p>
 <pre data-lang="Python · 保存为 blocks.py 后运行"><code>import numpy as np
 from scipy import signal
@@ -229,6 +255,7 @@ print("continuous state OK")</code></pre>
 <section id="board" data-title="找板端第一处超差">
 <div class="eyebrow">07　/　回归验收</div>
 <h2>板上曲线看着一样，能交付了吗？</h2>
+<p class="bk-primer" data-try="approx" data-demo="选做 · 用 pytest 把容差写进测试"><code>abs(1.125 - 1.0) &gt; 0.01 → True</code>Python 内置的 abs 取绝对值。这里偏差 0.125 超过容差 0.01。比较整段数据时，要先确认两列数对应的是同一拍。</p>
 <p>以同一批输入、同一个采样编号、相同初始状态运行两套实现。先比时间与有效标志，再逐个比较有效输出。这个练习只需要 Python 3 标准库。</p>
 <pre data-lang="终端 · 第一份故意失败，第二份应通过"><code>python compare_board.py --demo
 python compare_board.py compare_demo/reference.csv compare_demo/board_bad.csv --atol 0.0001
@@ -257,8 +284,9 @@ python compare_board.py compare_demo/reference.csv compare_demo/board_ok.csv --a
 <h3>继续核对实现</h3>
 <p>示例、脚本和图表均为本站编写的教学内容。以下是接口原文，联网时可查。读本和脚本不依赖这些网页加载。</p>
 <div class="ribbon"><a href="https://numpy.org/doc/stable/reference/generated/numpy.fft.rfft.html">NumPy 实数频谱</a><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.windows.hann.html">SciPy 汉宁窗</a><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.freqz.html">频率响应</a><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.lfilter.html">滤波器与状态</a><a href="https://docs.scipy.org/doc/scipy/tutorial/signal.html">信号处理指南</a><a href="https://matplotlib.org/stable/api/_as_gen/matplotlib.figure.Figure.savefig.html">Matplotlib 导图</a></div>
-<a href="#start">回到开篇 ↑</a>
+<a href="#functions">回到函数练习 ↑</a>
 </section>
+<nav id="bk-pager" aria-label="翻页"></nav>
 </main>
 </div>
 <script>
@@ -267,29 +295,65 @@ python compare_board.py compare_demo/reference.csv compare_demo/board_ok.csv --a
   const get=s=>document.querySelector(s);
   // 打开本地文件时只在书包内导航，不主动访问外部站点或读取读者的日志。
   if(location.protocol==='file:'){
-    get('#river').href='#start';get('#pack').hidden=true;get('#environment').hidden=true;
+    get('#river').href='#functions';get('#pack').hidden=true;get('#environment').hidden=true;
     get('#software').href='software/index.html#cs-priority';
   }
   const chapters=Array.from(document.querySelectorAll('main>section'));
-  const menu=get('.mobile select');
+  const menu=get('.bk-toggle'),pager=get('#bk-pager');
   const links=chapters.map((chapter,i)=>{
     const a=document.createElement('a'),num=document.createElement('b');
-    num.textContent=String(i+1).padStart(2,'0');
+    num.textContent=i?String(i).padStart(2,'0'):'序';
     a.href='#'+chapter.id;
     a.append(num,chapter.dataset.title);
     get('aside nav').append(a);
-    menu.add(new Option(num.textContent+'　'+chapter.dataset.title,a.hash));
     return a;
   });
-  menu.onchange=()=>{location.hash=menu.value};
-  const locate=()=>{
-    const active=window.scrollY+innerHeight>=document.body.scrollHeight-3 ? chapters.length-1 :
-      chapters.reduce((acc,c,i)=>c.getBoundingClientRect().top<innerHeight*.22?i:acc,0);
-    links.forEach((a,i)=>i===active?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
-    menu.selectedIndex=active;
-  };
-  addEventListener('scroll',locate,{passive:true});
-  addEventListener('load',locate);locate();
+  // 每次只打开一章。保留其他章的节点和交互状态，浏览器后退可继续之前的实验。
+  // 仍以原来的锚点定位，章节中的 #py-signal 等旧收藏可以直接进入实验。
+  const indexOpen=open=>menu.setAttribute('aria-expanded',String(open));
+  menu.onclick=()=>indexOpen(menu.getAttribute('aria-expanded')!=='true');
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){
+      indexOpen(false);menu.focus();
+    }
+  });
+  function turnPage(navigate){
+    const dest=document.getElementById(location.hash.slice(1));
+    const chapter=dest?.closest('main>section')||chapters[0],active=chapters.indexOf(chapter);
+    chapters.forEach((c,i)=>{
+      c.classList.toggle('bk-active',i===active);
+      if(i===active)links[i].setAttribute('aria-current','page');
+      else links[i].removeAttribute('aria-current');
+    });
+    get('#bk-current').textContent=chapter.dataset.title;
+    pager.replaceChildren();
+    for(const dir of [-1,1]){
+      const next=chapters[active+dir];
+      if(!next)continue;
+      const a=document.createElement('a');
+      a.href='#'+next.id;a.rel=dir<0?'prev':'next';
+      a.textContent=dir<0?'← '+next.dataset.title:next.dataset.title+' →';
+      pager.append(a);
+    }
+    indexOpen(false);
+    if(chapter.id==='start')draw();
+    if(navigate){
+      chapter.tabIndex=-1;
+      chapter.focus({preventScroll:true});
+      (chapter.contains(dest)?dest:chapter).scrollIntoView({block:'start'});
+    }
+  }
+  document.body.classList.add('bk-reader');
+  // 小屏把跨站跳转收进目录，为读者保留离线软件教程和线上子站的入口。
+  const software=get('#software').cloneNode(true);
+  software.removeAttribute('id');software.className='bk-software';
+  get('#bk-index .tools').after(software);
+  addEventListener('hashchange',()=>turnPage(true));
+  get('aside nav').addEventListener('click',e=>{
+    const a=e.target.closest('a');
+    if(a&&a.hash===location.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();turnPage(true)}
+  });
+  turnPage(false);
   get('#find').oninput=e=>{
     const q=e.target.value.toLowerCase().trim();
     links.forEach((a,i)=>a.hidden=!(a.textContent+chapters[i].textContent).toLowerCase().includes(q));
@@ -323,7 +387,9 @@ python compare_board.py compare_demo/reference.csv compare_demo/board_ok.csv --a
     svg.innerHTML=[0,5,10,15,20,25].map(t=>'<path stroke="#44606b" d="M'+x(t*4)+' 10 V'+(h-27)+'"/><text x="'+x(t*4)+'" y="'+(h-9)+'" fill="#dce9e8" text-anchor="middle" font-size="12">'+t+'</text>').join('')+
       curve(raw,0,'#aab9be',1.4)+curve(raw.slice(8).map((_,i)=>raw.slice(i,i+9).reduce((a,v)=>a+v,0)/9),8,'#7de5c9',2.6);
   }
-  draw();addEventListener('resize',draw);
+  // 隐藏的章节没有可测宽度。只有读到这张图时才绘制，不让查函数的读者承担绘图开销。
+  if('ResizeObserver' in window)new ResizeObserver(([entry])=>{if(entry.contentRect.width)draw()}).observe(get('#strip'));
+  else addEventListener('resize',()=>{if(get('#strip').clientWidth)draw()});
 })();
 </script>
 </body>

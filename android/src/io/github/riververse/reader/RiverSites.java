@@ -8,13 +8,22 @@ import java.util.Set;
 
 /** 将站内阅读、外部 HTTPS 资料和不支持的地址分开。导航及网络请求均检查同一份目录。 */
 final class RiverSites {
-    static final String HOME = "https://riververse.github.io/signal-learning-lab/start/";
+    static final String START = "https://riververse.github.io/signal-learning-lab/start/";
+    static final String HOME = START + "pocket.html";
+    static final String CHECK_UPDATE = START + "check-update.html";
     private static final Set<String> REPOS = new HashSet<>(Arrays.asList(
             "signal-learning-lab", "sensor-engineering-lab", "ai-fieldnotes",
             "hardware-learning-lab", "mcu-software-lab", "culinary-learning-lab",
             "photography-learning-lab"));
 
     private RiverSites() {}
+
+    /** 页内书签不产生主文档请求。比对迟到的网页回调时忽略片段，保留查询条件。 */
+    static boolean sameDocument(String a, String b) {
+        if (a == null || b == null) return false;
+        int left = a.indexOf('#'), right = b.indexOf('#');
+        return (left < 0 ? a : a.substring(0, left)).equals(right < 0 ? b : b.substring(0, right));
+    }
 
     /** 返回可交给浏览器的 HTTPS 地址。拒绝嵌入账号、非标准端口与解析失败的输入。 */
     static URI secureUrl(String address) {

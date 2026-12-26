@@ -26,6 +26,23 @@
     else verdict='留给保持旧值的时间只有 '+(limit-fresh)+' μs。要保证任意相位读取都满足要求，更新周期最多 '+(limit-fresh)+' μs。';
     return {age,fresh,travel,total,limit,pass:v*age<=available,verdict};
   }
+  /** 只按本次通过校验的输入作答。多保持一周期是假想的反例，不算进正常链路两次。 */
+  function hints(p,hold,r){
+    const v=Math.round(10*p.speed),older=r.age+p.period;
+    const extra=fmt(v*p.period/10),total=fmt(v*older/10+p.reserve);
+    const pass=v*older<=(p.budget-p.reserve)*10;
+    return [
+      {question:'周期和帧龄有什么区别？',answer:
+        '周期 '+p.period+' μs 是两次采样的间隔。帧龄从这次采样开始算，到控制程序真正用它为止。解算 '+p.decode+' μs，加传输等待和传送 '+p.link+' μs，刚收到就已经过去 '+r.fresh+' μs。'+
+        (hold?'主站随时可能来读。下一帧快到时仍读到上一帧，再算上最多一个周期，保守上界是 '+r.age+' μs。':'收到就用，无需再加一个周期。切换到“异步读取最新帧”，观察同样的周期怎样改变上界。')},
+      {question:'这个速度下，多久必须更新？',answer:
+        '运动能用的误差预算为 '+p.budget+' − '+p.reserve+' = '+(p.budget-p.reserve)+' μm。'+
+        (r.limit!==null&&r.limit>=0?'每微秒最多走 '+fmt(p.speed)+' μm，允许的整数帧龄上限是 '+r.limit+' μs。':'')+r.verdict},
+      {question:'多用一帧旧值，会差多少？',answer:
+        '假设控制端复用旧值，额外保持一个周期。帧龄上界从 '+r.age+' 增至 '+older+' μs，运动误差上界多 '+extra+' μm。计入其他误差后共 '+total+' μm，'+
+        (pass?'仍在预算内。':'无法保证满足预算。')+'实测时把采样和使用时刻对齐到同一时钟，按序号配对相减。这个差已经包含等待，不要再加周期。'}
+    ];
+  }
   function mount(host){
     const shell=document.createElement('div');
     shell.className='travel';
@@ -46,8 +63,6 @@
     reset.onclick=()=>{for(const [key,,,value] of fields)inputs[key].value=value;hold=true;draw()};
     modes.forEach((b,i)=>b.onclick=()=>{hold=!!i;draw()});
     ask.hidden=!window.RiverAsk;
-    ask.onclick=()=>window.RiverAsk?.open({title:'位置更新周期与主站读取',section:'磁栅尺的直线位移误差',context:shell.dataset.readout,
-      question:'请核算这个周期能否满足允许误差。若主站偶尔多用一帧旧值，结论怎么变？应该记录哪几个时刻来验证？'});
     function draw(){
       modes.forEach((b,i)=>b.setAttribute('aria-pressed',String(hold===!!i)));
       const p={};
@@ -62,6 +77,8 @@
       }
       const r=compute(p,hold);
       $('.tr-read').hidden=false;ask.disabled=false;
+      ask.onclick=()=>window.RiverAsk?.open({title:'位置更新周期与主站读取',section:'磁栅尺的直线位移误差',context:shell.dataset.readout,
+        hints:hints(p,hold,r),question:'请核算这个周期能否满足允许误差。若主站偶尔多用一帧旧值，结论怎么变？应该记录哪几个时刻来验证？'});
       const [age,travel]=shell.querySelectorAll('.tr-pair b');
       age.textContent=r.age+' μs';travel.textContent=fmt(r.travel)+' μm';
       const parts=[p.decode,p.link,hold?p.period:0];

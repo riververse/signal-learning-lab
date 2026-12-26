@@ -2,6 +2,13 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
+  <script>
+    // 已安装的旧版应用默认进入小读本。保留带参数的完整站点入口与原有深链接。
+    if (/RiverReader\//.test(navigator.userAgent) && !location.search &&
+        (!location.hash || /^#(today$|top$|read-|python$)/.test(location.hash))) {
+      location.replace('pocket.html' + (location.hash==='#python'?'#functions':location.hash==='#top'?'':location.hash));
+    }
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>江河奔涌 · RIVER ｜向万物追问，向山海借光</title>
   <meta name="description" content="向万物追问，向山海借光。这里是 RIVER 的个人主页，收集我动手做的东西、读过的故事和沿途的风景。">
@@ -11,14 +18,14 @@
   <link rel="stylesheet" href="river-editorial.css?v=rd3">
   <link rel="stylesheet" href="search.css?v=rd3">
   <link rel="stylesheet" href="learning-plan.css?v=rd3">
-  <link rel="stylesheet" href="python-workshop.css?v=r218">
+  <link rel="stylesheet" href="python-workshop.css?v=p11">
   <link rel="stylesheet" href="signal-workbench.css?v=1">
   <link rel="stylesheet" href="home.css?v=20261212-home3">
   <link rel="stylesheet" href="motion.css?v=river1213d">
   <script defer src="library.js?v=20261212-home3"></script>
   <script defer src="atlas.js?v=r220"></script>
   <script defer src="python-guide.js?v=r217"></script>
-  <script defer src="python-workshop.js?v=r223"></script>
+  <script defer src="python-workshop.js?v=p11"></script>
   <script defer src="signal-workbench.js?v=1"></script>
   <script defer src="course-days.js?v=ad1"></script>
   <script defer src="board-track.js?v=r216"></script>
@@ -49,7 +56,7 @@
   <script defer src="adaptive-delivery.js?v=ad1"></script>
   <script defer src="adaptive-plot.js?v=ad1"></script>
   <script defer src="adaptive-sketch.js?v=ad1"></script>
-  <script defer src="adaptive-tutor.js?v=work1"></script>
+  <script defer src="adaptive-tutor.js?v=p11"></script>
   <script defer src="adaptive-profile.js?v=ps1"></script>
   <script defer src="course-reader.js?v=ad1"></script>
   <script defer src="course.js?v=rd3"></script>
@@ -81,16 +88,16 @@
   <script defer src="workshop-w07.js?v=work1"></script>
   <script defer src="workshop-w09.js?v=work1"></script>
   <script defer src="workshop-w11.js?v=work1"></script>
-  <script defer src="travel.js?v=1"></script>
-  <link rel="stylesheet" href="travel.css?v=1">
-  <script defer src="ask-reader.js?v=1"></script>
-  <link rel="stylesheet" href="ask-reader.css?v=1">
-  <script defer src="workshops.js?v=work1"></script>
-  <script defer src="lead-plate.js?v=work1"></script>
+  <script defer src="travel.js?v=p11"></script>
+  <link rel="stylesheet" href="travel.css?v=p11">
+  <script defer src="ask-reader.js?v=p11"></script>
+  <link rel="stylesheet" href="ask-reader.css?v=p11">
+  <script defer src="workshops.js?v=p11"></script>
+  <script defer src="lead-plate.js?v=p11"></script>
   <script defer src="reading-index.js?v=rd3"></script>
-  <script defer src="reading-lessons.js?v=rd3"></script>
+  <script defer src="reading-lessons.js?v=p11"></script>
   <script defer src="reading-state.js?v=rd3"></script>
-  <script defer src="reading-view.js?v=rd3"></script>
+  <script defer src="reading-view.js?v=p11"></script>
   <script defer src="river-editorial.js?v=rd3"></script>
   <script defer src="motion.js?v=r216"></script>
   <script defer src="bridge.js?v=river1213d"></script>
@@ -126,7 +133,7 @@
   <script defer src="depth-cancel.js?v=sw8"></script>
   <script defer src="proof-inset.js?v=ad1"></script>
   <script defer src="daybook.js?v=rd3"></script>
-  <script defer src="reading-home.js?v=rd3"></script>
+  <script defer src="reading-home.js?v=p11"></script>
   <script defer src="today.js?v=rd3"></script>
   <script defer src="progress-panel.js?v=ps1"></script>
   <script defer src="trail.js?v=1215a"></script>
@@ -161,17 +168,21 @@
   <link rel="stylesheet" href="adaptive-reader.css?v=ad1">
   <link rel="stylesheet" href="adaptive-sketch.css?v=ad1">
   <link rel="stylesheet" href="adaptive-plot.css?v=ad1">
-  <link rel="stylesheet" href="adaptive-tutor.css?v=ad1">
+  <link rel="stylesheet" href="adaptive-tutor.css?v=p11">
   <link rel="stylesheet" href="adaptive-profile.css?v=ad1">
   <link rel="stylesheet" href="progress-panel.css?v=ps1">
   <link rel="stylesheet" href="adaptive-today.css?v=ad1">
-  <link rel="stylesheet" href="reading-view.css?v=rd3">
-  <link rel="stylesheet" href="reading-home.css?v=rd3">
-  <link rel="stylesheet" href="workshops.css?v=work1">
+  <link rel="stylesheet" href="reading-view.css?v=p11">
+  <link rel="stylesheet" href="reading-home.css?v=p11">
+  <link rel="stylesheet" href="workshops.css?v=p11">
   <link rel="stylesheet" href="lesson-entry.css?v=work1">
-  <link rel="stylesheet" href="lead-plate.css?v=work1">
+  <link rel="stylesheet" href="lead-plate.css?v=p11">
   <link rel="stylesheet" href="opening.css?v=work1">
   <script defer src="opening.js?v=work1"></script>
+  <link rel="stylesheet" href="function-desk.css?v=p11">
+  <link rel="stylesheet" href="desk-entry.css?v=p11">
+  <script defer src="function-desk.js?v=p11"></script>
+  <script defer src="desk-entry.js?v=p11"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">跳到正文</a>
@@ -189,10 +200,11 @@
           <div class="site-list" id="site-list" hidden></div>
         </div>
         <a href="#today">每日阅读</a>
+        <a href="pocket.html">随身读本</a>
         <a class="plan-link" href="#learning-path"><span>十二周计划</span></a>
         <a href="#knowledge">天见其明</a>
         <a href="#lp-text-two">最近更新</a>
-        <a class="app-link" href="https://github.com/riververse/signal-learning-lab/releases/download/river-android-v1.0.0/River-1.0.0.apk">安卓版 ↓</a>
+        <a class="app-link" href="https://github.com/riververse/signal-learning-lab/releases/download/river-android-v1.1.0/River-1.1.0.apk">安卓版 ↓</a>
       </nav>
       <a class="lookup" href="#article-index" data-find aria-label="搜索所有站点"><svg class="icon" aria-hidden="true"><use href="#magnifier"/></svg><span>搜索</span></a>
       <button class="hamburger" aria-controls="menu" aria-expanded="false" aria-label="导航菜单" hidden><span></span></button>
@@ -1194,7 +1206,7 @@
       <div class="atlas-foot"><span>17 个专题，51 个知识点</span><a href="#article-index" data-find data-scope="knowledge">搜索知识点 <svg class="icon" aria-hidden="true"><use href="#magnifier"/></svg></a></div>
     </section>
   </main>
-  <footer class="wrap"><a href="./" class="brand"><svg width="32" height="26" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M1 7Q6 1 16 5T31 3M1 14Q6 8 16 12T31 10M1 21Q6 15 16 19T31 17"/></svg>RIVER<span>江河奔涌</span></a><a class="app-link" href="https://github.com/riververse/signal-learning-lab/releases/download/river-android-v1.0.0/River-1.0.0.apk">下载安卓版 ↓</a><a class="top" href="#top">回到顶部 ↑</a></footer>
+  <footer class="wrap"><a href="./" class="brand"><svg width="32" height="26" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M1 7Q6 1 16 5T31 3M1 14Q6 8 16 12T31 10M1 21Q6 15 16 19T31 17"/></svg>RIVER<span>江河奔涌</span></a><a class="app-link" href="https://github.com/riververse/signal-learning-lab/releases/download/river-android-v1.1.0/River-1.1.0.apk">下载安卓版 ↓</a><a class="top" href="#top">回到顶部 ↑</a></footer>
   <dialog id="search" aria-labelledby="search-title">
     <header><h2 id="search-title">站内搜索</h2><button class="close" aria-label="关闭搜索">×</button></header>
     <div class="search-box"><svg class="icon" aria-hidden="true"><use href="#magnifier"/></svg><input type="search" id="river-filter" aria-label="搜索问题、现象或关键词" maxlength="100" placeholder="搜问题、现象或关键词，如羊肉出水" autocomplete="off" enterkeyhint="search"></div>

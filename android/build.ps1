@@ -3,7 +3,8 @@
 .SYNOPSIS
   编译并签名江河奔涌联网阅读器。在 Windows 上的 PowerShell 7 中执行。
 .DESCRIPTION
-  本脚本只使用已安装的 JDK 与 Android SDK，不下载代码或打包课程。
+  使用已安装的 JDK、Android SDK 和 Node.js，核对已发布网页资源清单。
+  仅复制允许的静态读本文件作为启动底稿，不复制浏览记录和私人文件。
   传入仓库外的 PKCS12 密钥库和输出目录。签名密码只通过当前进程的
   RIVER_STORE_PASS 提供，密钥与密钥库的密码须相同。
 #>
@@ -64,9 +65,11 @@ try {
     foreach ($folder in @('res','src')) {
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot $folder) -Destination $folder -Recurse
     }
+    # 变更网站后先更新资源清单，避免同一资源在服务器、安装包内对应不同版本。
+    Invoke-RiverTool 'node' @((Join-Path $PSScriptRoot 'bundle-index.cjs'),'--assets',(Join-Path $job 'assets'))
     $relativePlatform = [IO.Path]::GetRelativePath($job, $platform)
     Invoke-RiverTool "$tools/aapt2.exe" @('compile','--dir','res','-o','compiled.zip')
-    Invoke-RiverTool "$tools/aapt2.exe" @('link','-I',$relativePlatform,'--manifest','AndroidManifest.xml','--java','generated','-o','unsigned.apk','compiled.zip')
+    Invoke-RiverTool "$tools/aapt2.exe" @('link','-I',$relativePlatform,'--manifest','AndroidManifest.xml','--java','generated','-A','assets','-o','unsigned.apk','compiled.zip')
     $sources = @(Get-ChildItem -LiteralPath 'src','generated' -Filter '*.java' -Recurse -File | ForEach-Object { $_.FullName })
     Invoke-RiverTool "$bin/javac.exe" (@('-encoding','UTF-8','--release','8','-classpath',$platform,'-d','classes') + $sources)
     Invoke-RiverTool "$bin/jar.exe" @('cf','classes.jar','-C','classes','.')

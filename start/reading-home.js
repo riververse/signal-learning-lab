@@ -108,7 +108,8 @@
   $('#rh-ask').onclick=()=>{
     const plate=$('#rh-plate');
     const condition=plate.dataset.readout||plate.querySelector('.rp-caption')?.textContent||'';
-    window.RiverAsk?.open({title:current.title,section:'今日阅读',context:[current.summary,condition].filter(Boolean).join('\n')});
+    window.RiverAsk?.open({title:current.title,section:'今日阅读',hints:window.RiverPlateHints?.(plate,current),
+      context:[current.summary,condition].filter(Boolean).join('\n')});
   };
   $('#rh-change').onclick=()=>selection(options.hidden);
   $('#rh-skip').onclick=()=>{

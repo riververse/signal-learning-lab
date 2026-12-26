@@ -346,10 +346,11 @@
 
   /** 对外提供与软件专栏相同的文章结构。稳定编号沿用原课，阅读路由添加 read- 前缀；
    * 阅读时长估算含算例和节选，完整日课另计，工作日 15 分钟拓展不计入核心时长。 */
-  const items = [];
-  for(const [key,meta] of Object.entries(edition)){
+  // 移动阅读页只构造正在看的那一课，避免提前运行其他周的算例。
+  function create(key){
+    const meta=edition[key];
     const m=window.RiverLessons?.[key];
-    if(!m)continue;
+    if(!m||!meta)return null;
     const [week,day]=key.split('-').map(Number);
     const [title,summary,,,reason]=meta;
     const id='course-'+key;
@@ -364,8 +365,10 @@
       quiz:quizzes[key],sources:(sources[key]||[]).map(name=>refs[name]),
       get sections(){return sections ||= articleSections(key,m,meta);}
     };
-    items.push(window.RiverWorkshop?.extend(article)||article);
+    return window.RiverWorkshop?.extend(article)||article;
   }
+  if(window.RiverPocket){window.RiverMakeLesson=create;return}
+  const items=Object.keys(edition).map(create).filter(Boolean);
   const byId=new Map(items.map(item=>[item.id,item]));
   window.RiverLessonReading={items,get:id=>byId.get(id)||null};
 })();

@@ -1,0 +1,74 @@
+/* Python 工具课：开篇只留一道练习与读本入口，原有各节按工程用途展开。 */
+#python .de-line{display:flex;align-items:center;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;margin-bottom:14px}
+#python .de-line h2{font-size:clamp(20px,2vw,28px);line-height:1.5;margin:0}
+#python .de-line a{display:inline-flex;align-items:center;min-height:40px;font-size:15px;color:var(--green);text-decoration:none}
+#python .de-host{max-width:750px;margin:0 0 30px}
+#python .de-fold{border-top:1px solid var(--line);padding:0;margin:0;min-width:0}
+#python .de-fold:last-child{border-bottom:1px solid var(--line)}
+#python .de-fold[open]{padding-bottom:26px}
+#python .de-fold>summary{display:grid;grid-template-columns:minmax(0,1fr) 20px;align-items:center;gap:4px 14px;padding:17px 0;list-style:none;cursor:pointer;line-height:1.6}
+#python .de-fold>summary::-webkit-details-marker{display:none}
+#python .de-fold>summary span{color:var(--ink);font-size:17px;font-weight:650}
+#python .de-fold>summary small{color:var(--muted);font-size:14px}
+#python .de-fold>summary::after{content:"";display:block;grid-column:2;grid-row:1/3;width:9px;height:9px;transform:rotate(45deg);border:solid var(--green);border-width:0 1.5px 1.5px 0}
+#python .de-fold[open]>summary::after{transform:rotate(225deg)}
+#python .de-fold[open]>summary span,#python .de-fold>summary:hover span{color:var(--green)}
+#python .de-fold[open] :is(#py-signal,.pw-overview h4,#regression){margin-top:0}
+@media(max-width:600px){
+  #python .de-line{margin-bottom:10px}
+  #python .de-line h2{font-size:18px;letter-spacing:0}
+  #python .de-line a{font-size:14px}
+  #python .de-fold>summary span{font-size:16px}
+  #python .de-fold>summary small{font-size:13px}
+}
+
+/* 信号手册：目录、阅读栏和翻页各司其职，章节切换保留实际操作状态。 */
+.bk-reader #bk-pager{display:flex;gap:14px;margin-top:32px;padding-top:14px;border-top:1px solid var(--rule);font-weight:600;font-size:15px}
+.bk-reader #bk-pager a{display:flex;align-items:center;min-height:46px;text-decoration:none;line-height:1.6}
+.bk-reader #bk-pager a[rel=next]{text-align:right;margin-left:auto}
+.bk-reader #bk-index a[aria-current=page]{background:#e1ede5;box-shadow:inset 3px 0 var(--tea);color:#02594b;font-weight:650}
+.bk-reader #bk-index button{min-height:42px}
+.bk-reader .bk-software{display:none}
+.bk-reader #desk-functions{max-width:750px}
+.bk-reader .bk-primer{margin:14px 0 0;padding:12px 16px;border-left:2px solid var(--tea);background:#e8efe8}
+.bk-reader .bk-primer code{display:block;padding:0;margin-bottom:4px;font-weight:600;background:none}
+.bk-reader .bk-demo{margin:0 0 12px}
+.bk-reader .bk-demo>summary,.bk-reader .bk-ask{padding:10px 0;font-size:14px;font-weight:600;min-height:44px;cursor:pointer;color:var(--tea)}
+.bk-reader .bk-demo[open]{padding-bottom:14px;border-bottom:1px solid var(--rule)}
+.bk-reader .bk-ask{display:block;border:0;background:none}
+.bk-reader .bk-ask::after{content:" ↗"}
+@media screen{
+  .bk-reader main>section:not(.bk-active){display:none}
+  .bk-reader main>.bk-active{margin:0;border:0;padding:0}
+  .bk-reader main>.bk-active:focus{outline:none}
+}
+@media screen and (max-width:850px){
+  .bk-reader #software{display:none}
+  .bk-reader .bk-software{display:block}
+  .bk-reader .banner>div{justify-content:space-between;gap:6px 8px}
+  .bk-reader .banner a:first-child{font-size:15px}
+  .bk-reader .banner a[download]{font-size:13px}
+  .bk-reader .spread{display:block}
+  .bk-reader .spread>aside{display:block;position:sticky;top:0;z-index:9;overflow:visible;max-height:none;margin-inline:-5%;background:var(--paper);border-bottom:1px solid var(--rule);padding:0 5%}
+  .bk-reader .bk-toggle{display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;padding:0;border:0;min-height:50px;font-weight:650}
+  .bk-reader .bk-toggle::before{content:"";height:9px;width:16px;background:linear-gradient(currentColor 0 0) center/100% 1px no-repeat;border-block:1px solid}
+  .bk-reader .bk-toggle::after{content:"";width:7px;height:7px;margin:0 3px 3px 0;border:solid currentColor;border-width:0 1.4px 1.4px 0;transform:rotate(45deg)}
+  .bk-reader .bk-toggle[aria-expanded=true]::after{transform:rotate(225deg);margin-block:3px 0}
+  .bk-reader #bk-current{margin-left:auto;color:var(--ink);font-weight:500;font-size:14px;letter-spacing:.03em}
+  .bk-reader #bk-index{position:absolute;top:100%;left:0;right:0;background:var(--paper);padding:0 5% 8px;box-shadow:0 17px 22px #0e333c18;max-height:min(76vh,76dvh);overflow-y:auto;overscroll-behavior:contain}
+  .bk-reader #bk-index strong,.bk-reader .bk-toggle[aria-expanded=false]+#bk-index{display:none}
+  .bk-reader #bk-index nav a{font-size:15px;padding:9px 12px}
+  .bk-reader #bk-index #find{font-size:16px}
+  .bk-reader main{padding:16px 0 64px}
+  .bk-reader main h2{font-size:22px;margin-top:4px}
+  .bk-reader #bk-pager{margin-top:24px;gap:10px;font-size:14px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .bk-reader main>.bk-active{animation:bk-page-in .22s ease-out both}
+  #python .de-fold>summary::after,.bk-reader .bk-toggle::after{transition:transform .18s ease-out}
+  @keyframes bk-page-in{from{opacity:.6;transform:translateY(3px)}to{opacity:1;transform:none}}
+}
+@media print{
+  .bk-reader #bk-pager{display:none}
+  .bk-reader .bk-sr{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal}
+}
