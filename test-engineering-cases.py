@@ -207,12 +207,12 @@ class CasesTest(unittest.TestCase):
     def test_17_existing_home_and_knowledge_content(self):
         # Pin the current public home and knowledge pages, including the learning summary.
         # Pin BOTH approved blocks: any unreviewed edit inside the whitelist must still fail.
-        expected = {'index.html': '793f20d1a04d28a1b2c32f914b5262bb68aa6b9f528c408386cf805c24eec82d', 'knowledge.html': '793f20d1a04d28a1b2c32f914b5262bb68aa6b9f528c408386cf805c24eec82d'}
+        expected = {'index.html': 'cecf5aa45f405d990f6cd0fa3b6d05d78f9f18e3d49702348c4814bc9794d064', 'knowledge.html': 'cecf5aa45f405d990f6cd0fa3b6d05d78f9f18e3d49702348c4814bc9794d064'}
         # 核对含示教和反馈脚本的入口，两份正文及学习摘要继续做完整校验。原有课程正文和学习摘要保持不变。
         # Keep both full-byte guards and require their alias contract explicitly.
-        page_hashes = {'index.html': '54f336916ab5ce2f59a67b53238e3167a4b8ed636ef896c78c519360959c7bc9', 'knowledge.html': '54f336916ab5ce2f59a67b53238e3167a4b8ed636ef896c78c519360959c7bc9'}
+        page_hashes = {'index.html': '77ccdf06ceb70645a51faaddec756d243113db52ff1208ddf0ad4ddfe5d1b1f8', 'knowledge.html': '77ccdf06ceb70645a51faaddec756d243113db52ff1208ddf0ad4ddfe5d1b1f8'}
         self.assertEqual(read('index.html'),read('knowledge.html'))
-        for name, version in [('index.html','2026-11-18.1'),('knowledge.html','2026-11-18.1')]:
+        for name, version in [('index.html','2026-12-27.1'),('knowledge.html','2026-12-27.1')]:
             source=read(name)
             self.assertEqual(source.count('href="start/index.html#course-4"'), 2)
             self.assertNotIn('../学习计划/',source)
@@ -789,8 +789,8 @@ class CasesTest(unittest.TestCase):
             # 基线含 12 月 14 日的双段回声文章，探索页另引入共用自评控件。
             'exploration-catalog.json':'ce7cc031b41326311c5ff4940ac861e5ef4ed0158546255cd0fa8ac0c005bb64',
             'exploration.html':'1affa19b63e455bff3bd70c019c739968f7158d0f9a33b2c5a4bf9b71527db90',
-            'learning-profile.json':'be45ab05c7e033188199b579801d5fed9ddd35b7baf7a6efdd267469b7de231c',
-            'learning-progress.js':'621001c8d5b3599b68f1fcfb81049f18b93e042576a17e74df3106f0402d72bd',
+            'learning-profile.json':'67cb54a3c8824901db8901c756415b88fff7cbc6b541992ea00024af532445b6',
+            'learning-progress.js':'7bd200ac584701a176f042540bbce2665ed5d04b6589dd809aeb85a354b4b4a6',
             'README-learning.md':'2acf18b13ed944a0dd11024d77b45b09f7b739c98df82b4f2d16b02e4ca251fd',
             'engineering-cases.css':'af689ad79de9e7b32bd1432c3b3cb7564393a1b34b066e5b2c0c4a69ac6f49dc',
         }

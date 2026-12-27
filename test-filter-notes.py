@@ -93,4 +93,30 @@ class Filters(unittest.TestCase):
         for lesson in ['filters-ema-design-check','filters-biquad-spec-check','filters-feedback-sign-check']:
             self.assertEqual(profile['evidence'][lesson]['status'],'pending')
             self.assertNotIn('observedAt',profile['evidence'][lesson])
+    def test_design_requirement_independent_arithmetic_and_notes(self):
+        fs=2000
+        self.assertAlmostEqual(1/fs,0.0005)
+        self.assertEqual(fs/2,1000)
+        self.assertEqual(100-20,80)
+        self.assertAlmostEqual(10**(-.5/20),.9440608762859234)
+        self.assertEqual(10**(-40/20),.01)
+        self.assertAlmostEqual(10**(-35/20),.01778279410038923)
+        self.assertEqual((21-1)/2/fs,.005)
+        self.assertEqual((4*2+7)/5,3)
+        # Candidate results are intentionally hypothetical; neither passes all requirements.
+        def flags(passloss,stopatten,groupdelay):
+            return passloss<=.5,stopatten>=40,groupdelay<=5
+        self.assertEqual(flags(.3,35,3),(True,False,True))
+        self.assertEqual(flags(.4,45,8),(True,True,False))
+        self.assertEqual(flags(.5,40,5),(True,True,True))
+        text=(ROOT/'notes-iir-fir.html').read_text();doc=Document(text)
+        for token in ['filter-design-requirements','filter-design-requirements-check']:self.assertIn(token,doc.ids)
+        self.assertEqual(doc.links.count('#filter-design-requirements'),3)
+        self.assertEqual(doc.links.count('#filter-design-requirements-check'),1)
+        for token in ['0.9441','0.01','1.78%','5 ms','50 µs','3 V','独立判断尚未验证','仍是预告','群延迟并不等于','group_delay.html']:
+            self.assertIn(token,text)
+        profile=json.loads((ROOT/'learning-profile.json').read_text())
+        self.assertEqual(profile['preferredPriority'][0],'filters-design-requirements-check')
+        self.assertEqual(profile['evidence']['filters-design-requirements-check']['status'],'pending')
+
 if __name__=='__main__':unittest.main()

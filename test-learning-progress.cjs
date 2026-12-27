@@ -16,7 +16,7 @@ function match(actual,pattern,label){assert.match(actual,pattern,label);checks++
 const oldIds=['fourier-amplitude','fourier-overview','kalman-14','filters-impulse','filters-coefficients','filters-specification','sampling','spectrum-axis','spectrum-window','transfer-first-order','transfer-z','control-feedback','control-poles','pll-input','pll-loop','kalman-15','kalman-16'];
 const stamp='2026-10-07T10:12:13.456Z';
 const newer='2099-10-18T01:02:03.000Z'; // Deliberately later than runtime-created self-report fixtures.
-const first='oversampling-update-check', second='filters-feedback-sign-check', third='filters-ema-design-check', fourth='filters-biquad-spec-check';
+const first='filters-design-requirements-check', oversampling='oversampling-update-check', second='filters-feedback-sign-check', third='filters-ema-design-check', fourth='filters-biquad-spec-check';
 const lesson=id=>api.lessons.find(item=>item.id===id);
 const homeBlock=html=>html.match(/<!-- BEGIN GENERATED HOME RECOMMENDATION -->[\s\S]*?<!-- END GENERATED HOME RECOMMENDATION -->/)?.[0];
 const withoutHomeBlock=html=>html.replace(homeBlock(html),'RECOMMENDATION');
@@ -62,10 +62,10 @@ function mount(options={}){
 }
 
 async function main(){
-  eq(profile.evidence[first].observedAt,'2026-11-16','Oversampling question date is distinct from review date');
-  match(lesson(first).frontier,/独立的算法学习提问.*不计入四段课程/,'Independent sampling question is not course progress');
-  eq(lesson(first).href,'next-learning.html#oversampling-update','New material has a stable direct entry');
-  eq(lesson(first).experiment,'next-learning.html#oversampling-update-check','New self-check has a stable entry');
+  eq(profile.evidence[oversampling].observedAt,'2026-11-16','Oversampling question date is distinct from review date');
+  match(lesson(oversampling).frontier,/独立的算法学习提问.*不计入四段课程/,'Independent sampling question is not course progress');
+  eq(lesson(oversampling).href,'next-learning.html#oversampling-update','New material has a stable direct entry');
+  eq(lesson(oversampling).experiment,'next-learning.html#oversampling-update-check','New self-check has a stable entry');
   eq([2*3, (2+6)*3],[6,24],'Synthetic first-round result times');
   eq([24+6,24+24],[30,48],'Synthetic next-round result times');
   eq([30-6,48-24],[24,24],'Both channels update at round interval');
@@ -78,7 +78,7 @@ async function main(){
     match(page,/零均值、互不相关/,'Noise reduction conditions remain explicit: '+name);
     match(page,/打开答案不代表独立答对/,'Self-check never claims mastery: '+name);
   }
-  eq(profile.evidence[first].status,'pending','New independent question remains unverified');
+  eq(profile.evidence[oversampling].status,'pending','New independent question remains unverified');
   eq(profile.evidence['aligned-estimates-median'].observedAt,'2026-10-27','Substantive question date is explicit');
   match(lesson('aligned-estimates-median').frontier,/不是傅里叶或卡尔曼课程的新进度/,'Sources remain distinct');
   eq([0,1,2].map(i=>i*.004*750),[0,3,6],'Synthetic position arithmetic');
@@ -97,7 +97,7 @@ async function main(){
   eq(lesson('kalman-15').prerequisites,[],'Targeted check does not force repeating the whole earlier lesson');
 
   eq(profile.evidence['quadrature-reference-check'].observedAt,'2026-10-25','Older coordinate evidence date preserved');
-  eq(lesson(first).prerequisites,[],'Focused check supplies its minimum prerequisites without forcing old entire lesson');
+  eq(lesson(oversampling).prerequisites,[],'Focused check supplies its minimum prerequisites without forcing old entire lesson');
   eq([170,80,-10].map((v,i)=>v+[0,90,180][i]),[170,170,170],'Known reference offsets align three estimates');
   eq(-190+360,170,'Only whole turns may be used to choose the matching branch');
   ok(Math.abs(-10-170)!==360,'A half turn inconsistency is not erased as a full turn');
@@ -105,12 +105,25 @@ async function main(){
   eq([...synthetic].sort((a,b)=>a-b)[2],171,'Five aligned same-frame estimates select the third');
   eq(synthetic.reduce((a,b)=>a+b,0)/5,184.4,'Arithmetic mean differs from median');
 
-  const allPrior26=api.emptyState();api.lessons.filter(x=>x.id!==first).forEach(x=>allPrior26.completed[x.id]=stamp);
+  const allPrior26=api.emptyState();api.lessons.filter(x=>x.id!==first&&x.id!==oversampling).forEach(x=>allPrior26.completed[x.id]=stamp);
   const preserved26=mount({saved:JSON.stringify(allPrior26)});
   eq(preserved26.model.getState(),allPrior26,'All 26 previous stable IDs preserve timestamps');
   eq(preserved26.writes.length,0,'Adding oversampling lesson never rewrites existing 26-item storage');
   eq(preserved26.store.get(api.key),JSON.stringify(allPrior26),'Existing 26-item storage bytes remain untouched');
   eq(preserved26.model.getRecommendation().lesson.id,first,'Old completions do not manufacture new verification');
+  const allPrior27=api.emptyState();api.lessons.filter(x=>x.id!==first).forEach(x=>allPrior27.completed[x.id]=stamp);
+  eq(Object.keys(allPrior27.completed).length,27,'All prior 27 IDs are present');
+  const preserved27=mount({saved:JSON.stringify(allPrior27)});
+  eq(preserved27.model.getState(),allPrior27,'All 27 prior timestamps preserved');
+  eq(preserved27.writes.length,0,'New design check does not rewrite old storage');
+  eq(preserved27.store.get(api.key),JSON.stringify(allPrior27),'Previous storage bytes unchanged');
+  eq(preserved27.model.getRecommendation().lesson.id,first,'New design requirements remain unverified');
+  eq(profile.evidence[first].status,'pending','Latest design exercise not independently verified');
+  eq(profile.evidence[first].observedAt,'2026-12-27','Verified date of new course question');
+  match(lesson(first).frontier,/IIR \/ FIR 课程.*未验证.*预告/,'Design practice is not presented as learned');
+  eq(lesson(first).href,'notes-iir-fir.html#filter-design-requirements','New lesson directly enters note');
+  eq(lesson(first).experiment,'notes-iir-fir.html#filter-design-requirements-check','New independent check anchored');
+
   eq(lesson(second).href,'notes-iir-fir.html#filter-feedback','Current source point links to new explanation');
   eq(lesson(second).experiment,'notes-iir-fir.html#filter-feedback-check','Current check has a direct exercise entry');
   match(lesson(third).title,/余弦和根号/,'Older unverified EMA question stays available');
@@ -133,7 +146,7 @@ async function main(){
   eq(api.key,'river.learning.progress.v1','Storage key is unchanged');
   eq(api.emptyState(),{version:1,preferredTopic:'auto',completed:{}},'v1 shape is unchanged');
   eq(api.lessons.slice(0,17).map(x=>x.id),oldIds,'All original IDs and their base order remain');
-  eq(api.lessons.length,27,'Preserve 26 prior steps and append the oversampling check');
+  eq(api.lessons.length,28,'Preserve 27 prior steps and append the design requirements check');
   eq(api.profile,profile,'Embedded data matches the curated JSON');
   ok(Object.isFrozen(api.profile)&&Object.isFrozen(api.lessons)&&Object.isFrozen(api.lessons[0]),'Profile and lessons cannot be mutated in place');
   eq(Object.values(profile.evidence).filter(x=>x.status==='independent-correct').length,0,'This review introduces no unsupported independent-correct evidence');
@@ -148,7 +161,7 @@ async function main(){
   eq(oldMount.writes.length,0,'Initialization never rewrites old localStorage');
   eq(oldMount.store.get(api.key),JSON.stringify(allOld),'Original stored bytes are untouched');
   const state=api.emptyState();const before=clone(state);let recommendation=api.recommend(state);
-  eq(recommendation.lesson.id,first,'Default recommendation targets the unresolved oversampling question');
+  eq(recommendation.lesson.id,first,'Default recommendation targets the latest design requirements question');
   eq(state,before,'Recommendations do not mark anything complete');
   for(const field of ['reason','prerequisiteText','frontier','verificationQuestion','evidenceStatus','evidenceLabel','evidenceSummary','estimatedMinutes','afterCheck','reviewedAt'])ok(recommendation[field],field+' is exposed');
   eq(recommendation.isPrerequisite,false,'Current filter question does not force stale prerequisites');
@@ -158,7 +171,7 @@ async function main(){
   state.preferredTopic='kalman';eq(api.recommend(state).lesson.id,'kalman-15','Saved direction is respected');
   eq(api.recommend(state,'iir-fir').lesson.id,first,'Explicit direction takes precedence');
   state.preferredTopic='auto';state.completed[first]=stamp;
-  eq(api.recommend(state).lesson.id,second,'Completion returns to the previous feedback-sign check');
+  eq(api.recommend(state).lesson.id,oversampling,'Completion returns to the older oversampling question');state.completed[oversampling]=stamp;eq(api.recommend(state).lesson.id,second,'Completion returns to the previous feedback-sign check');
   state.completed[second]=stamp;eq(api.recommend(state).lesson.id,third,'Prior EMA check follows feedback-sign check');state.completed[third]=stamp;eq(api.recommend(state).lesson.id,fourth,'Design-family check follows EMA');state.completed[fourth]=stamp;eq(api.recommend(state).lesson.id,'aligned-estimates-median','Recent parallel fusion check retained'); state.completed['aligned-estimates-median']=stamp;eq(api.recommend(state).lesson.id,'quadrature-reference-check','Coordinate review retained'); state.completed['quadrature-reference-check']=stamp;eq(api.recommend(state).lesson.id,'filters-frequency-delay','Prior frequency question retained'); state.completed['filters-frequency-delay']=stamp;eq(api.recommend(state).lesson.id,'filters-design-families','Filter family question remains'); state.completed['filters-design-families']=stamp;eq(api.recommend(state).lesson.id,'fourier-bin-check','After filter questions, next parallel frontier is Fourier');
   delete state.completed[first];eq(api.recommend(state).lesson.id,first,'Undo restores missing prerequisite');
   eq(state.completed[second],stamp,'Undo preserves descendant completion history');
@@ -170,7 +183,7 @@ async function main(){
   eq(api.createModel(changed).recommend(api.emptyState()).lesson.id,'kalman-14','Curated priority changes the default');
   eq(api.recommend(api.emptyState()).lesson.id,first,'Alternate profiles cannot mutate the original');
   const verified=clone(profile);verified.evidence[first]={status:'independent-correct',summary:'Synthetic test evidence only.'};
-  const verifiedApi=api.createModel(verified);eq(verifiedApi.recommend(verifiedApi.emptyState()).lesson.id,second,'Independent evidence can satisfy a prerequisite');
+  const verifiedApi=api.createModel(verified);eq(verifiedApi.recommend(verifiedApi.emptyState()).lesson.id,oversampling,'Independent evidence can satisfy a prerequisite');
   eq(verifiedApi.emptyState().completed,{},'Independent evidence does not become a local completion');
   const explained=clone(profile);explained.evidence[first].status='explained';eq(api.createModel(explained).recommend(api.emptyState()).lesson.id,first,'Explanation alone never satisfies a step');
   const deeper=clone(profile);deeper.evidence['fourier-overview']={status:'independent-correct',summary:'Synthetic test evidence only.'};
@@ -207,7 +220,7 @@ async function main(){
   eq(fresh.model.setCompleted('filters-design-families',true),false,'UI blocks dependency completion');
   eq(fresh.model.setCompleted('__proto__',true),false,'UI rejects prototype key');
   await fresh.node('nl-complete').fire('click');
-  eq(fresh.model.getRecommendation().lesson.id,second,'Explicit completion advances live card');
+  eq(fresh.model.getRecommendation().lesson.id,oversampling,'Explicit completion advances live card');
   const completedStamp=fresh.model.getState().completed[first];ok(completedStamp,'Explicit completion records timestamp');
   const writesAfter=fresh.writes.length;eq(fresh.model.setCompleted(first,true),true,'Repeated completion is idempotent');eq(fresh.writes.length,writesAfter,'Repeated completion does not rewrite time');eq(fresh.model.getState().completed[first],completedStamp,'Repeated completion preserves timestamp');
   await fresh.node('nl-complete').fire('click',{detail:2});eq(Object.keys(fresh.model.getState().completed).length,1,'Double click cannot complete the next lesson');
@@ -234,7 +247,7 @@ async function main(){
   eq(mount({search:'?topic=__proto__'}).model.getRecommendation().lesson.id,first,'Bad query topic ignored');
   const noPage=mount({noPage:true,saved:JSON.stringify(allOld)});eq(noPage.model.getState(),allOld,'Existing API works on pages without learning UI');
   const verifiedMount=mount({profile:verified});eq(verifiedMount.model.getState().completed,{},'Rendering verified evidence does not create local completion');eq(verifiedMount.writes.length,0,'Rendering evidence does not write storage');eq(verifiedMount.model.setCompleted(first,true),false,'No redundant manual mark is injected for verified task');const verifiedRow=verifiedMount.node('nl-lesson-list').children.find(x=>x.dataset.evidence==='independent-correct');match(verifiedRow.textContent,/已独立答对/,'Verified row has distinct status');match(verifiedRow.textContent,/没有写入本机打卡/,'Verified row explains storage separation');
-  const historical=mount({profile:verified,saved:JSON.stringify({version:1,preferredTopic:'auto',completed:{[first]:stamp}})});eq(historical.model.getState().completed[first],stamp,'Later verification preserves historical manual timestamp');historical.model.setCompleted(first,false);eq(historical.model.getRecommendation().lesson.id,second,'Undoing self-report does not erase verified evidence');
+  const historical=mount({profile:verified,saved:JSON.stringify({version:1,preferredTopic:'auto',completed:{[first]:stamp}})});eq(historical.model.getState().completed[first],stamp,'Later verification preserves historical manual timestamp');historical.model.setCompleted(first,false);eq(historical.model.getRecommendation().lesson.id,oversampling,'Undoing self-report does not erase verified evidence');
   const done=mount({saved:JSON.stringify(all)});eq(done.node('nl-complete').hidden,true,'Finished route hides complete button');eq(done.node('nl-ask').hidden,true,'Finished route hides lesson-specific question');match(done.node('nl-lesson-title').textContent,/暂无待完成/,'Finished route does not imply universal mastery');
   let resolveOld,resolveNew;const race=mount();const oldImport=race.import({},{text:()=>new Promise(resolve=>resolveOld=resolve)});const newImport=race.import({},{text:()=>new Promise(resolve=>resolveNew=resolve)});resolveNew(JSON.stringify(importedState));await newImport;resolveOld(JSON.stringify(api.emptyState()));await oldImport;eq(race.model.getState(),importedState,'A delayed older import cannot replace newer choice');
   let resolvePending;const interrupted=race.import({},{text:()=>new Promise(resolve=>resolvePending=resolve)});await race.node('nl-reset').fire('click');resolvePending(JSON.stringify(importedState));await interrupted;eq(race.model.getState(),api.emptyState(),'Reset cancels an in-flight import');
@@ -311,7 +324,7 @@ async function main(){
     eq(run().status,0,'Generation refreshes the learning-script version');
     eq(fs.readFileSync(path.join(directory,'knowledge.html'),'utf8'),freshKnowledge,'Cache repair leaves all other bytes unchanged');
     for(const name of ['next-learning.html','preview-next-learning.html']){const html=fs.readFileSync(path.join(directory,name),'utf8');ok(html.includes(lesson(first).title),'Fallback title agrees with live default');ok(html.includes(lesson(first).check),'Fallback check agrees with live default');ok(html.includes('待独立作答'),'Fallback evidence status agrees with live default');ok(!html.includes('{{'),'All fallback tokens resolved');}
-    match(fs.readFileSync(path.join(directory,'index.html'),'utf8'),/id="rh-title">转换速度不变，多采几次后多久有新读数？/,'No-script homepage fallback matches recommendation');
+    match(fs.readFileSync(path.join(directory,'index.html'),'utf8'),/id="rh-title">滤波器设计前先写齐频率、幅度和延迟指标/,'No-script homepage fallback matches recommendation');
     fs.appendFileSync(path.join(directory,'next-learning.html'),'stale');ok(run('--check').status!==0,'Check mode detects stale output');
     const future=clone(profile);future.version='2099-01-01.1';future.preferredPriority=['kalman-14',...future.preferredPriority.filter(x=>x!=='kalman-14')];fs.writeFileSync(path.join(directory,'learning-profile.json'),JSON.stringify(future));eq(run().status,0,'New curated priority regenerates output');match(fs.readFileSync(path.join(directory,'next-learning.html'),'utf8'),/<h2 id="nl-lesson-title">第 14 讲/,'Fallback follows updated priority, not hard-coded first task');
     for(const file of ['index.html','knowledge.html','next-learning.html','preview-next-learning.html'])ok(fs.readFileSync(path.join(directory,file),'utf8').includes('src="learning-progress.js?v='+future.version+'"'),'Changed profile version updates every recommendation entry: '+file);
@@ -334,7 +347,7 @@ async function main(){
     fs.writeFileSync(knowledgePath,savedKnowledge);
     fs.writeFileSync(path.join(directory,'learning-profile.json'),JSON.stringify(profile));fs.appendFileSync(path.join(directory,'next-learning.template.html'),'{{UNKNOWN_TOKEN}}');ok(run().status!==0,'Unknown tokens fail instead of leaking into generated UI');
   }finally{fs.rmSync(directory,{recursive:true,force:true});}
-  console.log(JSON.stringify({status:'PASS',checks,scope:'Homepage and knowledge same-model recommendations, storage and back/forward refresh; 27-step evidence-aware engine; all 17 v1 IDs; storage/import/export/undo/cross-tab; priorities and verified prerequisites; safe links; deterministic formal + preview + home + knowledge generation. Offline DOM-contract tests, not visual browser QA.'},null,2));
+  console.log(JSON.stringify({status:'PASS',checks,scope:'Homepage and knowledge same-model recommendations, storage and back/forward refresh; 28-step evidence-aware engine; all 17 v1 IDs; storage/import/export/undo/cross-tab; priorities and verified prerequisites; safe links; deterministic formal + preview + home + knowledge generation. Offline DOM-contract tests, not visual browser QA.'},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
 

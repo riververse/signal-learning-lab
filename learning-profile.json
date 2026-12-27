@@ -1,10 +1,11 @@
 {
   "schemaVersion": 1,
-  "version": "2026-11-18.1",
-  "reviewedAt": "2026-11-18",
-  "reviewLabel": "2026-11-18 · 北京时间",
+  "version": "2026-12-27.1",
+  "reviewedAt": "2026-12-27",
+  "reviewLabel": "2026-12-27 · 北京时间",
   "evidenceNote": "依据已复核的课程对话和另行提出的算法学习问题整理，分别注明来源线索与证据状态。提问、看过讲解和观察到现象都不等于独立答对；本页不读取私人聊天，也不自动判分。",
   "preferredPriority": [
+    "filters-design-requirements-check",
     "oversampling-update-check",
     "filters-feedback-sign-check",
     "filters-ema-design-check",
@@ -185,6 +186,21 @@
       "experiment": "next-learning.html#oversampling-update-check",
       "material": "本页提供合成轮询时序和折叠自查；没有真实器件时序或实板验证结论。前馈/反馈练习保留为下一项。",
       "estimatedMinutes": "5–10 分钟"
+    },
+    {
+      "id": "filters-design-requirements-check",
+      "topic": "iir-fir",
+      "title": "滤波器设计前先写齐频率、幅度和延迟指标",
+      "prerequisites": [],
+      "prerequisiteText": "先能区分有效信号及噪声；不熟悉 dB 时直接读本节的幅度换算。",
+      "goal": "把通带边缘、阻带边缘、最大通带损失、最小阻带衰减、群延迟与 MCU 计算预算分开，再按指标验收。",
+      "check": "假设 2 kHz 采样、0–20 Hz 最大损失 0.5 dB、100–1000 Hz 最小衰减 40 dB、通带群延迟≤5 ms。候选 A 的最坏值为 0.3 dB / 35 dB / 3 ms，B 为 0.4 dB / 45 dB / 8 ms。哪项不合格？提高低通截止频率为什么要重新核对干扰衰减？",
+      "why": "IIR / FIR 课程最新讲解进入滤波设计输入和性能验收，还未独立完成综合判断；这是连接原有系数、频响与工程需求的下一步。",
+      "frontier": "来源：IIR / FIR 课程。滤波设计指标、相位、群延迟、稳定性及 MCU 资源约束已讲解；独立判断题未验证，完整设计实战仍为预告。",
+      "href": "notes-iir-fir.html#filter-design-requirements",
+      "experiment": "notes-iir-fir.html#filter-design-requirements-check",
+      "material": "新笔记包含原创指标表、幅度换算、群延迟与计算耗时区别、设计流程及折叠自查。单独练习，不把阅读当掌握。",
+      "estimatedMinutes": "10–15 分钟"
     }
   ],
   "lessonOverrides": {
@@ -279,6 +295,11 @@
       "status": "pending",
       "observedAt": "2026-11-16",
       "summary": "独立提问线：已讲解 ADC 多次采样后平均，以及多路轮询占用的转换时间；未收到独立练习答案，不推断掌握。"
+    },
+    "filters-design-requirements-check": {
+      "status": "pending",
+      "observedAt": "2026-12-27",
+      "summary": "来源：IIR / FIR 课程。已讲解从有效频带、噪声、通阻带与动态约束制定设计指标，比较结构、阶数、资源并验收；末题未提交独立答案，实战为预告。"
     }
   },
   "topicSummaries": [
@@ -302,12 +323,12 @@
     },
     {
       "topic": "iir-fir",
-      "title": "过采样与平均 · 独立问题优先",
+      "title": "IIR / FIR · 设计指标与工程验收",
       "status": "pending",
-      "frontier": "先分清多采、平均和更新时间；IIR / FIR 与设计家族课程检查继续保留。",
-      "summary": "独立提问线已讲解过采样与平均，仍待验证输出节奏和误差边界。另两条课程的前馈/反馈、EMA 推导与二阶选型也仍待独立作答；不合并来源或推断掌握。",
-      "check": "先用两路轮询算出每路更新间隔，再解释共同偏差为何不会被平均消掉。",
-      "href": "next-learning.html#oversampling-update"
+      "frontier": "最新已讲解：从频段、保真与衰减、时延和资源反推滤波设计。",
+      "summary": "课程综合判断题未独立作答；过采样为另行提问，反馈符号、EMA 推导及设计家族选型仍保留待验。",
+      "check": "用原创双候选案例，按通带、阻带和群延迟逐项判断，再说明提高截止为何需要重新验收。",
+      "href": "notes-iir-fir.html#filter-design-requirements"
     },
     {
       "topic": "transforms",

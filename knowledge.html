@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>波形与频谱 · RIVER 信号学习实验室</title><meta name="description" content="亲手分解波形、观察频谱。用一台模拟电子秤读懂抖动、滑动平均和响应延迟。也可以按问题查找信号处理原理、滤波算法和交互实验。"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="lab-shell.css?v=e1c8c0a2"><link rel="stylesheet" href="future-learning.css"><link rel="stylesheet" href="knowledge-lessons.css?v=20261006"><link rel="stylesheet" href="mobile-reading.css?v=20261006"><link rel="stylesheet" href="architecture.css?v=20261006-exploration"><link rel="stylesheet" href="knowledge.css?v=20261006"><script src="mobile-reading.js?v=20261006" defer></script><link rel="stylesheet" href="filter-families.css?v=20261007"><script src="knowledge.js?v=20261213.studio1" defer></script><script src="filter-families.js?v=20261007" defer></script>
 <script src="architecture.js?v=20261006" defer></script>
-<script src="learning-progress.js?v=2026-11-18.1" defer></script>
+<script src="learning-progress.js?v=2026-12-27.1" defer></script>
 
 <link rel="stylesheet" href="signal-design.css?v=20261016r3"><link rel="stylesheet" href="signal-studio.css?v=20261019.8"><link rel="stylesheet" href="river-design.css?v=20261203-ui2"><link rel="stylesheet" href="river-reading.css?v=20261203-ui2"><link rel="stylesheet" href="river-experiments.css?v=20261212.5"><script src="river-study.js?v=20261212.7" defer></script><script defer src="harmonic-view.js?v=20261213.studio1"></script><script src="river-home.js?v=20261213.studio1" defer></script><link rel="stylesheet" href="first-steps.css?v=20261212.flow1"><script src="first-steps.js?v=20261213.studio1" defer blocking="render"></script><link rel="stylesheet" href="reader-path.css?v=20261212.flow1"><link rel="stylesheet" href="harmonic-view.css?v=20261213.studio1"><script src="encoder-speed.js?v=20261212.flow1" defer></script><style>
 /* 从江河奔涌的插画进入真实操作面。只在支持同源跨文档转场的浏览器接续，
@@ -213,12 +213,12 @@
 <nav class="course-return wrap" aria-label="返回课程" hidden><a href="#course-title">← 学习首页</a><a href="#knowledge-map">专题目录 →</a></nav>
 <section class="featured wrap" id="continue"><div><!-- BEGIN GENERATED HOME RECOMMENDATION -->
 <p class="label">接着上次的问题</p>
-<p id="rh-evidence" class="river-feature-context">待独立作答 · 5–10 分钟 · 一次独立检查</p>
-<h2 id="rh-title">转换速度不变，多采几次后多久有新读数？</h2>
-<p id="rh-goal">分清原始采样、平均后的输出和整轮更新时间，再判断什么误差能靠平均减小。</p>
-<a id="rh-link" class="text-link" href="next-learning.html#oversampling-update">开始这一步 ↗</a>
-<p id="rh-reason" class="river-feature-context">为什么先学：最近单独提出了过采样疑问；先把多采、平均和输出节奏接起来，再回看 IIR 的反馈与系数。</p>
-<p id="rh-check" class="river-feature-context">小目标：原创简化例：A、B 两路依次采 2、6 次，每次占 3 μs，每路一轮只输出一个平均值。每路多久更新一次？B 的 6 个数若都偏高 5，平均能消掉这 5 吗？</p>
+<p id="rh-evidence" class="river-feature-context">待独立作答 · 10–15 分钟 · 一次独立检查</p>
+<h2 id="rh-title">滤波器设计前先写齐频率、幅度和延迟指标</h2>
+<p id="rh-goal">把通带边缘、阻带边缘、最大通带损失、最小阻带衰减、群延迟与 MCU 计算预算分开，再按指标验收。</p>
+<a id="rh-link" class="text-link" href="notes-iir-fir.html#filter-design-requirements">开始这一步 ↗</a>
+<p id="rh-reason" class="river-feature-context">为什么先学：IIR / FIR 课程最新讲解进入滤波设计输入和性能验收，还未独立完成综合判断；这是连接原有系数、频响与工程需求的下一步。</p>
+<p id="rh-check" class="river-feature-context">小目标：假设 2 kHz 采样、0–20 Hz 最大损失 0.5 dB、100–1000 Hz 最小衰减 40 dB、通带群延迟≤5 ms。候选 A 的最坏值为 0.3 dB / 35 dB / 3 ms，B 为 0.4 dB / 45 dB / 8 ms。哪项不合格？提高低通截止频率为什么要重新核对干扰衰减？</p>
 <p id="rh-storage" class="river-feature-context">启用脚本后会参考本机方向和自报记录；当前显示默认学习问题。</p>
 <a class="river-secondary-link" href="next-learning.html">查看下一步与本机学习记录</a>
 <!-- END GENERATED HOME RECOMMENDATION --></div><figure class="feature-figure"><figcaption>轻量复习备选 · 100 Hz 采样，9 点因果平均</figcaption><picture><source media="(max-width:760px)" srcset="river-step-response-mobile.svg"><img src="river-step-response.svg" alt="阶跃输入用蓝色虚线，输出用紫色实线；群延迟标注在上升中心，并非全部过渡时间。"></picture><a class="river-secondary-link" href="notes-iir-fir.html#filter-average">回看：平均为什么会平滑，也会延迟 ↗</a></figure></section><details class="river-context wrap"><summary>回看：为什么平滑了，却也变慢了？</summary><figure class="studio-figure"><div class="studio-figure-meta"><span>同一段信号，经过频率选择</span><span>低通滤波 · 概念图</span></div><svg class="studio-flow studio-flow-desktop" viewBox="0 0 680 286" role="img" aria-labelledby="flow-title flow-desc"><title id="flow-title">从混合输入，经过低通滤波，到更平滑的输出</title><desc id="flow-desc">左图混合慢变化与快变化，中图展示低通幅频响应，右图保留较多慢变化、衰减快变化，且相对虚线参考发生延后。所有曲线为概念示意，并非同一参数模型的数值计算或实测数据。</desc><g class="s-grid" aria-hidden="true"><path d="M53.50 83v135 M101.00 83v135 M148.50 83v135 M6 116.75h190 M6 150.50h190 M6 184.25h190"/><path d="M294.00 83v135 M339.00 83v135 M384.00 83v135 M249 116.75h180 M249 150.50h180 M249 184.25h180"/><path d="M524.50 83v135 M572.00 83v135 M619.50 83v135 M477 116.75h190 M477 150.50h190 M477 184.25h190"/></g>
