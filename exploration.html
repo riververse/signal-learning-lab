@@ -21,10 +21,16 @@
 <div class="radar-jump"><a href="#recent-updates">近期值得关注：新版本、真实修复与学习入口 <span aria-hidden="true">↓</span></a></div>
 <div class="radar-jump"><a href="#radar-guide">雷达入门导读：处理链、算法分工与起步顺序 <span aria-hidden="true">↓</span></a></div>
 <section class="radar-guide" id="recent-updates" aria-labelledby="recent-updates-title">
-<div class="radar-guide-heading"><span class="exploration-state">近期值得关注 · <time datetime="2026-12-21">2026-12-21</time> 核验</span>
+<div class="radar-guide-heading"><span class="exploration-state">近期值得关注 · <time datetime="2026-12-28">2026-12-28</time> 核验</span>
 <h2 id="recent-updates-title">从新发布与真实修复里，找下一步。</h2>
 <p>这次挑选与滤波、状态估计和雷达学习有关的具体变化。发布日期与本次核验日期分别标注；这是基于官方来源的学习推荐，不是按 Stars 或热度排名。保留原有方向，新条目仍待动手验证。</p></div>
-<div class="radar-cases"><article class="radar-case" id="cecht-phase-paper-dec2026">
+<div class="radar-cases"><article class="radar-case" id="minikalman-delayed-v092-dec2026">
+<p class="radar-architecture">v0.9.2 发布于 2026-12-12</p><h3>传感器测量晚到时，别把过去当现在</h3>
+<p><strong>开源发行版 · 带固定大小快照的卡尔曼更新</strong></p><p>新版在采样时捕获估计，等待期间维护跨时刻协方差，迟到后再更新当前估计。作者回归对照按时更新；实现只保留一个待处理快照，需要提前知道采样时刻。</p>
+<p><strong>从这里开始：</strong>同一个旧位置读数，分别按当前观测和采样时刻处理，比较 12.1 mm 与 14.6 mm，再核对正确更新的方差 5.8 mm²。先做手算，不必安装 Rust。</p>
+<div class="project-links" aria-label="近期更新官方来源"><a href="https://github.com/sunsided/minikalman-rs/releases/tag/v0.9.2" rel="noopener noreferrer">v0.9.2 发布说明</a><a href="https://github.com/sunsided/minikalman-rs/blob/59e34f663f1490304ff6c8d2c9119aecc9091b4b/crates/minikalman/src/delayed.rs" rel="noopener noreferrer">固定提交：延迟更新与使用限制</a><a href="https://github.com/sunsided/minikalman-rs/blob/59e34f663f1490304ff6c8d2c9119aecc9091b4b/crates/minikalman/tests/delayed.rs" rel="noopener noreferrer">固定提交：时序回归测试</a><a href="exploration.html?category=estimation#minikalman-delayed-measurement">查看项目、先修与许可</a></div>
+<p class="project-verification">来源核验 <time datetime="2026-12-28">2026-12-28</time> · 待学习 · 未在本站复现</p>
+</article><article class="radar-case" id="cecht-phase-paper-dec2026">
 <p class="radar-architecture">期刊论文发表于 2026-12-18</p><h3>把最新采样点的相位误差拆成两项</h3>
 <p><strong>论文与公开源码 · 窄带相位估计</strong></p><p>端点校正可以减轻可预测的幅相偏差，但一个固定复系数不能抹掉所有频谱泄漏。作者实现与源码许可已核对，未在本站运行。</p>
 <p><strong>从这里开始：</strong>用两个相反方向的简化相位误差说明为什么一个固定校正角不能修复所有输入相位。</p>
@@ -129,7 +135,7 @@
 </article></div>
 </section>
 <section aria-label="筛选探索项目"><div class="exploration-toolbar" id="exploration-toolbar" hidden><div class="exploration-filters" role="group" aria-label="项目分类"><button class="exploration-filter" type="button" data-category-filter="all" aria-pressed="true">全部方向</button><button class="exploration-filter" type="button" data-category-filter="radar" aria-pressed="false">民用雷达</button><button class="exploration-filter" type="button" data-category-filter="dsp" aria-pressed="false">DSP 基础</button><button class="exploration-filter" type="button" data-category-filter="estimation" aria-pressed="false">状态估计</button></div><label class="exploration-search" for="exploration-search">搜索项目或算法<input id="exploration-search" type="search" maxlength="120" placeholder="例如：雷达、FFT、IIR、Python" autocomplete="off"></label></div>
-<p class="exploration-count" id="exploration-count" role="status" aria-live="polite">显示 19 个学习方向</p>
+<p class="exploration-count" id="exploration-count" role="status" aria-live="polite">显示 20 个学习方向</p>
 <noscript><p>所有项目均可直接阅读；开启 JavaScript 后可按分类和关键词筛选。</p></noscript>
 <div class="exploration-empty" id="exploration-empty" hidden><p>没有匹配的方向。试试更短的关键词，或清除筛选。</p><button type="button" class="exploration-reset" id="exploration-reset">清除筛选</button></div>
 <div class="exploration-grid" id="exploration-projects"><article class="project-card" id="a121-presence" data-category="radar" aria-labelledby="a121-presence-title">
@@ -397,6 +403,20 @@
 <p class="project-warning">只把它当作窄带相位估计的研究参考。换窗口长度、参考频率失配、噪声或波形含多种频率时，要另算误差；不能把只用过去样本等同于零延迟。</p>
 <div class="project-links" aria-label="外部官方来源"><a href="https://iopscience.iop.org/article/10.1088/1741-2552/aecafc" rel="noopener noreferrer">论文：端点误差与标定</a><a href="https://github.com/eikeosmers/cecHT/blob/75cc65b29fe8afa43310baad7179fcc0867507cf/phase.py" rel="noopener noreferrer">固定提交：核心实现</a><a href="https://github.com/eikeosmers/cecHT/blob/75cc65b29fe8afa43310baad7179fcc0867507cf/README.md" rel="noopener noreferrer">固定提交：环境与作者实验</a></div>
 </details><p class="project-verification">来源核验 <time datetime="2026-12-21">2026-12-21</time> · 未在本站复现</p>
+</article>
+<article class="project-card" id="minikalman-delayed-measurement" data-category="estimation" aria-labelledby="minikalman-delayed-measurement-title">
+<div class="project-meta"><span>状态估计 / 开源发行版 · 嵌入式状态估计参考</span><span class="project-state">待学习</span></div>
+<h2 id="minikalman-delayed-measurement-title">迟到的位置读数，怎样修正现在的位置？</h2><p class="project-name">minikalman-rs · DelayedKalman 延迟测量更新</p>
+<ol class="project-chain" aria-label="简化的处理流程"><li>在传感器采样时保存估计与协方差</li><li>等待期间继续预测、融合及时到达的观测</li><li>用旧观测与更新后的快照求残差</li><li>用跨时刻协方差把修正传给当前状态</li></ol>
+<p class="project-application">一台移动平台用快速预测连续估计位置，另一只传感器曝光或采样后还要处理和传输。如果把晚到的旧位置当成现在的位置，滤波器可能把平台往回拉。新版通过保留采样时刻的状态及其与当前状态的相关性来修正。</p>
+<p class="project-first"><strong>起步：</strong>合成一维位置模型：采样时估计 10 mm、方差 4 mm²；此后模型预测前进 3 mm，新增独立过程噪声方差 5 mm²，所以当前估计 13 mm、方差 9 mm²。旧读数 12 mm 此时才到，测量噪声方差 1 mm²。若错当当前观测，增益 9/10，结果 12.1 mm；若按采样时刻修正，增益 4/5，先得 11.6 mm，再预测前进 3 mm，结果 14.6 mm。用跨时刻协方差 4 复算 13 + (4/5) × (12−10)，看为什么两个结果不同。</p>
+<div class="project-links" aria-label="本站学习入口"><a href="knowledge.html?topic=kalman">先学卡尔曼预测与测量更新</a><a href="simulation.html?scenario=motion&amp;algorithm=kalman">运动估计教学模拟</a></div>
+
+<details class="project-details"><summary>先修、算法、硬件与来源</summary>
+<dl class="project-facts"><dt>先修知识</dt><dd><ul><li>卡尔曼预测与测量更新</li><li>过程噪声与测量噪声的方差</li><li>采样时刻、结果到达时刻与跨时刻协方差</li></ul></dd><dt>关键算法</dt><dd><ul><li>快照保存旧状态；等待时维护快照和当前状态之间的误差相关矩阵 C。迟到观测用旧状态的预测值计算残差，不与当前状态直接相减；当前修正的增益由 C、旧观测矩阵和残差协方差决定。</li><li>示例的当前协方差由 9 减去 4²/(4+1)，得到 5.8 mm²，与按时修正后再预测的 0.8+5 相同。该算例是原创标量教学模型，没有执行作者代码。实际实现还会在等待期间同步处理及时观测对快照和相关矩阵的影响。</li></ul></dd><dt>硬件与环境</dt><dd>手算无需板卡。库使用 Rust（固定版工作区最低 Rust 1.85），可在 no_std 环境使用预分配存储，支持浮点和相应定点配置。发起测量时必须能记录其采样时刻。普通 N 维快照的额外持久存储为 2N²+N 个数值；N=2、f32 时为 40 字节，不含滤波器本体、栈和对齐等开销。</dd><dt>成熟度与复现边界</dt><dd>v0.9.2 于 2026-12-12 发布，新增延迟测量模块。固定提交含实现说明和作者回归：比较不同迟到步数与按时更新的最终状态及协方差，覆盖 f64、f32 和 I16F16。本站只核对源码与测试设计，未运行作者代码或测量 MCU 耗时。</dd><dt>许可范围</dt><dd>工作区声明 MIT OR Apache-2.0，可按其中一种许可使用；第三方依赖与具体分发义务另核对。<br><a href="https://github.com/sunsided/minikalman-rs/blob/59e34f663f1490304ff6c8d2c9119aecc9091b4b/LICENSE-MIT" rel="noopener noreferrer">固定提交：MIT 许可</a> · <a href="https://github.com/sunsided/minikalman-rs/blob/59e34f663f1490304ff6c8d2c9119aecc9091b4b/LICENSE-APACHE" rel="noopener noreferrer">固定提交：Apache-2.0 许可</a> · <a href="https://github.com/sunsided/minikalman-rs/blob/59e34f663f1490304ff6c8d2c9119aecc9091b4b/Cargo.toml" rel="noopener noreferrer">工作区许可与 Rust 版本声明</a></dd></dl>
+<p class="project-warning">只支持一个等待中的测量快照，新 capture 会替换旧快照；只在读数到达时才知道过去的采样时间，不能直接套用此实现。线性、固定噪声模型下理论结果与按时更新一致（数值舍入除外）；非线性近似、门控及噪声自适应可能受更新顺序影响。固定存储不意味着等待期间没有额外矩阵运算开销。</p>
+<div class="project-links" aria-label="外部官方来源"><a href="https://github.com/sunsided/minikalman-rs/releases/tag/v0.9.2" rel="noopener noreferrer">v0.9.2 发布说明</a><a href="https://github.com/sunsided/minikalman-rs/blob/59e34f663f1490304ff6c8d2c9119aecc9091b4b/crates/minikalman/src/delayed.rs" rel="noopener noreferrer">固定提交：延迟更新与使用限制</a><a href="https://github.com/sunsided/minikalman-rs/blob/59e34f663f1490304ff6c8d2c9119aecc9091b4b/crates/minikalman/tests/delayed.rs" rel="noopener noreferrer">固定提交：不同延迟的状态与协方差回归</a><a href="https://github.com/sunsided/minikalman-rs/issues/218" rel="noopener noreferrer">作者设计取舍与边界说明</a></div>
+</details><p class="project-verification">来源核验 <time datetime="2026-12-28">2026-12-28</time> · 未在本站复现</p>
 </article></div></section>
 <section class="radar-guide" id="radar-guide" aria-labelledby="radar-guide-title">
 <div class="radar-guide-heading"><span class="exploration-state">雷达入门导读</span><h2 id="radar-guide-title">读懂雷达：从回波到判断</h2><p>先问每一步在解决什么问题，再看算法名字。雷达中的“滤波”只是处理链的一部分；变换、检测、测角和跟踪各有自己的任务。</p></div>
