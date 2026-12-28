@@ -103,8 +103,8 @@
         "enabled": true
       },
       {
-        "name": "Horizon",
-        "url": "https://github.com/Thysrael/Horizon/releases.atom",
+        "name": "OpenCode releases",
+        "url": "https://github.com/anomalyco/opencode/releases.atom",
         "category": "dev",
         "profile": "dev",
         "enabled": true

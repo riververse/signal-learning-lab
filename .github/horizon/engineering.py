@@ -5,11 +5,28 @@ from src.orchestrator import HorizonOrchestrator
 from src.models import SourceType
 
 # Broad feeds get a subject check before model inference. Specialist feeds keep their own scope.
-DEV = re.compile(r'\b(?:MCP|FastMCP|LLMs?|codex|copilot|cod(e|ing) agents?|agentic (?:coding|development|engineering)|AI[- ](?:coding|assisted|pair|programming|developer|code)|CLI agents?|cursor|opencode|aider|claude code|qwen code|gemini CLI|github models|code review|code generation|agent sdk|model context protocol)\b|编程助手|代码生成|智能体开发',re.I)
+DEV = re.compile(r'\b(?:MCP|FastMCP|codex|copilot|cod(e|ing) agents?|agentic (?:coding|development|engineering)|AI[- ](?:coding|assisted|pair|programming|developer|code)|CLI agents?|cursor|opencode|aider|claude code|qwen code|gemini CLI|github models|AI code review|code generation|agent sdk|model context protocol)\b|编程助手|代码生成|智能体开发',re.I)
 EMBEDDED = re.compile(r'\b(?:embedded|firmware|MCUs?|microcontrollers?|Cortex-M\w*|RTOS|Zephyr|FreeRTOS|RISC-V|STM32\w*|ESP32\w*|RP2\d+|Pico [2W]|AVR|FPGA|sensors?|encoders?|IMU|gyroscopes?|magnetometers?|accelerometers?|ADC|analog|oscilloscope|oscilloscopes|logic analy[sz]er|signal processing|filters?|sampling|digital signal|voltage meter|motor control|real.time|functional safety|DMA|I2C|SPI|UART|RS-?485|BiSS|EtherCAT|CAN bus|PIO|jitter|watchdog)\b|传感器|嵌入式|编码器|单片机|功能安全',re.I)
 PREVIEW = re.compile(r'\b(?:alpha|nightly|canary|preview|snapshot|prerelease)\b',re.I)
 GENERAL_DEV = {'OpenAI News','GitHub Changelog','Simon Willison'}
-AGENT_RELEASES = {'Codex releases','Claude Code releases','Qwen Code'}
+AGENT_RELEASES = {'Codex releases','Claude Code releases','Qwen Code','OpenCode releases'}
+
+TOOL_NAMES = {
+    'Codex releases': 'Codex', 'Claude Code releases': 'Claude Code',
+    'OpenCode releases': 'OpenCode', 'Qwen Code': 'Qwen Code'
+}
+TOOLS = re.compile(r'\b(?:Claude Code|Qwen Code|Gemini CLI|Copilot|Codex|OpenCode|Cursor|Aider)\b',re.I)
+
+
+def tool_name(item):
+    if item.profile!='dev':
+        return None
+    source=item.metadata.get('feed_name','')
+    if source in TOOL_NAMES:
+        return TOOL_NAMES[source].lower()
+    match=TOOLS.search(item.title)
+    return match[0].lower() if match else None
+
 
 def route(item):
     name = item.metadata.get('feed_name','')
@@ -51,6 +68,9 @@ def shortlist(items):
         rows.append(row)
         if not group:continue
         item.profile=group
+        product=TOOL_NAMES.get(item.metadata.get('feed_name'))
+        if product and product.lower() not in item.title.lower():
+            item.title=f'{product} · {item.title}'
         key=release_key(item)
         if key is not None:
             if key in picked:

@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 
 from build_reader import BEIJING, source_link
-from engineering import EngineeringDigest, shortlist
+from engineering import EngineeringDigest, shortlist, tool_name
 from src.processing.content import select_content
 from src.processing.deduplication import deduplication_url_key
 from src.processing.filtering import score_of
@@ -61,7 +61,20 @@ def valid(item, seen):
     return None
 
 
+def diverse(items):
+    """Keep the first ranked story per named coding tool across both time windows."""
+    used = set()
+    for item in items:
+        name = tool_name(item)
+        if name and name in used:
+            continue
+        if name:
+            used.add(name)
+        yield item
+
+
 def balanced(items):
+    items = list(diverse(items))
     groups = [[i for i in items if i.profile == topic] for topic in TOPICS]
     count = min(2, *(len(group) for group in groups))
     return [i for group in groups for i in group[:count]]
@@ -96,7 +109,11 @@ def render_row(item, lang, cutoff):
         links.append((talk, "社区讨论" if lang == "zh" else "Discussion"))
     summary = next(b.content.strip() for b in artifact.blocks if b.primary)
     notes = [(b.title.strip(), b.content.strip()) for b in artifact.blocks if not b.primary]
-    return dict(group=item.profile, score=score_of(item), title=artifact.title.strip(), summary=summary,
+    title = artifact.title.strip()
+    tool = tool_name(item)
+    if tool and tool not in title.lower():
+        title = f"{source} · {title}" if tool in source.lower() else item.title
+    return dict(group=item.profile, score=score_of(item), title=title, summary=summary,
                 notes=notes, links=links, published=published.isoformat(), review=review)
 
 
@@ -161,9 +178,11 @@ class DailyDigest(EngineeringDigest):
         # Feeds are downloaded only once. Older entries are scored only for
         # sections with fewer than two qualifying items in the 24-hour window.
         fresh = candidates([i for i in pool if i.published_at >= cutoff], TOPICS, 5)
-        picks = await self.rank(fresh, rows)
+        picks = list(diverse(await self.rank(fresh, rows)))
         need = [t for t in TOPICS if sum(i.profile == t for i in picks) < 2]
-        older = candidates([i for i in pool if i.published_at < cutoff], need, 3)
+        used = {name for i in picks if (name := tool_name(i))}
+        earlier = [i for i in pool if i.published_at < cutoff and tool_name(i) not in used]
+        older = candidates(list(diverse(earlier)), need, 4)
         if older:
             picks.extend(await self.rank(older, rows))
         if (fresh or older) and not any(score_of(i) >= 0 for i in fresh + older):

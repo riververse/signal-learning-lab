@@ -105,6 +105,20 @@ class TestDaily(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(row["notes"]), 1)
         self.assertIn("未抓取", row["summary"])
 
+    async def test_release_and_recap_do_not_repeat_one_tool(self):
+        items = [entry('embedded','Sensor one'), entry('embedded','Sensor two'),
+                 entry('dev','v99.0.1', metadata={'feed_name':'Qwen Code'}),
+                 entry('dev','Qwen Code integration'),
+                 entry('dev','Qwen Code release',age=30),
+                 entry('dev','New Copilot integration',age=31)]
+        items[2].content='Release notes describing concrete workflow improvements for AI tools.'
+        data = await self.issue(items)
+        tools = [r for r in data['zh'] if r['group']=='dev']
+        self.assertEqual(len(tools),2)
+        self.assertIn('Qwen Code',tools[0]['title'])
+        self.assertIn('Copilot',tools[1]['title'])
+        self.assertTrue(tools[1]['review'])
+
     def test_release_mirror_normalization(self):
         path = "https://github.com/example/project/releases/tag/"
         self.assertEqual(url_key(path+"v1.2.3"), url_key(path+"desktop-v1.2.3"))
