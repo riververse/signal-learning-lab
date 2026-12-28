@@ -8,6 +8,10 @@
 <style>body{background:#faf9f3;color:#14323a;margin:0;font:16px/1.75 system-ui,sans-serif}#pk-top,.pk-page{margin:auto;width:min(100% - 36px,660px)}[hidden]{display:none!important}a{color:#096256}</style>
 <link rel="stylesheet" href="pocket.css?v=p11">
 <link rel="stylesheet" href="lead-plate.css?v=p11">
+<style>
+  #pk-top .pk-radar{font-size:14px;margin-left:auto;margin-right:clamp(14px,5vw,26px)}
+  @media(max-width:359px){#pk-top a:first-child{font-size:16px;gap:5px}#pk-top svg{width:22px}}
+</style>
 <script defer src="pocket-catalog.js?v=p11"></script>
 <script defer src="reading-state.js?v=p11"></script>
 <script defer src="lead-plate.js?v=p11"></script>
@@ -16,6 +20,7 @@
 <body>
 <header id="pk-top">
   <a href="#today"><svg width="28" height="22" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M1 7Q6 1 16 5T31 3M1 14Q6 8 16 12T31 10M1 21Q6 15 16 19T31 17"/></svg>江河奔涌</a>
+  <a class="pk-radar" href="radar/" title="嵌入式工程与 AI 编程工具">工程日报</a>
   <a class="pk-version" href="check-update.html">安卓版 ↓</a>
 </header>
 <main>

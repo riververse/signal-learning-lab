@@ -1,0 +1,185 @@
+{
+  "ai": {
+    "provider": "openai",
+    "model": "qwen3-4b-local",
+    "api_key_env": "HORIZON_LOCAL_KEY",
+    "base_url": "http://127.0.0.1:18087/v1",
+    "languages": [
+      "zh",
+      "en"
+    ],
+    "temperature": 0.1,
+    "max_tokens": 640,
+    "analysis_concurrency": 3,
+    "enrichment_concurrency": 3
+  },
+  "collection": {
+    "time_window_hours": 24
+  },
+  "sources": {
+    "rss": [
+      {
+        "name": "Embedded.com",
+        "url": "https://www.embedded.com/feed/",
+        "category": "embedded",
+        "profile": "embedded",
+        "enabled": true
+      },
+      {
+        "name": "Hackaday",
+        "url": "https://hackaday.com/feed/",
+        "category": "embedded",
+        "profile": "embedded",
+        "enabled": true
+      },
+      {
+        "name": "ST Blog",
+        "url": "https://blog.st.com/feed/",
+        "category": "embedded",
+        "profile": "embedded",
+        "enabled": true
+      },
+      {
+        "name": "Zephyr Project",
+        "url": "https://www.zephyrproject.org/feed/",
+        "category": "embedded",
+        "profile": "embedded",
+        "enabled": true
+      },
+      {
+        "name": "Interrupt by Memfault",
+        "url": "https://interrupt.memfault.com/feed.xml",
+        "category": "embedded",
+        "profile": "embedded",
+        "enabled": true
+      },
+      {
+        "name": "Simon Willison",
+        "url": "https://simonwillison.net/atom/everything/",
+        "category": "dev",
+        "profile": "dev",
+        "enabled": true
+      },
+      {
+        "name": "GitHub Changelog",
+        "url": "https://github.blog/changelog/feed/",
+        "category": "dev",
+        "profile": "dev",
+        "enabled": true
+      },
+      {
+        "name": "OpenAI News",
+        "url": "https://openai.com/news/rss.xml",
+        "category": "dev",
+        "profile": "dev",
+        "enabled": true
+      },
+      {
+        "name": "JetBrains AI",
+        "url": "https://blog.jetbrains.com/ai/feed/",
+        "category": "dev",
+        "profile": "dev",
+        "enabled": true
+      },
+      {
+        "name": "Claude Code releases",
+        "url": "https://github.com/anthropics/claude-code/releases.atom",
+        "category": "dev",
+        "profile": "dev",
+        "enabled": true
+      },
+      {
+        "name": "Codex releases",
+        "url": "https://github.com/openai/codex/releases.atom",
+        "category": "dev",
+        "profile": "dev",
+        "enabled": true
+      },
+      {
+        "name": "Qwen Code",
+        "url": "https://github.com/QwenLM/qwen-code/releases.atom",
+        "category": "dev",
+        "profile": "dev",
+        "enabled": true
+      },
+      {
+        "name": "Horizon",
+        "url": "https://github.com/Thysrael/Horizon/releases.atom",
+        "category": "dev",
+        "profile": "dev",
+        "enabled": true
+      },
+      {
+        "name": "FreeRTOS Kernel",
+        "url": "https://github.com/FreeRTOS/FreeRTOS-Kernel/releases.atom",
+        "category": "embedded",
+        "profile": "embedded",
+        "enabled": true
+      },
+      {
+        "name": "Zephyr RTOS",
+        "url": "https://github.com/zephyrproject-rtos/zephyr/releases.atom",
+        "category": "embedded",
+        "profile": "embedded",
+        "enabled": true
+      }
+    ],
+    "hackernews": {
+      "enabled": true,
+      "fetch_top_stories": 22,
+      "min_score": 45,
+      "profile": "dev",
+      "category": "dev"
+    },
+    "reddit": {
+      "enabled": false
+    },
+    "telegram": {
+      "enabled": false
+    },
+    "twitter": {
+      "enabled": false
+    }
+  },
+  "processing": {
+    "profiles_dir": "profiles",
+    "default_profile": "dev",
+    "profile_settings": {
+      "embedded": {
+        "threshold": 6.0,
+        "topic_dedup": true
+      },
+      "dev": {
+        "threshold": 6.0,
+        "topic_dedup": true
+      }
+    }
+  },
+  "digest": {
+    "max_items": 4,
+    "profile_order": [
+      "embedded",
+      "dev"
+    ],
+    "group_by": "profile",
+    "category_groups": {
+      "embedded": {
+        "name": "Embedded systems",
+        "limit": 2,
+        "categories": [
+          "embedded"
+        ]
+      },
+      "dev": {
+        "name": "AI coding tools",
+        "limit": 2,
+        "categories": [
+          "dev"
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon_style": "ascii"
+  }
+}

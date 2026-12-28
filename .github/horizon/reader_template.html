@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="river-issue" content="@@DAY@@">
+<meta name="theme-color" content="#fcfaf4">
+<title>工程日报 · @@DAY@@ ｜江河奔涌</title>
+<style>
+:root{--ink:#122f3a;--body:#24434e;--muted:#526d78;--teal:#116357;--blue:#a33e1c;--line:#dddcd1;--paper:#fcfaf4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.77 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;overflow-wrap:anywhere}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+h1,h2,h3,p,ul{margin:0}
+.wrap{width:min(1080px,88%);margin-inline:auto}
+input{width:1px;height:1px;opacity:0;position:fixed;top:0;left:0}
+label{display:inline-flex;align-items:center;justify-content:center;padding:6px 14px;min-height:40px;font-weight:600;font-size:14px;cursor:pointer;touch-action:manipulation;transition:color .12s}
+label:hover{color:var(--teal)}
+#zh:checked~.page [lang="en"],#en:checked~.page [lang="zh-CN"],
+#f-embedded:checked~.page :is(.dev,.other),#f-dev:checked~.page :is(.embedded,.other),#f-other:checked~.page :is(.embedded,.dev),[hidden]{display:none!important}
+#zh:focus-visible~.page label[for=zh],#en:focus-visible~.page label[for=en],#all:focus-visible~.page label[for=all],
+#f-embedded:focus-visible~.page label[for=f-embedded],#f-dev:focus-visible~.page label[for=f-dev],#f-other:focus-visible~.page label[for=f-other]{outline:3px solid var(--blue);outline-offset:3px}
+header{border-bottom:1px solid var(--line);background:linear-gradient(111deg,#e9f5f3 16%,#e6f3f6 75%,#d5ebef);overflow:hidden}
+header .wrap{position:relative;padding:26px 0 35px}
+.top{display:flex;gap:16px;align-items:center;position:relative;z-index:1}
+.brand{font-weight:800;letter-spacing:-.045em;font-size:24px;display:flex;align-items:center;gap:9px;line-height:1.2}
+.date{font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted);font-weight:500}
+.languages{margin-left:auto;background:#ffffffcf;display:flex;border-radius:24px;padding:3px}
+.languages label{min-height:31px;font-size:13px;padding:4px 13px;border-radius:22px;font-weight:600}
+#zh:checked~.page label[for=zh],#en:checked~.page label[for=en]{background:var(--ink);color:white}
+.art{position:absolute;overflow:visible;bottom:-2px;right:-5%;width:61%;pointer-events:none}
+.mast{position:relative;margin-top:33px;width:60%}
+h1{font-size:clamp(36px,4vw,48px);line-height:1.25;letter-spacing:-.03em;font-weight:760}
+.mast p{color:#385d67;margin-top:7px;font-variant-numeric:tabular-nums;font-size:15px}
+nav{display:flex;gap:20px;align-items:center;border-bottom:1px solid var(--line);min-height:69px;flex-wrap:wrap}
+nav label{padding:15px 0 12px;min-height:69px;border-bottom:3px solid transparent;color:var(--muted);font-size:15px}
+#all:checked~.page label[for=all],#f-embedded:checked~.page label[for=f-embedded],#f-dev:checked~.page label[for=f-dev],#f-other:checked~.page label[for=f-other]{border-bottom-color:var(--teal);color:var(--teal)}
+.layout{display:grid;grid-template-columns:25% minmax(0,1fr);gap:7%;align-items:start}
+aside{position:sticky;top:14px;padding:33px 0 26px;max-height:calc(100vh - 30px);overflow:auto;scrollbar-width:thin}
+aside h2{font-size:17px;margin-bottom:14px}
+ul{list-style:none;padding:0}
+li{position:relative;font-size:14px;line-height:1.6;padding:0 10px 0 18px;margin:0 0 18px;color:var(--body)}
+li:before,.meta b:before{content:"";display:inline-block;height:7px;width:7px;background:var(--topic);border-radius:100%}
+li:before{position:absolute;left:0;top:.53em}
+li a{display:block}
+.info{border-top:1px solid var(--line);padding-top:18px;font-size:13px;color:var(--muted);line-height:1.7}
+.embedded{--topic:var(--teal);--tint:#eaf4f0}
+.dev{--topic:var(--blue);--tint:#fbefe4}
+.other{--topic:#76513c;--tint:#f7f4ee}
+article{padding:33px 0 35px;border-bottom:1px solid var(--line);scroll-margin-top:5px}
+article:last-child{border:none}
+.meta,.sources{display:flex;align-items:center;flex-wrap:wrap;font-size:14px;gap:6px 16px;color:var(--muted)}
+.meta{justify-content:space-between}
+.meta b{display:inline-flex;align-items:center;gap:8px;font-weight:650;color:var(--topic)}
+.meta strong{font-size:17px;color:var(--ink);font-weight:670;font-variant-numeric:tabular-nums;margin:0 2px 0 3px}
+article h2{font-weight:720;font-size:clamp(23px,2.35vw,29px);line-height:1.42;margin:10px 0 13px;letter-spacing:-.02em;text-wrap:balance}
+article p{font-size:17px;color:var(--body);white-space:pre-line;line-height:1.85}
+article [lang=en] p{line-height:1.68}
+.note{margin-top:20px;padding:13px 19px 15px;background:var(--tint);border-left:3px solid var(--topic);border-radius:0 8px 8px 0}
+.note h3{color:var(--topic);font-size:14px;margin-bottom:3px;line-height:1.7}
+.note p{font-size:15.5px;line-height:1.78}
+.sources{margin-top:15px}
+.sources a{font-weight:600;color:var(--topic);min-height:34px;display:inline-block;padding:4px 0}
+.sources a span{white-space:nowrap}
+.empty{padding:40px 0;font-size:18px}
+footer{padding:24px 0 36px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:20px}
+footer a{white-space:nowrap}
+.mobile-info,.jump{display:none}
+.jump summary{min-height:44px;line-height:44px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
+.jump[open] summary{margin-bottom:10px}
+.jump{border-bottom:1px solid var(--line)}
+.jump li{padding-right:0;margin-bottom:13px}
+.jump ul{padding-bottom:2px}
+@media(max-width:800px){
+ .wrap{width:89%}.layout{display:block}.art{width:57%;right:-8%}
+ aside{display:none}.jump{display:block}.mobile-info{display:block;color:var(--muted);font-size:13px;margin:0 0 24px}
+ article{padding:26px 0}.mast{width:70%}.mast p{max-width:85%}.top{gap:14px}
+ article p{font-size:16px}
+}
+@media(max-width:560px){
+ .wrap{width:calc(100% - 38px)}header .wrap{padding:19px 0 23px}.mast{width:100%;margin-top:26px}
+ .art{width:82%;right:-22%;bottom:-2px;opacity:.85}
+ .mast p{font-size:13px;max-width:100%;margin-top:8px}.mast h1{font-size:32px;max-width:65%}
+ .top{gap:11px}.brand{font-size:20px;gap:6px}.brand svg{width:25px}
+ .date{font-size:12px}.languages{padding:2px}.languages label{font-size:12px;padding:4px 10px}
+ nav{gap:18px;min-height:53px}nav label{font-size:14px;min-height:53px;padding:10px 0 7px}
+ .meta,.sources{font-size:13px}.meta strong{font-size:15px}
+ article{padding:22px 0 24px}article h2{margin:8px 0 11px;line-height:1.42}
+ .note{padding:12px 14px;margin-top:15px}.note p{font-size:15px}
+ .sources{gap:3px 12px;margin-top:10px}.sources a{min-height:37px}
+ .sources a span{display:inline-block}footer{font-size:13px}
+ #en:checked~.page nav{gap:13px}#en:checked~.page nav label{font-size:13px}
+ #en:checked~.page .mast p{max-width:66%}#en:checked~.page .art{width:72%}
+}
+@media(max-width:375px){
+ .top{gap:8px}.brand{font-size:18px}.languages label{padding-inline:8px}
+ .date{font-size:11px}nav{gap:14px}
+ #en:checked~.page nav{gap:11px}#en:checked~.page nav label{font-size:12px}
+}
+@media print{
+ .wrap{width:100%}.art,.languages,nav,aside,footer,.jump{display:none}.layout,.mobile-info{display:block}
+ article{break-inside:avoid}header{background:none}.mast{margin-top:15px;width:100%}
+}
+.audit{border-top:1px solid var(--line);padding:12px 0 20px}
+.audit summary{padding:8px 0;color:var(--teal);cursor:pointer;font-weight:650}
+.audit p{font-size:14px;margin:6px 0 16px;color:var(--muted)}
+@media print{.audit{display:none}}
+h1,.brand{font-family:"Noto Serif SC","Songti SC","STSong",serif;letter-spacing:.045em}
+.brand{font-size:22px}.archive{margin-left:auto;color:var(--teal);font-weight:650;font-size:15px}
+.edition{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding:17px 0;font-size:14px;color:var(--muted)}
+.sources a{overflow-wrap:anywhere}.sources a:last-child{max-width:100%}
+@media(max-width:560px){
+.brand{font-size:17px;letter-spacing:0}.date{font-size:12px}
+.edition,.archive{font-size:13px}.archive{display:inline-flex;min-height:44px;align-items:center}
+nav{gap:clamp(10px,3vw,17px)}nav label,.archive{font-size:clamp(12px,3.5vw,14px)}
+#en:checked~.page nav{gap:9px}#en:checked~.page nav label,#en:checked~.page .archive{font-size:clamp(11px,3vw,13px)}
+}
+@media(max-width:360px){.wrap{width:calc(100% - 28px)}.languages label{padding-inline:7px}.top{gap:7px}.brand{font-size:16px}.date{font-size:11px}.edition{font-size:12px}}
+</style>
+</head>
+<body id="top">
+<input type="radio" id="zh" name="language" checked>
+<input type="radio" id="en" name="language">
+<input type="radio" id="all" name="topic" checked @@HIDEFILTER@@>
+@@RADIOS@@
+<div class="page">
+<header>
+<div class="wrap">
+<div class="top">
+<a class="brand" href="../" aria-label="江河奔涌首页 · RIVER"><svg width="31" height="30" viewBox="0 0 32 30" aria-hidden="true"><path d="M3 16a13 13 0 0 1 26 0" fill="#ed8e50"/><path d="M1 18h30M5 22h22M10 26h12" stroke="#116357" stroke-width="2.6" stroke-linecap="round"/></svg>江河奔涌</a>
+<span class="date">@@DAY@@</span>
+<div class="languages"><label for="zh">中文</label><label for="en">EN</label></div>
+</div>
+<svg class="art" viewBox="0 0 640 162" aria-hidden="true">
+<defs><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffb36d"/><stop offset="1" stop-color="#ffe7bb"/></linearGradient>
+<linearGradient id="sea" gradientUnits="userSpaceOnUse" x1="0" x2="640"><stop stop-color="#c5e3e8" stop-opacity="0"/><stop offset=".36" stop-color="#93c7cf"/><stop offset="1" stop-color="#45989e"/></linearGradient></defs>
+<circle cx="376" cy="94" r="61" fill="url(#sun)"/>
+<g stroke="#f7fbf8" fill="none" stroke-width="1.2">
+<path d="M233 73h145m-106-5h80M365 89h123m-78-6h51M218 96h123M370 52h38"/></g>
+<path d="M0 136L115 112 180 120 264 96 319 112 362 104 384 115 463 77 486 82 573 42 640 73 750 38 838 71 900 58 1040 78 1400 52 4000 90V170H0Z" fill="url(#sea)" opacity=".52"/>
+<path d="M0 144L143 123 201 133 255 112 277 117 295 109 359 137 389 129 442 136 471 118 496 122 564 90 640 108 720 85 767 57 864 132 1040 100 1260 92 4000 125V170H0Z" fill="url(#sea)" opacity=".82"/>
+<path d="M0 157L151 146 233 151 316 137 350 148 450 118 478 126 564 91 640 66 728 99 800 74 907 112 1024 76 1200 145 4000 110V170H0Z" fill="url(#sea)"/>
+<path d="M80 134h67v-8h22v8h56v-18h20v18h58v-7h32v7h47v-26h22v26h43v-9h29v9h50v-29h38v29h120v-10h42v10h130v-21h32v21h135v-14h31v14h180" fill="none" stroke="#fcfaf4" stroke-width="1.4" opacity=".87"/>
+<circle cx="404" cy="108" r="3.2" fill="#fcfaf4"/>
+</svg>
+<div class="mast"><h1><span lang="zh-CN">工程日报</span><span lang="en">Engineering brief</span></h1><p>@@STATS@@</p></div>
+</div>
+</header>
+<div class="wrap">
+<nav @@HIDEFILTER@@ aria-label="切换主题 / Filter by topic">
+<label for="all"><span lang="zh-CN">全部</span><span lang="en">All</span></label>@@FILTERS@@
+<a class="archive" href="archive.html"><span lang="zh-CN">往期</span><span lang="en">Past</span> ↗</a>
+</nav>
+<details class="jump" @@HIDETOC@@><summary><span lang="zh-CN">展开目录，直接跳读</span><span lang="en">Jump to a story</span></summary><ul>@@TOC@@</ul></details>
+<div class="layout">
+<aside><div @@HIDETOC@@><h2><span lang="zh-CN">本期目录</span><span lang="en">In this issue</span></h2><ul>@@TOC@@</ul></div><p class="info">@@MODE@@</p></aside>
+<main>@@ARTICLES@@</main>
+</div>
+<p class="mobile-info">@@MODE@@</p>
+<div class="edition"><a href="@@DAY@@.html"><span lang="zh-CN">本期固定链接</span><span lang="en">Issue permalink</span> · @@DAY@@</a>
+<a href="https://github.com/Thysrael/Horizon" rel="noopener noreferrer">Horizon ↗</a></div>
+<footer><a href="../"><span lang="zh-CN">← 江河奔涌</span><span lang="en">← RIVER</span></a>
+<a href="./"><span lang="zh-CN">最新一期</span><span lang="en">Latest</span></a><a href="#top"><span lang="zh-CN">返回顶部</span><span lang="en">Back to top</span> ↑</a></footer>
+</div>
+</div>
+</body>
+</html>

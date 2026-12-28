@@ -1,0 +1,36 @@
+{
+  "id": "dev",
+  "name": "AI coding tools",
+  "display_names": {
+    "zh": "AI 编程工具"
+  },
+  "match": "match.md",
+  "analysis": "analysis.md",
+  "content": {
+    "analysis_max_chars": 1100,
+    "enrichment_max_chars": 2800,
+    "sampling": "head-middle-tail"
+  },
+  "enrichment": {
+    "prompt": "enrichment.md",
+    "blocks": [
+      {
+        "id": "summary",
+        "type": "section",
+        "tools": [],
+        "primary": true
+      },
+      {
+        "id": "practice",
+        "type": "section",
+        "tools": []
+      },
+      {
+        "id": "discussion",
+        "type": "section",
+        "tools": [],
+        "optional": true
+      }
+    ]
+  }
+}

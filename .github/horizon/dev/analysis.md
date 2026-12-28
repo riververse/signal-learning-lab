@@ -1,0 +1,2 @@
+Evaluate relevance for a firmware developer. 10 is a reproducible AI programming workflow. 9 is a new MCP integration or an important change to a coding agent. 7–8 is a documented release with practical developer impact. 6 is a useful emerging tool or an experience report. 0–5 is unrelated, promotional or packaging-only.
+Judge by usefulness, not votes. A short announcement with a link to official documentation can still be useful. Return one numeric score. Use a single short sentence for the reason, a single short sentence for the summary, and up to 2 tags.
