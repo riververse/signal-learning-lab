@@ -17,7 +17,7 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
 PY
 unzip -qo "$work/core.zip" -d "$work"
 cd "$work/Horizon-$sha"
-cp "$here"/*.py .
+cp "$here"/*.py "$here"/*_template.html .
 cp -r "$here"/{dev,embedded} profiles/
 cp "$here/config.json" data/config.json
 uv sync --frozen --python 3.12
