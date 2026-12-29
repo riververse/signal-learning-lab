@@ -37,8 +37,8 @@ class CasesTest(unittest.TestCase):
     def setUpClass(cls):
         cls.cases=data('engineering-cases.json')['cases'];cls.catalog=data('exploration-catalog.json');cls.html=read('engineering-cases.html');cls.doc=Doc(cls.html);cls.renderer=module('case_builder','build-engineering-cases.py');cls.explore=module('explore_builder','build-exploration.py')
     def test_01_substantial_distinct_cases(self):
-        self.assertEqual(len(self.cases),34);self.assertEqual(len({x['vendor'] for x in self.cases}),18)
-        self.assertEqual([c['id'] for c in self.cases],['nxp-magnetic-calibration','adi-vibration-chain','ti-ultrasonic-level','ti-fixed-point-fft','arm-biquad-state-precision','amd-cic-decimation-contract','ni-psd-window-normalization','px4-innovation-gating-contract','nxp-allan-averaging-contract','adi-sampling-jitter-budget','ti-sincos-angle-interpolation','intel-median-stream-contract','microchip-lockin-continuity','adi-interleaving-randomization','ti-dtmf-validation-contract','ti-aec-double-talk-freeze','adi-rational-src-phase-contract','adi-vibration-velocity-band','scipy-forward-backward-contract','ni-order-angle-resampling','mathworks-fft-block-convolution','ni-frf-coherence-acceptance','arm-fir-q15-headroom','adi-static-tilt-calibration','ti-eqep-speed-freshness','mathworks-bearing-envelope-band','adi-harmonic-gain-compensation','arm-q15-biquad-unit-pole','two-point-calibration-generation','beckhoff-el5131-timestamp-epoch','st-fmac-fir-output-age','adi-amr-unwrap-gap-contract','ams-daec-acceleration-budget','microchip-oversampling-dither-phase'])
+        self.assertEqual(len(self.cases),35);self.assertEqual(len({x['vendor'] for x in self.cases}),18)
+        self.assertEqual([c['id'] for c in self.cases],['nxp-magnetic-calibration','adi-vibration-chain','ti-ultrasonic-level','ti-fixed-point-fft','arm-biquad-state-precision','amd-cic-decimation-contract','ni-psd-window-normalization','px4-innovation-gating-contract','nxp-allan-averaging-contract','adi-sampling-jitter-budget','ti-sincos-angle-interpolation','intel-median-stream-contract','microchip-lockin-continuity','adi-interleaving-randomization','ti-dtmf-validation-contract','ti-aec-double-talk-freeze','adi-rational-src-phase-contract','adi-vibration-velocity-band','scipy-forward-backward-contract','ni-order-angle-resampling','mathworks-fft-block-convolution','ni-frf-coherence-acceptance','arm-fir-q15-headroom','adi-static-tilt-calibration','ti-eqep-speed-freshness','mathworks-bearing-envelope-band','adi-harmonic-gain-compensation','arm-q15-biquad-unit-pole','two-point-calibration-generation','beckhoff-el5131-timestamp-epoch','st-fmac-fir-output-age','adi-amr-unwrap-gap-contract','ams-daec-acceleration-budget','microchip-oversampling-dither-phase','ti-pwm-rc-ripple-settling-budget'])
         for c in self.cases:
             self.assertGreater(len(json.dumps(c,ensure_ascii=False)),3500)
             for field in ['problem','constraints','decisions','results','pitfalls','reproduction','environment','publication','evidence','exercise','sources','license']:self.assertTrue(c[field])
@@ -47,7 +47,7 @@ class CasesTest(unittest.TestCase):
         for c in self.cases:
             self.assertEqual(c['status'],'待学习');self.assertEqual(c['reproduction_status'],'未本站实物复现')
             self.assertLessEqual(date.fromisoformat(c['last_verified']),date.fromisoformat(data('engineering-cases.json')['verified_at']))
-        self.assertEqual([c['last_verified'] for c in self.cases],['2026-10-17']*3+['2026-10-18','2026-10-19','2026-10-20','2026-10-21','2026-10-22','2026-10-23','2026-10-24','2026-10-25','2026-10-26','2026-10-27','2026-10-30','2026-10-31','2026-11-01','2026-11-02','2026-11-03','2026-11-04','2026-11-05','2026-11-08','2026-11-10','2026-11-11','2026-11-14','2026-11-15','2026-11-16','2026-11-17','2026-12-03','2026-12-04','2026-12-05','2026-12-06','2026-12-24','2026-12-25','2026-12-27'])
+        self.assertEqual([c['last_verified'] for c in self.cases],['2026-10-17']*3+['2026-10-18','2026-10-19','2026-10-20','2026-10-21','2026-10-22','2026-10-23','2026-10-24','2026-10-25','2026-10-26','2026-10-27','2026-10-30','2026-10-31','2026-11-01','2026-11-02','2026-11-03','2026-11-04','2026-11-05','2026-11-08','2026-11-10','2026-11-11','2026-11-14','2026-11-15','2026-11-16','2026-11-17','2026-12-03','2026-12-04','2026-12-05','2026-12-06','2026-12-24','2026-12-25','2026-12-27','2026-12-29'])
         self.assertIn('拟议复现',self.html);self.assertIn('未编译或执行',self.html);self.assertIn('没有本案例的独立实测',self.html)
         self.assertNotIn('data-learning-complete',self.html);self.assertNotIn('learning-progress.js',self.html)
     def test_03_dates_are_separate(self):
@@ -112,8 +112,8 @@ class CasesTest(unittest.TestCase):
         for asset in ['river-study.js','river-study.css','river-atlas.css','start/index.html']:
             self.assertTrue((ROOT/asset).is_file())
     def test_11_catalog_schema_and_required_fields(self):
-        self.assertEqual(self.catalog['schema_version'],1);self.assertEqual(len(self.catalog['projects']),19)
-        self.assertEqual([p['id'] for p in self.catalog['projects']],['a121-presence','a121-breathing','ti-people-tracking','cmsis-dsp','liquid-dsp','gnu-radio','px4-ekf2','radarsimpy','nxp-magnetic-calibration','adi-vibration-chain','ti-ultrasonic-level','w1700k-sdr-stream-integrity', 'pyroomacoustics-rir-delay', 'inslib-frozen-imu-veto', 'novadsp-asrc-clock-drift', 'tinymind-fixed-fft-cycles', 'doppler-dsp-fir-checkpoint', 'esphome-wake-filter-validation','cecht-endpoint-phase-calibration'])
+        self.assertEqual(self.catalog['schema_version'],1);self.assertEqual(len(self.catalog['projects']),20)
+        self.assertEqual([p['id'] for p in self.catalog['projects']],['a121-presence','a121-breathing','ti-people-tracking','cmsis-dsp','liquid-dsp','gnu-radio','px4-ekf2','radarsimpy','nxp-magnetic-calibration','adi-vibration-chain','ti-ultrasonic-level','w1700k-sdr-stream-integrity', 'pyroomacoustics-rir-delay', 'inslib-frozen-imu-veto', 'novadsp-asrc-clock-drift', 'tinymind-fixed-fft-cycles', 'doppler-dsp-fir-checkpoint', 'esphome-wake-filter-validation','cecht-endpoint-phase-calibration','minikalman-delayed-measurement'])
         required=set(self.catalog['projects'][0])
         # Keep the original catalog entries; later reading cases live in the page index.
         for c in self.cases[:3]:
@@ -167,14 +167,15 @@ class CasesTest(unittest.TestCase):
         self.assertEqual(note['project_id'],p['id']);self.assertIn('不是 11 月新发布',note['date_label'])
         old_projects=self.catalog['projects'][:12]
         # 12 月 14 日和 7 日的记录按时间倒序置顶。逐条核对归属，再校验原十条的内容。
-        newest, latest, previous = self.catalog['recent_updates'][:3]
+        new, newest, latest, previous = self.catalog['recent_updates'][:4]
+        self.assertEqual((new['id'],new['project_id'],new['last_verified']),('minikalman-delayed-v092-dec2026','minikalman-delayed-measurement','2026-12-28'))
         self.assertEqual((newest['id'],newest['project_id'],newest['last_verified']),('cecht-phase-paper-dec2026','cecht-endpoint-phase-calibration','2026-12-21'))
         self.assertEqual(latest['id'], 'esphome-wake-calibration-dec2026')
         self.assertEqual(latest['project_id'], 'esphome-wake-filter-validation')
         self.assertEqual(latest['last_verified'], '2026-12-14')
         self.assertEqual(previous['id'], 'doppler-fir-resume-v088')
         self.assertEqual(previous['project_id'], 'doppler-dsp-fir-checkpoint')
-        old_notes=self.catalog['recent_updates'][3:13]
+        old_notes=self.catalog['recent_updates'][4:14]
         self.assertEqual(hashlib.sha256(json.dumps(old_projects,ensure_ascii=False,sort_keys=True).encode()).hexdigest(),'35fdc6652cf5cd73abcec43a5edc1d722a18a9aedb418bce8dd1d7c38b2c671a')
         self.assertEqual(hashlib.sha256(json.dumps(old_notes,ensure_ascii=False,sort_keys=True).encode()).hexdigest(),'d66d128de0f388b21c000646cdac20e3e7e4d616043fc7483b03cc63afbdbdbb')
         self.assertEqual(hashlib.sha256(json.dumps(self.catalog['radar_guide'],ensure_ascii=False,sort_keys=True).encode()).hexdigest(),'fc4c6b9863010ec45ef8bced67b78b371ad3acf790abbe4282b34364971f90fa')
@@ -394,7 +395,7 @@ class CasesTest(unittest.TestCase):
         self.assertNotIn(c['id'],[p['id'] for p in self.catalog['projects']])
         self.assertEqual({urlsplit(s['url']).hostname for s in c['sources']},{'docs.amd.com'})
         self.assertTrue(all('/pg140-cic-compiler/' in s['url'] and 'contentId=' in s['url'] for s in c['sources']))
-        self.assertEqual(data('engineering-cases.json')['verified_at'],'2026-12-27')
+        self.assertEqual(data('engineering-cases.json')['verified_at'],'2026-12-29')
     @staticmethod
     def own_cic_coefficients():
         # Original finite convolution, no AMD model/HDL/code or copied coefficients.
@@ -781,14 +782,14 @@ class CasesTest(unittest.TestCase):
         self.assertEqual(hashlib.sha256(serialized).hexdigest(),
                          '08ae3aa42cd9b07d35639627e27a0c1bd693b282f17106c739ef5de611bcc68f')
         articles=re.findall(r'<article class="case-study".*?</article>',self.html,re.S)
-        self.assertEqual(len(articles),34)
+        self.assertEqual(len(articles),35)
         self.assertEqual(hashlib.sha256('\n'.join(articles[:17]).encode()).hexdigest(),
                          '2d91c9ea19cf5a3d802abea2fa73d9c1021335e891e2a4b1d9f4aa6b266e3172')
         # Pin unrelated exploration, notebook progress and styling from the current public baseline.
         preserved={
             # 基线含 12 月 14 日的双段回声文章，探索页另引入共用自评控件。
-            'exploration-catalog.json':'ce7cc031b41326311c5ff4940ac861e5ef4ed0158546255cd0fa8ac0c005bb64',
-            'exploration.html':'1affa19b63e455bff3bd70c019c739968f7158d0f9a33b2c5a4bf9b71527db90',
+            'exploration-catalog.json':'332aec60583c49931f26ef4c4e16e7a04fe5ef4be22506856cf2066e43905631',
+            'exploration.html':'95df2d09b72950dbf8e7931a4a76c2639c8af3d310d477ad67544f69cf41db46',
             'learning-profile.json':'67cb54a3c8824901db8901c756415b88fff7cbc6b541992ea00024af532445b6',
             'learning-progress.js':'7bd200ac584701a176f042540bbce2665ed5d04b6589dd809aeb85a354b4b4a6',
             'README-learning.md':'2acf18b13ed944a0dd11024d77b45b09f7b739c98df82b4f2d16b02e4ca251fd',
@@ -874,7 +875,7 @@ class CasesTest(unittest.TestCase):
         self.assertEqual(hashlib.sha256(json.dumps(self.cases[:20],ensure_ascii=False,sort_keys=True).encode()).hexdigest(),
                          '6c4acdf8bdac690eab4189149ea5e0dc74dc44fb28ee760becedbfd53607a1d4')
         articles=re.findall(r'<article class="case-study".*?</article>',self.html,re.S)
-        self.assertEqual(len(articles),34)
+        self.assertEqual(len(articles),35)
         self.assertEqual(hashlib.sha256('\n'.join(articles[:20]).encode()).hexdigest(),
                          '2d03814ec8ffb68cf5d484b93ea94e113ecdd44db729e377001ca8f0402ad3a2')
     @unittest.skipUnless(BASE,'Pass --baseline DIR for preservation checks')
@@ -932,7 +933,7 @@ class CasesTest(unittest.TestCase):
     @unittest.skipUnless(BASE,'Pass --baseline DIR for preservation checks')
     def test_72_existing_objects_and_articles_preserved(self):
         previous=json.loads((BASE/'engineering-cases.json').read_text())['cases']
-        self.assertEqual(len(previous),33)
+        self.assertEqual(len(previous),34)
         self.assertEqual(self.cases[:-1],previous)
         prevhtml=(BASE/'engineering-cases.html').read_text()
         pattern=r'<article class="case-study".*?</article>'
@@ -1251,5 +1252,47 @@ class CasesTest(unittest.TestCase):
             self.assertIn(token,json.dumps(c,ensure_ascii=False))
         for src in c['sources']:self.renderer.url(src['url'],True)
         self.assertIn('#microchip-oversampling-dither-phase',self.doc.links)
+
+
+    def test_92_pwm_rc_budget_independent_recurrence(self):
+        import math
+        V=3.3
+        def closed(f,tau,d):
+            a=math.exp(-d/f/tau);b=math.exp(-(1-d)/f/tau)
+            hi=V*(1-a)/(1-a*b)
+            return hi*(1-b)
+        for f in [10000,20000,40000,100000]:
+            for tau in [.000849123,.000953,.001058783]:
+                vals=[]
+                for k in range(101):
+                    d=k/100
+                    a=math.exp(-d/f/tau);b=math.exp(-(1-d)/f/tau)
+                    x=0
+                    for _ in range(math.ceil(35*tau*f)):
+                        y=V+(x-V)*a;x=y*b
+                    ripple=y-x
+                    self.assertAlmostEqual(ripple,closed(f,tau,d),places=11)
+                    vals.append(ripple)
+                self.assertAlmostEqual(max(vals),V*math.tanh(1/(4*f*tau)),places=11)
+        self.assertAlmostEqual(closed(20000,.000953,.5)*1000,43.281883092,places=6)
+        self.assertLess(closed(20000,.000849123,.5),.05)
+        self.assertLess(.001058783*math.log(100),.005)
+        self.assertGreater(1/(4*10000*math.atanh(.05/3.3)),.005/math.log(100))
+        self.assertGreater(3.3*100000/48e6,.005)
+        self.assertAlmostEqual(math.log(100)/(4*.005*math.atanh(.05/3.3)),15195.8986208,places=5)
+        self.assertAlmostEqual(math.log(100)/(4*.005*math.atanh(.025/3.3)),30393.5418201,delta=.1)
+        self.assertLess(closed(40000,.000849123,.5),.025)
+        for f in [10000,20000,100000]:
+            a=math.exp(-.3/f/.000953);b=math.exp(-.7/f/.000953)
+            x1,x2=0.,3.3
+            for n in range(1,100):
+                x1=(V+(x1-V)*a)*b;x2=(V+(x2-V)*a)*b
+                self.assertAlmostEqual(x2-x1,3.3*math.exp(-n/f/.000953),places=12)
+    def test_93_pwm_rc_case_contract(self):
+        c=self.cases[34]
+        self.assertEqual(c['id'],'ti-pwm-rc-ripple-settling-budget')
+        for token in ['1.650 ms','0.953 ms','48.58 mV','4.876 ms','1.375 mV','6.875 mV','SPRAA88A','未编译或执行','相对稳态轨迹']:
+            self.assertIn(token,json.dumps(c,ensure_ascii=False))
+        self.assertIn('#ti-pwm-rc-ripple-settling-budget',self.doc.links)
 
 if __name__=='__main__':unittest.main(verbosity=2)
