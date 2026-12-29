@@ -10,6 +10,12 @@
 <link rel="stylesheet" href="lead-plate.css?v=p11">
 <style>
   #pk-top .pk-radar{font-size:14px;margin-left:auto;margin-right:clamp(14px,5vw,26px)}
+  .pk-cognition{display:flex;align-items:center;gap:14px;padding:16px 0;max-width:510px;margin:22px auto 0;border-block:1px solid var(--line);line-height:1.5}
+  .pk-cognition svg{flex:none}
+  .pk-cognition strong{font:700 19px/1.6 var(--serif);color:var(--ink)}
+  .pk-cognition small{display:block;font-size:14px;color:var(--muted)}
+  .pk-cognition b{margin-left:auto;font-size:21px}
+  #library .pk-cognition-list{display:flex;justify-content:space-between;align-items:center;min-height:46px;font-size:15px;margin-top:8px;border-bottom:1px solid var(--line)}
   @media(max-width:359px){#pk-top a:first-child{font-size:16px;gap:5px}#pk-top svg{width:22px}}
 </style>
 <script defer src="pocket-catalog.js?v=p11"></script>
@@ -31,10 +37,21 @@
     <div id="pk-plate"><p>轴每秒转 20 圈。在 120 微秒里，它已经走了 0.864°。如果只允许差 1°，还能等多久？</p></div>
     <p id="pk-tip" hidden aria-live="polite"></p>
     <div class="pk-actions"><a id="pk-open" href="./?full=1#read-course-1-1">阅读这一课 →</a><button type="button" hidden id="pk-ask">有疑问</button></div>
+    <a class="pk-cognition" href="cognition/">
+      <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <circle cx="24" cy="24" r="22" fill="#e6efe6"/>
+        <circle cx="24" cy="24" r="17" stroke="#80a59a"/>
+        <path d="M24 4v6m0 28v6M4 24h6m28 0h6" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M33 12l-5 16-8-8Z" fill="#c05c2c"/><path d="M15 36l5-16 8 8Z" fill="currentColor"/>
+        <circle cx="24" cy="24" r="2" fill="#faf9f3"/>
+      </svg>
+      <span><strong>每日认知课</strong><small id="pk-cognition-note">从真实案例练习独立判断</small></span><b aria-hidden="true">→</b>
+    </a>
   </section>
   <section id="functions" class="pk-page" hidden><div id="pk-functions"></div></section>
   <section class="pk-page" id="library" hidden>
     <div class="pk-label"><strong>书架</strong><a href="./?full=1#learning-path">完整十二周计划 ↗</a></div>
+    <a class="pk-cognition-list" href="cognition/#contents">每日认知课<span>全部课程 →</span></a>
     <h1>找到下一篇</h1>
     <input type="search" aria-label="搜索书架" placeholder="查知识点、方法或课名" id="pk-filter">
     <div id="pk-list"></div>
@@ -67,6 +84,13 @@
   <a href="#more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>更多</a>
 </nav>
 <script>
+/* 入口只读取上次打开的课程标识。答题草稿由认知课页面自行管理。 */
+addEventListener('pageshow',function(){
+  try{
+    var last=localStorage.getItem('river.cognition.v1.last');
+    document.getElementById('pk-cognition-note').textContent=last?'继续上次阅读':'从真实案例练习独立判断';
+  }catch(e){}
+});
 /* 旧系统组件若无法解析新版语法，保留静态导读，并提供可到达的恢复入口。 */
 setTimeout(function(){if(!window.pocketReady)document.getElementById('pk-fail').hidden=false},10000);
 </script>
