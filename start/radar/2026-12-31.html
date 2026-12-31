@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="river-issue" content="2026-12-31">
+<meta name="theme-color" content="#fcfaf4">
+<title>工程日报 · 2026-12-31 ｜江河奔涌</title>
+<style>
+:root{--ink:#122f3a;--body:#24434e;--muted:#526d78;--teal:#116357;--blue:#a33e1c;--line:#dddcd1;--paper:#fcfaf4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.77 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;overflow-wrap:anywhere}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+h1,h2,h3,p,ul{margin:0}
+.wrap{width:min(1080px,88%);margin-inline:auto}
+input{width:1px;height:1px;opacity:0;position:fixed;top:0;left:0}
+label{display:inline-flex;align-items:center;justify-content:center;padding:6px 14px;min-height:40px;font-weight:600;font-size:14px;cursor:pointer;touch-action:manipulation;transition:color .12s}
+label:hover{color:var(--teal)}
+#zh:checked~.page [lang="en"],#en:checked~.page [lang="zh-CN"],
+#f-embedded:checked~.page :is(.dev,.other),#f-dev:checked~.page :is(.embedded,.other),#f-other:checked~.page :is(.embedded,.dev),[hidden]{display:none!important}
+#zh:focus-visible~.page label[for=zh],#en:focus-visible~.page label[for=en],#all:focus-visible~.page label[for=all],
+#f-embedded:focus-visible~.page label[for=f-embedded],#f-dev:focus-visible~.page label[for=f-dev],#f-other:focus-visible~.page label[for=f-other]{outline:3px solid var(--blue);outline-offset:3px}
+header{border-bottom:1px solid var(--line);background:linear-gradient(111deg,#e9f5f3 16%,#e6f3f6 75%,#d5ebef);overflow:hidden}
+header .wrap{position:relative;padding:26px 0 35px}
+.top{display:flex;gap:16px;align-items:center;position:relative;z-index:1}
+.brand{font-weight:800;letter-spacing:-.045em;font-size:24px;display:flex;align-items:center;gap:9px;line-height:1.2}
+.date{font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted);font-weight:500}
+.languages{margin-left:auto;background:#ffffffcf;display:flex;border-radius:24px;padding:3px}
+.languages label{min-height:31px;font-size:13px;padding:4px 13px;border-radius:22px;font-weight:600}
+#zh:checked~.page label[for=zh],#en:checked~.page label[for=en]{background:var(--ink);color:white}
+.art{position:absolute;overflow:visible;bottom:-2px;right:-5%;width:61%;pointer-events:none}
+.mast{position:relative;margin-top:33px;width:60%}
+h1{font-size:clamp(36px,4vw,48px);line-height:1.25;letter-spacing:-.03em;font-weight:760}
+.mast p{color:#385d67;margin-top:7px;font-variant-numeric:tabular-nums;font-size:15px}
+nav{display:flex;gap:20px;align-items:center;border-bottom:1px solid var(--line);min-height:69px;flex-wrap:wrap}
+nav label{padding:15px 0 12px;min-height:69px;border-bottom:3px solid transparent;color:var(--muted);font-size:15px}
+#all:checked~.page label[for=all],#f-embedded:checked~.page label[for=f-embedded],#f-dev:checked~.page label[for=f-dev],#f-other:checked~.page label[for=f-other]{border-bottom-color:var(--teal);color:var(--teal)}
+.layout{display:grid;grid-template-columns:25% minmax(0,1fr);gap:7%;align-items:start}
+aside{position:sticky;top:14px;padding:33px 0 26px;max-height:calc(100vh - 30px);overflow:auto;scrollbar-width:thin}
+aside h2{font-size:17px;margin-bottom:14px}
+ul{list-style:none;padding:0}
+li{position:relative;font-size:14px;line-height:1.6;padding:0 10px 0 18px;margin:0 0 18px;color:var(--body)}
+li:before,.meta b:before{content:"";display:inline-block;height:7px;width:7px;background:var(--topic);border-radius:100%}
+li:before{position:absolute;left:0;top:.53em}
+li a{display:block}
+.info{border-top:1px solid var(--line);padding-top:18px;font-size:13px;color:var(--muted);line-height:1.7}
+.embedded{--topic:var(--teal);--tint:#eaf4f0}
+.dev{--topic:var(--blue);--tint:#fbefe4}
+.other{--topic:#76513c;--tint:#f7f4ee}
+article{padding:33px 0 35px;border-bottom:1px solid var(--line);scroll-margin-top:5px}
+article:last-child{border:none}
+.meta,.sources{display:flex;align-items:center;flex-wrap:wrap;font-size:14px;gap:6px 16px;color:var(--muted)}
+.meta{justify-content:space-between}
+.meta b{display:inline-flex;align-items:center;gap:8px;font-weight:650;color:var(--topic)}
+.meta strong{font-size:17px;color:var(--ink);font-weight:670;font-variant-numeric:tabular-nums;margin:0 2px 0 3px}
+article h2{font-weight:720;font-size:clamp(23px,2.35vw,29px);line-height:1.42;margin:10px 0 13px;letter-spacing:-.02em;text-wrap:balance}
+article p{font-size:17px;color:var(--body);white-space:pre-line;line-height:1.85}
+article [lang=en] p{line-height:1.68}
+.note{margin-top:20px;padding:13px 19px 15px;background:var(--tint);border-left:3px solid var(--topic);border-radius:0 8px 8px 0}
+.note h3{color:var(--topic);font-size:14px;margin-bottom:3px;line-height:1.7}
+.note p{font-size:15.5px;line-height:1.78}
+.sources{margin-top:15px}
+.sources a{font-weight:600;color:var(--topic);min-height:34px;display:inline-block;padding:4px 0}
+.sources a span{white-space:nowrap}
+.empty{padding:40px 0;font-size:18px}
+footer{padding:24px 0 36px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:20px}
+footer a{white-space:nowrap}
+.mobile-info,.jump{display:none}
+.jump summary{min-height:44px;line-height:44px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
+.jump[open] summary{margin-bottom:10px}
+.jump{border-bottom:1px solid var(--line)}
+.jump li{padding-right:0;margin-bottom:13px}
+.jump ul{padding-bottom:2px}
+@media(max-width:800px){
+ .wrap{width:89%}.layout{display:block}.art{width:57%;right:-8%}
+ aside{display:none}.jump{display:block}.mobile-info{display:block;color:var(--muted);font-size:13px;margin:0 0 24px}
+ article{padding:26px 0}.mast{width:70%}.mast p{max-width:85%}.top{gap:14px}
+ article p{font-size:16px}
+}
+@media(max-width:560px){
+ .wrap{width:calc(100% - 38px)}header .wrap{padding:19px 0 23px}.mast{width:100%;margin-top:26px}
+ .art{width:82%;right:-22%;bottom:-2px;opacity:.85}
+ .mast p{font-size:13px;max-width:100%;margin-top:8px}.mast h1{font-size:32px;max-width:65%}
+ .top{gap:11px}.brand{font-size:20px;gap:6px}.brand svg{width:25px}
+ .date{font-size:12px}.languages{padding:2px}.languages label{font-size:12px;padding:4px 10px}
+ nav{gap:18px;min-height:53px}nav label{font-size:14px;min-height:53px;padding:10px 0 7px}
+ .meta,.sources{font-size:13px}.meta strong{font-size:15px}
+ article{padding:22px 0 24px}article h2{margin:8px 0 11px;line-height:1.42}
+ .note{padding:12px 14px;margin-top:15px}.note p{font-size:15px}
+ .sources{gap:3px 12px;margin-top:10px}.sources a{min-height:37px}
+ .sources a span{display:inline-block}footer{font-size:13px}
+ #en:checked~.page nav{gap:13px}#en:checked~.page nav label{font-size:13px}
+ #en:checked~.page .mast p{max-width:66%}#en:checked~.page .art{width:72%}
+}
+@media(max-width:375px){
+ .top{gap:8px}.brand{font-size:18px}.languages label{padding-inline:8px}
+ .date{font-size:11px}nav{gap:14px}
+ #en:checked~.page nav{gap:11px}#en:checked~.page nav label{font-size:12px}
+}
+@media print{
+ .wrap{width:100%}.art,.languages,nav,aside,footer,.jump{display:none}.layout,.mobile-info{display:block}
+ article{break-inside:avoid}header{background:none}.mast{margin-top:15px;width:100%}
+}
+.audit{border-top:1px solid var(--line);padding:12px 0 20px}
+.audit summary{padding:8px 0;color:var(--teal);cursor:pointer;font-weight:650}
+.audit p{font-size:14px;margin:6px 0 16px;color:var(--muted)}
+@media print{.audit{display:none}}
+h1,.brand{font-family:"Noto Serif SC","Songti SC","STSong",serif;letter-spacing:.045em}
+.brand{font-size:22px}.archive{margin-left:auto;color:var(--teal);font-weight:650;font-size:15px}
+.edition{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding:17px 0;font-size:14px;color:var(--muted)}
+.sources a{overflow-wrap:anywhere}.sources a:last-child{max-width:100%}
+@media(max-width:560px){
+.brand{font-size:17px;letter-spacing:0}.date{font-size:12px}
+.edition,.archive{font-size:13px}.archive{display:inline-flex;min-height:44px;align-items:center}
+nav{gap:clamp(10px,3vw,17px)}nav label,.archive{font-size:clamp(12px,3.5vw,14px)}
+#en:checked~.page nav{gap:9px}#en:checked~.page nav label,#en:checked~.page .archive{font-size:clamp(11px,3vw,13px)}
+}
+@media(max-width:360px){.wrap{width:calc(100% - 28px)}.languages label{padding-inline:7px}.top{gap:7px}.brand{font-size:16px}.date{font-size:11px}.edition{font-size:12px}}
+</style>
+</head>
+<body id="top">
+<input type="radio" id="zh" name="language" checked>
+<input type="radio" id="en" name="language">
+<input type="radio" id="all" name="topic" checked >
+<input type="radio" id="f-embedded" name="topic"><input type="radio" id="f-dev" name="topic">
+<div class="page">
+<header>
+<div class="wrap">
+<div class="top">
+<a class="brand" href="../" aria-label="江河奔涌首页 · RIVER"><svg width="31" height="30" viewBox="0 0 32 30" aria-hidden="true"><path d="M3 16a13 13 0 0 1 26 0" fill="#ed8e50"/><path d="M1 18h30M5 22h22M10 26h12" stroke="#116357" stroke-width="2.6" stroke-linecap="round"/></svg>江河奔涌</a>
+<span class="date">2026-12-31</span>
+<div class="languages"><label for="zh">中文</label><label for="en">EN</label></div>
+</div>
+<svg class="art" viewBox="0 0 640 162" aria-hidden="true">
+<defs><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffb36d"/><stop offset="1" stop-color="#ffe7bb"/></linearGradient>
+<linearGradient id="sea" gradientUnits="userSpaceOnUse" x1="0" x2="640"><stop stop-color="#c5e3e8" stop-opacity="0"/><stop offset=".36" stop-color="#93c7cf"/><stop offset="1" stop-color="#45989e"/></linearGradient></defs>
+<circle cx="376" cy="94" r="61" fill="url(#sun)"/>
+<g stroke="#f7fbf8" fill="none" stroke-width="1.2">
+<path d="M233 73h145m-106-5h80M365 89h123m-78-6h51M218 96h123M370 52h38"/></g>
+<path d="M0 136L115 112 180 120 264 96 319 112 362 104 384 115 463 77 486 82 573 42 640 73 750 38 838 71 900 58 1040 78 1400 52 4000 90V170H0Z" fill="url(#sea)" opacity=".52"/>
+<path d="M0 144L143 123 201 133 255 112 277 117 295 109 359 137 389 129 442 136 471 118 496 122 564 90 640 108 720 85 767 57 864 132 1040 100 1260 92 4000 125V170H0Z" fill="url(#sea)" opacity=".82"/>
+<path d="M0 157L151 146 233 151 316 137 350 148 450 118 478 126 564 91 640 66 728 99 800 74 907 112 1024 76 1200 145 4000 110V170H0Z" fill="url(#sea)"/>
+<path d="M80 134h67v-8h22v8h56v-18h20v18h58v-7h32v7h47v-26h22v26h43v-9h29v9h50v-29h38v29h120v-10h42v10h130v-21h32v21h135v-14h31v14h180" fill="none" stroke="#fcfaf4" stroke-width="1.4" opacity=".87"/>
+<circle cx="404" cy="108" r="3.2" fill="#fcfaf4"/>
+</svg>
+<div class="mast"><h1><span lang="zh-CN">工程日报</span><span lang="en">Engineering brief</span></h1><p><span lang="zh-CN">近 7 天共 66 条，精选 4 条</span><span lang="en">4 picks from 66 items in 7 days</span></p></div>
+</div>
+</header>
+<div class="wrap">
+<nav  aria-label="切换主题 / Filter by topic">
+<label for="all"><span lang="zh-CN">全部</span><span lang="en">All</span></label><label for="f-embedded"><span lang="zh-CN">嵌入式工程</span><span lang="en">Embedded systems</span></label><label for="f-dev"><span lang="zh-CN">AI 编程工具</span><span lang="en">AI coding tools</span></label>
+<a class="archive" href="archive.html"><span lang="zh-CN">往期</span><span lang="en">Past</span> ↗</a>
+</nav>
+<details class="jump" ><summary><span lang="zh-CN">展开目录，直接跳读</span><span lang="en">Jump to a story</span></summary><ul><li class="embedded"><a href="#story-1"><span lang="zh-CN">FPGA 上实现的 Tetris 无需 CPU</span><span lang="en">FPGA Tetris Without CPU</span></a></li>
+<li class="embedded"><a href="#story-2"><span lang="zh-CN">We liberated WiFi-based distance measurement on the ESP32-C3 [video]</span><span lang="en">We liberated WiFi-based distance measurement on the ESP32-C3 [video]</span></a></li>
+<li class="dev"><a href="#story-3"><span lang="zh-CN">Qwen Code v0.35.1 版本更新说明</span><span lang="en">Qwen Code v0.35.1: Stream-JSON Permissions and Encrypted Backups</span></a></li>
+<li class="dev"><a href="#story-4"><span lang="zh-CN">Claude Code v2.1.358 更新说明</span><span lang="en">Claude Code v2.1.358: Improved Git Bash rm Handling</span></a></li></ul></details>
+<div class="layout">
+<aside><div ><h2><span lang="zh-CN">本期目录</span><span lang="en">In this issue</span></h2><ul><li class="embedded"><a href="#story-1"><span lang="zh-CN">FPGA 上实现的 Tetris 无需 CPU</span><span lang="en">FPGA Tetris Without CPU</span></a></li>
+<li class="embedded"><a href="#story-2"><span lang="zh-CN">We liberated WiFi-based distance measurement on the ESP32-C3 [video]</span><span lang="en">We liberated WiFi-based distance measurement on the ESP32-C3 [video]</span></a></li>
+<li class="dev"><a href="#story-3"><span lang="zh-CN">Qwen Code v0.35.1 版本更新说明</span><span lang="en">Qwen Code v0.35.1: Stream-JSON Permissions and Encrypted Backups</span></a></li>
+<li class="dev"><a href="#story-4"><span lang="zh-CN">Claude Code v2.1.358 更新说明</span><span lang="en">Claude Code v2.1.358: Improved Git Bash rm Handling</span></a></li></ul></div><p class="info"><span lang="zh-CN">Horizon 自动选题，AI 生成双语摘要。请以原文为准，实验建议尚未验证。</span><span lang="en">Selected by Horizon and summarized by AI. Verify key details at the source. Suggested tests are unverified.</span></p></aside>
+<main><article id="story-1" class="embedded">
+<div class="meta"><b><span lang="zh-CN">嵌入式工程</span><span lang="en">Embedded systems</span></b><span><span lang="zh-CN">模型评分</span><span lang="en">Model score</span> <strong>7</strong>/10</span></div>
+<div lang="zh-CN"><h2>FPGA 上实现的 Tetris 无需 CPU</h2><p>在 FPGA 上用 Verilog 实现了完整的 Tetris 游戏逻辑，无需 CPU 或软件内存。该设计展示了 FPGA 可直接执行游戏状态和显示逻辑，适用于硬件设计学习。</p><div class="note"><h3>实验建议</h3><p>在 Sipeed Tang Primer 20K 开发板上搭建 Verilog 项目，手动验证游戏逻辑是否能正确处理方块下落和碰撞检测，记录是否出现逻辑错误或死循环。</p></div><div class="sources"><span>来源</span><a href="https://hackaday.com/2026/12/30/fpga-tetris-does-it-all-without-a-cpu/" target="_blank" rel="noopener noreferrer">Hackaday · 2026-12-31<span aria-hidden="true"> ↗</span></a></div></div>
+<div lang="en"><h2>FPGA Tetris Without CPU</h2><p>A Tetris game runs entirely on an FPGA using Verilog, showing that complex logic can be implemented in hardware without a CPU. This demonstrates FPGA capability for real-time, deterministic processing.</p><div class="note"><h3>Experiment to try</h3><p>Build a minimal Tetris game in Verilog on a Sipeed Tang Primer 20K board and verify that no CPU or memory is used. Record whether the game runs correctly and responds to input.</p></div><div class="sources"><span>Sources</span><a href="https://hackaday.com/2026/12/30/fpga-tetris-does-it-all-without-a-cpu/" target="_blank" rel="noopener noreferrer">Hackaday · 2026-12-31<span aria-hidden="true"> ↗</span></a></div></div>
+</article>
+<article id="story-2" class="embedded">
+<div class="meta"><b><span lang="zh-CN">嵌入式工程</span><span lang="en">Embedded systems</span></b><span><span lang="zh-CN">模型评分</span><span lang="en">Model score</span> <strong>7</strong>/10</span></div>
+<div lang="zh-CN"><h2>We liberated WiFi-based distance measurement on the ESP32-C3 [video]</h2><p>这条投稿只提供了标题和链接，未抓取链接内的正文。技术细节请查原文。</p><div class="note"><h3>读者观点（模型归纳）</h3><p>有观点认为，近年新发现的直接无线电控制技术可实现2.5厘米级精度，优于传统基于包传输时间的方法，但该技术尚未在ESP32-C3上验证。</p></div><div class="sources"><span>来源</span><a href="https://media.ccc.de/v/40c3-2680-how-we-liberated-wifi-based-distance-measurement-on-proprietary-hardware-esp32-c3" target="_blank" rel="noopener noreferrer">回顾 · 原文 · 2026-12-29<span aria-hidden="true"> ↗</span></a><a href="https://news.ycombinator.com/item?id=51095175" target="_blank" rel="noopener noreferrer">社区讨论<span aria-hidden="true"> ↗</span></a></div></div>
+<div lang="en"><h2>We liberated WiFi-based distance measurement on the ESP32-C3 [video]</h2><p>Only the headline and URL were available for this submission. Check the linked source for technical details.</p><div class="sources"><span>Sources</span><a href="https://media.ccc.de/v/40c3-2680-how-we-liberated-wifi-based-distance-measurement-on-proprietary-hardware-esp32-c3" target="_blank" rel="noopener noreferrer">Earlier · Source · 2026-12-29<span aria-hidden="true"> ↗</span></a><a href="https://news.ycombinator.com/item?id=51095175" target="_blank" rel="noopener noreferrer">Discussion<span aria-hidden="true"> ↗</span></a></div></div>
+</article>
+<article id="story-3" class="dev">
+<div class="meta"><b><span lang="zh-CN">AI 编程工具</span><span lang="en">AI coding tools</span></b><span><span lang="zh-CN">模型评分</span><span lang="en">Model score</span> <strong>8</strong>/10</span></div>
+<div lang="zh-CN"><h2>Qwen Code v0.35.1 版本更新说明</h2><p>Qwen Code v0.35.1 新增了对流式 JSON 会话的权限请求默认设置，以及向阿里云 OSS 提供加密备份功能。同时优化了会话导入的并发控制和版本迁移机制，提升数据持久化可靠性。</p><div class="note"><h3>实验建议</h3><p>在本地环境测试流式会话默认权限行为，观察是否在支持的 CLI 上自动触发权限请求，记录实际行为与文档描述的一致性。</p></div><div class="sources"><span>来源</span><a href="https://github.com/QwenLM/qwen-code/releases/tag/v0.35.1" target="_blank" rel="noopener noreferrer">Qwen Code · 2026-12-31<span aria-hidden="true"> ↗</span></a></div></div>
+<div lang="en"><h2>Qwen Code v0.35.1: Stream-JSON Permissions and Encrypted Backups</h2><p>Qwen Code v0.35.1 enables stream-JSON sessions to require user permission by default in TypeScript and Python SDKs on supported CLIs. It also adds encrypted cloud backups to Alibaba Cloud OSS with independent retries and redacted warnings. These changes improve session security and data persistence for developers.</p><div class="note"><h3>Experiment to try</h3><p>Test whether a stream-JSON session prompts for permission when running with a supported CLI. Record whether the session defaults to asking for permission and if explicit settings override this behavior.</p></div><div class="sources"><span>Sources</span><a href="https://github.com/QwenLM/qwen-code/releases/tag/v0.35.1" target="_blank" rel="noopener noreferrer">Qwen Code · 2026-12-31<span aria-hidden="true"> ↗</span></a></div></div>
+</article>
+<article id="story-4" class="dev">
+<div class="meta"><b><span lang="zh-CN">AI 编程工具</span><span lang="en">AI coding tools</span></b><span><span lang="zh-CN">模型评分</span><span lang="en">Model score</span> <strong>7</strong>/10</span></div>
+<div lang="zh-CN"><h2>Claude Code v2.1.358 更新说明</h2><p>Claude Code v2.1.358 优化了 Windows 环境下 Git Bash 中未明确写出目标的 rm 命令处理，例如 cd out &amp;&amp; rm -rf *，不再弹出提示或拒绝执行。该改进提升了 CLI 工具在实际开发中的稳定性与可预测性。</p><div class="note"><h3>实验建议</h3><p>在 Windows Git Bash 中执行命令 cd out &amp;&amp; rm -rf *，观察是否自动执行且无提示弹出。记录结果以验证 auto-mode 行为是否符合预期。</p></div><div class="sources"><span>来源</span><a href="https://github.com/anthropics/claude-code/releases/tag/v2.1.358" target="_blank" rel="noopener noreferrer">回顾 · Claude Code releases · 2026-12-24<span aria-hidden="true"> ↗</span></a></div></div>
+<div lang="en"><h2>Claude Code v2.1.358: Improved Git Bash rm Handling</h2><p>Claude Code v2.1.358 improves auto-mode in Windows Git Bash by detecting and handling &#x27;rm&#x27; commands with unwritten targets, like &#x27;cd out &amp;&amp; rm -rf *&#x27;, avoiding prompts or refusals. This reduces user friction in common CLI workflows.</p><div class="note"><h3>Experiment to try</h3><p>Test the auto-mode behavior when running &#x27;cd out &amp;&amp; rm -rf *&#x27; in Git Bash on Windows. Record whether the command executes without prompting or being refused, and note if the behavior differs from previous versions.</p></div><div class="sources"><span>Sources</span><a href="https://github.com/anthropics/claude-code/releases/tag/v2.1.358" target="_blank" rel="noopener noreferrer">Earlier · Claude Code releases · 2026-12-24<span aria-hidden="true"> ↗</span></a></div></div>
+</article></main>
+</div>
+<p class="mobile-info"><span lang="zh-CN">Horizon 自动选题，AI 生成双语摘要。请以原文为准，实验建议尚未验证。</span><span lang="en">Selected by Horizon and summarized by AI. Verify key details at the source. Suggested tests are unverified.</span></p>
+<div class="edition"><a href="2026-12-31.html"><span lang="zh-CN">本期固定链接</span><span lang="en">Issue permalink</span> · 2026-12-31</a>
+<a href="https://github.com/Thysrael/Horizon" rel="noopener noreferrer">Horizon ↗</a></div>
+<details class="audit"><summary><span lang="zh-CN">本期怎么选的</span><span lang="en">Selection details</span></summary><p><span lang="zh-CN">北京时间 12-31 10:44 开始抓取。合并重复链接、排除无关标题及重复版本后，模型评估了 6 条候选。两个栏目按分数各取相同数量，分数表示相关性。近 24 小时的合格稿件不足，补选近 7 天未刊登的内容，来源处标有“回顾”。</span><span lang="en">Collection started at 12-31 10:44 Beijing time. After filtering and merging, 6 candidates went to the model. Scores reflect relevance. Both sections have equal space. Items older than 24 hours come from the previous seven days and are marked Earlier.</span></p></details><footer><a href="../"><span lang="zh-CN">← 江河奔涌</span><span lang="en">← RIVER</span></a>
+<a href="./"><span lang="zh-CN">最新一期</span><span lang="en">Latest</span></a><a href="#top"><span lang="zh-CN">返回顶部</span><span lang="en">Back to top</span> ↑</a></footer>
+</div>
+</div>
+</body>
+</html>
