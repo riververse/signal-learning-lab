@@ -3,10 +3,169 @@
 (()=>{
   'use strict';
 
+  const node=(tag,cls,text)=>{
+    const el=document.createElement(tag);
+    el.className=cls;el.textContent=text;
+    if(tag==='button')el.type='button';
+    return el;
+  };
+
+  /** 在旧函数台上保留目录、曲线与代码，增加可点选的间隔。
+   * 只从公开模型取固定输入和输出。索引对应输出，输入取同位置及其后一项。
+   * 选中项变化时复用按钮，避免键盘焦点落回页首。 */
+  function intervals(host,sample,index,choose){
+    const row=window.RiverFunctions.model('diff',{diffFour:true}).draw(sample);
+    const screen=host.querySelector('.fd-screen');
+    let line=screen.querySelector('.de-intervals');
+    if(!line){
+      line=node('div','de-intervals','');
+      line.setAttribute('role','group');line.setAttribute('aria-label','点选相邻间隔，回看两个采样时刻');
+      const sum=node('div','de-equation','');
+      sum.setAttribute('aria-live','polite');screen.append(line,sum);
+    }
+    if(line.childElementCount!==row.to.length){
+      line.replaceChildren(...row.to.map((_,i)=>{
+        const b=node('button','de-interval','');
+        b.onclick=()=>choose(i);
+        return b;
+      }));
+    }
+    const input=screen.querySelector('.fd-input');
+    input.replaceChildren('t = [');
+    row.from.forEach((value,i)=>{
+      if(i)input.append(', ');
+      input.append(i===index||i===index+1?node('mark','de-sample',value):String(value));
+    });
+    input.append(']');
+    row.to.forEach((t,i)=>{
+      const b=line.children[i];
+      b.textContent=t+' μs';
+      b.setAttribute('aria-label','第 '+(i+1)+' 段，'+t+' μs');
+      b.setAttribute('aria-pressed',String(i===index));
+    });
+    screen.querySelectorAll('.fd-graph:first-child circle').forEach((dot,i)=>
+      dot.classList.toggle('de-point',i===index||i===index+1));
+    screen.querySelectorAll('.fd-graph:last-child rect').forEach((bar,i)=>
+      bar.classList.toggle('de-bar',i===index));
+    line.nextElementSibling.textContent='第 '+(index+1)+' 段　'+row.from[index+1]+' − '+row.from[index]+' = '+row.to[index]+' μs';
+    // 示例仍能整段复制。下标和预期结果都从当前公开输入推得，不执行任何外来代码。
+    const snippet=host.querySelector('.fd-source');
+    snippet.replaceChildren(row.code+'\n',node('mark','de-sample',
+      'print(t['+(index+1)+'] - t['+index+'])  # '+row.to[index]+' μs'));
+    host.querySelector('.fd-copy').textContent='复制代码';
+  }
+
+  /** 主函数台打开上次的函数与示例。随文试算只恢复同名函数，避免把别章示例带入。
+   * 用户主动点函数、条件或间隔才写实验断点。远端更新由续学入口提示，
+   * 保留正在查阅的曲线、目录和代码选区。学习事实仍由原判题入口处理。 */
+  function mountDesk(host,initial){
+    const F=window.RiverFunctions,R=window.RiverResume,L=window.RiverLabs;
+    if(!F?.model||!L||!R){F?.mount(host,initial||'numpy');return}
+    const latest=R.current()?.key;
+    const kind=initial?(initial==='diff'?'diff':'python'):
+      latest==='lab/diff'?'diff':latest==='lab/python'?'python':L.lastFunction();
+    const point=R.get('lab/'+kind);
+    let fn=initial||(kind==='python'&&point?.fn)||'diff';
+    let sample=point&&(fn==='diff'||fn===point.fn)?point.sample:F.model(fn)?.initial||0;
+    let index=fn==='diff'?point?.index||0:0;
+    function show(){
+      if(fn!=='diff')return;
+      intervals(host,sample,index,i=>{index=i;save()});
+    }
+    function save(){
+      const key=fn==='diff'?'lab/diff':'lab/python';
+      R.set(key,fn==='diff'?{sample,index}:{fn,sample});
+      R.focus(key);
+      show();
+    }
+    F.mount(host,fn,{diffFour:true,sample,change(id,i){
+      // 缺一条时只有三段，切换后将已不存在的第四段收回至最末一段。
+      index=id==='diff'?Math.min(index,F.model(id,{diffFour:true}).draw(i).to.length-1):0;
+      fn=id;sample=i;save();
+    }});
+    show();
+  }
+
+  /** 手册并未挂载完整站的路由。只把白名单中的公开编号映射成桌面深链。
+   * 不把服务返回的字符串当网址，也不将草稿、题目作答或阅读选区带入地址。 */
+  function handoff(){
+    const R=window.RiverResume,L=window.RiverLabs;
+    if(!R||!L)return;
+    const box=node('div','bk-session',''),status=node('span','bk-location','');
+    const link=node('a','bk-continue','');
+    box.append(status,link);
+    document.querySelector('#bk-index strong').after(box);
+    const phases=['回忆','猜想','观察','理解','实现','迁移'];
+    const experiments={filter:'滑动平均',angle:'轴角与排队时限',travel:'直线运动的帧龄预算',
+      diff:'采样间隔',python:'函数试算',perf:'性能回归'};
+    const observation={'course-1-1':'angle','course-1-2':'diff','course-4-2':'filter'};
+    let filterRequested=false;
+    /** 窗口长度随实验恢复。只在确实要显示滑动平均时才取正式模型。
+     * 资源未到时先列出已保存的条件，不根据默认五点计算或冒充实测。 */
+    function summary(name,value){
+      if(name==='filter'&&!window.RiverFilterWindow&&!filterRequested){
+        filterRequested=true;
+        const script=document.createElement('script');
+        script.src='adaptive-w04.js?v=trio3';script.onload=render;
+        document.head.append(script);
+      }
+      return L.summary(name,value);
+    }
+    function render(){
+      const current=R.current();
+      if(!current?.value||R.get('paused')){box.hidden=true;return}
+      const {key,value,meta}=current;
+      const hit=/^(lab|quiz|read|day)\/([a-z][a-z0-9-]{0,79})$/.exec(key);
+      if(!hit){box.hidden=true;return}
+      const [,kind,id]=hit;
+      const article=window.RiverReaderCore?.lesson(id);
+      let label,source=meta;
+      if(kind==='lab'&&L.defaults(id))label=experiments[id]+' · '+summary(id,value);
+      else if(article){
+        const action=kind==='day'?phases[value.step]:kind==='quiz'?'短测':kind==='lab'?'观察':'阅读';
+        label=action+' · '+article.title;
+        if(kind==='read'){
+          const exact=R.get('reader/'+id),where=R.meta('reader/'+id);
+          const part=article.sections.find(s=>s.id===(exact?.sectionId||value.section));
+          if(part)label+=' · '+part.title;
+          if(where.at>meta.at)source=where;
+        }else if(kind==='day'&&value.step===2){
+          const name=observation[id];
+          const saved=name==='filter'&&R.get('window/filter')||name&&R.get('lab/'+name);
+          if(saved)label+=' · '+summary(name,saved);
+        }
+      }
+      if(!label){box.hidden=true;return}
+      if(status.textContent!==label)status.textContent=label;
+      link.href='index.html#'+(kind==='day'?'':kind+'-')+id;
+      link.textContent=source?.remote&&source.label==='手机'?'继续手机上的进度 →':'继续上次学习 →';
+      box.hidden=false;
+    }
+    R.subscribe(render);render();
+    window.addEventListener('pageshow',render);
+    // 深链都由首页实验和读本接管。浏览手册本身不会替换今日课程或实验。
+    for(const [chapter,key,course] of [['functions','python','1-2'],['csv','diff','1-2'],['filter','filter','4-2']]){
+      const tools=node('div','de-tools','');
+      const lab=node('a','de-related',{python:'打开函数实验室',diff:'试算采样间隔',filter:'逐拍看滑动平均'}[key]);
+      const read=node('a','de-related','返回第 '+course.replace('-',' 周第 ')+' 课');
+      lab.href='index.html#lab-'+key;read.href='index.html#read-course-'+course;
+      tools.append(lab,read);
+      const section=document.getElementById(chapter);
+      (section.querySelector('.bk-demo')||section.querySelector('h1,h2')).after(tools);
+    }
+  }
+
   const entry=document.getElementById('desk-functions');
   if(entry){
-    // 手册还可从离线包打开。组件缺失时保留可抄写、可手算的例子。
-    window.RiverFunctions?.mount(entry,'numpy');
+    // 离线文件不拉取站点资源。网络版脚本不可用时仍可查阅每个原例。
+    if(window.RiverBookReady)window.RiverBookReady.then(ok=>{
+      if(ok){mountDesk(entry);handoff()}
+      else{
+        window.RiverFunctions?.mount(entry,'numpy');
+        entry.before(node('p','bk-offline','暂时无法加载续学功能。可以继续查手册，当前试算仅在本页显示。'));
+      }
+    });
+    else window.RiverFunctions?.mount(entry,'numpy');
     // 在阅读位置直接试算，避免读者为看一个函数来回跳转。只在首次展开时绘图。
     if(window.RiverFunctions)for(const note of document.querySelectorAll('.bk-primer[data-try]')){
       const fold=document.createElement('details'),title=document.createElement('summary');
@@ -14,7 +173,7 @@
       fold.className='bk-demo';title.textContent=note.dataset.demo;
       fold.append(title,tryHere);note.after(fold);
       fold.addEventListener('toggle',()=>{
-        if(fold.open&&!tryHere.firstChild)window.RiverFunctions.mount(tryHere,note.dataset.try);
+        if(fold.open&&!tryHere.firstChild)mountDesk(tryHere,note.dataset.try);
       });
     }
     // 只带入公开课文和当前章节；不读取练习记录、选区或任何外部输入。
@@ -70,6 +229,15 @@
   book.href='signal-book.html';book.textContent='查阅手册 ↗';
   line.append(book);start.before(line);line.prepend(start);
   line.after(host);
+  if(window.RiverResume&&window.RiverLabs){
+    const tools=node('div','de-tools','');
+    const resume=node('button','de-related','继续上次学习');
+    resume.dataset.rdContinue='';resume.hidden=true;tools.append(resume);
+    for(const [key,label] of [['lab/python','函数实验室'],['lab/diff','相邻间隔试算'],['read/course-1-2','回到采样间隔课文']]){
+      const b=node('button','de-related',label);b.dataset.rdOpen=key;tools.append(b);
+    }
+    host.before(tools);
+  }
   const boundaries=sections.map(([node])=>parts.indexOf(node)).sort((a,b)=>a-b);
   for(const [node,name,hint] of sections){
     const begin=parts.indexOf(node),end=boundaries.find(i=>i>begin);
@@ -85,7 +253,7 @@
   let ready=false;
   function mount(){
     if(ready||page.hidden)return;
-    window.RiverFunctions.mount(host,'numpy');
+    mountDesk(host);
     ready=true;
   }
 

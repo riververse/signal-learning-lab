@@ -1,0 +1,74 @@
+/* 阅读记录沿用桌面原纸面、分隔线和分栏。只限定在自己的折页与编辑框内。 */
+#rdr-records,#rdr-editor{
+  --rdr-green:#12665e;--rdr-muted:#49635f;--rdr-rule:#c6d7cc;--rdr-ink:#163b3c;
+  color:var(--rdr-ink);font:15px/1.65 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  overflow-wrap:anywhere;min-width:0
+}
+:is(#rdr-records,#rdr-editor) [hidden]{display:none!important}
+:is(#rdr-records,#rdr-editor) button{
+  cursor:pointer;border:none;background:none;padding:4px 0;min-height:42px;
+  color:var(--rdr-green);font:inherit;font-weight:600;font-size:14px;line-height:1.5;white-space:normal
+}
+:is(#rdr-records,#rdr-editor) :is(button,summary,textarea,input):focus-visible{outline:3px solid #b65c28;outline-offset:3px}
+:is(#rdr-records,#rdr-editor) :is(.rdr-actions,.rdr-tabs,.rdr-empty){
+  display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px
+}
+:is(#rdr-records,#rdr-editor) .rdr-tabs{border-bottom:1px solid var(--rdr-rule);margin-bottom:14px}
+:is(#rdr-records,#rdr-editor) .rdr-tabs button{border-bottom:2px solid transparent;margin-bottom:-1px}
+:is(#rdr-records,#rdr-editor) .rdr-tabs [aria-pressed=true]{border-color:currentColor;font-weight:700}
+:is(#rdr-records,#rdr-editor) blockquote{
+  margin:8px 0;padding:7px 12px;border-left:2px solid var(--rdr-green);font-size:14px;
+  color:var(--rdr-muted);background:#edf2eb;white-space:pre-line;max-height:8em;overflow:auto
+}
+#rdr-records{border-bottom:1px solid var(--rdr-rule)}
+#rdr-records>summary{
+  display:flex;align-items:center;gap:12px;min-height:50px;padding:15px 0;
+  cursor:pointer;list-style:none;font:650 19px/1.6 var(--serif,serif)
+}
+#rdr-records>summary::-webkit-details-marker{display:none}
+#rdr-records>summary:after{content:"＋";margin-left:auto;color:var(--rdr-green)}
+#rdr-records[open]>summary:after{content:"−"}
+#rdr-records small{display:block;color:var(--rdr-muted);font:400 14px/1.55 system-ui,sans-serif}
+#rdr-records .rdr-items{max-height:min(58vh,600px);overflow:auto;overscroll-behavior:contain;padding:0 10px 0 4px}
+#rdr-records .rdr-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 30px;padding:12px 0}
+#rdr-records .rdr-item+.rdr-item{border-top:1px solid var(--rdr-rule)}
+#today #rdr-records .rdr-title{font-size:16px;font-weight:650;text-align:left;color:var(--rdr-ink)}
+#today #rdr-records .rdr-title:hover{text-decoration:underline;text-underline-offset:4px}
+#today #rdr-records .rdr-delete{color:#983d26}
+#rdr-records .rdr-item p{white-space:pre-wrap;line-height:1.8;margin:0}
+#rdr-records [role=status]{color:var(--rdr-green);padding:6px 0}
+#rdr-editor{
+  box-sizing:border-box;position:fixed;inset:0;margin:auto;overscroll-behavior:contain;overflow:auto;
+  width:min(590px,calc(100% - 28px));max-height:calc(100dvh - 32px);
+  padding:clamp(18px,3vw,34px);border:1px solid var(--rdr-rule);border-radius:14px;
+  background:#fffdf7;box-shadow:0 18px 60px #102c3530
+}
+#rdr-editor::backdrop{background:rgb(13 39 39 / 46%)}
+#rdr-editor .rdr-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 10px}
+#rdr-editor h2{margin:0;font:700 21px/1.55 var(--serif,serif);letter-spacing:.01em}
+#rdr-close{flex-shrink:0}
+#rdr-editor label{display:block;font-weight:600}
+#rdr-editor input{width:17px;height:17px;vertical-align:middle;accent-color:var(--rdr-green)}
+#rdr-editor textarea{
+  display:block;width:100%;min-height:92px;resize:vertical;padding:12px 14px;box-sizing:border-box;
+  border:1px solid #82a19a;border-radius:6px;color:var(--rdr-ink);background:white;
+  font:16px/1.65 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;margin:9px 0 12px
+}
+#rdr-editor .rdr-actions{justify-content:space-between;margin-top:10px}
+#rdr-editor #rdr-save{background:var(--rdr-green);color:#fff;padding:9px 28px;border-radius:6px}
+#rdr-editor button:disabled{opacity:.48;cursor:default}
+#rdr-scope,#rdr-message{margin:0;font-size:14px;color:var(--rdr-muted)}
+#rdr-message{min-height:1.65em;color:var(--rdr-green)}
+#rdr-diff{padding:10px 15px;background:#f8eddb;color:#774421;border-radius:6px;margin-bottom:10px}
+#rdr-diff p{white-space:pre-wrap;margin:6px 0;max-height:10em;overflow:auto}
+#rdr-editor :is(#rdr-accept,#rdr-keep){margin-right:22px}
+@media(max-width:720px){
+  #rdr-records .rdr-item{grid-template-columns:minmax(0,1fr)}
+  #rdr-records .rdr-tabs{gap:3px 12px}
+  #rdr-records>summary{font-size:17px}
+  #rdr-editor h2{font-size:18px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #rdr-editor[open]{animation:rdr-show .18s ease-out}
+  @keyframes rdr-show{from{opacity:0;transform:translateY(10px)}}
+}

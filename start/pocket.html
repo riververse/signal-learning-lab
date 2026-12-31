@@ -2,97 +2,60 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#faf9f3">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#ffffff">
+<meta name="referrer" content="no-referrer">
 <title>江河奔涌 · 随身读本</title>
-<style>body{background:#faf9f3;color:#14323a;margin:0;font:16px/1.75 system-ui,sans-serif}#pk-top,.pk-page{margin:auto;width:min(100% - 36px,660px)}[hidden]{display:none!important}a{color:#096256}</style>
-<link rel="stylesheet" href="pocket.css?v=p11">
-<link rel="stylesheet" href="lead-plate.css?v=p11">
-<style>
-  #pk-top .pk-radar{font-size:14px;margin-left:auto;margin-right:clamp(14px,5vw,26px)}
-  .pk-cognition{display:flex;align-items:center;gap:14px;padding:16px 0;max-width:510px;margin:22px auto 0;border-block:1px solid var(--line);line-height:1.5}
-  .pk-cognition svg{flex:none}
-  .pk-cognition strong{font:700 19px/1.6 var(--serif);color:var(--ink)}
-  .pk-cognition small{display:block;font-size:14px;color:var(--muted)}
-  .pk-cognition b{margin-left:auto;font-size:21px}
-  #library .pk-cognition-list{display:flex;justify-content:space-between;align-items:center;min-height:46px;font-size:15px;margin-top:8px;border-bottom:1px solid var(--line)}
-  @media(max-width:359px){#pk-top a:first-child{font-size:16px;gap:5px}#pk-top svg{width:22px}}
-</style>
-<script defer src="pocket-catalog.js?v=p11"></script>
-<script defer src="reading-state.js?v=p11"></script>
-<script defer src="lead-plate.js?v=p11"></script>
-<script defer src="pocket.js?v=p11"></script>
+<style>body{background:#ffffff;color:#14171e;margin:0;font:16px/1.75 system-ui,sans-serif}[hidden]{display:none!important}a{color:#135cdb}</style>
+<link rel="stylesheet" href="pocket.css?v=p14">
+<link rel="stylesheet" href="pocket-native.css?v=p22">
+<link rel="stylesheet" href="pocket-edition.css?v=p22">
+<link rel="stylesheet" href="river-eclipse.css?v=2">
+<script defer src="pocket-catalog.js?v=p22"></script>
+<script defer src="reading-state.js?v=p17"></script>
+<script defer src="progress-config.js?v=p12"></script>
+<script defer src="progress-queue.js?v=p16"></script>
+<script defer src="cognition-sync.js?v=p16"></script>
+<script defer src="progress-facts.js?v=p12"></script>
+<script defer src="resume-schema.js?v=p12"></script>
+<script defer src="resume.js?v=p17"></script>
+<script defer src="dual-sync.js?v=p12"></script>
+<script defer src="resume-facts.js?v=p12"></script>
+<script defer src="river-eclipse.js?v=2"></script>
+<script defer src="pocket.js?v=p22"></script>
 </head>
 <body>
-<header id="pk-top">
-  <a href="#today"><svg width="28" height="22" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M1 7Q6 1 16 5T31 3M1 14Q6 8 16 12T31 10M1 21Q6 15 16 19T31 17"/></svg>江河奔涌</a>
-  <a class="pk-radar" href="radar/" title="嵌入式工程与 AI 编程工具">工程日报</a>
-  <a class="pk-version" href="check-update.html">安卓版 ↓</a>
-</header>
-<main>
-  <section class="pk-page" id="today">
-    <div class="pk-label"><strong id="pk-status">今日选读</strong><span id="pk-topic">第 1 周 · 第 1 课</span></div>
-    <h1 id="pk-title">编码器的数据年龄与角度误差</h1>
-    <p id="pk-concept">数据年龄是从采样到用上这条读数经过的时间。轴在转，等待越长，旧读数就离当前位置越远。</p>
-    <div id="pk-plate"><p>轴每秒转 20 圈。在 120 微秒里，它已经走了 0.864°。如果只允许差 1°，还能等多久？</p></div>
-    <p id="pk-tip" hidden aria-live="polite"></p>
-    <div class="pk-actions"><a id="pk-open" href="./?full=1#read-course-1-1">阅读这一课 →</a><button type="button" hidden id="pk-ask">有疑问</button></div>
-    <a class="pk-cognition" href="cognition/">
-      <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-        <circle cx="24" cy="24" r="22" fill="#e6efe6"/>
-        <circle cx="24" cy="24" r="17" stroke="#80a59a"/>
-        <path d="M24 4v6m0 28v6M4 24h6m28 0h6" stroke="currentColor" stroke-width="1.5"/>
-        <path d="M33 12l-5 16-8-8Z" fill="#c05c2c"/><path d="M15 36l5-16 8 8Z" fill="currentColor"/>
-        <circle cx="24" cy="24" r="2" fill="#faf9f3"/>
-      </svg>
-      <span><strong>每日认知课</strong><small id="pk-cognition-note">从真实案例练习独立判断</small></span><b aria-hidden="true">→</b>
-    </a>
-  </section>
-  <section id="functions" class="pk-page" hidden><div id="pk-functions"></div></section>
-  <section class="pk-page" id="library" hidden>
-    <div class="pk-label"><strong>书架</strong><a href="./?full=1#learning-path">完整十二周计划 ↗</a></div>
-    <a class="pk-cognition-list" href="cognition/#contents">每日认知课<span>全部课程 →</span></a>
-    <h1>找到下一篇</h1>
-    <input type="search" aria-label="搜索书架" placeholder="查知识点、方法或课名" id="pk-filter">
-    <div id="pk-list"></div>
-  </section>
-  <section class="pk-page" id="more" hidden>
-    <h1>随身读本</h1>
-    <nav class="pk-links" aria-label="计划与记录">
-      <a href="./?full=1#today">完整首页与学习记录</a><a href="./?full=1#learning-path">十二周计划与动手实验</a>
-      <a href="./?full=1#knowledge">天见其明</a><a href="signal-book.html">Python 信号处理手册</a>
-    </nav>
-    <h2>七个站点</h2>
-    <nav class="pk-links" aria-label="站点">
-      <a href="../">信号学习实验室</a><a href="../../sensor-engineering-lab/">传感器工程实验室</a>
-      <a href="../../ai-fieldnotes/">AI 现场</a><a href="../../hardware-learning-lab/">硬件学习实验室</a>
-      <a href="../../mcu-software-lab/">MCU 软件技术探索实验室</a><a href="../../culinary-learning-lab/">烟火厨房</a><a href="../../photography-learning-lab/">光影实验室</a>
-    </nav>
-    <h2>版本与连接</h2>
-    <nav class="pk-links" aria-label="更新"><a class="pk-version" href="check-update.html">下载安卓版</a><a href="./?online=1">直连在线首页</a></nav>
-    <p>学习记录留在当前浏览器或应用中。安卓版会联网检查更新，安装前由你确认。请保留原应用，直接覆盖安装。</p>
-  </section>
-  <div id="pk-reader" hidden></div>
-  <div id="pk-wait" class="pk-page" role="status" hidden></div>
-  <div id="pk-fail" class="pk-page" hidden><h2>这篇暂时没打开</h2><p>可以重新加载，或从完整网站打开。反复失败时请更新手机的系统 WebView 与 Chrome。</p><div class="pk-actions"><button type="button" onclick="location.reload()">重新加载</button><a href="./?full=1">完整网站 ↗</a></div></div>
-  <noscript><p class="pk-page">请在浏览器中启用 JavaScript 以使用交互实验。<a href="signal-book.html">直接阅读 Python 手册</a></p></noscript>
-</main>
-<nav id="pk-tab" aria-label="随身读本">
-  <a href="#today" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>今天</a>
-  <a href="#functions"><svg viewBox="0 0 24 24"><path d="M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Python</a>
-  <a href="#library"><svg viewBox="0 0 24 24"><path d="M3 4h5v16H3zM8 4h5v16H8zM14 5l4-1 4 15-4 1zM4 8h3m2 9h3"/></svg>书架</a>
-  <a href="#more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>更多</a>
-</nav>
+<div id="shell">
+  <div id="surface">
+    <header id="head"></header>
+    <button id="remote-reminder" hidden></button>
+    <main id="scroll" tabindex="-1" aria-busy="true">
+      <div id="pk-fail" class="pk-fallback" hidden>
+        <h2>随身读本暂时没打开</h2>
+        <p>请重试。若课件损坏，请重新检查更新。若系统组件较旧，请更新系统 WebView 或浏览器。</p>
+        <button class="btn primary" id="pk-retry">重新打开</button>
+        <a href="check-update.html">检查更新</a>　<a href="./?full=1">完整网站</a>
+      </div>
+      <noscript><p class="pk-fallback">请启用 JavaScript 以使用交互实验。<a href="signal-book.html">阅读 Python 手册</a></p></noscript>
+    </main>
+    <div id="dock"></div>
+    <nav id="nav" aria-label="主导航"></nav>
+  </div>
+  <div id="overlay" hidden>
+    <div id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+      <div id="sheetHead"></div><div id="sheetBody"></div>
+    </div>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="progress-panel" hidden></div>
+</div>
 <script>
-/* 入口只读取上次打开的课程标识。答题草稿由认知课页面自行管理。 */
-addEventListener('pageshow',function(){
-  try{
-    var last=localStorage.getItem('river.cognition.v1.last');
-    document.getElementById('pk-cognition-note').textContent=last?'继续上次阅读':'从真实案例练习独立判断';
-  }catch(e){}
-});
-/* 旧系统组件若无法解析新版语法，保留静态导读，并提供可到达的恢复入口。 */
-setTimeout(function(){if(!window.pocketReady)document.getElementById('pk-fail').hidden=false},10000);
+/* 即使旧 WebView 无法解析业务脚本，仍提供课件和网页的恢复入口。 */
+document.getElementById('pk-retry').addEventListener('click',function(){location.reload()});
+setTimeout(function(){
+  var failure=document.getElementById('pk-fail');
+  if(!window.pocketReady && failure)failure.hidden=false;
+},8000);
 </script>
 </body>
 </html>

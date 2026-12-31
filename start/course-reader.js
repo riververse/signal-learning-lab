@@ -307,6 +307,18 @@
     host.append(controls,lines);select(0);
     return host;
   }
+  /** 第二周起的教材以“正确项在前”保存。两项都是数值时用自然升序，
+   * 其他题按课号稳定排列。原编号同时决定正误和本项解释，不能只交换按钮文字。 */
+  function exampleQuiz(i,j,d){
+    const [question,yes,no,why,hint]=d.quiz;
+    const pairs=[[yes,why],[no,hint]],labels=[yes,no];
+    const numbers=labels.map(s=>Number(/^(?:第\s*)?([+-]?\d+(?:\.\d+)?)(?:\s*[a-zA-Zμ°℃%/\u4e00-\u9fff]+)?$/
+      .exec(s.replace('−','-'))?.[1]));
+    const order=numbers.every(Number.isFinite)&&numbers[0]!==numbers[1]?
+      (numbers[0]<numbers[1]?[0,1]:[1,0]):
+      (window.RiverAdaptive?.optionIds?.(labels,(i+1)+'-'+(j+1)+'/example/0/0/1') || [0,1]);
+    return {title:d.question,quiz:question,answers:order.map(k=>pairs[k]),correct:order.indexOf(0)};
+  }
   /** 读者主动展开才生成例题、结论和旧实验。例题与独立变式的记录隔离。 */
   function example(i,j,action){
     const w=guide[i],d=w.days[j],task=weeks[i].days[j];
@@ -346,9 +358,7 @@
         action.append(host);RiverCourseReplay.mount(host);
       }
       action.append(check);
-      const [question,yes,no,why,hint]=d.quiz;
-      const answers=[[yes,why],[no,hint]],correct=(i*5+j*3+Math.floor((i+j)/3))%2;
-      q={title:d.question,quiz:question,answers:correct?answers.reverse():answers,correct};
+      q=exampleQuiz(i,j,d);
     }
     const from=sourceLink(i,j);
     if(from)(action.querySelector('.cr-brief')||action.querySelector('.w1-lead')).after(from);

@@ -51,18 +51,18 @@
 #progress-panel .ps-preview li span{color:var(--ps-note)}
 #progress-panel label{min-height:44px;display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.7;padding-block:10px;cursor:pointer}
 #progress-panel input[type=checkbox]{width:18px;height:18px;min-height:0;margin:3px 0 0;flex:none;accent-color:var(--ps-green);cursor:pointer}
-#today #progress-panel button{
+:is(#today,body) #progress-panel button{
   display:inline-flex;align-items:center;justify-content:center;gap:4px;
-  min-height:43px;font-size:14px;border-radius:6px;border:1px solid transparent;padding:6px 11px;
+  min-height:44px;font-size:14px;border-radius:6px;border:1px solid transparent;padding:6px 11px;max-width:100%;
   font-weight:600;line-height:1.55;color:var(--ps-green);background:transparent
 }
-#today #progress-panel .ps-primary{background:var(--ps-green);color:white}
-#today #progress-panel .ps-danger{background:#91371c;color:white}
-#today #progress-panel .ps-line{border-color:#abc0b4}
-#today #progress-panel .ps-quiet{color:var(--ps-warn);margin-right:22px;padding-left:0}
-#today #progress-panel .ps-manual{padding:4px 0}
-#today #progress-panel button:disabled{opacity:.6;cursor:not-allowed}
-#today #progress-panel :is(button,summary,input,ul):focus-visible{outline:2px solid #be5626;outline-offset:3px}
+:is(#today,body) #progress-panel .ps-primary{background:var(--ps-button,var(--ps-green));color:white}
+:is(#today,body) #progress-panel .ps-danger{background:#91371c;color:white}
+:is(#today,body) #progress-panel .ps-line{border-color:var(--ps-border,#abc0b4)}
+:is(#today,body) #progress-panel .ps-quiet{color:var(--ps-warn);margin-right:16px;padding-left:0}
+:is(#today,body) #progress-panel .ps-manual{padding:4px 0}
+:is(#today,body) #progress-panel button:disabled{opacity:.6;cursor:not-allowed}
+:is(#today,body) #progress-panel :is(button,summary,input,textarea,ul):focus-visible{outline:2px solid #be5626;outline-offset:3px}
 @media(hover:hover){
   #today #progress-panel button:not(:disabled):hover{text-decoration:underline;text-underline-offset:4px}
   #progress-panel>details>summary:hover{background:#e6efe6}

@@ -1,0 +1,71 @@
+/* 今日只占用壳提供的滚动区。题目、正文和交互图均可随字号增长，
+ * 主操作跟随课题，完整图表在用户需要时展开。 */
+#head .today-time {
+  display:flex; align-items:center; gap:5px;
+  color:var(--soft); font:13px/1.5 var(--sans); min-height:44px;
+}
+#scroll .todayPage.pad {
+  padding:4px var(--gap) 25px;
+}
+#scroll .todayPage .kicker {
+  display:flex; align-items:center; gap:8px; position:relative;
+  margin:10px 0 7px; min-height:0; color:var(--jade);
+  font:570 13px/1.62 var(--sans); letter-spacing:0; text-align:left;
+}
+/* 扩大点击区，视觉行高与正文行距保持独立。 */
+#scroll .todayPage .kicker::before {
+  content:""; position:absolute; inset:-11px 0;
+}
+#scroll .todayPage .kicker i {
+  display:inline-block; width:8px; height:8px; margin:0 2px; flex:none;
+  background:#d9994f; border-radius:1px; transform:rotate(45deg);
+}
+#scroll .todayPage .kicker span { opacity:.45 }
+#scroll .todayPage h1 {
+  margin:13px 0; font:700 clamp(24px,7.35cqw,30px)/1.45 var(--ser);
+  text-wrap:pretty; overflow-wrap:anywhere; letter-spacing:.005em;
+}
+#scroll .todayPage .lead {
+  font:16px/1.77 var(--sans); color:var(--soft);
+  margin:8px 0 18px; text-wrap:balance;line-break:strict;letter-spacing:.024em;
+}
+.todayPage .today-tips {
+  display:flex; gap:9px; align-items:flex-start; margin:12px 0;
+  font:14px/1.75 var(--sans); color:var(--soft);letter-spacing:.02em;line-break:strict;text-wrap:pretty;
+}
+.todayPage .today-tips svg { margin-top:3px; color:var(--warm) }
+.todayPage .today-outline {
+  width:100%; min-height:48px; display:flex; align-items:center;
+  justify-content:space-between; gap:10px; padding:12px 0;
+  font-size:14px; color:var(--jade); border-top:1px solid var(--border);
+}
+.todayPage .today-outline span { display:flex; gap:10px; align-items:center }
+.todayPage .today-tools { display:flex; align-items:center; justify-content:space-between; gap:12px }
+.todayPage .today-tools .tlink { min-height:48px }
+.todayPage [data-today-tail] {
+  display:flex; flex-wrap:wrap; align-items:center; column-gap:12px;
+}
+.todayPage .today-tools, .todayPage [data-homebeat] { width:100% }
+.todayPage [data-today-tail] > .tlink { min-height:44px }
+.todayPage [data-homebeat] { font:13px/1.58 var(--sans); color:var(--soft) }
+/* 四档比较保持成对，不把最后一个孤零零推到下一行。 */
+#hero .rw-mini .rw-switch:has(>button:nth-child(4):last-child) {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+}
+#hero .rw-mini .rw-switch .rw-step {
+  padding-inline:4px; min-width:0; min-height:44px; text-wrap:balance;
+}
+@container(max-width:335px){
+  #hero .rw-mini .rw-switch:has(>button:nth-child(4):last-child) {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+/* 在 320 × 640 一类短屏上把初始实验的四个排队选项完整留在首屏。
+ * 不限制总行数，换成长题干或系统放大时仍允许正常滚动。 */
+@media(max-height:680px) and (max-width:360px){
+  #surface.top-page #scroll .todayPage .lead{font-size:15px;letter-spacing:.03em;line-height:1.75}
+  #surface.top-page #scroll .todayPage .kicker{margin-top:2px}
+  #surface.top-page #scroll .todayPage h1{margin:5px 0;line-height:1.42}
+  #surface.top-page[data-page=today] #dock{padding-block:4px}
+  #surface.top-page[data-page=today] #dock .btn{min-height:44px}
+}

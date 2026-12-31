@@ -11,8 +11,9 @@
   const set=(q,t)=>{$(q).textContent=t};
   let current,routeId='',lastDay;
   function linkFor(a){
-    const hash='#read-'+a.id;
-    return index.get(a.id)?state.softwareHref(hash):hash;
+    // 两类文章共用本站阅读器，避免跨站跳转后丢失刚才的题目和来源。
+    // 软件专栏的组合案例和目录仍由原分站打开。
+    return '#read-'+a.id;
   }
   function make(tag,text){
     const node=document.createElement(tag);node.textContent=text;return node;
@@ -68,15 +69,17 @@
   // 只有 #today 和首页本身计算推荐。手动书签与搜索结果永远不抢日课。
   function paint(){
     lastDay=new Date().toDateString();
-    if(!panel.hidden)return;
+    if(!panel.hidden||window.RiverDesktop?.homeBusy())return;
     const isManual=manual();
     let selected;
     if(isManual)selected={article:index.get(state.software())||index.get(state.current())||index.get('async')};
     else if(!location.hash||location.hash==='#top'||location.hash==='#today'||!current)selected=state.recommend();
     else selected={article:resolve(state.current())||current};
-    const a=current=selected.article;
+    // 首页可以接续一个独立实验或题目。保留课表自己的推荐，只有主动选篇才更改它。
+    const desk=window.RiverDesktop;
+    const a=current=desk?.selection(selected,isManual)||selected.article;
     if(!a)return;
-    window.RiverWorkshop?.preview($('#rh-plate'),a);
+    if(!desk?.plate($('#rh-plate'),a))window.RiverWorkshop?.preview($('#rh-plate'),a);
     const r=state.record(a.id),section=r.section&&a.sections.find(s=>s.id===r.section);
     const done=selected.closed||r.status==='read',reading=r.status==='reading',ask=selected.reason==='ask';
     let status=done?(isManual?'已读':'今天读完了'):ask?'回看疑问':reading?'接着上次':
@@ -98,6 +101,7 @@
     $('#rh-times').hidden=done;
     set('#rh-open span',done?'重读这篇':ask?(section?'回到疑问所在段落':'回看原文'):reading?'继续阅读':'开始阅读');
     $('#rh-open').href=linkFor(a);
+    desk?.home(a,selected,isManual);
     $('#rh-directory').href=state.softwareHref('#home');
     const msg=!state.local()?'浏览器存储不可用，本次阅读位置只能暂存在当前页面。':
       location.protocol==='file:'?'本地文件可能各自保存书签。在同一个预览网址打开两站，可以共用阅读位置。':'';
@@ -123,18 +127,27 @@
   }
   function leave(){
     if(panel.hidden)return;
-    viewer.close();panel.hidden=true;panel.replaceChildren();
+    (window.RiverDesktopReader||viewer).close();panel.hidden=true;panel.replaceChildren();
     document.body.classList.remove('rh-reading');
     document.title=original;routeId='';
   }
   function route(){
-    const hash=location.hash,match=/^#read-(course-(?:[1-9]|1[0-2])-[1-6])(?:--([a-z0-9-]+))?$/.exec(hash);
-    const a=match&&lessons.get(match[1]);
+    const book=window.RiverDesktopBook;
+    if(book?.handles(location.hash)){
+      if(routeId)leave();
+      book.route();
+      return;
+    }
+    if(book?.leave()){paint();return}
+    const hash=location.hash,match=/^#read-([a-z0-9]+(?:-[a-z0-9]+)*)(?:--([a-z0-9-]+))?$/.exec(hash);
+    const a=match&&(resolve(match[1])||index.resolve(hash));
     if(a){
       routeId=a.id;
       document.body.classList.add('rh-reading');
       panel.hidden=false;document.title=a.title+' · 江河奔涌';
-      viewer.render(panel,a,{section:match[2],backHref:'#today',backLabel:'返回今日阅读',labHref:a.lab});
+      const options={section:match[2],backHref:'#today',backLabel:'返回今日阅读',labHref:a.lab};
+      if(window.RiverDesktopReader)window.RiverDesktopReader.mount(panel,a,options);
+      else viewer.render(panel,a,options);
       return;
     }
     leave();selection(false);
@@ -147,8 +160,14 @@
   // 原课表用 pushState 切换章节，不会发出 hashchange。先还原整页尺寸，再定位到正确的课。
   document.addEventListener('click',event=>{
     const a=event.target.closest('a');
-    if(!a||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
-    if(routeId&&panel.contains(a)&&/^#course-/.test(a.hash)){
+    if(!a||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||
+       a.matches('[data-rd-open],[data-rd-pause],[data-rd-continue],[data-rd-derive]'))return;
+    const book=window.RiverDesktopBook;
+    if(book?.handles(a.hash)&&a.pathname===location.pathname&&!a.target){
+      const [id,section]=a.hash.replace(/^#(?:book|read)-/,'').split('--');
+      const start=a.id==='rh-open';
+      if(book.open(id,section,{temporary:!start,start}))event.preventDefault();
+    }else if(routeId&&panel.contains(a)&&/^#course-/.test(a.hash)){
       const dest=a.hash;event.preventDefault();leave();
       if(location.hash!==dest)location.hash=dest.slice(1);
     }else if(a.hash===location.hash&&entry()&&a.pathname===location.pathname){
@@ -162,5 +181,6 @@
   for(const name of ['river-study-change','river-reading-change','river-course-change','river-adaptive-change'])
     document.addEventListener(name,()=>queueMicrotask(paint));
   document.addEventListener('river-today-ready',()=>{if(lastDay!==new Date().toDateString())paint()});
+  window.RiverDesktopHome={paint,original};
   route();
 })();

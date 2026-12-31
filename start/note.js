@@ -56,12 +56,17 @@ function get(key,def){try{return JSON.parse(localStorage.getItem(keyPrefix+key))
 function set(key,value){try{localStorage.setItem(keyPrefix+key,JSON.stringify(value))}catch{say('浏览器限制本地存储，本次有效')}}
 const saved=new Set([].concat(get('bookmarks',[])).filter(id=>byId.has(id)));
 let dark=get('dark',false);
-function paintTheme(){
+const themeButton=$('#theme');
+const eclipse=window.RiverEclipse?.attach(themeButton,document.documentElement,next=>{
+ dark=next;set('dark',dark);paintTheme(true);
+});
+function paintTheme(manual=false){
  document.documentElement.dataset.theme=dark?'dark':'light';
+ if(eclipse){eclipse.sync(dark,false,manual);return}
  const el=$('#theme'); el.innerHTML=icon(dark?'sun':'moon');
  el.title=dark?'切换浅色模式':'切换深色模式'; el.setAttribute('aria-label',el.title);
 }
-$('#theme').onclick=()=>{dark=!dark;set('dark',dark);paintTheme()};
+if(!eclipse)themeButton.onclick=()=>{dark=!dark;set('dark',dark);paintTheme()};
 paintTheme();
 const mark=(id)=>'<button class="square save" data-save="'+id+'" aria-pressed="'+saved.has(id)+'" aria-label="'+(saved.has(id)?'取消收藏':'收藏')+' '+escapeHTML(byId.get(id).label)+'" title="'+(saved.has(id)?'取消收藏':'收藏')+'">'+icon('bookmark')+'</button>';
 const tone=['jade','blue','ochre','plum','jade','blue','ochre','plum','jade','blue','ochre','jade','blue','ochre','plum','jade','jade'];

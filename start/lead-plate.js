@@ -1,4 +1,4 @@
-/* 首页随课小图。只在当前实例里切换演示条件，不保存进度，不自动切题。
+/* 首页随课小图。首课沿用轴角实验断点，其余只在当前实例里切换，不记成绩，不自动切题。
  * 模型与读本采用同一组合成数据。所有 SVG 字符串来自下面的固定示教参数。 */
 (() => {
   'use strict';
@@ -12,12 +12,13 @@
   const path=(d,c=mint,w=2,extra='')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none" ${extra}/>`;
   const ticks=(x,y,count,space)=>many(count,i=>path(`M${x+i*space} ${y}v${i%5?4:8}`,dim,1));
   const lit=(x,y,c=mint)=>dot(x,y,11,c,'opacity=".17"')+dot(x,y,5,c);
+  const waits=[0,18,19];
   const scenes={
     'course-1-1':{
       title:'位置滞后 · 上限 1°', options:['排队 0 μs','18 μs','19 μs'], start:1,
-      draw(i){
+      draw(i,queue=waits[i]){
         // 1200 转/分时，每微秒走 7200 微度。判定用整数，避免精度和显示舍入改变结论。
-        const age=120+[0,18,19][i],ud=age*7200,delta=(ud/1e6).toFixed(4)+'°';
+        const age=120+queue,ud=age*7200,delta=(ud/1e6).toFixed(4)+'°';
         const accept=ud<=1e6,ink=accept?mint:gold;
         // 刻度展示的是滞后量，0～1.2 度映到 240 度表盘。上限附近加数字读数。
         const at=(v,r)=>[81+r*Math.sin((v-30)*Math.PI/45),86-r*Math.cos((v-30)*Math.PI/45)];
@@ -33,7 +34,7 @@
           text(177,70,delta,33,ink,'start')+
           path('M178 83h140',dim,1)+text(179,106,'通信 120 μs',15,pale,'start')+
           text(179,130,'帧龄 '+age+' μs',15,pale,'start'),
-          `匀速 1200 转/分，通信耗时 120 微秒，帧龄 ${age} 微秒，滞后 ${delta}，${accept?'合格':'超限'}。`];
+          `匀速 1200 转/分，通信耗时 120 微秒，排队 ${queue} 微秒，帧龄 ${age} 微秒，滞后 ${delta}，${accept?'余量':'超出'} ${(Math.abs(1e6-ud)/1e6).toFixed(4)}°。`];
       }
     },
     async:{
@@ -122,6 +123,7 @@
   window.RiverLeadPlate=(host,article)=>{
     if(!host||!article||!Object.prototype.hasOwnProperty.call(scenes,article.id))return false;
     const model=scenes[article.id];
+    const angle=article.id==='course-1-1';
     const card=document.createElement('div');
     card.className='river-plate';
     card.innerHTML='<div class="rp-title"><span></span><small>模拟</small></div>'+
@@ -134,17 +136,29 @@
       const button=document.createElement('button');
       button.type='button';
       button.textContent=label;
-      button.onclick=()=>paint(i);
+      button.onclick=()=>{
+        if(angle){
+          const value={queue:waits[i]};
+          if(window.RiverLabs?.setAngle)window.RiverLabs.setAngle(value,{focus:false});
+          else window.RiverResume?.set('lab/angle',value);
+        }
+        paint(i);
+      };
       controls.append(button);
       return button;
     });
-    function paint(i){
-      const [drawing,summary]=model.draw(i);
+    function paint(i,queue){
+      const [drawing,summary]=model.draw(i,queue);
+      if(angle)host.dataset.queue=String(queue??waits[i]);
       card.querySelector('svg').innerHTML=drawing;
       card.querySelector('.rp-caption').textContent=summary;
       buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
     }
-    paint(model.start);
+    // 完整仪表还能输入 0～24 μs 的其他数值。保留它的指针位置，不误选相邻预设。
+    if(angle){
+      const queue=window.RiverResume?.get('lab/angle')?.queue??waits[model.start];
+      paint(waits.indexOf(queue),queue);
+    }else paint(model.start);
     host.replaceChildren(card);
     return true;
   };
@@ -187,7 +201,7 @@
     }
     const w=window.RiverWorkshops?.[article.id],step=Number(plate.dataset.step);
     if(!w||!Number.isInteger(step)||step<0||step>=w.steps.length)return [];
-    const out=w.draw(w.steps[step]);
+    const out=article.id==='course-1-1'?w.draw(w.steps[step],window.RiverResume?.get('lab/angle')?.queue??18):w.draw(w.steps[step]);
     return [
       {question:'当前结果是怎么算的？',answer:out.math},
       {question:'这组结果说明了什么？',answer:out.explain},

@@ -1,0 +1,65 @@
+/* 手机沿用随身读本的顶栏、操作带及色板；桌面页以原站宽度为上限。 */
+.river-quiz{min-width:0;overflow-wrap:anywhere;color:var(--ink);padding:20px var(--gap,20px) 30px}
+.river-quiz .rq-byline{font-size:14px;color:var(--accent);font-weight:600;margin-bottom:13px}
+.river-quiz h1.big{font-family:var(--serif);font-size:max(24px,calc(var(--reading,17px) + 7px));line-height:1.42;letter-spacing:-.02em;text-wrap:balance;margin:0 0 17px}
+.river-quiz .rq-stem{font-size:var(--reading,17px);line-height:var(--leading,1.87);margin:0 0 1em;white-space:pre-line}
+.river-quiz .rq-angle{margin:0 0 14px;line-height:1.72;font-size:var(--reading,17px)}
+.river-quiz .rq-angle summary{display:flex;gap:12px;align-items:center;justify-content:space-between;cursor:pointer;padding:9px 5px 9px 0;color:var(--accent)}
+.river-quiz .rq-angle summary::after{content:"";width:.46em;height:.46em;flex:none;border-right:1.6px solid;border-bottom:1.6px solid;transform:rotate(45deg)}
+.river-quiz .rq-angle[open] summary::after{transform:rotate(-135deg)}
+.river-quiz .rq-angle p{margin:.15em 0 .8em}
+.river-quiz .rq-field{margin:20px 0;scroll-margin-block:14px}
+.river-quiz .rq-field strong{display:block;margin:5px 0;font-size:16px}
+.river-quiz .rq-choice{color:var(--ink);border:1px solid var(--line);border-radius:13px;background:var(--card);min-height:50px;display:flex;align-items:center;gap:12px;padding:10px 15px;text-align:left;width:100%;font-size:max(16px,var(--reading,17px));line-height:1.55;margin:9px 0;transition:background .14s}
+.river-quiz .rq-choice i{font-style:normal;color:var(--muted);font-weight:650}
+.river-quiz .rq-choice[aria-pressed=true]{background:var(--tint);border-color:var(--accent);color:var(--accent)}
+.river-quiz .rq-choice:disabled{opacity:1;cursor:default}
+.river-quiz .rq-input{border:1px solid var(--line);background:var(--card);border-radius:12px;display:flex;align-items:center;gap:10px;padding:0 16px;margin:9px 0}
+.river-quiz .rq-input input{border:none;outline:0;background:transparent;color:var(--ink);min-width:0;flex:1;height:52px;font-size:18px;line-height:normal}
+.river-quiz .rq-input:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--glow)}
+.river-quiz .rq-mistake .rq-input,.river-quiz .rq-mistake .rq-choice[aria-pressed=true]{border-color:var(--orange)}
+.river-quiz .rq-error{color:var(--orange);font-size:15px;line-height:1.68;background:var(--faint);padding:12px;border-radius:10px;animation:rq-up .17s ease-out}
+/* 小练习紧跟当前错项，展开时仍保留题面、输入与原生键盘顺序。 */
+.river-quiz .rq-repair{margin-top:4px;color:var(--ink);font-size:max(16px,var(--reading,17px));line-height:1.7;scroll-margin-block:12px}
+.river-quiz .rq-repair summary{display:flex;align-items:center;gap:10px;min-height:48px;width:fit-content;color:var(--accent);cursor:pointer;font-weight:600;list-style:none;font-size:1em}
+.river-quiz .rq-repair summary::-webkit-details-marker{display:none}
+.river-quiz .rq-repair summary::after{content:"";width:.4em;height:.4em;border-right:2px solid;border-bottom:2px solid;transform:translateY(-.12em) rotate(45deg)}
+.river-quiz .rq-repair[open] summary::after{transform:translateY(.09em) rotate(225deg)}
+.river-quiz .rq-repair summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:5px}
+.river-quiz .rq-repair p{margin:0;padding:0 4px 0 12px;border-inline-start:2px solid var(--accent)}
+@media(prefers-reduced-motion:no-preference){.river-quiz .rq-repair summary::after{transition:transform .18s ease}.river-quiz .rq-repair[open] p{animation:rq-up .16s ease-out}}
+.river-quiz .rq-axis{margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:5px}
+.river-quiz .rq-axis b{padding:2px 5px;border:1px solid currentColor;border-radius:5px}
+.river-quiz .rq-spread{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.river-quiz .dim{margin:14px 0;color:var(--muted);font-size:14px;line-height:1.65}
+.river-quiz .notice{background:var(--tint);padding:13px 15px;border-radius:13px;font-size:15px;line-height:1.73;color:var(--accent);scroll-margin:14px}
+.river-quiz .notice p{margin:7px 0 0}
+.river-quiz button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@keyframes rq-up{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.river-quiz .rq-error{animation:none}.river-quiz .rq-choice{transition:none}}
+.river-quiz.rq-desktop{
+  --ink:#15383c;--accent:#086658;--muted:#506c69;--line:#d4ded7;--card:#fffffc;
+  --tint:#e5f0ea;--faint:#f5e9d6;--orange:#9e441a;--glow:#cce8dd;--serif:"Songti SC",SimSun,serif;
+  margin-inline:auto;max-width:750px;padding-inline:clamp(12px,3vw,32px);line-height:1.6
+}
+.river-quiz.rq-desktop *{box-sizing:border-box}
+.rq-desktop .rq-action,.rq-desktop .rq-switch{min-height:46px;display:inline-flex;align-items:center;gap:5px;color:var(--accent);font-size:15px;font-weight:600;line-height:1.5;border:0;background:none;padding:8px 0}
+.rq-desktop .rq-switch{display:flex;justify-content:space-between;width:100%;text-align:left;padding-block:12px;color:var(--ink);border-bottom:1px solid var(--line)}
+.rq-desktop .rq-switch small{display:block;color:var(--muted);font-weight:400}
+.rq-desktop .rq-switch .end:before{content:"›";font-size:22px}
+.rq-desktop .rq-switch .grow{flex:1}
+.rq-desktop .rq-dock{display:flex;gap:12px;margin-top:15px}
+.rq-desktop .rq-dock button{min-height:49px;padding:10px 20px;border-radius:12px;border:1px solid var(--line);font-size:16px;font-weight:600;color:var(--accent);background:none}
+.rq-desktop .rq-dock button.primary{flex:1;color:white;background:#096758;border-color:transparent}
+.rq-desktop button:not(:disabled){cursor:pointer}
+:is(.dark,[data-theme=dark]) .river-quiz.rq-desktop{--ink:#e3f1e8;--card:#172b2e;--tint:#1c3c38;--line:#304446;--accent:#83dec4;--muted:#a5bdb9;--orange:#ffc075;--glow:#255349;--faint:#4b3526}
+
+/* 首次反馈只保留一个主动作，读者可再算一次。原文、提示和跳过仍可随时使用。 */
+#shell .river-quiz .rq-repair{margin:10px 0 0;background:var(--mint);border-radius:13px;padding:0 14px}
+#shell .river-quiz .rq-repair summary{justify-content:space-between;display:flex;align-items:center;min-height:48px;width:100%;line-height:1.5}
+#shell .river-quiz .rq-repair summary:focus-visible{border-radius:9px;outline-offset:0}
+#shell .river-quiz .rq-repair p{border:none;margin:0;padding:0 0 14px;line-height:1.75;font-size:var(--reading,17px);text-wrap:pretty}
+#shell .river-quiz .rq-action{min-height:48px}
+#shell .river-quiz .rq-action:is([data-rq="finish"],[data-rq="reveal"]){color:var(--muted);font-weight:500}
+#shell .river-quiz .rq-error{line-height:1.7}
+

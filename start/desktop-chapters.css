@@ -1,0 +1,60 @@
+/* 阅读纸幅独立于固定工具栏。文字与表格用阅读设置，实验读数仍由共享模型排版。 */
+#rd-book .rb-prose{margin:auto;width:min(calc(100% - 72px),800px);min-width:0;box-sizing:border-box;
+  padding:38px 0 max(26vh,104px);font:400 var(--rb-size,18px)/var(--rb-leading,1.85) system-ui,"Microsoft YaHei",sans-serif;
+  color:var(--rb-ink);overflow-wrap:anywhere;letter-spacing:0}
+#rd-book .rbc-kicker,#rd-book .rbc-tag{display:flex;align-items:center;color:var(--rb-tea);font:600 .82em/1.6 system-ui,"Microsoft YaHei",sans-serif;letter-spacing:.06em}
+#rd-book .rbc-kicker::before{content:"";display:block;width:9px;height:9px;background:#d99448;margin-right:12px;transform:rotate(45deg)}
+#rd-book .rb-prose h1,#rd-book .rr-section>h2,#rd-book .rb-glossary h2{margin:.38em 0 .78em;color:var(--rb-ink);font:700 1.92em/1.45 "Noto Serif SC",STSong,SimSun,serif;letter-spacing:.015em;text-wrap:balance}
+#rd-book .rr-section>h2,#rd-book .rb-glossary h2{font-size:1.42em}
+#rd-book .rr-section{margin:0;min-width:0}
+#rd-book .rr-section+.rr-section{margin-top:2.2em;padding-top:1.75em;border-top:1px solid var(--rb-line)}
+#rd-book .rr-prose>p,#rd-book .rr-prose details>p{font:inherit;margin:0 0 1em;color:inherit}
+#rd-book .rr-prose>:is(ul,ol){margin:.8em 0 1em;padding-left:1.4em;list-style:revert}
+#rd-book .rr-prose :is(blockquote,figcaption){margin:1em 0;background:var(--rb-soft);padding:14px 18px;border-radius:4px 10px 10px 4px;border-left:3px solid var(--rb-tea)}
+#rd-book .rr-prose figure{margin:1.4em 0}
+#rd-book .rr-prose :is(img,svg){max-width:100%}
+#rd-book .rr-prose .rc-term{font:inherit;color:var(--rb-tea);display:inline;background:transparent;border:0;border-bottom:1px dotted currentColor;line-height:1.35;padding:0;cursor:pointer}
+#rd-book .rr-prose .rc-term:hover{background:var(--rb-soft)}
+#rd-book .rr-prose>details,#rd-book .rbc-extra{margin:.65em 0;border-top:1px solid var(--rb-line)}
+#rd-book .rr-prose>details>summary,#rd-book .rbc-extra>summary{padding:12px 0;color:var(--rb-tea);cursor:pointer;font-weight:600}
+#rd-book .rbc-resource{display:block;color:var(--rb-tea);padding:8px 0;line-height:1.7;font-size:.93em;text-underline-offset:4px}
+#rd-book .rr-prose :is(.rbc-table,.rbc-code){margin:.8em 0 1.2em;max-width:100%}
+#rd-book .rbc-table{overflow:auto}
+#rd-book .rbc-table table{width:100%;border-collapse:collapse;font-size:.9em;line-height:1.5}
+#rd-book .rbc-table caption{text-align:left;color:var(--rb-muted);margin-bottom:12px}
+#rd-book .rbc-table :is(td,th){padding:12px 14px;border:1px solid var(--rb-line);min-width:5em;text-align:left;overflow-wrap:normal;font-variant-numeric:tabular-nums}
+#rd-book .rbc-table th{background:var(--rb-soft);color:var(--rb-ink)}
+#rd-book .rbc-table td{white-space:nowrap}
+#rd-book .rbc-code{border-radius:12px;background:#0e333d;padding:6px 15px 15px;color:#e6f6ec}
+#rd-book .rbc-code pre{white-space:pre;overflow:auto;margin:0;padding:0;background:none;color:inherit;font:400 .9em/1.65 Consolas,monospace}
+#rd-book .rbc-code code{color:inherit;white-space:inherit;background:none;font:inherit}
+#rd-book .rbc-copy,#rd-book .rbc-open,#rd-book .rb-glossary button{font:600 15px/1.5 system-ui,"Microsoft YaHei",sans-serif;border:0;padding:6px 2px;min-height:42px;background:none;cursor:pointer;color:var(--rb-tea)}
+#rd-book .rbc-copy{display:block;margin-left:auto;color:#98e2cf}
+#rd-book .rbc-lab{margin:1.1em 0;padding:6px 15px 16px;border-radius:16px;border:1px solid var(--rb-line);background:var(--rb-card);color:var(--rb-ink);font-size:16px;line-height:1.6}
+#rd-book .rbc-lab-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px;color:var(--rb-muted);margin-bottom:8px}
+#rd-book .rbc-notice{position:sticky;top:0;z-index:3;background:var(--rb-soft);color:var(--rb-ink);padding:8px 16px;text-align:center}
+#rd-book .rb-glossary{position:fixed;inset:0;margin:auto;max-width:none;height:fit-content;min-height:0;max-height:88vh;max-height:88dvh;width:min(540px,calc(100% - 30px));box-sizing:border-box;
+  overflow:auto;overscroll-behavior:contain;padding:clamp(20px,3vw,34px);border-radius:20px;border:1px solid var(--rb-line);
+  background:var(--rb-card);color:var(--rb-ink);font:400 var(--rb-size,18px)/var(--rb-leading,1.86) system-ui,"Microsoft YaHei",sans-serif}
+#rd-book .rb-glossary::backdrop{background:var(--rb-shade)}
+#rd-book .rb-glossary h2{outline:0;margin:.25em 0 .5em}
+#rd-book .rb-glossary small{color:var(--rb-tea);font-weight:600}
+#rd-book .rb-glossary p{margin:.65em 0;font:inherit}
+#rd-book .rb-glossary .rbc-example{background:var(--rb-soft);padding:12px 16px;border-radius:10px}
+#rd-book .rbc-warning{color:var(--rb-muted)}
+#rd-book .rbc-term-actions{display:grid;gap:14px}
+#rd-book .rbc-link{text-align:left}
+#rd-book .rb-glossary .rbc-close{background:var(--rb-tea);color:var(--rb-accent-text);min-height:48px;border-radius:10px}
+#rd-book .rbc-related{display:flex;gap:14px;flex-wrap:wrap}
+#rd-book .rb-glossary .rbc-other{text-decoration:underline;text-underline-offset:4px}
+#rd-book :is(.rb-glossary,.rb-prose) :is(button,summary,a,[tabindex="0"]):focus-visible{outline:2px solid var(--rb-tea);outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+  #rd-book .rbc-pulse{animation:rbc-pulse .85s ease-out}
+  @keyframes rbc-pulse{0%,20%{background-color:var(--rb-soft)}100%{background-color:transparent}}
+}
+@media(max-width:650px){
+  #rd-book .rb-prose{width:calc(100% - 36px);padding-top:24px}
+  #rd-book .rb-prose h1{font-size:1.6em}
+  #rd-book .rr-section>h2{font-size:1.28em}
+  #rd-book .rbc-lab{padding:0;border:0;background:none}
+}

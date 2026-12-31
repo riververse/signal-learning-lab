@@ -3,6 +3,18 @@
 #python .de-line h2{font-size:clamp(20px,2vw,28px);line-height:1.5;margin:0}
 #python .de-line a{display:inline-flex;align-items:center;min-height:40px;font-size:15px;color:var(--green);text-decoration:none}
 #python .de-host{max-width:750px;margin:0 0 30px}
+/* 函数台与读本共用同一组轻量入口，状态更新只改字，不改变当前图和输入。 */
+:is(#python,.bk-reader) .de-tools{display:flex;flex-wrap:wrap;align-items:center;gap:2px 22px;max-width:752px;padding:0 0 8px}
+:is(#python,.bk-reader) .de-tools .de-related,.bk-reader .bk-session .bk-continue{display:inline-flex;align-items:center;min-height:42px;max-width:100%;font:600 14px/1.6 system-ui,sans-serif;color:#00665e;background:none;border:0;border-radius:0;margin:0;padding:0;text-align:left;text-decoration:underline;text-decoration-color:#00665e66;text-underline-offset:5px;cursor:pointer;white-space:normal;overflow-wrap:anywhere}
+#python .de-tools .de-related[hidden],.bk-reader .bk-session[hidden]{display:none}
+.bk-reader .bk-session{padding:9px 12px 0;margin-top:12px;background:#e8efe8;border-left:2px solid var(--tea)}
+.bk-reader .bk-location,.bk-reader .bk-offline{display:block;font-size:14px;line-height:1.65;color:var(--dim);overflow-wrap:anywhere}
+.fd-desk .de-intervals{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 8px}
+.fd-desk .de-intervals .de-interval{flex:1 1 55px;min-height:42px;padding:6px;border-radius:5px;background:#ffffff0d;color:#dcf5ed;border:1px solid #75a69f;font-size:14px;line-height:1.5}
+.fd-desk .de-intervals .de-interval[aria-pressed=true],.fd-desk .de-sample{color:#12323a;background:#ffda99}
+.fd-desk .de-equation{font-size:15px;line-height:1.7;color:#ffe1a6}
+.fd-desk .de-point{fill:#ffda99;stroke:#ffeece;stroke-width:1.6}
+.fd-desk .de-bar{stroke:#ffeece;stroke-width:1.8}
 #python .de-fold{border-top:1px solid var(--line);padding:0;margin:0;min-width:0}
 #python .de-fold:last-child{border-bottom:1px solid var(--line)}
 #python .de-fold[open]{padding-bottom:26px}
@@ -69,6 +81,6 @@
   @keyframes bk-page-in{from{opacity:.6;transform:translateY(3px)}to{opacity:1;transform:none}}
 }
 @media print{
-  .bk-reader #bk-pager{display:none}
+  .bk-reader #bk-pager,.bk-reader .de-tools,.bk-reader .de-intervals,.bk-reader .bk-session{display:none}
   .bk-reader .bk-sr{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal}
 }

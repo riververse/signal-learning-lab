@@ -6,7 +6,9 @@
   const names=['回忆','猜想','观察','理解','实现','迁移'];
   const tracks={theory:'原理与数学',practice:'工程判断'};
   const labels=Object.keys(tracks);
-  const mounts=new Map();
+  const mounts=new Map(), disposers=new WeakMap();
+  const sharedLab={'1-1':'angle','1-2':'diff','4-2':'filter'};
+  const labNames={angle:'从角度误差倒推排队时间',diff:'用 np.diff 对照相邻间隔',filter:'逐次看窗口里的读数怎样变化',travel:'直线运动的帧龄预算',perf:'比较两版固件的性能'};
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const el=(tag,cls,text)=>{
     const n=document.createElement(tag);
@@ -28,6 +30,50 @@
     return node;
   }
   const heading=t=>el('h4','heading',t);
+  /** 观察步骤先展示 1 ms 主例，展开后才比较 0.5 ms。
+   * 两张表与交互实验共用计算函数，固定算例不会改动读者选择的周期或拍次。 */
+  function filterExample(){
+    const part=box('window-example');
+    part.append(heading('传感器已测到 200 mm，为什么屏幕第一次更新时只显示 120 mm？'),
+      p('读头原来停在 100 mm，传感器连续五次都测得 100 mm。为了让显示值更稳定，仪表每收到一个新读数，就取最近五个读数的平均值作为屏幕显示的位置。'),
+      p('假设读头在两次采样之间从 100 mm 移到 200 mm，之后保持不动。移动后，传感器第一次测到的原始位置已经是 200 mm。此时屏幕为什么没有立即显示 200 mm？'),
+      p('因为这次更新只替换了最早的一个读数。参加平均的五个数依次是 100、100、100、100、200 mm。它们的平均值是 (4 × 100 + 200) ÷ 5 = 120 mm。传感器这次测量是准确的，屏幕显示的是五次测量的平均结果。'),
+      p('接下来每测一次，就有一个 100 mm 被新的 200 mm 替换。每替换一次，平均值增加 (200 − 100) ÷ 5 = 20 mm。到第 5 次更新时，五个数才全是 200 mm。'));
+    function fixedTable(period){
+      const area=box('window-scroll'),table=el('table','window-table');
+      const head=table.createTHead().insertRow(),rows=table.createTBody();
+      table.createCaption().textContent='固定算例 · 每 '+period+' ms 采一次，取最近五个读数的平均值';
+      for(const text of ['第几拍','经过时间','移出','窗口内五个读数，单位 mm','移入','屏幕显示']){
+        const h=el('th','',text);h.scope='col';head.append(h);
+      }
+      // 首拍之前是五个 100 mm。下一拍移出的读数来自上一拍的窗口首位。
+      let oldest=100;
+      for(let step=1;step<=5;step++){
+        const v=window.RiverFilterWindow({points:5,period,step});
+        const tr=rows.insertRow(),h=el('th','',step);h.scope='row';tr.append(h);
+        for(const value of [v.time+' ms',oldest+' mm',v.samples.join('、'),v.samples.at(-1)+' mm',v.mean+' mm'])tr.insertCell().textContent=value;
+        oldest=v.samples[0];
+      }
+      area.tabIndex=0;area.setAttribute('role','region');area.setAttribute('aria-label','每 '+period+' ms 采一次的五个窗口，可横向滚动');
+      area.append(table);
+      return area;
+    }
+    const compare=el('details');
+    compare.append(el('summary','','只把采样周期从 1 ms 改为 0.5 ms'),fixedTable(0.5),
+      p('第 4 拍仍显示 180 mm，经过 3 × 0.5 = 1.5 ms。第 5 拍显示 200 mm，经过 4 × 0.5 = 2 ms。'));
+    part.append(fixedTable(1),p('每采一次并更新一次显示，称作一拍。第一次新读数记为 0 ms。表中只计算滤波引起的变化，忽略采样相位、计算、通信与屏幕刷新额外耗时。若从实际移动时刻计时，还要加上等到下一次采样的时间。'),
+      p('从 100 mm 到 200 mm，九成变化量对应的位置是 100 + 0.9 × (200 − 100) = 190 mm。直接用 200 × 90% 会把起点当成 0 mm。第 4 拍只显示 180 mm，第 5 拍才首次达到或超过 190 mm。五次采样之间只有四个间隔，经过 4 ms。'),compare);
+    return part;
+  }
+  /** 当前拍与固定算例共用模型。比较和求差先用完整精度，最后才对展示文本取舍。 */
+  function filterSummary(cur,index){
+    const v=window.RiverFilterWindow({points:cur.taps,period:cur.period,step:index+1});
+    const show=x=>Number(x.toFixed(4));
+    const gap=v.mean-v.threshold;
+    const comparison=gap===0?'恰好达到':gap>0?'超过 '+show(gap)+' mm':'还差 '+show(-gap)+' mm';
+    const node=p('当前实验每 '+v.period+' ms 更新一次。第 '+v.step+' 次更新时经过 '+v.time+' ms，'+v.points+' 个读数从旧到新为 '+v.samples.join('、')+' mm。显示 '+show(v.mean)+' mm，较上次增加 '+show(v.delta)+' mm。与 '+v.threshold+' mm 比较，'+comparison+'。首次达标在第 '+v.firstStep+' 次更新，经过 '+v.t90+' ms。','text');
+    node.classList.add('at-window-summary');return node;
+  }
   const fold=(title,...nodes)=>{
     const d=el('details','details');d.append(el('summary','',title),...nodes);return d;
   };
@@ -152,7 +198,7 @@
   // 有些题问的是“改动后怎样”。保留默认值作基线，单独计算提问指向的那一组输入。
   const targetCases={
     '1-2':{drop:3},'3-1':{fs:1200},'3-4':{gap:4,gate:1},
-    '4-3':{reset:1},'4-4':{cap:100},'7-3':{shared:1},'7-6':{bug:1},
+    '4-2':{taps:5,period:1},'4-3':{reset:1},'4-4':{cap:100},'7-3':{shared:1},'7-6':{bug:1},
     '9-1':{tau:20},'9-4':{period:25},'12-6':{change:1}
   };
   // 只接纳当前课程声明的输入，历史版本或手工损坏的枚举回退到原默认值。
@@ -169,7 +215,7 @@
   const good=(id,t)=>['独立通过','换条件复验通过'].includes(A.status(id,t));
   const pad=k=>String(k).padStart(2,'0');
   function snapshot(id){return A.read().sessions?.[id]||{}}
-  function restore(id){const cur=mounts.get(id);if(cur?.isConnected)mount(cur,id)}
+  function restore(id,options){const cur=mounts.get(id);if(cur?.isConnected)return mount(cur,id,options)}
   // 今日任务可能在跨日、撤回或另一标签作答后变化。只在主动返回日课时重读快照。
   document.addEventListener('click',event=>{
     const link=event.target.closest?.('#td-go,.at-review-link');
@@ -191,56 +237,223 @@
     const groups=[['μs','ms','s','ns'],['Hz','kHz','MHz'],['°','rad','圈'],['mm','cm','m'],['V','mV','μV'],['B','KiB','MiB'],['转/分','转/秒','°/s'],['次','帧','拍','点'],['%','倍','无量纲']];
     return groups.find(g=>g.includes(unit))||[unit,'无单位','ms'];
   }
-  /** 挂载一个课次。首次打开仅展示输入。主动选择做题、保存参数或切步骤才标为学习。 */
-  function mount(host,id){
-    const m=models?.[id];if(!m||!A)return;
-    stop();mounts.set(id,host);
+  /** 将课程模型声明的控件顺序映射到公开实验参数。传输时不包含文本、题目、渲染结果。
+   * 缺失记录沿用旧会话，已保存的每项仍要按当前模型的上下界、步长、枚举重新核对。 */
+  function restoreLab(m,state,record){
+    if(!record||!Array.isArray(record.params)||record.params.length!==m.controls.length)return;
+    const unpack=xs=>params(m,Object.fromEntries(m.controls.map((c,i)=>[c.key,xs?.[i]])));
+    state.params=unpack(record.params);
+    state.baseline=unpack(record.baseline);
+    state.index=record.step;
+  }
+  /** 挂载六步日课。id 不带 course- 前缀。options.preview 指定借看的步骤，独立于正式断点。
+   * 手机仅传外壳导航与渲染回调，原模型、核对顺序、学习事实与电脑相同。
+   * 返回清理函数，切走时暂停播放器并释放本课的实验监听。纯恢复不入队、不记练习日。 */
+  function mount(host,id,options={}){
+    const m=models?.[id];if(!m?.run||!m.variant||!A)return;
+    // 六步共享一份逐课校对的固定条件。独立题只读对应变式，避免预先呈现答案。
+    const brief=m.dayBrief;
+    function lessonText(field,cls='text'){
+      const n=p(brief[field],cls);n.dataset.dayBrief=field;return n;
+    }
+    stop();disposers.get(host)?.();mounts.set(id,host);
+    const bridge=window.RiverResume,article='course-'+id,key='day/'+article,labKey='lab/'+article;
+    const linked=sharedLab[id],mobile=!!options.mobile;
+    let borrowed=Number.isInteger(options.preview)&&!!names[options.preview];
+    // 临时查阅的游标、演算、草稿和笔记只保存在本机同一查阅会话。
+    // 临时试题使用独立题槽，真实提交由原引擎记录成绩，不能挤掉主线的未交题。
+    const temporary=!!options.temporary||borrowed,scope=temporary?'browse-day':'day';
+    const session=/^[\w./:-]{1,120}$/.test(options.session||'')?options.session:'reader';
+    const labOptions={temporary,session,focus:false};
+    const prefix='consult-day/'+session+'/'+id+'/';
+    const R=temporary&&bridge?{
+      get:k=>bridge.local(prefix+k),set:(k,v)=>bridge.local(prefix+k,v),
+      current:()=>null,focus:()=>{},meta:()=>null
+    }:bridge;
+    let release=null,flush=null,reflecting=false;
+    function leaveStep(){
+      flush?.();flush=null;
+      release?.();release=null;
+    }
+    function cleanup(){
+      if(disposers.get(host)!==cleanup)return;
+      if(host.isConnected)stop();
+      leaveStep();
+      if(mounts.get(id)===host)mounts.delete(id);
+      disposers.delete(host);
+    }
+    disposers.set(host,cleanup);
     const [week,day]=id.split('-').map(Number),weekend=day===6;
     const times=weekend?[10,15,30,20,50,25]:[5,5,10,10,10,5];
     const root=box('root'),nav=el('nav','steps'),body=box('page'),notice=p('','notice');
     root.dataset.lesson=id;nav.setAttribute('aria-label','本课教学步骤');
     body.tabIndex=-1;
-    let state=snapshot(id),step=Number.isInteger(state.step)&&names[state.step]?state.step:0;
+    const resume=R?.get(key),attempts={};
+    let state=temporary?(R?.get('session')||{}):snapshot(id);
+    if(resume){
+      state={...state,step:resume.step,track:resume.track||null,mode:resume.mode,short:!!resume.short};
+      for(const label of labels){
+        const prior=resume[label]||(resume.track===label?resume:null);
+        if(Number.isInteger(prior?.n)){
+          attempts[label]={n:prior.n,hint:prior.hint||0,submitted:!!prior.submitted};
+        }
+      }
+    }
+    // 打开题面只合成视图。明确取提示、切题或提交时才把远端曝光合到引擎，
+    // 以免翻阅日课反复写旧档案、触发推荐更新，或将对端提交当作本地证据。
+    function trialFor(label){
+      const local=A.trial(id,label,undefined,scope),prior=attempts[label];
+      if(!prior)return local;
+      if(local.n!==prior.n)return {n:prior.n,answers:[],assisted:prior.hint>0||prior.submitted};
+      return {...local,assisted:local.assisted||prior.hint>0||prior.submitted};
+    }
+    function prepare(label){
+      const last=attempts[label];
+      if(last)A.prepareQuiz?.(id,label,last.n,last,scope);
+    }
+    function capture(label){
+      const t=A.trial(id,label,undefined,scope),saved=attempts[label],same=saved?.n===t.n;
+      attempts[label]={n:t.n,hint:Math.max(same?saved.hint:0,t.answerSeen?2:t.hint?1:0),
+        submitted:!!(t.submitted||same&&saved.submitted)};
+    }
+    restoreLab(m,state,R?.get(labKey)??bridge?.get(labKey));
+    // 简图只涵盖固定工况。多参数实验允许更大的范围，超出简图适用范围时单独保留。
+    // 首个新样本在第 0 行，简图拍次从 1 计。十点等扩展条件只保存在完整实验。
+    const sharedPoints=[3,4,5,9];
+    function sharedInput(value,force=false){
+      if(!value)return;
+      const cur=params(m,state.params);
+      if(linked==='angle'&&(force||cur.rpm===1200&&cur.comm===120&&cur.budget===1&&cur.queue<=24)){
+        state.params={...defaults(m),queue:value.queue};
+      }else if(linked==='filter'&&(force||sharedPoints.includes(cur.taps)&&(state.index==null||state.index<9))){
+        state.params={...defaults(m),taps:value.points??5,period:value.period,budget:value.budget??3,cost:value.cost??0,noise:value.noise??1};
+        state.index=value.step-1;
+      }
+    }
+    if(linked)sharedInput(window.RiverLabs?.state(linked,labOptions)??R?.get('lab/'+linked));
+    function publishLab(cur,baseline,index,fromCompact=false){
+      if(!R)return;
+      const values=o=>m.controls.map(c=>o[c.key]);
+      const serial={params:values(cur),baseline:values(baseline),step:index};
+      if(JSON.stringify(R.get(labKey))!==JSON.stringify(serial))R.set(labKey,serial);
+      if(!fromCompact&&linked){
+        let value;
+        if(linked==='angle'&&cur.rpm===1200&&cur.comm===120&&cur.budget===1&&cur.queue<=24)value={queue:cur.queue};
+        if(linked==='filter'&&sharedPoints.includes(cur.taps)&&index<9){
+          value={version:1,points:cur.taps,period:cur.period,step:index+1,paused:true};
+          for(const k of ['budget','noise','cost'])if(cur[k]!==defaults(m)[k])value[k]=cur[k];
+        }
+        const related='lab/'+linked;
+        const prior=linked==='filter'?window.RiverLabs?.filterState(labOptions):window.RiverLabs?.state(linked,labOptions)??R.get(related);
+        if(value&&JSON.stringify(value)!==JSON.stringify(prior)){
+          reflecting=true;
+          try{
+            if(linked==='filter')window.RiverLabs?.setFilter(value,labOptions);
+            else if(linked==='angle'&&window.RiverLabs?.setAngle)window.RiverLabs.setAngle(value,labOptions);
+            else R.set(related,value);
+          }finally{reflecting=false}
+        }
+      }
+      if(borrowed){if(!fromCompact&&R.current()?.key!==labKey)R.focus(labKey)}
+      else remember();
+    }
+    let step=Number.isInteger(state.step)&&names[state.step]?state.step:0;
     let track=labels.includes(state.track)?state.track:null;
+    if(borrowed){step=options.preview;track=null}
+    // 只有教学位置与公开题号可进入基础同步。答案另用逐题草稿键，避免旧题覆盖新题。
+    function remember(){
+      if(!R)return;
+      const cursor={step,...attempts};
+      if(state.short)cursor.short=true;
+      if(track){
+        if(!attempts[track])capture(track);
+        Object.assign(cursor,{track,mode:state.mode||'challenge',...attempts[track]});
+      }
+      if(JSON.stringify(cursor)!==JSON.stringify(R.get(key)))R.set(key,cursor);
+      if(R.current()?.key!==key)R.focus(key);
+    }
     const save=(patch,preview=false)=>{
       state={...state,...patch};
-      (preview?A.preview:A.save)(id,patch);
+      if(temporary)R?.set('session',state);
+      else (preview?A.preview:A.save)(id,patch);
       notice.hidden=!A.memory();
     };
+    // 主动选择继续时只接续公开的当前位置与实验条件。查阅中的私有文本留在原会话。
+    function adopt(){
+      if(!temporary||!bridge)return;
+      stop();flush?.();remember();
+      const cursor=R.get(key),lab=R.get(labKey);
+      if(lab)bridge.set(labKey,lab);
+      if(linked)window.RiverLabs?.adopt(linked,labOptions);
+      if(cursor)bridge.set(key,{...cursor});
+      bridge.focus(key);
+      if(mobile)window.RiverMobile.day(article,null,{temporary:false});
+      else{
+        window.history.replaceState({...window.history.state,rdBorrowed:null},'',location.href);
+        mount(host,id);
+      }
+    }
+    function jump(target,text){
+      const button=btn(text,null);
+      if(mobile)button.onclick=()=>{
+        const [route,name]=target.split('/');
+        options[route]?.(name);
+      };
+      else if(temporary)button.onclick=()=>window.RiverDesktop?.open(target,labOptions);
+      else button.dataset.rdOpen=target;
+      return button;
+    }
+    // 两处笔记与文章正文、答题草稿分别保存。只在输入或用户明确清空时修改单条笔记。
+    function notebook(slot,label,placeholder){
+      if(!R)return;
+      const noteKey='note/'+article+'/'+slot,area=el('textarea','journal');
+      const frame=el('label','journal-label',label);
+      area.value=R.get(noteKey)?.text||'';area.rows=slot==='recall'?3:4;
+      area.placeholder=placeholder;area.autocomplete='off';area.maxLength=1800;
+      area.oninput=()=>{R.set(noteKey,area.value?{text:area.value}:null);remember()};
+      frame.append(area);body.append(frame);
+    }
     const suggested=A.recommend();
     const proposed=A.suggest(id);
     if(!state.depth)state.depth=proposed?.depth||'normal';
     const recommended=suggested?.lessonId===id;
     const review=suggested.action==='review'?suggested:suggested.review;
     let due=review?.lessonId===id;
+    if(due&&(temporary||(track?!attempts[track]?.submitted&&!trialFor(track).submitted:resume&&step!==0)))due=false;
     if(due){step=0;track=null}
     const passed=t=>good(id,t);
     const gap=()=>labels.find(t=>!passed(t));
     const label=t=>tracks[t]+' · '+A.status(id,t);
-    const see=(at,patch={})=>{
-      stop();
+    const see=(at,patch={},justViewing=false)=>{
+      stop();leaveStep();due=false;
+      // 六步栏是目录。单纯浏览不算新增练习日，实验室的借看也不改动原日课位置。
+      if(borrowed&&justViewing){step=at;track=null;render(true);return}
+      borrowed=false;
       if(at>=2&&at<=4&&!state.prediction&&!patch.prediction){
-        if(at===2)at=1;else patch.prediction='先看示范';
+        patch.prediction='先看示范';
       }
       step=at;track=patch.track||null;
-      save({...patch,step,track});
+      save({...patch,step,track},justViewing);
+      remember();
       render(true);
     };
     function test(t,mode='challenge',fresh=false){
       due=false;
       // 这组参数和 9-2 的第一道手算题完全相同。若已在演示中算过，直接换未见条件。
-      if(id==='9-2'&&state.exposedEuler&&t==='theory'&&A.trial(id,t).n===0)fresh=true;
-      if(fresh)A.fresh(id,t);
+      if(id==='9-2'&&state.exposedEuler&&t==='theory'&&trialFor(t).n===0)fresh=true;
+      if(fresh){prepare(t);A.fresh(id,t,scope);capture(t)}
+      else if(!attempts[t])capture(t);
       see(mode==='diagnose'?0:5,{track:t,mode});
     }
-    const goTest=()=>test(gap()||'practice','challenge',!gap());
+    const goTest=()=>test(proposed?.action==='repair'?proposed.track:gap()||'practice','challenge',!gap());
     const seen=()=>see(2,{prediction:state.prediction||'先看示范'});
-    const mini=()=>{save({short:!state.short},true);render(false)};
+    const mini=()=>{save({short:!state.short},true);remember();render(false)};
     /** 导读只读取文章标题和时长。沿用原课程锚点往返，不读取独立题，
      * 不替读者记录预测，也不把打开讲解当成任何能力证据。 */
     function readingLink(){
       const link=el('a','reading'),key='course-'+id;
       link.href='#read-'+key;
+      if(window.RiverDesktop)link.dataset.rdOpen='read/'+key;
       const caption=el('span','reading-caption','看图解与推导');
       const duration=el('span','reading-duration');
       const arrow=el('span','reading-arrow','→');
@@ -262,22 +475,23 @@
       const lead=box('intro'),sketch=box('scene');
       const text=box('setup');
       if(opening)text.append(el('span','scene-label','实验条件 · 合成数据'));
-      text.append(p(m.scene,'scenario'));
-      if(!opening)text.append(p(m.goal,'goal'));
-      text.append(readingLink());
+      text.append(lessonText('scene','scenario'),lessonText('expected','goal'));
+      if(!opening)text.append(fold('展开预测的完整条件',p(m.scene),p(m.goal,'goal')));
+      if(!mobile)text.append(readingLink());
+      if(mobile){body.append(text);return}
       lead.append(text,sketch);
       // 首次打开先看场景，再选择练习。独立题一律不复用此前的示意图。
       if(opening)root.insertBefore(lead,nav);else body.append(lead);
       window.RiverSketch?.mount(sketch,id);
     }
-    function options(){
+    function predictOptions(){
       const form=box('predict');form.setAttribute('role','group');form.setAttribute('aria-label',m.prediction);
       form.append(heading(m.prediction));
       const choices=box(id==='4-2'?'axis':'choices');
       const predict=(s)=>{
-        see(2,{prediction:s,params:defaults(m),baseline:null,index:null,faulted:false});
+        see(2,{prediction:s,params:params(m,state.params),baseline:state.baseline||null,index:state.index??null,faulted:false});
         // 预测只保存继续观察的断点，不把猜测、点击示范或任何原文当成判题证据。
-        if(!A.memory()&&s!=='暂时不会')window.RiverFacts?.cursor(id,'resume');
+        if(!temporary&&!A.memory()&&s!=='暂时不会')window.RiverFacts?.cursor(id,'resume');
       };
       if(m.sketch){
         const area=box('sketch');form.append(area);
@@ -313,6 +527,9 @@
         return;
       }
       body.append(p(m.recall,'recall'));
+      notebook('recall','我的初步判断','写下直觉，或直接进入预测');
+      body.append(fold('核对回忆题的答案',lessonText('answer')));
+      if(mobile)body.append(p(m.goal,'goal'));
       const next=btn('先做判断 →',()=>see(1),'primary');
       const diag=btn('我会了，做短测',()=>test(gap()||'theory','diagnose',!gap()),'secondary');
       const rec=proposed;
@@ -332,33 +549,54 @@
       const next=A.recommend(),block=box('recap');
       block.append(heading('本次验证'),p(label('theory')+'　'+label('practice')),p(m.next));
       if(next?.reason)block.append(p(next.reason,'tip'));
-      if(next?.lessonId!==id&&models[next?.lessonId])block.append(a('接下来 · '+models[next.lessonId].name+' →','#course-'+next.lessonId));
-      if(labels.every(passed)){
+      if(!temporary&&next?.lessonId!==id&&models[next?.lessonId])block.append(a('接下来 · '+models[next.lessonId].name+' →','#course-'+next.lessonId));
+      if(!temporary&&labels.every(passed)){
         const skip=!!A.read().skips?.[id];
         block.append(row(btn(skip?'撤销本课快进':'跳过已会部分',()=>{(skip?A.unskip:A.skip)(id);render(false)},'secondary'),a('查看学习规划','#today')));
       }
       body.append(block);
     }
     function render(scroll){
-      stop();root.querySelector(':scope > .at-intro')?.remove();body.replaceChildren();root.dataset.step=step;
+      stop();leaveStep();root.querySelector(':scope > .at-intro')?.remove();body.replaceChildren();root.dataset.step=step;
       Array.from(nav.children).forEach((b,k)=>{if(k===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
       const topline=box('meta');
       topline.append(el('span','',track?(state.mode==='diagnose'?'入口短测 · 约 3 分钟':tracks[track]):names[step]+' · '+(state.short?'15 分钟小练习':times[step]+' 分钟')),
         !track&&step===0&&!due?btn(state.short?'恢复完整课':'今天只有 15 分钟',mini):el('span','',track?'独立题 '+id+' · '+(track==='theory'?'A':'B'):'合成演示 '+id));
       body.append(topline);
-      if(suggested.review&&recommended&&!track){
+      if(!temporary&&suggested.review&&recommended&&!track){
         const link=a('今日可复验 · '+models[review.lessonId].name,'#course-'+review.lessonId);
         link.classList.add('at-review-link');body.append(link);
       }
       if(track)challenge();
       else if(step===0)start();
-      else if(step===1){intro();options()}
+      else if(step===1){intro();predictOptions()}
       else if(step===2||step===4)experiment(step===4);
       else if(step===3)understand();
       else {
-        body.append(heading('换一组条件，独立判断'),p(m.goal));
-        for(const t of labels)body.append(row(btn(label(t)+' →',()=>test(t),'secondary')));
+        body.append(heading('换一组条件，独立判断'),lessonText('expected'),p(m.goal));
+        for(const t of labels){
+          const entry=btn(label(t)+' →',()=>test(t),'secondary');
+          entry.dataset.track=t;body.append(row(entry));
+        }
+        const plan=window.RiverCourse?.[week-1];
+        if(plan){
+          body.append(p(m.practice),p(plan.transfer,'callout'),heading('周末交付'),p(plan.output));
+          notebook('recap','验收记录','记录边界、反例或复跑结论');
+          body.append(fold('选做 · 再花 15 分钟',p(plan.optional)));
+        }
+        if(id==='1-1')body.append(jump('lab/travel',labNames.travel+' →'));
+        if(id==='8-2'||weekend)body.append(jump('lab/perf',labNames.perf+' →'));
         history();
+      }
+      if(!mobile&&R&&!track)body.append(row(jump('read/'+article,'回看短读'),jump('quiz/'+article,'随堂短测')));
+      if(!borrowed&&!track&&step!==5){
+        const pending=labels.filter(t=>attempts[t]&&!attempts[t].submitted);
+        if(pending.length)body.append(row(...pending.map(t=>btn('继续未交的'+tracks[t]+'题',()=>test(t),'secondary'))));
+      }
+      if(options.render){
+        options.render({root,body,step,track,week,day,weekend,due,borrowed,minutes:times[step],
+          model:m,scroll,see,goTest,remember,seen,test,temporary,adopt});
+        return;
       }
       if(scroll){
         body.focus({preventScroll:true});
@@ -369,12 +607,17 @@
     }
     function understand(){
       const current=params(m,state.params),out=m.run(current);
-      body.append(heading(m.name),p(config(m,current),'tip'));
+      if(id==='4-2')body.append(filterExample(),heading('固定练习 · 沿用五点平均，每 1 ms 采一次'));
+      else body.append(heading(m.name));
+      body.append(lessonText('scene'),lessonText('expected'),lessonText('reason','callout'));
+      if(id==='1-1')body.append(lessonText('verify'));
       const terms=box('terms');
       for(const [term,plain,ex,trap] of m.terms){
         const def=fold(term,p(plain),p(ex),p(trap,'warning'));def.open=state.depth==='slow';terms.append(def);
       }
-      body.append(terms,derivation(id,m.principle),el('h5','pivot','代入当前参数'),p(out.explain,'callout'),copyable(m.code),p(m.trap,'warning'));
+      body.append(terms,derivation(id,m.principle),el('h5','pivot','代入当前参数'),p(config(m,current),'tip'));
+      if(id==='4-2')body.append(filterSummary(current,state.index??0));
+      body.append(p(out.explain,'callout'),copyable(m.code),p(m.trap,'warning'));
       body.append(row(btn('做反例 →',()=>see(4),'primary'),btn(state.depth==='slow'?'收起术语':'讲慢一点',()=>{
         save({depth:state.depth==='slow'?'normal':'slow'},true);render(false);
       }),btn('直接挑战',goTest)));
@@ -395,10 +638,43 @@
       const context=box('tools'),player=box('player'),formula=box('explain');
       const time=el('input','scrub'),readout=el('output','position');
       const note=el('span','note','');note.setAttribute('role','status');
-      const stored=()=>save({params:{...current},baseline:{...baseline},index,
-        exposedEuler:state.exposedEuler||(id==='9-2'&&current.period===2&&current.tau===10&&current.time>=4)});
+      const stored=(preview=false,fromCompact=false)=>{
+        save({params:{...current},baseline:{...baseline},index,
+          exposedEuler:state.exposedEuler||(id==='9-2'&&current.period===2&&current.tau===10&&current.time>=4)},preview);
+        publishLab(current,baseline,index,fromCompact);
+      };
+      if(!failure&&linked&&R&&window.RiverLabs){
+        const lesson=box('inline-lab');
+        const area=box('live');
+        if(id==='4-2')lesson.append(p('下图可自行改动采样周期和点数。核对预测题时，请选 1 ms 和五点。','tip'));
+        lesson.append(heading(labNames[linked]),area,jump('lab/'+linked,'打开实验室 →'));
+        body.append(lesson);
+        const mirror=value=>{
+          if(reflecting||linked==='diff')return;
+          sharedInput(value,true);current=params(m,state.params);
+          result=m.run(current);last=result.rows.length-1;
+          index=linked==='filter'?state.index:2;draw();
+        };
+        release=window.RiverLabs.mount(area,linked,{
+          ...labOptions,compact:linked!=='filter',open:options.lab,
+          change(value){
+            if(linked==='diff'){remember();return}
+            stop();mirror(value);stored(true,true);
+          },
+          preview:mirror,refresh:mirror
+        });
+      }
       const introText=failure?m.practice:(state.short?'先完成这一小步，余下部分保留在这里。'+m.practice:m.prediction);
       body.append(heading(introText));
+      if(failure)body.append(lessonText('verify','callout'));
+      else body.append(lessonText('scene'),lessonText('expected'));
+      if(failure){
+        const dayTask=window.RiverCourse?.[week-1]?.days?.[day-1];
+        if(dayTask){
+          const link=a('打开原课实验 ↗',(mobile&&dayTask.href.startsWith('#')?'./index.html?full=1':'')+dayTask.href);
+          body.append(p(dayTask.do),copyable(m.code),fold('对照验收条件',p(dayTask.check),link));
+        }
+      }
       const stageName=el('span','',failure?'故障复跑':'参数对照');
       stageName.id='at-controls-'+id;controls.setAttribute('aria-labelledby',stageName.id);
       const syncs=[];
@@ -455,7 +731,7 @@
           number.onchange=commit;
           number.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();commit()}};
           slider.oninput=()=>update({...current,[c.key]:slider.valueAsNumber},false);
-          slider.onchange=stored;
+          slider.onchange=()=>stored();
           band.append(name,number,unit,slider);
           syncs.push(()=>{
             slider.value=number.value=current[c.key];
@@ -467,7 +743,7 @@
       function update(value,write){
         stop();note.textContent='';current=params(m,value);
         result=m.run(current);last=result.rows.length-1;
-        index=last;
+        index=id==='4-2'?Math.min(index,last):last;
         draw();if(write)stored();
       }
       let timer=null,watch=null;
@@ -479,7 +755,7 @@
         pause=()=>{
           clearInterval(timer);timer=null;watch?.disconnect();
           play.textContent=index===last?'重放':'继续';play.setAttribute('aria-pressed','false');
-          if(root.isConnected)save({index},true);
+          if(root.isConnected)stored(true);
         };
         if(window.IntersectionObserver){
           watch=new IntersectionObserver(entries=>{
@@ -492,20 +768,27 @@
         },Math.max(130,Math.min(850,6500/(last||1))));
       },'play');
       time.type='range';time.min=0;time.step=1;time.setAttribute('aria-label','查看第几条记录');
-      time.oninput=()=>{stop();go(time.valueAsNumber,false)};time.onchange=stored;
+      time.oninput=()=>{stop();go(time.valueAsNumber,false)};time.onchange=()=>stored();
       const next=btn('走一步',()=>{stop();go(index===last?0:index+1)},'walk');
-      player.append(play,next,time,readout);
+      const prev=btn('退一步',()=>{stop();go(Math.max(0,index-1))},'walk-back');
+      player.append(play,prev,next,time,readout);
+      const speed=el('small','speed');player.append(speed);
       monitor.append(player,stage);
       panel.append(context,controls,note,monitor);
       const report=box('report');
+      const summary=box('window-current');
+      if(id==='4-2')monitor.append(summary);
       function draw(){
         for(const sync of syncs)sync();
         time.max=last;time.value=index;time.style.setProperty('--fill',100*index/(last||1)+'%');
         readout.textContent=(index+1)+' / '+(last+1);
+        prev.disabled=index===0;
+        speed.textContent='逐行慢放 · 每行 '+Math.round(Math.max(130,Math.min(850,6500/(last||1))))+' 毫秒';
         time.setAttribute('aria-valuetext',readout.textContent);
         if(!timer)play.textContent=index===last?'重放':'播放';
         const same=m.controls.every(c=>current[c.key]===baseline[c.key]);
         window.RiverPlot.draw(stage,{id,p:current,result,baseline:same?null:locked,index});
+        if(id==='4-2')summary.replaceChildren(filterSummary(current,index));
         answer.replaceChildren(el('b','','本次演算'),p(result.verdict));
         formula.replaceChildren(p(result.explain));
         description.replaceChildren(p('当前　'+config(m,current)),p('基线　'+config(m,baseline)));
@@ -529,6 +812,7 @@
       const calc=fold('这组参数怎么算？',formula);
       calc.open=state.depth==='slow';
       body.append(panel,challenge,calc,details,report);
+      body.append(fold('核对固定练习的条件与结果',lessonText('scene'),lessonText('reason')));
       if(window.RiverAsk)body.append(btn('带着当前实验问 GPT ↗',()=>{
         stop();
         // 冻结播放器后记录所在行。整段演算的最终判据与当前这一拍分开，避免把终值当成当前值。
@@ -551,37 +835,87 @@
         if(weekend){
           const kits=box('kit');body.append(kits);window.RiverDelivery?.mount(kits,week,()=>current);
         }
-        if(id==='12-4'||id==='12-6'){
+        if(!mobile&&(id==='12-4'||id==='12-6')){
           const bridge=box('kit');body.append(bridge);window.RiverDelivery?.bridge(bridge,id,()=>current);
         }
       }
       const finish=btn(failure?'换条件验收 →':'看懂原理 →',()=>see(failure?5:3,{short:false}),'primary');
       const small=btn('保存，今天到这里',()=>{
-        stop();stored();save({short:false});
+        stop();stored();save({short:false});remember();
+        window.RiverReading?.close?.(article);
         if(!A.memory())window.RiverFacts?.cursor(id,'pause');
         location.hash='#today';
       },'secondary');
-      body.append(row(finish,state.short||weekend?small:null,btn('下载本次记录',exportRun),failure?null:btn('直接挑战',goTest)));
+      body.append(row(finish,!temporary&&(state.short||weekend)?small:null,btn('下载本次记录',exportRun),failure?null:btn('直接挑战',goTest)));
       if(!weekend)body.append(fold('选做 · 15 分钟拓展建议',p(m.next),p('固定基线，另改一个输入。导出两组数据并记录第一个分歧，给出原结论仍能成立的范围。')));
       draw();
     }
 
     // 每道题的答案仅在主动求助或提交之后构造为可见节点。草稿和提示均绑定轨道、版本、题号。
     function challenge(){
-      const t=A.trial(id,track),q=m.variant(track,t.n),key=track+'-'+A.version+'-'+t.n;
+      const t=trialFor(track),q=m.variant(track,t.n),instance=track+'-'+A.version+'-'+t.n;
+      const draftKey=['draft',article,track,A.version,t.n].join('/');
+      const remote=R?.meta(key)?.remote,privateDraft=R?.get(draftKey);
+      const readDraft=raw=>{
+        try{
+          const data=JSON.parse(raw?.text||'null');
+          if(Array.isArray(data)&&data.length===q.fields.length)return data;
+        }catch{/* 损坏的草稿不影响同一题的核验与其他课程。 */}
+      };
+      const draftData=readDraft(privateDraft)||(R?.meta(draftKey)?.at?[]:state.draftKey===instance?state.draft:t.answers);
       const answers=q.fields.map((f,i)=>{
-        const saved=(state.draftKey===key?state.draft:t.answers)?.[i];
-        return {value:saved?.value??'',unit:saved?.unit??''};
+        const saved=draftData?.[i];
+        return {value:typeof saved?.value==='string'?saved.value:'',unit:typeof saved?.unit==='string'?saved.unit:''};
       });
-      const draft=()=>save({draftKey:key,draft:answers},true);
+      let timer=0;
+      // 普通输入短暂合并。失焦、切题、切页、后台和正式提交都先落盘。
+      // 不把未授权设备中的其他字段、旧答案、题干或反馈拼进待发记录。
+      const persist=()=>{
+        if(!timer)return;
+        clearTimeout(timer);timer=0;
+        save({draftKey:instance,draft:answers},true);
+        R?.set(draftKey,answers.some(x=>x.value||x.unit)?{text:JSON.stringify(answers)}:null);
+      };
+      flush=persist;
+      const hide=()=>{if(document.hidden)persist()};
+      document.addEventListener('visibilitychange',hide);
+      document.addEventListener('river-native-pause',persist);
+      window.addEventListener('pagehide',persist);
+      release=()=>{
+        document.removeEventListener('visibilitychange',hide);
+        document.removeEventListener('river-native-pause',persist);
+        window.removeEventListener('pagehide',persist);
+      };
+      const draft=()=>{
+        out.replaceChildren();
+        lines.querySelectorAll('.at-miss').forEach(n=>n.classList.remove('at-miss'));
+        lines.querySelector('.at-error')?.remove();
+        if(R&&!borrowed&&R.current()?.key!==key)R.focus(key);
+        clearTimeout(timer);timer=setTimeout(persist,230);
+      };
       const title=el('div','challenge-title');
-      title.append(heading(m.name),el('span','serial','变式 '+pad(t.n+1)));
+      title.append(heading(m.name),el('span','serial',(t.assisted?'原题回顾 · ':'')+'变式 '+pad(t.n+1)));
       const lines=box('fields'),help=box('help'),out=box('result'),actions=box('actions');
+      lines.onfocusout=persist;
+      out.setAttribute('role','status');
       const hint=btn('给一点提示',()=>hintAt(1)),full=btn('看完整演算',()=>hintAt(2));
       const fresh=btn('换一题',()=>test(track,state.mode,true),'secondary');
+      function syncTrial(){
+        const updated=R?.get(key);
+        const latest=updated?.[track]||(updated?.track===track?updated:null);
+        if(latest&&latest.n!==t.n||!latest&&A.trial(id,track,undefined,scope).n!==t.n){
+          help.replaceChildren(p('另一端已换题，当前草稿已保留。重新打开本课可核对题号。','warning'));return false;
+        }
+        if(latest){
+          attempts[track]={n:t.n,hint:Math.max(latest.hint||0,attempts[track]?.hint||0),
+            submitted:!!(latest.submitted||attempts[track]?.submitted)};
+        }
+        prepare(track);
+        return true;
+      }
       function hintAt(level){
-        if(A.trial(id,track).n!==t.n){help.replaceChildren(p('题目已在另一页更换，请刷新后查看。'));return}
-        A.assist(id,track,level);save({hintKey:key,hint:level},true);showHelp(level);
+        persist();if(!syncTrial())return;
+        A.assist(id,track,level,scope);capture(track);remember();showHelp(level);
       }
       function showHelp(level){
         help.replaceChildren();
@@ -601,10 +935,16 @@
       function feedback(r){
         out.replaceChildren();out.tabIndex=-1;
         out.dataset.pass=String(r.passed);
+        lines.querySelector('.at-error')?.remove();
         for(const [k,field] of Array.from(lines.children).entries()){
           field.classList.toggle('at-miss',r.wrong===k&&!r.passed);
+          if(r.wrong===k&&!r.passed&&!r.stale){
+            const error=p(r.message,'error');
+            error.classList.add('at-response');error.setAttribute('role','status');
+            field.append(error);
+          }
         }
-        out.append(p(r.message,'response'));
+        if(r.passed||r.stale)out.append(p(r.message,'response'));
         if(r.stale)return;
         if(r.passed){
           out.append(fold('对照解题步骤',solution()));
@@ -624,13 +964,16 @@
       if(proposed?.action==='repair'&&proposed.track===track){
         body.append(p(proposed.reason,'callout'));
       }
+      if(remote&&!privateDraft&&!answers.some(x=>x.value||x.unit)){
+        body.append(p('已接续同一道题。未同步的草稿仍保存在原设备。','tip'));
+      }
       body.append(title,p(q.prompt,'problem'),lines,actions,help,out);
       q.fields.forEach((f,i)=>{
-        const field=el('fieldset','field'),a=answers[i],seed=id+key+i;
+        const field=el('fieldset','field'),a=answers[i],seed=id+instance+i;
         field.append(el('legend','',pad(i+1)+'　'+f.label));
         if(typeof f.answer==='number'){
           const input=el('input','answer-input');
-          input.type='text';input.autocomplete='off';input.spellcheck=false;
+          input.type='text';input.autocomplete='off';input.spellcheck=false;input.maxLength=90;
           input.setAttribute('aria-label',f.label);input.value=a.value;
           input.placeholder='填数值';
           input.oninput=()=>{a.value=input.value;draft()};
@@ -642,7 +985,8 @@
           field.append(row(input,choices,el('small','tol',f.tol?'容差 ±'+f.tol:'精确值')));
         }else{
           const choices=box('choices');field.append(choices);
-          for(const s of shuffled(f.options,seed)){
+          const order=A.optionIds?.(f.options,[id,track,t.n,i,1].join('/'));
+          for(const s of order?order.map(n=>f.options[n]):shuffled(f.options,seed)){
             const option=btn(s,()=>{
               a.value=s;draft();
               for(const b of choices.children)b.setAttribute('aria-pressed',String(b===option));
@@ -653,24 +997,31 @@
         lines.append(field);
       });
       const submit=btn('核对我的判断',()=>{
+        persist();
         const missing=answers.findIndex((x,i)=>!String(x.value).trim()||typeof q.fields[i].answer==='number'&&!x.unit);
         if(missing!==-1){
           const f=lines.children[missing];
           f.classList.add('at-miss');f.querySelector(!String(answers[missing].value).trim()?'input,button':'select').focus();
           out.replaceChildren(p('请先填完第 '+(missing+1)+' 项，数值请同时选单位。','tip'));return;
         }
-        const r=A.grade(id,track,answers,t.n);
+        if(!syncTrial())return;
+        const r=A.grade(id,track,answers,t.n,scope);
+        if(!r.stale){capture(track);remember()}
         feedback(r);help.replaceChildren();
         body.querySelector('.at-recap')?.remove();
         if(r.passed)history();
         if(!reduced.matches)out.animate([{opacity:.6,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:280});
-        out.focus({preventScroll:true});out.scrollIntoView({block:'nearest'});
+        out.focus({preventScroll:true});(lines.querySelector('.at-error')||out).scrollIntoView({block:'nearest'});
       },'primary');
       actions.append(submit,hint,full,fresh);
+      actions.append(btn('清空本题草稿',()=>{
+        clearTimeout(timer);timer=0;R?.set(draftKey,null);
+        save({draftKey:instance,draft:[]},true);render(false);
+      }));
       if(t.submitted){
-        feedback(t);
+        if(JSON.stringify(answers)===JSON.stringify(t.answers))feedback(t);
         if(t.passed)history();
-      }else if(t.assisted)showHelp(state.hintKey===key?state.hint:1);
+      }else if(t.assisted)help.append(p(attempts[track]?.submitted?'这道题已在另一端提交。换题后可以独立验证。':'本题已看过提示或解析，继续作答计为练习。','tip'));
       body.append(row(btn('从头讲',()=>see(1)),btn('先看示范',seen),btn('返回两项验证',()=>see(5))));
     }
     // 读者允许直接预览其他课，结束后仍能找到正式主线。
@@ -682,13 +1033,20 @@
     }
     footer.append(why,reset);
     names.forEach((s,k)=>{
-      const b=btn(s,()=>see(k),'stage');
+      const b=btn(s,()=>see(k,{},true),'stage');
       b.title=s+' · 约 '+times[k]+' 分钟';b.dataset.step=k;
       nav.append(b);
     });
     notice.textContent='本机保存不可用。可以继续练习，关闭页面后本次进度可能丢失。';
     notice.hidden=!A.memory();
-    root.append(nav,notice,body,footer);host.replaceChildren(root);render(false);
+    if(temporary&&!mobile){
+      const bar=row(btn('返回原文',()=>window.history.back(),'secondary'),btn('从这里继续',adopt,'primary'));
+      bar.classList.add('at-browse');root.append(bar);
+    }
+    root.append(nav,notice,body);
+    if(!temporary)root.append(footer);
+    host.replaceChildren(root);render(false);
+    return cleanup;
   }
   window.RiverTutor={mount,stop,refresh:restore};
 })();

@@ -449,7 +449,7 @@
     return label;
   }
   // 引擎加载失败时保留原本的关键词搜索，站点过滤与键盘导航仍可使用。
-  let query, outside=0;
+  let query, outside=0, composing=false;
   function renderUntil(limit) {
     const terms = query.marks;
     const fragment = document.createDocumentFragment();
@@ -465,9 +465,17 @@
       }
       a.className = row.group; a.href = row.href;
       if (row.exercise) a.dataset.exercise = row.exercise;
+      const original=row.href.startsWith('#read-')&&window.RiverDesktopBook?.handles(row.href);
+      if (row.section||original) {
+        // 由站内搜索自己保存返回现场。明确指定当前页，避免普通文章路由先处理链接。
+        a.target = '_self';
+        const [lesson,section]=original?row.href.slice(6).split('--'):[row.lesson,row.section];
+        a.dataset.rbLesson = lesson;
+        a.dataset.rbSection = section||'';
+      }
       const title=markedTitle(row.title,terms);
       const summary=query.text&&['文章','短读'].includes(row.kind)?row.record?.excerpts[0]:'';
-      const snippet=engine?.excerpt(row.record,query)||summary;
+      const snippet=row.snippet||engine?.excerpt(row.record,query)||summary;
       if(snippet) {
         const detail=document.createElement('small');
         detail.className='matched-context';
@@ -494,7 +502,28 @@
     return {scope, query:input.value, count:results.childElementCount, top:viewport.scrollTop,
       href:results.contains(link) ? link.getAttribute('href') : null,exercise:link?.dataset?.exercise};
   }
+  /** 正式小节由共用目录索引，保留其对别名、术语、课号的排序。
+   * 只为当前关键词增加前三个入口。空查询、方法编号和七个站点原有目录照旧。 */
+  function addChapters(ranked) {
+    const core=window.RiverReaderCore,word=input.value.trim();
+    if(!word||!core?.search||!window.RiverDesktopBook)return;
+    let count=0;
+    for(const hit of core.search(word)){
+      const {lessonId,sectionId,title,path,context}=hit;
+      const group=core.lesson(lessonId)?.week?'plan':'mcu';
+      if(scope!=='all'&&scope!==group)continue;
+      const href='#book-'+lessonId+'--'+sectionId;
+      if(!window.RiverDesktopBook.handles(href))continue;
+      const row={group,title,href,kind:'课文小节',date:'',exercise:'',
+        lesson:lessonId,section:sectionId,snippet:[path,context].filter(Boolean).join('　')};
+      // 逐字命中的小节排在普通关联条目前。原有工具名和专题名仍可直接命中。
+      const weight=normalize(title)===normalize(word)?154:count?56-count:121;
+      ranked.push({row,weight});
+      if(++count===3)break;
+    }
+  }
   function refresh(saved) {
+    if(composing)return;
     query=engine?.parse(input.value)||{marks:normalize(input.value).split(/\s+/).filter(Boolean)};
     const ranked=[];
     // 软件目录和全站搜索共用知识名、旧问题与编号解析。按序号查第 1 组，
@@ -537,6 +566,7 @@
       const reading=query.text&&row.kind==='文章'&&!ordinal;
       ranked.push({weight:weight+(exactPackage||exactSubject?100:reading?12:0),row});
     }
+    if(!ordinal)addChapters(ranked);
     matches=ranked.sort((a,b)=>b.weight-a.weight||byDate(a.row,b.row)).map(item=>item.row);
     filters.forEach(button => button.setAttribute('aria-pressed',String(scope === button.dataset.filter)));
     const index = saved?.href ? matches.findIndex(row => row.href === saved.href && row.exercise === (saved.exercise || '')) : -1;
@@ -581,6 +611,7 @@
       e.preventDefault(); scope = a.dataset.scope || 'all'; input.value=''; openSearch();
     }));
     document.addEventListener('keydown',e => {
+      if(document.body.classList.contains('rb-reading'))return;
       if ((e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) && !e.target.closest('input,textarea,select,[contenteditable]') && !search.open && !e.isComposing && !e.altKey) {
         e.preventDefault(); openSearch();
       }
@@ -590,6 +621,15 @@
     results.addEventListener('click',e => {
       const link = e.target.closest('a');
       if (!link || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if(link.dataset.rbLesson) {
+        // 查阅现场只存在当前标签页的回调里。链接和主线记录都不包含检索内容。
+        const saved=position(link);
+        e.preventDefault();
+        search.close();
+        const returnTo=()=>{if(!search.open)openSearch(saved)};
+        if(!window.RiverDesktopBook.open(link.dataset.rbLesson,link.dataset.rbSection,{temporary:true,returnTo}))returnTo();
+        return;
+      }
       if (link.getAttribute('href').startsWith('#')) {
         search.close();
         return;
@@ -603,7 +643,7 @@
       if (!search.open && performance.getEntriesByType('navigation')[0]?.type === 'back_forward') openSearch(riverSearch);
     });
   }
-  search.addEventListener('close',() => {restore = null;});
+  search.addEventListener('close',() => {restore = null;composing=false;});
   $('.close').addEventListener('click',() => search.close());
   // 浏览器会先用 Esc 清空 search 输入框。统一为关闭面板并保留检索词，中文组词期间交给输入法。
   input.addEventListener('keydown',e => {
@@ -634,7 +674,9 @@
   });
   more.addEventListener('click',appendPage);
   $('.clear').addEventListener('click',() => {scope = 'all'; if(!outside)input.value = ''; refresh(); input.focus();});
-  input.addEventListener('input',() => {restore = null; refresh();});
+  input.addEventListener('compositionstart',()=>{composing=true});
+  input.addEventListener('compositionend',()=>{composing=false;restore=null;refresh()});
+  input.addEventListener('input',e => {if(!e.isComposing){restore=null;refresh()}});
   filters.forEach(button => button.addEventListener('click',() => {
     if (scope === button.dataset.filter) return;
     restore = null; scope = button.dataset.filter; refresh();

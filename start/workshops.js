@@ -17,6 +17,27 @@
   // 从首页示例进入同一篇时复用计算，当前选项和动画仍由各自页面独立维护。
   const computed = new WeakMap();
 
+  // 临时查阅只保存该会话、该篇文章的条件序号。未改过参数时借用主线工况。
+  const workKey=id=>id.startsWith('course-')?'lab/work-'+id.slice(7):'work-'+id;
+  const consultKey=(host,id)=>'consult-work/'+(host.dataset.rwSession||'reader')+'/'+id;
+  const validStep=(step,w)=>Number.isInteger(step)&&step>=0&&step<w.steps.length;
+  function saveStep(state,id,step){
+    const key=workKey(id);
+    return id.startsWith('course-')?state.set(key,{params:[],step}):state.local(key,{step});
+  }
+  /** 仅在读者选择“从这里继续”时调用。host 是 build 的原容器，id 为对应文章号。
+   * 退出查阅态后原控件直接写主线。没有修改不写入，存储失败则保留本机副本。
+   * 返回是否已将合法的临时条件保存到主线，不改变主线的阅读位置或评分。 */
+  function adopt(host,id){
+    if(!host?.hasAttribute('data-rw-session'))return false;
+    const key=consultKey(host,id),state=window.RiverResume,w=get(id);
+    delete host.dataset.rwSession;
+    const step=state?.local(key)?.step;
+    if(!w||!validStep(step,w)||!saveStep(state,id,step))return false;
+    state.local(key,null);
+    return true;
+  }
+
   /** 固定标尺来比较不同工况。负值保留方向，阈值和零点不随选项跳动。 */
   function scale(rows){
     const numbers=rows.flatMap(r=>[r.cap,r.threshold,...(r.line||[]),...(r.lines||[]).map(pair=>pair[1])]).filter(Number.isFinite);
@@ -71,14 +92,24 @@
     }
     return graph;
   }
-  /** 手机用直接点选的刻度，保留原生键盘操作；换条件只替换结果，不移动焦点。 */
-  function mount(host,id,compact=false){
+  /** 在 host 中按文章号建立实验。compact 为封面简图，options.signal 由正文卸载时中止。
+   * 仅读者主动调档时通知 options.change。角度实验额外返回一个跟随当前排队时间重算的函数。 */
+  function mount(host,id,compact=false,options={}){
     const w=get(id);if(!host||!w)return;
-    if(!computed.has(w)){
-      const rows=w.steps.map(x=>w.draw(x));
-      computed.set(w,{rows,range:scale(rows)});
+    const state=window.RiverResume,key=workKey(id);
+    state?.importTrial?.(id);
+    const consult=host.closest('[data-rw-session]');
+    const dynamic=id==='course-1-1'&&typeof w.describe==='function';
+    const angle=()=>window.RiverLabs?.state?.('angle',{temporary:!!consult?.hasAttribute('data-rw-session'),
+      session:consult?.dataset.rwSession})||state?.get('lab/angle')||{queue:18};
+    let queue=dynamic?angle().queue:undefined;
+    // 排队时间随本次查阅或主线改变，不能把同一课另一处的排队条件缓存到这张图里。
+    function compute(){
+      const rows=w.steps.map(x=>dynamic?w.draw(x,queue):w.draw(x));
+      return {rows,range:scale(rows)};
     }
-    const {rows,range}=computed.get(w);
+    if(!dynamic&&!computed.has(w))computed.set(w,compute());
+    let {rows,range}=dynamic?compute():computed.get(w);
     const shell=node('div','rw-lab'+(compact?' rw-mini':'')),panel=node('div','rw-panel');
     const screen=node('div','rw-screen'),controls=node('div','rw-controls');
     const axis=node('div','rw-axis'),group=node('div','rw-switch');
@@ -94,12 +125,20 @@
     // 换参数后，读数下方先解释变化，再给出逐步计算依据。
     if(!compact)shell.append(why,math);
     host.replaceChildren(shell);
+    function savedStep(){
+      const draft=state&&consult?.hasAttribute('data-rw-session')&&state.local(consultKey(consult,id));
+      const saved=validStep(draft?.step,w)?draft:state&&(id.startsWith('course-')?state.get(key):state.local(key));
+      return validStep(saved?.step,w)?saved.step:w.initial??0;
+    }
     let current=-1;
-    function choose(i){
+    // 两端用教材中的条件序号交接。保留同一课完整日课和阅读的独立位置。
+    // 旧软件站没有续学模块时照常可用。恢复、预渲染和重排均不反向写入。
+    function choose(i,active=false){
       if(current===i)return;
       const out=rows[i],prev=rows[current];current=i;
       host.dataset.step=String(i);
       host.dataset.readout=w.axis+' = '+w.steps[i]+(w.unit||'')+'，'+out.label+' = '+out.value+'。'+out.math;
+      if(dynamic&&options.intro)options.intro.textContent=w.describe(queue);
       const header=node('div','rw-result');
       header.append(node('span','',out.label),node('b','',out.value));
       const legend=node('div','rw-legend');
@@ -108,20 +147,44 @@
       if(Number.isFinite(out.threshold))legend.append(node('span','rw-line-key','参考线 '+out.threshold+(unit||'')));
       else legend.append(node('span','','教学示例'));
       screen.replaceChildren(header,chart(out,range,prev),legend);
+      // 柱长使用归一化刻度，控制区同时提供带单位的实际读数，换档后一起重算。
+      if(out.readouts){
+        const line=node('div','rw-axis rw-readouts');
+        for(const value of out.readouts)line.append(node('span','',value));
+        header.after(line);
+      }
       for(const [j,b] of [...group.children].entries())b.setAttribute('aria-pressed',String(i===j));
       math.textContent=out.math;why.textContent=out.explain;
       reset.disabled=i===w.initial;
+      if(active&&state){
+        if(consult?.hasAttribute('data-rw-session'))state.local(consultKey(consult,id),{step:i});
+        else saveStep(state,id,i);
+        options.change?.();
+      }
     }
     w.steps.forEach((v,i)=>{
-      const b=node('button','rw-step',v);b.addEventListener('click',()=>choose(i));group.append(b);
+      const b=node('button','rw-step',v);b.addEventListener('click',()=>choose(i,true));group.append(b);
     });
     group.addEventListener('keydown',e=>{
       const i=({ArrowRight:current+1,ArrowLeft:current-1,Home:0,End:rows.length-1})[e.key];
       if(i==null)return;
-      e.preventDefault();choose((i+rows.length)%rows.length);group.children[current].focus({preventScroll:true});
+      e.preventDefault();choose((i+rows.length)%rows.length,true);group.children[current].focus({preventScroll:true});
     });
-    reset.addEventListener('click',()=>{choose(w.initial);group.children[current].focus({preventScroll:true})});
-    choose(w.initial??0);
+    reset.addEventListener('click',()=>{choose(w.initial,true);group.children[current].focus({preventScroll:true})});
+    choose(savedStep());
+    // 恢复和远端更新均不产生新编辑。查阅仍优先使用自己的临时档位。
+    if(options.signal&&state?.subscribe&&id.startsWith('course-')){
+      const stop=state.subscribe(event=>{if(event.keys.includes(key))choose(savedStep())});
+      options.signal.addEventListener('abort',stop,{once:true});
+    }
+    if(dynamic)return value=>{
+      if(!Number.isInteger(value?.queue)||queue===value.queue)return;
+      queue=value.queue;
+      ({rows,range}=compute());
+      const selected=current;
+      current=-1;
+      choose(selected);
+    };
   }
   // 给原有目录添加一个稳定小节。旧地址、书签和专栏的自测均继续有效。
   function extend(a){
@@ -140,15 +203,17 @@
     for(const pair of w.sources||[])if(!sources.some(s=>s[1]===pair[1]))sources.push(pair);
     return Object.assign(a,{sources,quiz:w.quiz||a.quiz,version:2,mins:a.mins+(w.code?3:2)});
   }
-  function build(host,id){
-    const w=get(id),box=node('div','rw-frame');
-    host.append(node('p','rw-intro',w.intro),box,node('p','rw-insight',w.insight));
-    mount(box,id);
+  /** 正文与对照实验共用同一个会话。返回值交给上方仪表，便于排队时间变化时更新说明和计算。 */
+  function build(host,id,options={}){
+    const w=get(id),box=node('div','rw-frame'),intro=node('p','rw-intro',w.intro);
+    host.append(intro,box,node('p','rw-insight',w.insight));
+    const update=mount(box,id,false,{...options,intro});
     if(w.code){
       const fold=node('details','rw-code'),pre=node('pre');
       pre.append(node('code','',w.code));fold.append(node('summary','','用 '+(w.lang||'代码')+' 复核这个例子'),pre);
       host.append(fold);
     }
+    return update;
   }
   function preview(host,a){
     if(!host||host.dataset.article===a.id)return;
@@ -157,5 +222,5 @@
     if(!plate&&get(a.id))mount(host,a.id,true);
     host.closest('.rh-cover').classList.toggle('has-plate',!!host.children.length);
   }
-  window.RiverWorkshop={extend,build,preview,mount};
+  window.RiverWorkshop={extend,build,preview,mount,adopt};
 })();

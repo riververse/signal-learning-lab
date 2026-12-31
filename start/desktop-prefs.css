@@ -1,0 +1,115 @@
+/* 主题变量仅在读本作用域内生效。工具图表读取容器上的 dark 和 still 标记。 */
+#rd-book[data-theme="light"]{
+  --rb-paper:#faf9f3;--rb-ink:#12353b;--rb-muted:#54716f;--rb-line:#dce5df;
+  --rb-tea:#086658;--rb-soft:#deeee7;--rb-card:#fffef9;--rb-warning:#b65220;
+  --rb-accent-text:#fff;--rb-shade:#001f266b;color-scheme:light
+}
+#rd-book[data-theme="dark"]{
+  --rb-paper:#101f22;--rb-ink:#e3f1e8;--rb-muted:#a5bdb9;--rb-line:#2a4343;
+  --rb-tea:#83dec4;--rb-soft:#1f413d;--rb-card:#172b2e;--rb-warning:#ffc075;
+  --rb-accent-text:#092e2d;--rb-shade:#00171cc2;color-scheme:dark
+}
+#rd-book[data-motion="off"],#rd-book[data-motion="off"] *,
+#rd-book[data-motion="off"] *::before,#rd-book[data-motion="off"] *::after,
+#rd-book[data-motion="off"] dialog::backdrop{
+  animation:none!important;transition:none!important;scroll-behavior:auto!important
+}
+#rd-book #rb-prefs{
+  --rbp-pad:clamp(18px,3vw,28px);
+  box-sizing:border-box;position:fixed;inset:0;margin:auto;
+  width:min(460px,calc(100% - 32px));height:fit-content;min-height:0;max-width:none;
+  max-height:90vh;max-height:90dvh;padding:12px var(--rbp-pad) var(--rbp-pad);
+  border-radius:20px;border:1px solid var(--rb-line);
+  box-shadow:0 24px 90px #001c2230;background:var(--rb-card);color:var(--rb-ink);
+  font:400 15px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+  text-align:start;letter-spacing:normal;overflow:hidden;overscroll-behavior:contain
+}
+#rd-book #rb-prefs:not([open]){display:none}
+#rd-book #rb-prefs[open]{display:flex;flex-direction:column;align-items:stretch;gap:0}
+#rd-book #rb-prefs::backdrop{background:var(--rb-shade,#001f2680)}
+#rd-book #rb-prefs *{box-sizing:border-box}
+#rb-prefs .rbp-head{display:flex;align-items:center;justify-content:space-between;min-height:46px;gap:16px}
+#rb-prefs .rbp-head h2{font:700 21px/1.5 var(--serif,"Songti SC",STSong,serif);color:inherit;margin:0}
+#rd-book #rb-prefs button{
+  display:inline-flex;min-width:0;min-height:42px;align-items:center;justify-content:center;
+  background:none;color:inherit;font:inherit;font-variant-numeric:tabular-nums;
+  padding:5px 6px;border-radius:9px;border:0;cursor:pointer;touch-action:manipulation;
+  letter-spacing:normal;text-align:center;white-space:normal;line-height:1.4;box-shadow:none
+}
+#rd-book #rb-prefs .rbp-dismiss{width:44px;margin-right:-10px;font:400 25px/1 system-ui;color:var(--rb-muted)}
+#rb-prefs .rbp-scroll{
+  min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  padding:0 4px 2px;margin:0 -4px;scrollbar-width:thin
+}
+#rb-prefs .rbp-label{font-size:16px;font-weight:650;margin:14px 0 7px}
+#rb-prefs .rbp-options{
+  display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:3px;
+  padding:3px;background:var(--rb-soft);border-radius:12px
+}
+#rd-book #rb-prefs [role="radio"]{font-size:14px;padding-inline:3px}
+#rd-book #rb-prefs [aria-checked="true"]{
+  background:var(--rb-card);color:var(--rb-tea);font-weight:700;box-shadow:0 1px 4px #06352a0d
+}
+#rd-book #rb-prefs .rbp-preview{
+  font:400 var(--rb-size,17px)/var(--rb-leading,1.87) system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+  margin:16px 0 8px;color:var(--rb-ink);overflow-wrap:anywhere;text-wrap:balance
+}
+#rd-book #rb-prefs .rbp-warning{margin:0;font-size:14px;line-height:1.6;color:var(--rb-warning)}
+#rd-book #rb-prefs .rbp-warning:empty{display:none}
+#rd-book #rb-prefs .rbp-done{
+  margin-top:10px;min-height:48px;border-radius:13px;color:var(--rb-accent-text);background:var(--rb-tea);font-weight:650
+}
+#rd-book #rb-prefs button:focus-visible{outline:2px solid var(--rb-warning);outline-offset:1px}
+@media(hover:hover){
+  #rd-book #rb-prefs :is(.rbp-dismiss,[aria-checked="false"]):hover{color:var(--rb-tea);background:var(--rb-paper)}
+  #rd-book #rb-prefs .rbp-done:hover{filter:brightness(1.06)}
+}
+@media(max-width:540px){
+  #rd-book #rb-prefs{
+    width:100%;margin:auto 0 0;border-radius:24px 24px 0 0;padding-top:8px;
+    padding-bottom:max(14px,env(safe-area-inset-bottom,0px))
+  }
+  #rb-prefs .rbp-label{margin-top:12px}
+}
+@media(max-height:680px) and (max-width:540px){
+  #rb-prefs .rbp-label{margin:5px 0 3px}
+  #rd-book #rb-prefs .rbp-preview{margin:8px 0 4px}
+}
+@media(max-height:520px){
+  #rd-book #rb-prefs{max-height:96dvh;padding-block:6px 10px}
+  #rb-prefs .rbp-label{margin-top:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #rd-book #rb-prefs[open]{animation:rbp-in .22s ease-out both}
+  #rd-book #rb-prefs[open]::backdrop{animation:rbp-veil .18s ease-out both}
+  #rd-book #rb-prefs button{transition:color .12s,background-color .12s}
+  @keyframes rbp-in{from{opacity:0;transform:translateY(30px)}}
+  @keyframes rbp-veil{from{opacity:0}}
+}
+/* 本机编辑器在 body 直下，通过可见读本决定纸色，不影响从学习记录打开的编辑框。 */
+body:has(#rd-book.dark:not([hidden])) #rdr-editor{
+  --rdr-ink:#e3f1e8;--rdr-muted:#a5bdb9;--rdr-green:#83dec4;--rdr-rule:#2a4343;
+  color-scheme:dark;background:#172b2e;max-height:90dvh;height:fit-content
+}
+body:has(#rd-book.dark:not([hidden])) #rdr-editor :is(textarea,blockquote){background:#101f22}
+body:has(#rd-book.dark:not([hidden])) #rdr-editor #rdr-save{color:#092e2d}
+body:has(#rd-book.dark:not([hidden])) #rdr-editor #rdr-diff{background:#373127;color:#ffc075}
+/* 课内解释和提问也挂在 body。跟随当前读本，关闭后不把夜间配色带到首页或手册。 */
+body:has(#rd-book.dark) #river-ask{
+  --ra-paper:#172b2e;--ra-ink:#e3f1e8;--ra-muted:#a5bdb9;--ra-sea:#83dec4;--ra-line:#365051;
+  color-scheme:dark
+}
+body:has(#rd-book.dark) #river-ask :is(.ra-close,.ra-instant,.ra-copy,.ra-modes button){background:#1f413d}
+body:has(#rd-book.dark) #river-ask :is(textarea,input[type=url],.ra-modes button[aria-pressed=true]){
+  background:#101f22;border-color:#537673
+}
+body:has(#rd-book.dark) #river-ask .ra-answer{color:var(--ra-ink)}
+body:has(#rd-book.dark) #river-ask :is(.ra-warning,.ra-hint:hover,summary:hover){color:#ffc075}
+body:has(#rd-book.dark) #river-ask .ra-route{color:#092e2d;background:var(--ra-sea)}
+body:has(#rd-book.still) :is(#rdr-editor,#river-ask),
+body:has(#rd-book.still) :is(#rdr-editor,#river-ask) *,
+body:has(#rd-book.still) :is(#rdr-editor,#river-ask)::backdrop{animation:none!important;transition:none!important}
+@media(forced-colors:active){
+  #rd-book #rb-prefs button{border:1px solid ButtonText}
+  #rd-book #rb-prefs [aria-checked="true"]{outline:2px solid Highlight;outline-offset:-4px}
+}

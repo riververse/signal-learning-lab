@@ -1,0 +1,36 @@
+/* 探索页按需载入，选择器限定容器，避免影响阅读器和内嵌实验。 */
+.explorer{font:15px/1.62 var(--sans,system-ui,sans-serif);overflow-anchor:none}
+.explorer .exp-search{display:flex;align-items:center;gap:8px;min-height:45px;border-radius:13px;padding:0 9px 0 13px;margin:5px 0 10px;background:var(--mint);background:color-mix(in srgb,var(--mint) 65%,var(--paper));color:var(--soft)}
+.explorer .exp-search input{min-width:0;flex:1;width:100%;background:none;border:none;min-height:44px;font:inherit;font-size:16px;color:var(--ink);padding:0 2px}
+.explorer .exp-search input::placeholder{color:var(--soft)}
+.explorer .exp-search:focus-within{box-shadow:0 0 0 2px var(--jade)}
+@media(forced-colors:none){.explorer .exp-search input:focus-visible{outline:none}}
+.explorer .exp-search input::-webkit-search-cancel-button{display:none}
+.explorer .exp-search button{min-width:38px;min-height:44px;text-align:center;font-size:16px}
+.explorer .exp-tabs{display:flex;gap:18px;margin:2px 0 12px;border-bottom:1px solid var(--border);justify-content:flex-start;overflow-x:auto}
+.explorer .exp-tabs button{font-size:14px;color:var(--soft);min-height:45px;white-space:nowrap;border-bottom:2px solid transparent}
+.explorer .exp-tabs button[aria-pressed=true]{font-weight:630;color:var(--jade);border-color:var(--jade)}
+.explorer .exp-heading{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:17px 0 6px}
+.explorer .exp-heading h2{font:650 16px/1.62 var(--sans,system-ui,sans-serif);margin:0}
+.explorer .exp-heading small,.explorer .exp-sub{font:13px/1.58 var(--sans,system-ui,sans-serif);color:var(--soft)}
+.explorer .exp-sub{margin:10px 0 3px}
+.explorer .exp-line{display:flex;justify-content:space-between;align-items:center;gap:10px;position:relative;min-height:56px;width:100%;padding:12px 1px;font-size:15px;line-height:1.52;text-align:left;overflow-wrap:anywhere;color:var(--ink);border:0;border-bottom:1px solid var(--border);text-decoration:none}
+.explorer .exp-item{flex:1;min-width:0}
+.explorer .exp-item small{font:12px/1.58 var(--sans,system-ui,sans-serif);display:block;margin-top:3px;color:var(--soft)}
+.explorer .exp-item .exp-context{font-size:13px;margin-top:5px}
+.explorer .exp-number{flex:none;min-width:24px;white-space:nowrap;font:500 13px/1.5 ui-monospace,monospace;color:var(--soft)}
+.explorer .exp-arrow{flex:none;font-size:19px;line-height:1.3;color:var(--soft)}
+.explorer .week{border:none}
+.explorer .weekline{font-weight:630;min-height:60px}
+.explorer .weekline .exp-number{color:var(--jade);font-size:15px}
+.explorer .daylist{padding:0}
+.explorer .readline{padding-left:13px}
+.explorer .weekline[aria-expanded=true],.explorer .exp-line[aria-current=step],.explorer .exp-line[aria-current=step] .exp-number{font-weight:600;color:var(--jade)}
+.explorer .exp-delivery{margin:12px 0;padding:12px 15px;border-radius:12px;background:var(--mint);color:var(--ink);font-size:14px;line-height:1.7}
+.explorer .exp-delivery strong{display:block;font-size:13px;color:var(--jade)}
+.explorer .exp-recent{padding:0;scroll-snap-type:x mandatory}
+.explorer .exp-recent .exp-line{scroll-snap-align:start}
+.explorer .exp-more{display:block;font-size:13px;min-height:44px;color:var(--jade);padding:0 1px}
+.explorer .exp-extra{border-left:2px solid var(--mint);padding-left:10px}
+.explorer .exp-empty{margin:24px 0;overflow-wrap:anywhere}
+@media(max-width:360px){.explorer .exp-tabs{gap:13px}}

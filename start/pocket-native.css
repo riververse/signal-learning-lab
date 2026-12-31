@@ -1,0 +1,424 @@
+/* 随身读本的四个一级页面。底栏参与布局，不覆盖正文、系统手势区或输入法。
+ * 只在随身入口加载。正文、查阅层和桌面读本保留各自的排版。 */
+#surface.top-page{
+  --pn-back:var(--paper);--pn-cell:var(--card);--pn-rule:var(--line);--pn-segment:#f1f3f7;
+  --pn-shadow:0 1px 4px #1c37630a,0 6px 18px #233b6a12,0 -3px 12px #306cf009;
+  --pn-selected:#e9f2ff;--pn-label:#525e70;--pn-head:var(--ink);
+  --pn-snap:cubic-bezier(.2,.83,.25,1.09);
+  --pn-radius:19px;
+  background:var(--pn-back);color:var(--pn-head)
+}
+.dark #surface.top-page{
+  --pn-segment:#1e212a;--pn-cell:#1a1e28;
+  --pn-shadow:0 3px 12px #0002;--pn-selected:#213968;--pn-label:#bac3d5
+}
+
+#surface.top-page #head{background:var(--pn-back);gap:3px;padding-right:calc(var(--gap) - 5px)}
+#surface.top-page #head .htitle{font:700 27px/1.36 var(--sans);letter-spacing:.022em}
+#surface.top-page #head :is(.iconbtn,.mine-tool){min-width:44px;min-height:44px;border-radius:50%}
+#surface.top-page #head :is(.iconbtn,.mine-tool):active{background:var(--pn-segment)}
+#surface.top-page #head .mine-tool{font-size:18px}
+#surface.top-page #head .today-time{font-variant-numeric:tabular-nums;color:var(--pn-label)}
+#surface.top-page #dock{background:var(--pn-back);padding-block:8px 10px}
+#surface.top-page #dock .btn{border-radius:25px;font-size:16px}
+#surface.top-page #dock .outline{background:var(--pn-cell)}
+#surface.top-page #scroll .todayPage .lead{line-height:1.78;color:var(--pn-label);margin-block:6px 17px}
+#surface.top-page #scroll .todayPage h1{font-family:var(--sans);font-weight:700;margin-block:11px 13px;letter-spacing:.016em;text-wrap:balance}
+#surface.top-page #scroll .todayPage .kicker{margin-top:7px}
+#surface.top-page .todayPage .today-tips{color:var(--pn-label);margin-block:11px}
+
+/* 原导航依然提供按钮语义和旧 WebView 的左侧位置。新浏览器按四等分滑动
+ * 同一个选中标记，不需要通过测量按钮宽度触发重排。 */
+#surface.top-page #nav{
+  margin:2px max(12px,calc(var(--gap) - 4px)) 9px;border:0;border-radius:34px;
+  padding:4px 0;box-shadow:var(--pn-shadow),inset 0 0 0 1px var(--pn-rule);
+  background:var(--pn-cell)
+}
+#surface.top-page #nav button{
+  font-size:12px;font-weight:520;gap:0;min-height:49px;align-content:center;
+  color:var(--pn-label);line-height:1.4;border-radius:30px
+}
+#surface.top-page #nav button:active,#surface.top-page :is(.exp-tabs,.pl-modes) button:active{transform:none}
+#surface.top-page #nav button i{height:26px;width:auto}
+#surface.top-page #nav button[aria-current]{font-weight:680;color:var(--jade)}
+#surface.top-page #tabbar{top:4px;bottom:4px;height:auto;width:22%;margin-left:-11%;background:var(--pn-selected)}
+@supports selector(:has(*)){
+  #surface.top-page #tabbar{
+    width:25%;margin:0;left:0!important;background:none;
+    transform:translateX(var(--pn-x,0%));transition:transform .32s var(--pn-snap)
+  }
+  #tabbar::after{content:"";position:absolute;inset:0 5px;background:var(--pn-selected);border-radius:inherit}
+  #nav:has(button:nth-of-type(2)[aria-current]){--pn-x:100%}
+  #nav:has(button:nth-of-type(3)[aria-current]){--pn-x:200%}
+  #nav:has(button:nth-of-type(4)[aria-current]){--pn-x:300%}
+}
+
+/* 探索和实验室是同级切换，项目数不同，手势热区均分整行。 */
+#surface.top-page .explorer .exp-search{background:var(--pn-segment);border-radius:15px;margin:1px 0 12px}
+#surface.top-page .explorer .exp-search button{min-width:44px}
+#surface.top-page :is(.exp-tabs,.pl-modes){
+  position:relative;isolation:isolate;display:flex;gap:0;padding:3px;
+  background:var(--pn-segment);border:none;border-radius:15px;overflow:visible;margin:6px 0 13px
+}
+#surface.top-page :is(.exp-tabs,.pl-modes) button{
+  flex:1;min-width:0;border:none;min-height:44px;border-radius:12px;
+  font-size:14px;line-height:1.35;text-align:center;color:var(--pn-label);white-space:normal;padding:0 2px
+}
+#surface.top-page :is(.exp-tabs,.pl-modes) button[aria-pressed=true]{
+  color:var(--jade);font-weight:650;background:var(--pn-cell);box-shadow:0 1px 4px #1737671c
+}
+@supports selector(:has(*)){
+  #surface.top-page :is(.exp-tabs,.pl-modes) button[aria-pressed=true]{background:none;box-shadow:none}
+  #surface.top-page :is(.exp-tabs,.pl-modes)::before{
+    content:"";position:absolute;z-index:-1;inset:3px auto 3px 3px;
+    width:calc((100% - 6px)/var(--pn-count,3));pointer-events:none;border-radius:12px;
+    background:var(--pn-cell);box-shadow:0 1px 4px #1737671c;
+    transform:translateX(var(--pn-at,0%));transition:transform .27s var(--pn-snap)
+  }
+  .pl-modes{--pn-count:4}
+  :is(.exp-tabs,.pl-modes):has(button:nth-child(2)[aria-pressed=true]){--pn-at:100%}
+  :is(.exp-tabs,.pl-modes):has(button:nth-child(3)[aria-pressed=true]){--pn-at:200%}
+  .pl-modes:has(button:nth-child(4)[aria-pressed=true]){--pn-at:300%}
+}
+#surface.top-page .labpage .pl-heading:first-child{margin-top:3px}
+#surface.top-page .labpage .pl-read>.row{border:0}
+#surface.top-page :is(.labpage,.explorer) :is(.pl-heading,.exp-heading){margin-bottom:10px}
+#surface.top-page .vista{border-radius:var(--pn-radius)}
+#surface.top-page .explorer .exp-line{font-size:15px;line-height:1.65;letter-spacing:.018em}
+#surface.top-page .explorer .exp-item{line-break:strict;text-wrap:balance}
+#surface.top-page .explorer .exp-item small{line-height:1.65;letter-spacing:.02em;text-wrap:pretty}
+#surface.top-page .explorer .exp-sub{letter-spacing:.018em;text-wrap:pretty}
+#surface.top-page :is(.explorer .week,.mine-home>.mine-row){background:var(--pn-cell)}
+#surface.top-page .explorer .week{
+  padding:0 14px;border-radius:var(--pn-radius) var(--pn-radius) 0 0
+}
+#surface.top-page .explorer .week+.week{border-radius:0}
+#surface.top-page .explorer .week:last-child{border-bottom-left-radius:var(--pn-radius);border-bottom-right-radius:var(--pn-radius)}
+#surface.top-page .explorer .week .exp-line{border-bottom-color:var(--pn-rule);min-height:56px;padding-block:12px}
+#surface.top-page .explorer .week .weekline{font-size:16px;font-weight:570}
+#surface.top-page .explorer .week:last-child .weekline[aria-expanded=false],
+#surface.top-page .explorer .week .readline:last-child{border-bottom-color:transparent}
+#surface.top-page .explorer .exp-delivery{margin:0;padding:12px 13px;border-radius:13px}
+#surface.top-page .explorer .exp-sub{line-height:1.78;font-size:14px}
+#surface.top-page .explorer .week .daylist{padding-bottom:13px}
+#surface.top-page .explorer .week .readline{padding-left:3px}
+#surface.top-page .explorer .week .readline[aria-current]{background:linear-gradient(90deg,var(--pn-selected),transparent);border-radius:10px}
+#surface.top-page .explorer .week .weekline .exp-number{font-size:14px}
+#surface.top-page .explorer .week .exp-arrow{line-height:1}
+#surface.top-page .explorer .weekline .exp-arrow{
+  font-size:0;border:solid currentColor;border-width:0 1.6px 1.6px 0;width:8px;height:8px;
+  transform:rotate(45deg);margin:-3px 4px 0 0
+}
+#surface.top-page .explorer .weekline[aria-expanded=true] .exp-arrow{transform:rotate(225deg);margin-top:4px}
+#surface.top-page .mine-home>.mine-row{
+  position:relative;min-height:57px;padding:11px 15px;font-size:16px;border:0;
+  border-radius:var(--pn-radius) var(--pn-radius) 0 0
+}
+#surface.top-page .mine-home>.mine-row+.mine-row{border-top-left-radius:0;border-top-right-radius:0}
+#surface.top-page .mine-home>.mine-row+.mine-row:before{content:"";position:absolute;inset:0 0 auto 15px;height:1px;background:var(--pn-rule)}
+#surface.top-page .mine-home>.mine-row:is([data-do="mine|review"],[data-do="mine|import"]){
+  border-bottom-left-radius:var(--pn-radius);border-bottom-right-radius:var(--pn-radius)
+}
+#surface.top-page .mine-home>.mine-row small{font-size:13px}
+#surface.top-page .mine-home>.mine-row:is([data-do="mine|recent"],[data-do="mine|star"],[data-do="mine|question"],[data-do="mine|review"]) .grow{
+  display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;row-gap:0
+}
+#surface.top-page .mine-home>.mine-row .arrow{font-size:22px;color:var(--soft)}
+#surface.top-page .mine-home .mine-weeks{margin:16px 0 22px}
+#surface.top-page .mine-home .statline{background:var(--pn-cell);border-radius:var(--pn-radius);padding:15px 0;margin-top:3px}
+#surface.top-page .mine-home h3{margin:21px 0 9px}
+#surface.top-page :is(.explorer .exp-line,.mine-home>.mine-row):active{background:var(--pn-selected);transform:none}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.still) #surface.top-page .daylist{animation:pn-reveal .23s ease-out}
+  @keyframes pn-reveal{from{opacity:.3;translate:0 -5px}}
+}
+@media(prefers-reduced-motion:reduce){#surface.top-page #tabbar,#surface.top-page :is(.exp-tabs,.pl-modes)::before{transition:none}}
+html.still #surface.top-page #tabbar,html.still #surface.top-page :is(.exp-tabs,.pl-modes)::before{transition:none}
+/* 短屏只收紧装饰留白，不裁剪内容或压缩底部手势热区。 */
+@media(max-height:740px){
+  #surface.top-page #head{min-height:48px;padding-block:3px}
+  #surface.top-page #head .htitle{font-size:24px}
+  #surface.top-page #dock{padding-block:6px}
+  #surface.top-page #nav{margin-bottom:5px;padding-block:3px}
+  #surface.top-page #nav button{min-height:46px}
+  #surface.top-page #tabbar{top:3px;bottom:3px}
+  #surface.top-page #scroll .todayPage h1{font-size:clamp(22px,6.9cqw,26px);margin:9px 0}
+  #surface.top-page #scroll .todayPage .lead{margin-bottom:12px;line-height:1.72}
+}
+@media(max-width:345px){
+  #surface.top-page .explorer .week{padding-inline:11px}
+  #surface.top-page .explorer .week .weekline{font-size:15px}
+  #surface.top-page #dock .btn{font-size:15px;padding-inline:13px}
+}
+
+
+/* 纯白纸面上只给正在操作的元素留一圈环境光。光斑限制在控件内，
+ * 不在滚动层使用背景模糊或全屏固定滤镜，安卓端也不需要常驻动画。 */
+
+#surface.top-page #scroll .todayPage .kicker i{
+  background:var(--button);border-radius:50%;box-shadow:0 0 0 4px var(--tint);margin-inline:4px
+}
+#surface.top-page #head .brand svg{color:var(--jade)}
+#surface.top-page #dock .primary{box-shadow:0 4px 12px -5px #275af770}
+#surface.top-page #dock .outline{background:var(--tint);border-color:transparent}
+#surface.top-page #scroll .explorer .week{padding-inline:0}
+#surface.top-page .explorer .week .readline{padding-inline:9px}
+#surface.top-page .mine-home>.mine-row{padding-inline:0}
+#surface.top-page .mine-home>.mine-row+.mine-row:before{left:42px}
+#surface.top-page .mine-home .mine-row .arrow{color:var(--soft);opacity:.68}
+#surface.top-page .mine-home>.mine-row .grow{padding-right:7px}
+#surface.top-page .mine-home .mine-weeks{margin-bottom:19px}
+#surface.top-page .mine-home>.mine-row .grow{letter-spacing:.016em;line-height:1.68}
+#surface.top-page .mine-home>.mine-row small{line-height:1.65;text-wrap:pretty}
+.dark #surface.top-page :is(.explorer .week,.mine-home>.mine-row){background:var(--pn-back)}
+.dark #surface.top-page :is(.exp-tabs,.pl-modes){--pn-cell:#363c4c}
+#surface.top-page :is(.explorer .week .exp-line,.mine-home>.mine-row):active{background:var(--pn-selected)}
+
+
+#surface.top-page #head :is(.iconbtn,.mine-tool){color:var(--ink)}
+#surface.top-page .explorer .exp-search:focus-within{box-shadow:0 0 0 2px var(--accent)}
+
+/* 移动端仪表继承同一组语义色。共享课程和桌面实验仍按各自的图例配色。 */
+#shell :is(.river-lab,.rl-transfer),body dialog.rl-transfer{
+  --rl-bg:var(--paper);--rl-ink:var(--ink);--rl-muted:var(--muted);--rl-card:var(--wash);
+  --rl-accent:var(--accent);--rl-warn:var(--orange);--rl-line:var(--line);--rl-input:var(--card)
+}
+#shell :is(.rf-display,.ra-instrument,.rt-meter,.rd-mini,.rd-panel){
+  --rf-blue:#154fb6;--rf-dim:#48566d;--rf-axis:#9eaeca;--rf-grid:#8ea5ce45;
+  --rf-hot:#d55a05;--rf-sample:#2564d915;--rf-aura:#bfe2ff88;--rf-violet:#d9d2ff55;
+  --rf-key:#fff;--rf-edge:#3a60961a;--rf-group:#334f8711;--rf-sky:#f7faff;
+  background:radial-gradient(ellipse 80% 55% at 8% -6%,var(--rf-aura),transparent),
+    radial-gradient(ellipse 76% 66% at 104% 28%,var(--rf-violet),transparent),var(--rf-sky);
+  color:var(--ink);border-radius:23px;box-shadow:inset 0 0 0 1px var(--rf-edge)
+}
+.dark #shell :is(.rf-display,.ra-instrument,.rt-meter,.rd-mini,.rd-panel){
+  --rf-dim:#c2cde2;--rf-blue:#84caff;--rf-hot:#ffb762;--rf-axis:#8ca2c6;
+  --rf-sample:#58a6ff23;--rf-aura:#20569f99;--rf-violet:#50379766;
+  --rf-key:#313c55;--rf-edge:#b3cbff22;--rf-group:#0813267a;--rf-sky:#171e2e
+}
+#shell .rf-display small,#shell .rf-display .rf-head small{color:var(--rf-dim)}
+#shell .rf-display .rf-head strong{color:var(--rf-blue);font-size:30px;font-weight:710}
+#shell .rf-display :is(.rf-status,.rf-pair b){color:var(--rf-blue)}
+#shell .rf-display :is(.rf-status,.rf-pair b).rf-late{color:var(--orange)}
+#shell .rf-display .rf-result{color:var(--ink);font-size:14px}
+#shell .rf-display .rf-verdict{border-color:var(--rf-edge)}
+#shell .rf-graph svg>path:not([class]){stroke:var(--rf-grid)}
+#shell .rf-graph svg>path[stroke-dasharray]{stroke:var(--rf-hot)}
+#shell .rf-graph svg>path[stroke-width]:not([class]),#shell .rf-marker{stroke:var(--rf-axis)}
+#shell .rf-graph .rf-fill{fill:var(--rf-sample)}
+#shell .rf-graph :is(.rf-echo,.rf-line){stroke:var(--rf-blue)}
+#shell .rf-graph svg>circle{fill:var(--rf-blue)}
+#shell .rf-graph svg>text{fill:var(--rf-dim)}
+#shell .rf-graph svg>text[text-anchor=end]:not(.rf-value){fill:var(--orange);font-weight:550}
+#shell .rf-graph .rf-value{fill:var(--ink)}
+#shell .rf-graph .rf-pin circle:first-child{fill:var(--rf-hot);fill-opacity:.19}
+#shell .rf-graph .rf-pin circle:last-child{fill:var(--rf-hot);stroke:var(--paper)}
+#shell .rf-display button:focus-visible{outline-color:var(--rf-blue)}
+#shell .rf-display [data-rf-window] span{background:var(--rf-group);color:var(--ink)}
+#shell .rf-display [data-rf-window] .rf-v200{color:var(--rf-blue);background:var(--rf-sample)}
+#shell .rf-display [data-rf-window] span:last-child{box-shadow:inset 0 0 0 1px var(--rf-blue);outline-color:var(--rf-blue)}
+#shell .rf-display [data-rf-window] span:first-child{border-color:var(--rf-hot)}
+#shell .rf-display .rf-segment{background:var(--rf-group)}
+#shell .rf-display .rf-segment button{min-height:44px;color:var(--rf-dim)}
+#shell .rf-display .rf-transport button,#shell .rf-display .rf-segment button[aria-pressed=true]{
+  color:var(--rf-blue);background:var(--rf-key);box-shadow:0 1px 3px var(--rf-edge),inset 0 0 0 1px var(--rf-edge)
+}
+#shell .rf-display .rf-transport button:active{transform:none;background:var(--tint)}
+#shell .rf-speed button,body dialog.rl-transfer .rl-primary{background:var(--button);border-color:var(--button)}
+
+
+/* 个人中心用左侧小图标区分记录、收藏和疑问，标题与操作仍保留文字。 */
+#surface.top-page .mine-row .mine-glyph{
+  display:grid;place-items:center;width:31px;height:31px;flex-shrink:0;border-radius:10px;
+  color:var(--accent);background:var(--tint)
+}
+#surface.top-page .mine-row .ico{stroke-width:1.95}
+#surface.top-page .mine-row[data-do="mine|star"] .mine-glyph{color:var(--orange);background:var(--faint)}
+#surface.top-page .mine-row:is([data-do="mine|question"],[data-do="mine|sync"]) .mine-glyph{background:#9259ff16;color:#7642d5}
+.dark #surface.top-page .mine-row:is([data-do="mine|question"],[data-do="mine|sync"]) .mine-glyph{color:#c3afff}
+#surface.top-page .mine-row:is([data-do="mine|guide"],[data-do="mine|pause"],[data-do="mine|recent"]) .mine-glyph{background:var(--pn-segment);color:var(--pn-label)}
+#surface.top-page .mine-row .arrow{font-family:var(--sans)}
+/* 仪表读数与边界各有固定颜色，超限后保留文字和叹号，不单靠色相传达结果。 */
+#shell .ra-instrument{--ra-result:var(--rf-blue)}
+#shell .ra-instrument.ra-over{--ra-result:var(--orange)}
+#shell .ra-instrument :is(.ra-limit,.ra-axis,.ra-rpm){color:var(--rf-dim)}
+#shell .ra-instrument .ra-row span:last-child{color:var(--ink)}
+#shell .ra-instrument .ra-verdict{background:var(--rf-key)}
+#shell .ra-dial g>path:first-child:not(.ra-arc){stroke:var(--rf-grid)}
+#shell .ra-dial g[stroke]{stroke:var(--rf-dim)}
+#shell .ra-dial > path[stroke-dasharray],#shell .ra-dial g>path:nth-child(2){stroke:var(--rf-hot)}
+#shell .ra-dial .ra-needle,#shell .ra-dial circle:last-of-type{fill:var(--ink)}
+#shell .ra-dial circle:first-of-type{fill:var(--card);stroke:var(--rf-axis)}
+#shell .ra-dial text{fill:var(--rf-dim)}
+#shell .ra-dial text[fill]:not([font-size]){fill:var(--orange)}
+#shell .ra-track{background:linear-gradient(to right,var(--rf-blue) 0 50%,var(--rf-axis) 50%)}
+#shell .ra-track:before,#shell .ra-track i{background:var(--rf-blue);box-shadow:0 0 0 3px var(--rf-sample)}
+#shell .ra-track:after,#shell .ra-track b{background:var(--rf-hot);box-shadow:none}
+#shell .ra-before{border-color:var(--ink)}
+#shell .ra-instrument .ra-presets{background:var(--rf-group)}
+#shell .ra-instrument .ra-presets button{color:var(--rf-dim)}
+#shell .ra-instrument .ra-presets [aria-pressed=true]{color:var(--ra-result);background:var(--rf-key);box-shadow:0 1px 3px var(--rf-edge)}
+#shell .ra-instrument :is(.ra-axis:focus-within,button:focus-visible){outline-color:var(--rf-blue)}
+#shell .ra-instrument .ra-presets button:active{transform:none}
+#shell :is(.ra-theory .ra-code,.rf-lab pre,.rpy-panel,.rpy-code,.rw-panel){background-color:#141d32;color:#ebf3ff}
+#shell .rw-panel{--foam:#83c5ff;background-image:linear-gradient(140deg,#182945,#171e35)}
+#shell .rw-panel .rw-step:not([aria-pressed=true]){background:#344967}
+#shell .rpy-root{--rpy-green:#8bd5ff;--rpy-grid:#465976;--rpy-dim:#c2d6ed}
+
+
+/* 帧龄图把解算、传输、保持三段与图例配对。橙色虚线标明预算，
+ * 超限时保持段与超限数值一起变色，实心指针始终指向实际使用时刻。 */
+#shell .rt-meter{
+  --rt-decode:#5799f5;--rt-link:#7760da;--rt-hold:#0d9eb7;
+  --rt-state:var(--rf-blue)
+}
+.dark #shell .rt-meter{--rt-decode:#80bdff;--rt-link:#ac94ff;--rt-hold:#47d8e6}
+#shell .rt-lab[data-pass=false] .rt-meter{--rt-hold:var(--rf-hot);--rt-state:var(--orange)}
+#shell .rt-meter :is(.rt-pair,.rt-legend){color:var(--rf-dim)}
+#shell .rt-meter .rt-age{color:var(--rf-blue)}
+#shell .rt-meter .rt-total{border-color:var(--rf-grid)}
+#shell .rt-plot>path:first-child{stroke:var(--rf-grid)}
+#shell .rt-plot .rt-limit{fill:var(--orange)}
+#shell .rt-plot .rt-when{fill:var(--ink)}
+#shell .rt-plot .rt-decode{fill:var(--rt-decode)}
+#shell .rt-plot .rt-link{fill:var(--rt-link)}
+#shell .rt-plot .rt-hold{fill:var(--rt-hold)}
+#shell .rt-legend span:first-child::before{background:var(--rt-decode)}
+#shell .rt-legend span:nth-child(2)::before{background:var(--rt-link)}
+#shell .rt-legend span:last-child::before{background:var(--rt-hold)}
+#shell .rt-legend span.rt-empty::before{background:var(--rf-axis)}
+#shell .rt-plot .rt-ghost{stroke:var(--rf-axis)}
+#shell .rt-plot :is(.rt-use path,.rt-loss){stroke:var(--ink)}
+#shell .rt-plot :is(.rt-threshold,.rt-previous) path:first-child{stroke:var(--rf-sky)}
+#shell .rt-plot .rt-threshold path:last-child{stroke:var(--orange)}
+#shell .rt-plot .rt-previous path:last-child{stroke:var(--rf-dim)}
+#shell .rt-plot :is(.rt-use circle,.rt-thumb circle:first-child,.rt-thumb circle:last-child){fill:var(--ink)}
+#shell .rt-plot .rt-thumb circle:nth-child(2){fill:var(--rf-sky)}
+
+
+/* np.diff 简图与展开后的时间轴共用同一套语义色。蓝色表示正常间隔，
+ * 橙色保留给偏离计划的采样，选中的一段另用描边区分。 */
+#shell :is(.rd-mini,.rd-panel){
+  --rd-green:var(--rf-blue);--rd-orange:var(--orange);
+  --rd-dim:var(--rf-dim);--rd-panel:var(--rf-sky)
+}
+#shell .rd-mini .rd-head span,#shell .rd-mini .rd-steps button{color:var(--rf-dim)}
+#shell .rd-mini :is(.rd-head button,.rd-open b,.rd-open svg){color:var(--rf-blue)}
+#shell .rd-mini .rd-why,#shell .rd-panel .rd-eq code{color:var(--ink)}
+#shell .rd-mini .rd-steps{background:var(--rf-group)}
+#shell .rd-mini .rd-steps [aria-pressed=true]{
+  color:var(--rf-blue);background:var(--rf-key);box-shadow:0 1px 3px var(--rf-edge)
+}
+#shell .rd-mini .rd-steps button:active{transform:none}
+#shell .rd-graph svg{fill:var(--ink)}
+#shell .rd-graph svg>g[fill]{fill:var(--rf-dim)}
+#shell .rd-graph svg>path{stroke:var(--rf-axis)}
+#shell .rd-graph polyline{stroke:var(--rf-blue)}
+#shell .rd-graph :is(circle,text[fill]){color:var(--rd-green);fill:currentColor}
+#shell .rd-graph rect{color:var(--rd-green);fill:var(--rf-sample)}
+/* 共享 SVG 中用原图的橙色标记异常点，按标记换色，不依赖数值或时间顺序。 */
+#shell .rd-graph :is(circle[fill="#ffc075"],rect[fill="#795332"],text[fill="#ffdda0"]){color:var(--rd-orange)}
+#shell .rd-graph rect[fill="#795332"]{fill:var(--faint)}
+#shell .rd-graph circle.rd-mini-hit{stroke:var(--paper);stroke-width:2}
+#shell .rd-graph rect.rd-mini-hit{stroke:currentColor}
+#shell .rd-panel .rd-track{background:var(--rf-axis)}
+#shell .rd-panel :is(.rd-reference,.rd-bar span),#shell .rd-panel .rd-bars::before{border-color:var(--rf-axis)}
+#shell .rd-panel .rd-stamp:not(.rd-hit,.rd-changed){color:var(--rf-dim)}
+#shell .rd-panel .rd-stamp.rd-changed{color:var(--rd-orange)}
+#shell .rd-panel .rd-bar[aria-pressed=true]{background:var(--rf-key)}
+#shell .rd-panel .rd-eq{border-color:var(--rf-grid)}
+#shell .rd-diff .rd-code{--rd-panel:#141d32;--rd-dim:#c2d6ed;--rd-green:#8bd5ff;color:#ebf3ff}
+#shell .rd-code .rd-expected{border-color:#465976}
+
+
+/* 标题跟随手机系统字形，字号和正文行距仍使用读者设置。 */
+#shell .reader.rc-book :is(h1,.sec>h2),#shell .river-quiz h1.big,#shell .prd-panel #sheetHead h2{
+  font-family:var(--sans);letter-spacing:.016em;text-wrap:balance;line-break:strict
+}
+#shell .reader.rc-book .rc-kicker i{
+  border-radius:50%;background:var(--button);box-shadow:0 0 0 4px var(--tint);margin-inline:4px
+}
+#shell .reader.rc-book h1{font-size:clamp(21.5px,max(6.55cqw,calc(var(--reading) + 3px)),29px)}
+#shell #panel.reading-prefs .prefview{letter-spacing:.02em;line-break:strict;text-wrap:balance}
+#shell .reader.rc-book .rc-sketch{border-color:var(--line)!important}
+#shell .rc-sketch svg text[font-weight]:not([fill=white]),#shell .rc-sketch svg circle{fill:var(--accent)}
+#shell .rc-sketch svg path[stroke-width]{stroke:var(--accent)}
+#shell .rc-sketch svg rect[fill="#086658"]{fill:var(--button)}
+
+
+
+/* 认知课是次入口，不参与技术主线的进度与计数。 */
+#surface .exp-cognition,#surface a.mine-row{text-decoration:none;color:var(--ink)}
+#surface .mine-home a.mine-row:active{opacity:.7}
+#surface .exp-cognition{padding-top:14px;padding-bottom:14px;margin:7px 0 14px}
+
+
+/* 输入框、搜索图标与清除键属于同一组。只有容器提示输入焦点，键盘仍能分辨清除按钮。
+ * 用占位符的原生状态同步清除键，覆盖中文组词、返回恢复与程序回填，不多跑一次查询。 */
+#shell #surface .explorer .exp-search,#shell .prd-search{
+  gap:9px;min-height:46px;padding:0 2px 0 14px;border:0;border-radius:16px;
+  background:var(--pn-segment,var(--wash));color:var(--muted);
+  transition:background-color .18s ease,box-shadow .18s ease,color .18s ease
+}
+#shell #surface .explorer .exp-search:focus-within,#shell .prd-search:focus-within{
+  color:var(--accent);background:var(--card);box-shadow:inset 0 0 0 1.5px var(--accent),0 2px 10px #246eea0c
+}
+#shell :is(.exp-search,.prd-search) input[type=search]{
+  appearance:none;outline:0;box-shadow:none;padding:0;min-width:0;height:44px;
+  font:400 16px/1.5 var(--face);letter-spacing:normal;caret-color:var(--accent)
+}
+#shell :is(.exp-search,.prd-search) input::placeholder{font-size:15px;color:var(--muted);opacity:1}
+#shell :is(.exp-search,.prd-search)>button{
+  width:44px;height:44px;flex:none;display:grid;place-items:center;color:var(--muted);
+  border-radius:50%;outline-offset:-6px;transition:transform .14s ease,opacity .14s ease
+}
+#shell :is(.exp-search,.prd-search) input:placeholder-shown+button{visibility:hidden;opacity:0;transform:scale(.72)}
+#shell :is(.exp-search,.prd-search)>button:active{transform:scale(.86)}
+#shell .prd-radar{display:flex;justify-content:space-between;align-items:center;min-height:48px;margin:10px 0;text-decoration:none}
+@media(forced-colors:active){#shell :is(.exp-search,.prd-search):focus-within{outline:2px solid Highlight}}
+@media(prefers-reduced-motion:reduce){#shell :is(.exp-search,.prd-search),#shell :is(.exp-search,.prd-search)>button{transition:none}}
+
+
+/* 手机阅读的固定操作位。表面不做位移动画，只有内部图标跟随按压，
+ * 为反复点按、键盘、手势取消和减少动态效果保留同一目标位置。 */
+#shell #surface.top-page #head :is(.iconbtn,.mine-tool),
+#shell #surface.top-page :is(.exp-tabs,.pl-modes) button,
+#shell #surface.top-page .today-time,#shell .prd-modes button{min-width:48px;min-height:48px}
+#shell #surface .explorer .exp-search,#shell .prd-search{min-height:48px}
+#shell :is(.exp-search,.prd-search)>button{min-width:48px;min-height:48px}
+#shell #surface.top-page .today-time{gap:6px;font-size:14px;letter-spacing:.01em}
+#shell #surface.top-page .today-time .ico:last-child{color:var(--accent)}
+#shell #surface.top-page #scroll .todayPage h1{margin:9px 0 10px;letter-spacing:.003em;line-height:1.35}
+#shell #surface.top-page #scroll .todayPage .lead{font-size:16px;letter-spacing:.007em;line-height:1.7;margin:8px 0 15px;text-wrap:pretty}
+#shell .today-point{display:flex;align-items:center;gap:8px;text-align:left;width:100%;min-height:62px;
+  padding:11px 13px;margin:14px 0;border-radius:15px;color:var(--accent);background:var(--pn-selected)}
+#shell .today-point span:nth-child(2){flex:1;min-width:0}
+#shell .today-point small{display:block;font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums}
+#shell .today-point b{display:block;font-size:15px;font-weight:620;line-height:1.52;color:var(--ink);text-wrap:balance}
+#shell .today-point:active{box-shadow:inset 0 0 0 1.5px var(--accent)}
+#shell .today-goal{border-bottom:1px solid var(--line);padding:0 0 2px}
+#shell .today-goal summary{display:flex;align-items:center;justify-content:space-between;min-height:50px;cursor:pointer;list-style:none;font-weight:560;font-size:15px}
+#shell .today-goal summary:after{content:"＋";color:var(--accent);font-size:18px}
+#shell .today-goal[open] summary:after{content:"−"}
+#shell .today-goal p{margin:0 0 12px;line-height:1.75;font-size:15px}
+#shell .today-goal small{color:var(--accent);font-size:13px;font-weight:600}
+#shell #surface .exp-cognition{display:flex;gap:8px;align-items:center;min-height:48px;margin:6px 0 0;padding:7px 0}
+#shell #surface .exp-cognition .exp-item{flex:1}
+#shell #surface .exp-cognition small{font-size:13px;color:var(--muted)}
+#shell .explorer .exp-plan{margin:9px 0 1px;gap:10px}
+#shell .exp-plan h2{font-size:18px}
+#shell .exp-plan .tlink{margin-left:auto;min-width:56px;min-height:48px}
+#shell .explorer .exp-suggest{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px}
+#shell .explorer .exp-suggest button{padding:0 12px;background:var(--pn-selected);border-radius:12px;min-height:48px;color:var(--accent);font-size:15px}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.still) #shell :is(.iconbtn,.today-point,#nav button) .ico{transition:transform .26s cubic-bezier(.2,.88,.28,1.24)}
+  html:not(.still) #shell :is(.iconbtn,.today-point,#nav button):active .ico{transform:scale(.9);transition-duration:.09s}
+  html:not(.still) #shell .today-goal[open] p{animation:pn-note .21s ease-out}
+}
+@keyframes pn-note{from{opacity:.1;transform:translateY(-3px)}to{opacity:1;transform:none}}
+
+
+/* 目录和正文支持一进页就定位并点选。视口只淡入，不横移，以免锚点在点击时重新定位。 */
+@keyframes pk-settle{from{opacity:.82}to{opacity:1}}
+#surface:is([data-page="read"],[data-page="library"]) #scroll.entry{animation:pk-settle .16s ease-out}
+

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 冷启动时系统先画窗口。此时页面偏好尚未读取，暂时跟随设备夜间模式。 -->
+    <style name="RiverTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/night_paper</item>
+        <item name="android:statusBarColor">@color/night_paper</item>
+        <item name="android:navigationBarColor">@color/night_paper</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:colorAccent">@color/night_accent</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+</resources>

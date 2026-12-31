@@ -1,0 +1,96 @@
+/* 只控制手机实验室的图外布局。每个模型自己决定仪表、单位和判定的显示。 */
+.labpage.pad{padding-block:4px 25px;overflow-anchor:none}
+.labpage .pl-heading{
+  display:flex;align-items:center;justify-content:space-between;gap:9px;
+  margin:17px 0 6px;line-height:1.62;
+}
+.labpage .pl-heading h2{margin:0;font:650 16px/1.62 var(--sans,var(--face))}
+.labpage .pl-heading small{font-size:13px;color:var(--soft,var(--muted))}
+.labpage .pl-modes{
+  display:flex;gap:4px;margin:8px 0;padding:3px;border-radius:12px;
+  background:var(--mint,var(--tint));
+}
+.labpage .pl-modes button{
+  flex:1;min-width:0;min-height:40px;padding:4px;
+  font-size:14px;line-height:1.35;text-align:center;border-radius:9px;
+  overflow-wrap:anywhere;transition:background .12s,color .12s;
+}
+.labpage .pl-modes button[aria-pressed="true"]{
+  color:var(--jade,var(--accent));background:var(--card);font-weight:650;
+  box-shadow:0 1px 4px #00191514;
+}
+.labpage .quickGraph{margin:14px 0 8px;min-width:0}
+.labpage .row{padding-block:12px;gap:10px;line-height:1.52;overflow-wrap:anywhere}
+.labpage .row b{font:400 15px/1.52 var(--sans,var(--face))}
+.labpage .row small{margin-top:3px;font-size:12px;color:var(--soft,var(--muted))}
+.labpage .pl-read .tlink{min-height:46px}
+.labpage .lastlab{margin:9px 0 12px;overflow-wrap:anywhere}
+.labpage .flowBanner{margin-top:16px}
+
+/* 首屏把实验问题与曲线放在一起，保留一条可连续切换的分类轨道。 */
+#surface.top-page .labpage .pl-modes{margin-top:0}
+#surface.top-page .labpage .pl-modes button{min-height:48px}
+.labpage .pl-question{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:14px 0 9px}
+.labpage .pl-question h2{margin:0;font:650 17px/1.48 var(--sans);text-wrap:balance}
+.labpage .pl-question small{font-size:12px;color:var(--pn-label);white-space:nowrap}
+.labpage .quickGraph{margin:0}
+.labpage .pl-compare{text-align:center;margin:8px 0}
+.labpage .pl-compare button{
+  min-height:48px;display:inline-flex;align-items:center;justify-content:center;width:100%;
+  gap:8px;color:var(--accent);font:600 15px/1.5 var(--sans);padding-inline:12px;border-radius:14px;
+  border:1px solid var(--pn-rule)
+}
+.labpage .pl-compare button[aria-pressed=true]{background:var(--pn-segment);border-color:transparent;border-radius:14px 14px 0 0}
+.labpage .pl-compare button:active{background:var(--tint)}
+.labpage .pl-compare [role=status]:not(:empty){
+  margin:0 0 12px;background:var(--pn-segment);padding:0 12px 12px;text-align:left;border-radius:0 0 14px 14px;
+  font:400 14px/1.65 var(--sans);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+}
+.labpage .pl-compare p{display:flex;align-items:baseline;gap:10px;margin:0}
+.labpage .pl-compare p+p{margin-top:6px}
+.labpage .pl-compare strong{color:var(--pn-label);flex:none}
+.labpage .pl-compare strong:before{
+  content:'';display:inline-block;width:8px;height:8px;border:2px solid;box-sizing:border-box;
+  border-radius:50%;margin:0 5px 1px 0
+}
+.labpage .pl-compare p+p strong{color:var(--accent)}
+.labpage .pl-compare p+p strong:before{background:currentColor}
+/* 点的位置直接取自模型。重合时空心外环仍可见，避免把相同值画成微小差距。 */
+.labpage .pl-scale{
+  display:grid;grid-template-columns:auto 1fr auto;gap:5px 6px;color:var(--pn-label);
+  margin:13px 4px 5px;font:500 12px/1.45 var(--sans);font-variant-numeric:tabular-nums
+}
+.labpage .pl-scale small{font:inherit}
+.labpage .pl-scale small:nth-child(3){text-align:center}
+.labpage .pl-scale small:nth-child(3):before{
+  content:'';display:inline-block;height:.9em;border-left:1.5px dashed;margin-right:5px;vertical-align:-.06em
+}
+.labpage .pl-scale>div{grid-column:1/-1;position:relative;height:16px;display:flex;align-items:center}
+.labpage .pl-scale>div:before{
+  content:'';height:2px;width:100%;background:var(--pn-label);opacity:.3;border-radius:2px
+}
+.labpage .pl-scale>div:after{
+  content:'';position:absolute;left:var(--mark);top:-2px;bottom:-2px;width:0;
+  border-left:1.5px dashed var(--pn-label);transform:translateX(-50%)
+}
+.labpage .pl-scale i{
+  position:absolute;left:var(--base);width:14px;height:14px;box-sizing:border-box;
+  border-radius:50%;border:2px solid var(--pn-label);background:var(--pn-segment);transform:translateX(-50%);z-index:1
+}
+.labpage .pl-scale i+i{left:var(--sample);width:8px;height:8px;background:var(--accent);border:0}
+.labpage .pl-verdict{color:var(--pn-head);font-weight:600;margin-top:6px}
+.labpage .pl-read .row b{font-weight:600}
+.labpage .row small{font-size:13px}
+#shell .labpage .rf-display .rf-result{margin-top:13px;line-height:1.68}
+#shell .labpage .rf-display :is(.rf-transport,.rf-segment) button{min-height:48px}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.still) .labpage .pl-compare [role=status]:not(:empty){animation:pl-note .23s var(--pn-snap)}
+  html:not(.still) .labpage .pl-compare button svg{transition:scale .24s var(--pn-snap)}
+  html:not(.still) .labpage .pl-compare button:active svg{scale:.86}
+  html:not(.still) .labpage .pl-scale i+i:after{
+    content:'';position:absolute;inset:-3px;border:1px solid var(--accent);
+    border-radius:50%;animation:pl-sample .35s ease-out both
+  }
+}
+@keyframes pl-sample{from{opacity:.7;transform:scale(.7)}to{opacity:0;transform:scale(1.6)}}
+@keyframes pl-note{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}

@@ -31,7 +31,7 @@
   // 后面的原文再引入工程条件。它们和站内释疑共用同一出处，不读取个人记录。
   const primers = {
     // BEGIN_PRIMERS
-    "course-1-1": ["数据年龄是从采样到实际使用经过的时间。匀速时，速度乘以这段时间，就能算出位置落后了多少。","转速 600 转/分，每秒转 3600°。数据年龄 100 μs，读数就落后 0.36°。"],
+    "course-1-1": ["数据年龄是从采样到实际使用经过的时间。匀速时，速度乘以这段时间，就能算出位置落后了多少。","以 1200 转/分匀速旋转，每微秒转过 0.0072°。通信 120 μs，再排队 19 μs，合计 139 μs，滞后 1.0008°。若只排队 18 μs，滞后降到 0.9936°。"],
     "course-1-2": ["Python 数值计算库 NumPy 的 np.diff 用后一项减去前一项。输入采样时刻，就能得到每个采样间隔。","np.diff([0, 250, 500, 750]) → [250, 250, 250]，间隔都是 250 μs。"],
     "course-1-3": ["BiSS-C 每个周期都可传回位置，寄存器应答却要跨多个周期拼齐。两份数据各有自己的完整性检查。","若约定应答共 16 位，收到前 11 位时已能读出数据字节，仍缺 4 位校验和 1 位停止位。"],
     "course-1-4": ["更新缓存时检查新帧能否写入，读取时检查已存的值是否过期。两次检查之间，旧值的年龄一直在增长。","时限 1 ms，旧值已放了 0.8 ms。再等 0.3 ms，即使缓存没有被改写也已超时。"],
@@ -50,7 +50,7 @@
     "course-3-5": ["阶次表示轴每转一圈，某种波动重复多少次。用谱峰频率除以每秒转数，就能在不同转速下比较同一种波动。","转速从 10 转/秒升到 15 转/秒，三阶峰应从 30 Hz 移到 45 Hz，固定频率干扰则留在原处。"],
     "course-3-6": ["对照测量要让两次试验只相差一个条件。谱峰记录每秒重复次数，边沿间隔记录传播时间，两项要分别比较。","转速和线长一起改变后峰位变了。保持新转速，换回短线复测，才能单独比较线长的影响。"],
     "course-4-1": ["NumPy 的 np.convolve 做离散卷积。把权重沿样本逐拍移动，脉冲让权重依次显现，持续阶跃让权重逐拍累加。","np.convolve([1, 1], [0.7, 0.3]) → [0.7, 1, 0.3]。"],
-    "course-4-2": ["滑动平均把最近几拍等权相加再取平均。窗口越长，突变后替换旧值越慢，九成响应时间从首个新样本算起。","五点平均从 0 跳到 100 时，输出 20、40、60、80、100，跨过 90 用了四个采样间隔。"],
+    "course-4-2": ["滑动平均每收到一个读数，就用它换掉最早的读数，再对整个窗口取平均。从首次采到新位置起，量到显示值第一次走完变化量的九成。","固定算例。原先五次读数全是 100 mm，读头移到 200 mm 后保持不动。第一次采到 200 mm 记为 0 ms，屏幕显示 (4 × 100 + 200) ÷ 5 = 120 mm。此后每隔 1 ms 显示 140、160、180、200 mm，经过 4 ms 才达到或超过 190 mm。"],
     "course-4-3": ["SciPy 的 signal.lfilter 分块滤波时，把上块末状态 zf 传给下块初状态 zi 就能延续历史。","每拍走完差距的三分之一。上次输出 6，本次输入 12，得到 8。若把历史清零，只得到 4。"],
     "course-4-4": ["模拟低通在采样前削弱高频干扰。若干扰采样后折回到目标频率，数字滤波器对两者只能施加相同的增益。","每秒采 900 点，800 Hz 干扰会折回 100 Hz。此时压低 100 Hz 也会压低同频的有效信号。"],
     "course-4-5": ["滤波器需要等新样本逐步替换旧信息。用端到端时限扣除其余环节的耗时，就能得到允许的滤波响应时间。","总时限 5 ms，采样等待和计算、传输共占 2 ms，滤波输出必须在剩余 3 ms 内达到目标。"],
@@ -276,12 +276,12 @@
     const bar=(x1,x2,y,stroke=teal)=>draw('line',{x1,x2,y1:y,y2:y,stroke,'stroke-width':2});
     const dot=(cx,cy,r,fill)=>draw('circle',{cx,cy,r,fill});
     if(id==='course-1-1'){
-      svg.setAttribute('aria-label','从采样到使用，经过 100 微秒。');
+      svg.setAttribute('aria-label',i?'直线运动对照，从采样到使用经过 100 微秒。':'转轴示例，通信 120 微秒，再排队 19 微秒。');
       bar(40,252,53);
       for(let j=0;j<=10;j++)bar(39+j*21.2,41+j*21.2,60);
       dot(40,53,6,teal);dot(252,53,6,orange);
-      note(40,30,'采样');note(252,30,'使用');note(146,43,'100 μs');
-      note(40,85,'0');note(252,85,i?'1 mm':'0.36°',orange);
+      note(40,30,'采样');note(252,30,'使用');note(146,43,i?'100 μs':'139 μs');
+      note(40,85,'0');note(252,85,i?'1 mm':'1.0008°',orange);
     } else if(id==='course-1-2'){
       svg.setAttribute('aria-label',i?'删除 500 微秒处的点后，第二段间隔增加到 500 微秒。':'四个时刻，三个间隔均为 250 微秒。');
       const points=i?[0,1,3]:[0,1,2,3];
@@ -435,9 +435,13 @@
     actions.hidden = true;
     choices.setAttribute('role','group');
     choices.setAttribute('aria-label',quiz.prompt);
-    const buttons = quiz.choices.map((choice,i) => {
+    // 只改变显示次序。选项原编号用于下面的反馈和“提问”，回读后能找回同一个反例。
+    const order = window.RiverAdaptive?.optionIds?.(quiz.choices,article.id+'/reading/0/0/1',quiz.ordered)
+      || quiz.choices.map((_,i)=>i);
+    const buttons = order.map((i,position) => {
       const b = el('button','rr-choice');
-      b.append(el('span','rr-option',String.fromCharCode(65 + i)), el('span','',choice));
+      b.dataset.optionId = String(i);
+      b.append(el('span','rr-option',String.fromCharCode(65 + position)), el('span','',quiz.choices[i]));
       b.onclick = () => {
         const hit = i === quiz.correct;
         buttons.forEach(btn => btn.setAttribute('aria-pressed', String(btn === b)));
@@ -599,7 +603,7 @@
     const quiz = body.parentElement.querySelector('.rr-quiz[open] .rr-check');
     if (!chosen && visible(quiz) && (!visible(chapter?.block) || touched === quiz)) {
       // 本地组件可对照选项给出推理，复制文本只含公开题干。
-      const selected = [...quiz.querySelectorAll('.rr-choice')].findIndex(b=>b.getAttribute('aria-pressed')==='true');
+      const selected = Number(quiz.querySelector('.rr-choice[aria-pressed="true"]')?.dataset.optionId ?? -1);
       window.RiverAsk.open({title:article.title,section:'自测',context:article.quiz.prompt,quiz:{...article.quiz,selected}});
       return;
     }
@@ -618,7 +622,9 @@
       hints.push({question:name+'变了，结果会怎样？',answer:[first+' · '+pair[1],next+' · '+other].join('\n')});
     } else if (box?.matches('.rw-frame')) {
       const lesson = window.RiverWorkshops?.[article.id];
-      context = [box.dataset.readout,lesson?.intro].filter(Boolean).join('\n');
+      // 残差实验的排队条件可随本次试算改变，答疑优先引用眼前的说明。
+      const intro = box.closest('.rw-content')?.querySelector('.rw-intro')?.textContent || lesson?.intro;
+      context = [box.dataset.readout,intro].filter(Boolean).join('\n');
       const result = box.querySelector('.rw-why')?.textContent;
       if (result) hints.push({question:'当前结果怎么算出来？',answer:[box.dataset.readout,result].join('\n')});
       if (lesson?.insight) hints.push({question:'这组对照能说明什么？',answer:lesson.insight});

@@ -152,3 +152,7 @@ button,select,input,summary,a{touch-action:manipulation}
  .filters button{padding-inline:3px;font-size:12px}
 }
 @media print{.plan-chapter[hidden],.weeks[hidden],.month[hidden]{display:block!important}}
+
+#today .rh-cognition{display:inline-flex;align-items:baseline;gap:1em;flex-wrap:wrap;margin:14px 0 5px;color:var(--ink,#14353b);font-size:16px;font-weight:650;line-height:1.9;text-decoration:none}
+#today .rh-cognition span{color:var(--teal,#17675d);font-weight:450;font-size:15px}
+#today .rh-cognition:hover span{text-decoration:underline}

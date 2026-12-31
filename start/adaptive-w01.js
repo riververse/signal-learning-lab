@@ -11,7 +11,155 @@
   const ageLimit=(rpm,budget)=>Math.floor(Math.round(budget*1e6)/(6*rpm));
   const lag=(rpm,time)=>rpm*6*time/1e6;
   const fixed=(n,places=3)=>Number(n.toFixed(places));
+  // 仅在随堂短测入口解释专用编号。原日课和旧记录可以合法使用相同的六位题号。
+  // 只用题号重建公开工况，独立于正文演示的排队时间和用户草稿。
+  const quizStart=900000;
+
+  // 以下短测用 signaturePrompt 保留旧版原题标识。只改显示文字和讲解时，
+  // 同一工况的历史提示、作答、复练仍归到同一个变式，不能借改写题干重复计分。
+  // 首错只标出题面已有的时间区间（μs），不提前画出待求的截止点。
+  const span=(field,caption,start,end)=>({...field,caption,range:[start,end]});
+  /** 标定残差按最坏方向占用角度预算。余量始终以整数微度比较，
+   * 实际等待取整前先判断通信能否完成，不能把负预算改成“允许等 0 μs”。 */
+  function angleQuiz(track,index){
+    const rpm=1200,rate=6*rpm;
+    // 残差（百分之一度）、通信时间、工程题的实际排队时间、通信时限（μs）。
+    // 第三组通信本身超时，第四组零排队恰好达标，用同一组选项区分两种边界。
+    const cases=[
+      [1,120,18,120],[4,120,13,119],[1,140,0,140],[10,125,0,125],
+      [10,124,1,124],[2,120,16,121],[6,118,13,117],[8,120,7,119],
+      [3,125,9,125],[7,117,12,119],[9,116,11,116],[5,126,5,125]
+    ];
+    const [hundredths,comm,queue,deadline]=cases[index%cases.length];
+    const residue=hundredths*10000,remaining=1000000-residue;
+    const maxAge=Math.floor(remaining/rate),maxWait=maxAge-comm;
+    const error=wait=>residue+rate*(comm+wait);
+    const angle=wait=>(error(wait)/1e6).toFixed(4)+'°';
+    const bound=(residue/1e6).toFixed(2);
+    const allowance=(remaining/1e6).toFixed(2);
+    const turn=`转轴每分钟转 ${rpm} 圈，每秒转 ${rpm} × 360 ÷ 60 = ${rate}°。每秒有 100 万微秒，所以每微秒转 ${rate/1e6}°。`;
+    const budgetStep=`扣掉标定残差，可用于转动的角度是 1° − ${bound}° = ${allowance}°。用 ${allowance}° 除以每微秒的转角，向下取整。从采样到使用的总帧龄最多 ${maxAge} μs。`;
+    const margin=wait=>{
+      const left=1000000-error(wait);
+      return left===0?'恰好达到允许上限':(left>0?'还剩 ':'超出 ')+(Math.abs(left)/1e6).toFixed(4)+'°';
+    };
+    const assumptions='共用同一时钟，不做预测补偿，忽略其他误差。';
+    if(track==='practice'){
+      const timely=comm<=deadline,usable=error(queue)<=1000000;
+      return {
+        signaturePrompt:`转轴匀速 ${rpm} 转/分，标定残差上界 ${bound}°。要求通信不超过 ${deadline} μs，使用时最坏同向总误差不超过 1°。采样后 ${comm} μs 收到，再排队 ${queue} μs。两项分别达标吗？`,
+        prompt:`模拟转轴以 ${rpm} 转/分匀速正转。控制器在编码器采样后 ${comm} μs 收到数据，再排队 ${queue} μs 才使用。要求通信不超过 ${deadline} μs，使用时总误差不超过 1°。标定残差最大 ${bound}°，按与转动误差同向相加。${assumptions}两项分别达标吗？`,
+        fields:[
+          span(choice('通信',timely?'及时':'超时',['及时','超时'],comm===deadline
+            ?'核对“不超过”的含义。比较采样到收齐的时间与通信时限，留意两者相等时的判定。'
+            :'通信计时到控制器收齐数据就结束。先去掉排队时间，再与通信时限比较。'),'从采样到收齐',0,comm),
+          span(choice('位置精度',usable?'达标':'超限',['达标','超限'],
+            '精度要看控制器使用数据的时刻。把通信和排队时间相加，算出转角，再加上同向的标定残差。'),'从采样到使用',0,comm+queue)
+        ],
+        hint:'把采样记为 0 μs。分别标出控制器收齐数据、使用数据的时刻，再看两项要求各用哪个时刻。',
+        steps:[`从采样到收齐用时 ${comm} μs。${comm} μs ${timely?'≤':'>'} ${deadline} μs，通信${timely?'及时':'超时'}。`,turn,
+          `从采样到使用经过 ${comm} + ${queue} = ${comm+queue} μs。总误差为 ${comm+queue} × ${rate/1e6}° + ${bound}° = ${angle(queue)}，${margin(queue)}，位置精度${usable?'达标':'超限'}。`,
+          `只让控制任务多等 1 μs，通信仍用 ${comm} μs，总误差会变成 ${angle(queue+1)}。排队只改变使用时刻。`],
+        remedial:'保持通信和转速不变，把排队时间加长 1 μs，重新核对两项判定。'
+      };
+    }
+    const hint=`先从 1° 里扣掉标定残差 ${bound}°。剩下的角度才允许转轴在通信和排队期间转过。`;
+    const boundary='先按排队 0 μs 计算。把通信期间的转角加上标定残差，检查收齐数据时是否已超过 1°。';
+    const field=maxWait<=1
+      ?choice('最长排队时间',maxWait<0?'无可行解':`最多排队 ${maxWait} μs`,
+        ['无可行解','最多排队 0 μs','最多排队 1 μs'],boundary)
+      :numeric('最长排队时间',maxWait,'μs',hint);
+    if(maxWait>1)field.hintFor=value=>{
+      const x=Number(value);
+      if(x===maxAge)return `你算出的是总帧龄，包含通信和排队。先扣除通信已经用掉的 ${comm} μs，再填排队时间。`;
+      if(x===Math.floor(1000000/rate)-comm)return hint;
+      if(x===maxWait+1||!Number.isInteger(x))return '调度只能等待整微秒。把允许的总时长向下取整，再扣除通信耗时。';
+      if(x<0)return '排队时间不能为负。先核对秒与微秒的换算，再从总帧龄中扣除一次通信耗时。';
+      return '把填写的排队时间加回通信耗时。按总时长算出转角，再加标定残差，检查能否再多等 1 μs。';
+    };
+    const steps=[turn,budgetStep,maxWait<0
+      ?`通信就要 ${comm} μs，超过允许的总帧龄。排队 0 μs 时总误差已是 ${angle(0)}，${margin(0)}。即刻使用也无可行解。`
+      :`最多排队 ${maxAge} − ${comm} = ${maxWait} μs。排队 ${maxWait} μs 时总误差为 ${angle(maxWait)}，${margin(maxWait)}。排队 ${maxWait+1} μs 时为 ${angle(maxWait+1)}，${margin(maxWait+1)}。`];
+    // 固定对照放在提交后的解析中。只改变残差，不能把无残差的排队上限用作本题答案。
+    if(comm===120){
+      const wait=ageLimit(rpm,1)-comm;
+      steps.push(`固定对照。只把标定残差改为 0°。排队 ${wait} μs 时转过 ${lag(rpm,comm+wait)}°，排队 ${wait+1} μs 时转过 ${lag(rpm,comm+wait+1)}°。所以无残差时最多排队 ${wait} μs。`);
+    }
+    return {
+      signaturePrompt:`转速仍为 ${rpm} 转/分，通信耗时 ${comm} μs。标定后还有 ${bound}° 的残差上界。按最坏同向叠加，要求总误差 ≤ 1°。调度按整数微秒计，最多还能排队多久？`,
+      prompt:`模拟转轴以 ${rpm} 转/分匀速正转。编码器采样后，通信耗时 ${comm} μs。控制器收齐数据后还要排队。标定后还有 ${bound}° 的残差上界，按与转动误差同向相加。${assumptions}使用时总误差不得超过 1°。最多能排队多少个整微秒？`,
+      fields:[span(field,'从采样到收齐，已用的通信时间',0,comm)],hint:maxWait<=1?boundary:hint,steps,
+      remedial:'从采样到使用的时间包含通信和排队。把计算出的排队时间代回总误差公式，再多加 1 μs 验证边界。'
+    };
+  }
+
+  /** 相邻差分题只使用合成采样时间。计算题换一个抖动量，避免复述演示的 300、200；
+   * 工程题固定异常间隔，单独改变独立发送清单，区分有缺口与能定位原因。 */
+  function intervalQuiz(track,index){
+    const period=[250,200,400,125,500,300][Math.floor(index/2)%6];
+    const stamps=Array.from({length:5},(_,k)=>period*k);
+    const list=a=>'['+a.join(', ')+']';
+    if(track==='theory'){
+      const shift=index%2?-40:25;
+      stamps[2]+=shift;
+      const delta=stamps.slice(1).map((time,i)=>time-stamps[i]);
+      const label=shift>0?'推迟':'提前';
+      const fields=[1,2].map(i=>{
+        const a=stamps[i],b=stamps[i+1];
+        const why=`第 ${i+1} 段从 ${a} μs 到 ${b} μs。用结束时刻减开始时刻，再与计划间隔 ${period} μs 比较。`;
+        const field=numeric(`第 ${i+1} 个间隔`,delta[i],'μs',why);
+        field.hintFor=value=>{
+          const x=Number(value);
+          if(x<0)return '相减的方向可能反了。按时间先后，用后一条记录的采样时刻减前一条。';
+          if(x===period)return `${period} μs 是计划间隔。第 3 次采样时刻有变化，请用记录的两个端点重新相减。`;
+          if(x===stamps[2])return '第 3 条记录写的是采样时刻。两次采样相隔多久，还需要减去起点。';
+          if(x===Math.abs(shift))return '填入的数值是采样时刻的改变量。题目要的是相邻两次采样相隔的时间。';
+          if(x===delta[3-i])return `第 3 个时刻是第 2 段的终点，也是第 3 段的起点。${label}第 3 次采样后，前后两段的长度变化方向相反。`;
+          return why;
+        };
+        return span(field,`第 ${i+1} 次到第 ${i+2} 次采样`,a,b);
+      });
+      const versus=x=>`比计划${x>period?'多':'少'} ${Math.abs(x-period)} μs`;
+      return {
+        signaturePrompt:`采样周期 ${period} μs。只将第 3 个时间戳${label} ${Math.abs(shift)} μs，得到 ${list(stamps)} μs。相邻差分 np.diff 的第 2、3 项各是多少？`,
+        prompt:`采集器计划每 ${period} μs 采一次。模拟时只把第 3 次采样${label} ${Math.abs(shift)} μs。记录的采样时刻为 ${list(stamps)} μs。用相邻差分函数 np.diff 求间隔，第 2 段和第 3 段各有多长？`,
+        fields,
+        hint:'把相邻两次采样之间的时间算作一段。第 3 次采样同时是前一段的终点、后一段的起点。',
+        steps:[`第 2 段用第 3 次减第 2 次。按记录计算，${stamps[2]} − ${stamps[1]} = ${delta[1]} μs，${versus(delta[1])}。`,
+          `第 3 段用第 4 次减第 3 次。${stamps[3]} − ${stamps[2]} = ${delta[2]} μs，${versus(delta[2])}。`,
+          `5 个时刻给出 4 个间隔 ${list(delta)} μs。第 2、4 次采样时刻都没变，所以两段相加仍为 ${2*period} μs。`,
+          '核对真实日志时，先确认时间戳记的是采样还是接收。查采样间隔要对照触发记录，查接收间隔还需核对传输排队时间。'],
+        remedial:'把第 3 次采样放回计划时刻，再比较前后两个间隔各变了多少。'
+      };
+    }
+    const known=index%2===1,kept=stamps.filter((_,k)=>k!==2);
+    const options=['能确认归档少了一条已发送记录','只能确认间隔异常，需核对序号或发送清单','能确认采样硬件漏触发'];
+    const field=choice('证据范围',options[known?0:1],options,'先把归档中的前后时刻与采样计划对齐，再找能证明发送端实际发出了哪些记录的证据。');
+    field.hintFor=value=>{
+      if(value===options[2])return '要判断采样硬件有没有漏触发，需核对触发计数。一个长间隔不能定位故障环节。';
+      return known?'题目还给出了独立发送清单。逐条对照同一批次的发送时刻和归档时刻。'
+        :'间隔变长可能有多种原因。要确认归档少了一条，先找出能证明那一条确实发过的记录。';
+    };
+    return {
+      signaturePrompt:`标称周期 ${period} μs，归档中的采样时刻为 ${list(kept)} μs。${known?'独立发送清单确认发出了 '+list(stamps)+' μs 的五条记录。':'没有触发序号或发送清单，也无法排除采样抖动。'}能据此得出什么结论？`,
+      prompt:`模拟采集器计划每 ${period} μs 采一次。归档中记录的采样时刻为 ${list(kept)} μs。${known?'同一批次的独立发送清单显示，采样时刻为 '+list(stamps)+' μs 的五条记录都已发出。':'没有触发序号或发送清单，采样时刻也可能偏离计划。'}根据已有记录，能确定什么？`,
+      fields:[span(field,'归档中第 2 条到第 3 条',kept[1],kept[2])],
+      hint:'采样计划只能说明预期时刻。要查证归档是否漏记，哪些记录能证明发送端发过什么？',
+      steps:[`归档第 2、3 条相隔 ${kept[2]} − ${kept[1]} = ${kept[2]-kept[1]} μs，比计划多 ${kept[2]-kept[1]-period} μs。`,
+        known?`发送清单有 ${stamps[2]} μs 这一条，归档中没有。可确认归档少了一条已发送记录，但无法仅凭清单判定是在传输还是写入时丢失。`:'仅凭一个长间隔不能断定丢帧。采样时间偏移、发送或写入环节漏记都有可能，先核对触发序号与独立发送清单。',
+        '实查前先确认时间戳的来源。采样时刻应对照触发记录，接收时刻还受传输队列影响。'],
+      remedial:'为每次触发、发送和归档保留相同的采样序号。对齐三份记录，找出最先缺少该序号的位置。'
+    };
+  }
+
   lessons['1-1']={
+    dayBrief: {
+      scene: "电机以 1200 转/分匀速旋转。编码器采下轴角，控制器用 120 μs 收齐数据，又排队 18 μs 才使用。两端共用时钟，不做预测补偿，暂不计其他误差。",
+      answer: "排队只推迟控制环使用数据的时刻。收齐到使用、采样到使用两段时间都会增加，采样到收齐仍是 120 μs。",
+      expected: "控制环使用位置时，转轴从采样起转过的角度不能超过 1°。排队时间按整微秒设置，要找出仍满足精度的最大整数。",
+      reason: "转轴每微秒转 0.0072°。通信 120 μs 后排队 18 μs，滞后为 138 × 0.0072° = 0.9936°，比 1° 少 0.0064°。",
+      verify: "只把排队时间从 18 μs 加到 19 μs。滞后变为 1.0008°，超出 0.0008°，所以最多排队 18 μs。保留两位小数会掩盖这次超限。"
+    },
     skill:'data-age',name:'从角度反推等待上限',
     question:'校验通过，轴角为什么仍然落后？',
     scene:'电机以 1200 转/分匀速转动。编码器锁存位置后，通信花了 120 μs，控制任务还在排队。允许滞后 1°，等于上限可用。两端共用时钟，不做预测补偿，暂忽略其他误差。',
@@ -55,7 +203,8 @@ for waited in (18, 19):
     trap:'向上舍入会把超限点放进来。通信截止线管到达时刻，精度截止线管使用时刻。周末的 1 ms 是另一项独立的接收规则。',
     next:'第 4 课把这条截止线应用到缓存。接收成功之后，核对控制任务真正读取的时刻。',
     practice:'先只改排队时间找出最后一个合格整数。再把转速改为 600 转/分，设通信 200 μs，比较立即使用与再等 1800 μs 的角度差。',
-    variant(track,n){
+    variant(track,n,scope='day'){
+      if(scope==='quiz'&&n>=quizStart)return angleQuiz(track,n-quizStart);
       const theory=track==='theory';
       const rpm=theory?900+((n*7)%20)*100:1200+((n*5)%13)*100;
       const budget=(theory?12+(n*3)%11:5+(n*4)%13)/10;
@@ -92,6 +241,13 @@ for waited in (18, 19):
     }
   };
   lessons['1-2']={
+    dayBrief: {
+      scene: "编码器计划每 250 μs 采一次位置。教学程序从 0 μs 起生成九行记录，最后一行是 2000 μs。接收方只有归档文件，起初拿不到独立发送清单。",
+      answer: "相邻两次采样时刻相减，得到两次采样之间的时间。单帧年龄则用这帧的使用时刻减去采样时刻，反映控制器用到的数据有多旧。",
+      expected: "先检查文件内每个相邻间隔是否都等于 250 μs。要证明整批完整，还要核对预定起止时刻或独立发送清单。",
+      reason: "九行的八个间隔均为 250 μs。另看 0、250、550 μs，后两次相隔 300 μs，比计划长 50 μs。先分清采样与接收时刻，再查采集触发或传输队列，不能断言丢帧。",
+      verify: "只删除 500 μs 那一行。归档中 750 − 250 = 500 μs，比计划多 250 μs。要区分漏采和漏记，需另查触发记录和发送清单。"
+    },
     skill:'sample-continuity',name:'定位归档缺口',
     question:'图上没缺口就一定没丢行吗？',
     scene:'轴在慢速转动。把九次合成锁存按 250 μs 等间隔写进文件，计数从 8190 跨到 0，每圈 8192 格。现在只把删改后的文件交给不知原长度的同事，让他从采样时刻和可选的发送清单判断完整性。',
@@ -141,7 +297,8 @@ if expected is not None:
     trap:'两行位置都为 8190 可能是轴还没有转过一个计数。直接按相同数值去重会把正常采样删掉。',
     next:'第 3 周做频谱前复用这次间隔检查。只在连续、等间隔且采样率已知的区段上使用原频率轴。',
     practice:'先删 500 μs 看异常标在哪一行，再只删末行。保持文件不动，打开独立发送清单，解释两次能举出的证据有何不同。',
-    variant(track,n){
+    variant(track,n,scope='day'){
+      if(scope==='quiz'&&n>=quizStart)return intervalQuiz(track,n-quizStart);
       const period=80+(n*31)%270,start=1000+n*17;
       if(track==='theory'){
         const miss=[2,0,1,3][n%4],a=start+period,b=a+(miss+1)*period;
@@ -195,6 +352,13 @@ if expected is not None:
     return {sent,computed,wire,status:sent!==computed?1:error?2:0};
   }
   lessons['1-3']={
+    dayBrief: {
+      scene: "控制器通过 BiSS-C 接口读取编码器。旧位置为 1236 个计数，新帧报告 1237 个计数。另一次寄存器读取需跨帧收齐 16 位应答，目前收到 3 位头和 8 位数据。",
+      answer: "帧长正确也要复算循环冗余校验（CRC），再检查设备是否报错。任一检查未通过，就保留原位置。寄存器读取还要独立核对应答是否完整。",
+      expected: "位置帧通过校验且设备状态正常才能更新位置。寄存器应答必须收齐 16 位，并通过自身校验和结束标志检查，才可提交读值。",
+      reason: "位置校验复算值与帧尾同为二进制 110000，设备正常，位置更新为 1237 个计数。寄存器应答只到第 11 位，仍缺 4 位校验和 1 位停止标志。",
+      verify: "只把位置第 10 位设为传输翻位。复算值变为二进制 000000，与帧尾不符，位置保留 1236 个计数。独立的寄存器应答仍只收到 11 位。"
+    },
     skill:'position-vs-transaction',name:'分开判定位置与读事务',
     question:'位置有效就代表完整读操作完成了吗？',
     scene:'一次单从站 BiSS-C 教学回放包含位置通道和跨帧读寄存器两条独立记录。位置从 1236 更新到候选 1237。另一笔读请求的应答尾段约定为头 3 位、数据 8 位、校验 4 位、停止 1 位。先单独追踪两份记录，不模拟从站复位等联动。',
@@ -314,6 +478,13 @@ print(commit((1236, 1), (1237, True, 1), (11, True, False, False, 2)))`,
     });
   }
   lessons['1-4']={
+    dayBrief: {
+      scene: "编码器在 12000 μs 采下第 102 帧位置，控制器用 499 μs 收齐，再等 2 μs 才读取缓存。两端共用时钟，转轴以 1200 转/分匀速旋转。",
+      answer: "损坏的第 101 帧不能刷新缓存。位置和时间戳都应沿用上次成功接收的第 100 帧，采样时刻仍是 10000 μs。",
+      expected: "控制器在收齐和使用时都要检查数据年龄，允许等于 500 μs。控制环使用位置时还要确认角度滞后不超过 5°。",
+      reason: "第 102 帧到达时年龄为 499 μs，可以接收。使用时年龄为 499 + 2 = 501 μs，超过时限 1 μs，即使滞后只有 3.6072° 也要标为无效。",
+      verify: "只把使用前等待从 2 μs 改为 1 μs。收帧时仍为 499 μs，使用时恰好 500 μs，角度滞后为 3.6°，两项均满足要求。"
+    },
     skill:'cached-sample-age',name:'缓存使用资格',
     question:'拒绝坏帧以后还能用缓存吗？',
     scene:'第 100 帧已接收，随后可能来一条迟到的 99 和一条损坏的 101。第 102 帧在 12000 μs 锁存，499 μs 后到达，再等 2 μs 才读取。收帧与使用都受 500 μs 上限约束。另要求 1200 转/分匀速下位置滞后 ≤ 5°，等号有效。',
@@ -400,6 +571,13 @@ print(check((100, 10000), (102, 12000), True, 12499, 12501, 500, 5_000_000 // 72
     return center+error<=limit?'确定及时':'证据不足';
   }
   lessons['1-5']={
+    dayBrief: {
+      scene: "机器人关节板在本地时钟读数 10800 μs 时采样，控制器收帧时读数为 10200 μs。两只钟走速相同，关节板的读数始终比控制器大 800 μs。",
+      answer: "直接用到达时间减采样时间，要求两次读数采用同一时间基准和单位。两只钟即使走速相同，只要起点不同，也要先校正偏移。",
+      expected: "控制器要确认收到的位置从采样起是否已超过 220 μs。偏移有误差时，只有年龄范围的上界也不超过时限，才能保证及时。",
+      reason: "直接相减得到 −600 μs。换到控制器时钟，采样时刻为 10800 − 800 = 10000 μs，年龄为 10200 − 10000 = 200 μs，余量 20 μs。",
+      verify: "只把偏移误差上界从 0 改成 50 μs。年龄范围扩至 150～250 μs，跨过 220 μs 时限，无法确定这帧是否及时。"
+    },
     skill:'clock-offset',name:'跨芯片的时钟对齐',
     question:'两颗芯片的时间戳能直接相减吗？',
     scene:'关节板锁存的位置带着本地时间 10800 μs，控制器到达时间是 10200 μs。两只钟走速相同，同时读表时关节板比控制器快 800 μs。要求年龄不超过 220 μs。随后可以把已知偏移改成仅有范围或完全未知。',
@@ -488,6 +666,13 @@ for err in (20, 21, 50):
     }
   };
   lessons['1-6']={
+    dayBrief: {
+      scene: "控制器按到达顺序回放五条合成位置帧，序号依次为 100、99、101、102、103。收发共用时钟，序号不回绕，收到即用。转轴以 600 转/分匀速旋转。",
+      answer: "两次结果相同只说明能复现。可先手算第 100 帧，通信耗时 200 μs，转轴转过 0.72°，低于 1° 上限，内容校验通过时应能接收并使用。",
+      expected: "先验内容，再要求序号比上次接收的大，最后检查年龄不超过 1000 μs。控制环取用缓存还要满足 1° 精度，逐帧记录判定和保留的帧号。",
+      reason: "第 99 帧比已接收的第 100 帧旧，第 101 帧校验失败，第 102 帧耗时 2000 μs，超时 1000 μs。只验内容会多收第 99、102 帧。",
+      verify: "只把第 102 帧耗时改为 1000 μs。该帧恰好满足接收时限，但转轴已转过 3.6°，超过 1° 控制限值。对照逐帧接收判定与控制环可用时刻。"
+    },
     skill:'frame-replay',name:'位置回放与独立验收',
     question:'五帧里哪些该用，哪些该丢？',
     scene:'这次使用同一只钟、收到即用、序号不回绕。匀速 600 转/分，接收上限改为 1 ms（1000 μs），控制仍限 1°。按到达顺序处理，先查内容，再拒绝不比最近接收序号新的帧，最后检查年龄。等于上限允许接收。以下是五条合成记录，可直接开始。',

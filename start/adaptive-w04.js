@@ -51,6 +51,25 @@
     return a.map((v,i)=>{total+=v-(i>=N?a[i-N]:0);return total/N});
   }
   const onset=N=>Math.ceil(9*N/10)-1;
+  /**
+   * 理想阶跃的唯一计量入口，供日课、读本、实验图和短测在各自的条件下调用。
+   * points 为等权平均点数，period 为相邻采样间隔（毫秒），step 从 1 起。
+   * 返回按旧到新排列的读数、未舍入的显示位置与相对上次更新的增量（毫米），
+   * 以及从首次采到 200 mm 起算的经过时间、九成门槛和第一次达标的次数与时间。
+   * 固定例题传入自身的周期，调用不会读取或改写用户正在操作的实验断点。
+   */
+  function filterWindow({points,period,step}){
+    if(!Number.isSafeInteger(points)||points<1||points>1024||
+      !Number.isFinite(period)||period<=0||!Number.isSafeInteger(step)||step<1)
+      throw new RangeError('请使用正整数点数和采样次数，采样周期应大于 0 ms。');
+    const old=100,current=200,changed=Math.min(points,step),firstStep=onset(points)+1;
+    const samples=seq(points,i=>i<points-changed?old:current);
+    return {points,period,step,samples,changed,firstStep,
+      mean:((points-changed)*old+changed*current)/points,
+      delta:step<=points?(current-old)/points:0,threshold:old+0.9*(current-old),
+      time:(step-1)*period,t90:(firstStep-1)*period};
+  }
+  window.RiverFilterWindow=filterWindow;
   const limit=(v,b)=>v<=b+1e-10;
   const noiseFor=(taps,scale)=>sigma(average(seed42,taps))*scale;
   // 窗口按旧到新排列，当前样本系数放在最后，其他四项共同分配余下权重。
@@ -60,6 +79,13 @@
     return r(sum(a.map((v,i)=>v*coefficients[i])));
   };
   lessons['4-1']={
+    dayBrief: {
+      scene: "电子秤每 1 ms 称一次，把最近五个读数各乘 0.2 后相加。此前四次都读到 0 g，放上 1 g 砝码后保持不动，第一次读到 1 g 记为第 0 拍。",
+      answer: "不能。正常五个读数从首到尾隔 4 ms。如果中间漏了两次采样，留下的五个读数就跨了 6 ms。需要先查采样时刻，才能把点数换成时间。",
+      expected: "砝码放稳后，传感器原始读数保持 1 g。逐次检查显示值何时首次达到 0.9 g，再看显示值最终能否稳定在 1 g。",
+      reason: "每次用 1 g 换掉一个 0 g，显示值增加 1 × 0.2 = 0.2 g。第 3 拍只有 0.8 g，到第 4 拍才显示 1 g，首次达到九成，共用 4 ms。",
+      verify: "只把输入切成脉冲，让传感器仅在第 0 拍读到 1 g。查看五个读数，显示值应连续五次为 0.2 g，到第 5 拍才归零。"
+    },
     skill:'fir-window',name:'用历史与权重推一拍',
     question:'五个乘加为什么让阶跃变慢？',
     scene:'第 3 周归档的称重记录有两种突变。一次只持续 1 ms，另一次放上砝码后保持不动。把变化量换算成 1 g，每毫秒采一个值。先设此前四拍均为 0 g，五个权重各为 0.2，判断跳变会在输出里留多久。',
@@ -125,13 +151,63 @@ for k, value in enumerate([1, 0, 0, 0, 0, 0]):
     }
   };
 
+  // 短测与原长课共用 onset、limit 和静止噪声模型。两条轨道分别判题，
+  // 因而工程选窗失误不会改写数学结论。题号只还原条件，不读取实验页的进度。
+  const quizStart=900000;
+  function responseQuiz(index){
+    const period=[1,0.5,2,0.25,1.5,0.75,1.25,1.75,2.5,3][index%10];
+    const taps=5,rows=seq(taps,i=>filterWindow({points:taps,period,step:i+1}));
+    const {firstStep,threshold,t90,delta}=rows[0],k=firstStep-1;
+    const axis=rows.map(v=>v.time),outputs=rows.map(v=>v.mean);
+    const origin=`你把第一次采到 200 mm 也算成了一个间隔。第一次更新记为 0 ms，试着数出达标前经过了几个 ${period} ms。`;
+    const field=number('首次达标时刻',t90,'ms',`每次显示都取最近五个读数的平均值。先找出第一次达到或超过 ${threshold} mm 的更新，再从 0 ms 起计算间隔。`);
+    field.hintFor=value=>{
+      const t=Number(value);
+      if(t===taps*period)return origin;
+      if(t===(taps-1)*period/2)return `你填的是窗口中心相对最新读数的延迟。此时屏幕显示 ${outputs[2]} mm，尚未达到 ${threshold} mm。再往后检查每次更新。`;
+      if(t===threshold||t===outputs.at(-1))return '你填的是位置读数，单位是毫米。请改填屏幕首次达标时已经经过的毫秒数。';
+      return field.why;
+    };
+    return {
+      signaturePrompt:`位移从 100 跳到 200 mm，窗口历史全为 100 mm。首个新样本在 0 ms，之后每 ${period} ms 采一次。五点等权平均何时首次达到 190 mm？`,
+      prompt:`本题固定每 ${period} ms 采样一次。读头先停在 100 mm，连续五次读数都是 100 mm。读头在两次采样之间移到 200 mm 后保持不动。仪表每次显示最近五个读数的平均值。第一次采到 200 mm 记为 0 ms，只计平均造成的延迟。屏幕首次达到或超过 ${threshold} mm 时，已经过多久？`,
+      fields:[field],axis,period,
+      hint:`第一次更新只替换最早的一个 100 mm。此后每换进一个 200 mm，平均值再增加 (200 − 100) ÷ 5 = ${delta} mm。`,
+      steps:[`位置变化量的九成对应 100 + 0.9 × (200 − 100) = ${threshold} mm。第一次更新时，原始读数已是 200 mm，最近五个读数为 ${rows[0].samples.join('、')} mm。平均值为 ${outputs[0]} mm，比原始读数少 ${200-outputs[0]} mm。`,
+        `每次用 200 mm 替换一个 100 mm，显示值增加 ${delta} mm。经过 ${axis.join('、')} ms，屏幕依次显示 ${outputs.join('、')} mm。`,
+        `第 ${firstStep} 次更新首次达标。第一次记为 0 ms，只相隔 ${k} 个周期，用时 ${k} × ${period} = ${t90} ms。窗口中心相对最新读数的延迟叫群延迟，等于 ${(taps-1)*period/2} ms。它描述波形的整体延迟，不能代替首次达到九成的时间。`],
+      remedial:origin
+    };
+  }
+  function deadlineQuiz(){
+    const budget=3,cost=0,period=1;
+    const {t90,threshold,mean,changed,points}=filterWindow({points:5,period,step:1+Math.floor((budget-cost)/period)});
+    const timely=limit(t90,budget-cost);
+    return {
+      signaturePrompt:`位移从 100 跳到 200 mm，旧历史填满。首个新样本在 0 ms，采样周期 ${period} ms。五点等权平均必须在 ${budget} ms 内达到 190 mm，其余耗时为零。这套方案满足时限吗？`,
+      prompt:`本题固定每 ${period} ms 采样一次。仪表显示最近五个读数的平均值。原先五次读数均为 100 mm，读头移到 200 mm 后保持不动。从第一次采到 200 mm 的 0 ms 起，屏幕必须在 ${budget} ms 内达到或超过 ${threshold} mm。其他环节耗时为零。五点方案能按时达标吗？`,
+      fields:[select('五点方案',['满足时限','超过时限'],timely?0:1,`请比较屏幕首次达到 ${threshold} mm 的时刻与 ${budget} ms 时限。只看传感器的原始读数，无法判断屏幕能否按时达标。`)],
+      hint:`从 0 ms 起到 ${budget} ms 为止，仪表共更新几次？检查最后五个读数里还有几个 100 mm。`,
+      steps:[`截止到 ${budget} ms，仪表已读到 ${changed} 个 200 mm，最近五个读数里还剩 ${points-changed} 个 100 mm。屏幕显示 ${mean} mm，离 ${threshold} mm 还差 ${threshold-mean} mm。`,
+        `屏幕首次达到九成变化量用时 ${t90} ms，可用时间为 ${budget-cost} ms。${timely?'五点方案按时达标。':`五点方案超时 ${t90-budget+cost} ms。`}`],
+      remedial:'沿时间轴找到截止线，再看首次达到 190 mm 的点落在哪一侧。'
+    };
+  }
+
   lessons['4-2']={
+    dayBrief: {
+      scene: "读头原来停在 100 mm，传感器连续五次都读到 100 mm。读头移至 200 mm 后保持不动，仪表每 1 ms 更新一次最近五次读数的平均值，首次测得新位置记为 0 ms。",
+      answer: "每收到一个新读数就移出最早的一个旧读数，第五次更新后旧读数全部移出。把从 0 升到 1 的阶跃响应乘以 100 mm，再加起点 100 mm，就得到显示位置。",
+      expected: "固定练习只计滤波时间。显示位置要在 3 ms 内达到 100 + 0.9 × (200 − 100) = 190 mm。另用 200 个静止读数，去掉前 10 个再比较标准差。",
+      reason: "每换入一个 200 mm，平均值增加 (200 − 100) ÷ 5 = 20 mm。3 ms 时只显示 180 mm，第五次更新在 4 ms 才显示 200 mm，比时限晚 1 ms。",
+      verify: "保持 1 ms 采样间隔，只把窗口从五点改成九点。核对同一段静止数据，标准差从约 0.3977 mm 降到 0.2605 mm，首次达到 190 mm 的时间从 4 ms 增至 8 ms。"
+    },
     skill:'filter-step-budget',name:'平滑度与响应预算',
     question:'更平滑的窗口一定更好吗？',
     scene:'位移从 100 mm 跳到 200 mm。历史全为 100 mm，第一个新样本在 0 ms，之后每隔 1 ms 采一次。五点平均要在 3 ms 内首次走完变化量的九成。另给同一段 200 点静止噪声，比较两种窗口能压低多少波动。',
     goal:'从首个新样本计时，按噪声和时限两条约束选窗口。写清没有合格方案时放弃的理由。',
     recall:'旧值何时离开五点窗口？第一课的单位阶跃，如何换算成带 100 mm 底数的读数？',
-    prediction:'你估计五点平均第一次走完九成变化量是在第几毫秒？',
+    prediction:'固定练习每 1 ms 采一次。五点平均第一次达到或超过 190 mm，是从首个 200 mm 读数起的第几毫秒？',
     options:seq(10,i=>i+' ms'),
     controls:[
       range('taps','窗口长度','点',1,11,1,5),
@@ -145,10 +221,10 @@ for k, value in enumerate([1, 0, 0, 0, 0, 0]):
       const input=seed42.map(x=>x*noise),out=average(input,N);
       const rawSigma=sigma(input),s=sigma(out),deadline=r(budget-cost);
       const rows=seq(12,k=>{
-        const samples=seq(N,i=>i+k>=N-1?200:100);
-        return [r(k*T),200,r(sum(samples)/N,4),samples.join(' '),r(input[10+k],4),r(out[10+k],4)];
+        const {time,mean,samples}=filterWindow({points:N,period:T,step:k+1});
+        return [r(time),200,r(mean,4),samples.join(' '),r(input[10+k],4),r(out[10+k],4)];
       });
-      const mark=rows.findIndex(v=>v[2]>=190),t90=rows[mark][0];
+      const {firstStep,t90}=filterWindow({points:N,period:T,step:1}),mark=firstStep-1;
       const verdict=limit(t90,deadline)?'在时限内':'超过时限';
       const choices=[5,9].filter(v=>limit(onset(v)*T,deadline));
       const compare=[5,9].map(v=>`${v} 点标准差 ${r(noiseFor(v,noise),4)} mm，九成用 ${r(onset(v)*T)} ms`).join('。');
@@ -164,7 +240,7 @@ for k, value in enumerate([1, 0, 0, 0, 0, 0]):
       ['九成响应时间','让输入突然跳变，记录输出第一次走完总变化量九成的时间。','从 20 mm 到 50 mm，九成线为 20 + 0.9 × 30 = 47 mm。','把终值直接乘 0.9 得到 45 mm，会忘记原来的 20 mm。'],
       ['总体标准差','把每个读数减掉均值，差值平方取平均后开平方，量纲回到原单位。','99、101 mm 的均值 100 mm，两点各偏 1 mm，标准差 1 mm。','恒定多报 3 mm 也能有零标准差，稳定不能替代校准。']
     ],
-    principle:'N 是窗口点数，取正整数。T 是相邻样本间隔，单位 ms，必须为正。k 从 0 起计，是已过去的间隔数。历史为旧位移 a，新位移 b 大于 a，单位均为 mm。第 k 拍已进入 min(k+1,N) 个新值，平均值 y[k] = a + (b−a) × min(k+1,N)/N。要到九成，至少需要向上取整的 0.9N 个新值。对应时间是 (⌈0.9N⌉−1)T。这里测的是无噪声阶跃，静止波动另用固定序列。第一拍之前的采样等待和最后的传输须另扣，不能拿窗口中心的延迟替代九成时间。',
+    principle:'窗口点数 N 是用于平均的读数个数。相邻两次采样间隔 T 毫秒。更新次数 k 从 1 起，第 k 次更新时经过了 (k−1)T 毫秒。历史为 100 mm，新读数为 200 mm。窗口内已有的新读数个数 m = min(k, N)，即 k 和 N 中较小的一个。显示位置为 [(N−m) × 100 + m × 200] ÷ N 毫米。达到九成至少需要 ⌈0.9N⌉ 个新读数，符号 ⌈ ⌉ 表示向上取整。首次达标时间为 (⌈0.9N⌉−1)T 毫秒。改用十点平均，第九次就显示 190 mm，还剩一个 100 mm。这里测的是无噪声阶跃，静止波动另用固定序列。第一次新读数之前的采样等待和之后的传输耗时要另算。',
     code:`import numpy as np
 def compare(N, T_ms, noise_mm=1.0):
     # 静止段只量总体标准差。与读本相同，先滤波，再统一去掉开头十点。
@@ -173,8 +249,9 @@ def compare(N, T_ms, noise_mm=1.0):
     y = np.convolve(x, h)[:len(x)]
     # 先算零历史的单位阶跃，再按旧位移和位移差还原毫米。
     s = np.convolve(np.ones(max(12, N)), h)[:max(12, N)]
-    k = np.flatnonzero(s >= 0.9 - 1e-12)[0]
-    return x[10:].std(), y[10:].std(), 100 + 100*s, k*T_ms
+    # 数组下标从 0 起，更新次数从 1 起。先转成次数，再换算经过的间隔数。
+    k = np.flatnonzero(s >= 0.9 - 1e-12)[0] + 1
+    return x[10:].std(), y[10:].std(), 100 + 100*s, (k-1)*T_ms
 
 for N in (5, 9):
     before, after, y, t90 = compare(N, 1)
@@ -183,7 +260,15 @@ for N in (5, 9):
     trap:'若你给第一个新值写了 1 ms，把首列改成 0、1、2…再数间隔。若只看标准差，把到达九成的时刻和时限线放在一起。换窗口前保持噪声种子、取样区间和采样周期不变。',
     next:'第 4 周第 3 课沿用单位阶跃与 t=0 起点。把平均窗口换成递推，再测首个达标时刻。到第 5 课还要把其他耗时加回去。',
     practice:'锁定五点基线，只把窗口改成九点。记录各自标准差和九成时间，再分别试 3、5、10 ms 时限。把已占用时间调到 1.5 ms，圈出因这项开销而改变的结论。',
-    variant(track,n){
+    variant(track,n,scope='day'){
+      // 复练先给同一噪声下的 5 ms 和 4 ms 两个预算，之后复用长课变式。
+      // 5 ms 的既有题干、字段与签名完全保留，切换入口不能多算一次独立通过。
+      const short=scope==='quiz'&&n>=quizStart,shorter=short&&n===quizStart+2;
+      if(short){
+        if(track==='theory')return responseQuiz(n-quizStart);
+        if(n===quizStart)return deadlineQuiz();
+        n=Math.max(0,n-quizStart-2);
+      }
       if(track==='theory'){
         const N=[7,6,10,4,8,11,3,5,9][n%9],T=[0.5,2,1.5,0.25,1.25][n%5],a=20+5*(n%17),b=a+40+10*(n%4);
         const k=onset(N),q=a+0.9*(b-a);
@@ -195,7 +280,7 @@ for N in (5, 9):
           remedial:'先在纸上按 0、2、4 ms 排三个样本。一个手指标时间戳，另一个手指数间隔。第三点之前共过去几段？'
         };
       }
-      const total=[5,10,6,10,8,12,7,5,9][n%9],cost=[0.5,1,2.5,1.5,0,1,1.5,1,2][n%9],T=[1,1,1,1,0.75,1.25][n%6];
+      const total=shorter?4:[5,10,6,10,8,12,7,5,9][n%9],cost=[0.5,1,2.5,1.5,0,1,1.5,1,2][n%9],T=[1,1,1,1,0.75,1.25][n%6];
       const max=[0.42,0.32,0.45,0.42,0.22][n%5],scale=[1,0.75,1.25,1][Math.floor(n/5)%4],allowed=total-cost;
       const candidates=[5,9].map(N=>({N,t:onset(N)*T,s:r(noiseFor(N,scale),3)}));
       const good=candidates.filter(v=>limit(v.t,allowed)&&limit(v.s,max));
@@ -222,6 +307,13 @@ for N in (5, 9):
     });
   }
   lessons['4-3']={
+    dayBrief: {
+      scene: "电子秤每 1 ms 采样一次，第 0 拍起读数由 0 g 变为 1 g 并保持。显示值从 0 g 起，每次补上与读数之差的三分之一。设备从第 4 拍起另开一批处理。",
+      answer: "第 0 拍就是第一个新样本。经历五个间隔后到第 5 拍，共收到六个新样本。每个间隔 1 ms，所以经过了 5 ms。",
+      expected: "第二批接着第一批的末值计算。把两批结果与连续计算的结果逐拍相减，检查交接处的差值是否为 0 g、首次达到 0.9 g 的时刻是否相同。",
+      reason: "第 3 拍输出约 0.80247 g。第 4 拍补上剩余差距的三分之一，得到约 0.86831 g。两种处理方式起点相同，第 5 拍都达到约 0.91221 g。",
+      verify: "只把第二批的初始值改成 0 g。第 4 拍分批输出降为约 0.33333 g，比连续计算少约 0.53498 g。对照前一拍，确认偏差从交接处开始。"
+    },
     skill:'recursive-state',name:'递推与跨块状态',
     question:'把数据切成两段处理，接缝为何会跳？',
     scene:'归档回放按整段计算，设备按两批处理。沿用 1 ms 一拍、t=0 首个新值的约定，输入从 0 跳到 1 g 保持。每次向当前读数靠近差距的三分之一，初始输出为 0 g。第二批从第 4 拍开始。',
@@ -284,6 +376,13 @@ for initial in (0, last):
   const gainAt=(f,cap)=>1/Math.hypot(1,2*Math.PI*f*15800*cap*1e-9);
   const folded=(f,fs)=>Math.abs(f-Math.round(f/fs)*fs);
   lessons['4-4']={
+    dayBrief: {
+      scene: "采集板让 100 Hz 有用信号和 2 kHz 干扰先通过 15.8 kΩ 电阻与 33 nF 电容组成的低通电路。两路输入峰值各为 100 mV，正弦信号稳定后按 8000 Hz 采样。",
+      answer: "不能。若两路信号在全部采样时刻的读数相同，处理同一串数字无法辨认来源。可以改变采样率再采一段，比较干扰和有用信号的频率变化。",
+      expected: "希望保留 100 Hz 信号并削弱 2 kHz 干扰。记录两路信号通过电路后的峰值，再检查采样后能否按频率区分两个分量。",
+      reason: "电阻乘电容得到时间常数 521.4 μs。低通电路对高频衰减更强，100 Hz 峰值剩 95.03 mV，2 kHz 只剩 15.09 mV。两种频率都低于采样率的一半。",
+      verify: "只把电容增至 100 nF，核对有用信号损失从 4.97% 增至 29.03%，干扰峰值从 15.09 mV 降至 5.03 mV。采样率不变，两处峰的频率不变。"
+    },
     skill:'analog-alias',name:'采样前的频率取舍',
     question:'哪些噪声进入 ADC 后已无法分开？',
     scene:'第 3 周的归档里有 100 Hz 有用信号，另有 2 kHz 干扰，两者进入低通前峰值都为 100 mV。模数转换器（ADC）前串 15.8 kΩ 电阻，电容接地。先假定输入端阻抗很高、连续正弦已稳定，之后均匀采样。',
@@ -348,6 +447,13 @@ for fs in (8000, 1980, 1940, 1900):
   const names=['五点平均','九点平均','一阶递推'];
   const deviations=[noiseFor(5,1),noiseFor(9,1),sigma(recursive(seed42,3))];
   lessons['4-5']={
+    dayBrief: {
+      scene: "电子秤和关节控制器都每 1 ms 采样一次，从物理量突变到交付九成响应的期限分别为 10 ms 和 5 ms。等待首个新样本用 1 ms，末次计算和传输各用 0.25 ms。",
+      answer: "模拟电路从输入变化到输出稳定的时间要在采样前测量。先标出输入突变和模拟输出满足误差要求的时刻，再对齐首个有效采样，避免把重叠的等待算两次。",
+      expected: "暂不计模拟电路的建立时间。先扣除采样等待、计算和传输，电子秤留给滤波 8.5 ms，关节只剩 3.5 ms。按时的方案再比较静止波动。",
+      reason: "五点平均、九点平均和一阶递推分别用 4、8、5 ms。加上 1.5 ms 后，电子秤三种都按时，九点平均的静止波动最小。关节最快也要 5.5 ms，超时 0.5 ms。",
+      verify: "只把首个新样本的等待时间降至 0.5 ms。五点平均的总耗时变为 0.5 + 4 + 0.25 + 0.25 = 5 ms，刚好满足关节时限，没有剩余时间。"
+    },
     skill:'latency-allocation',name:'端到端时间预算',
     question:'电子秤的参数能搬到关节反馈吗？',
     scene:'用同一批归一化静止噪声和单位阶跃比较三个滤波器。电子秤允许 10 ms，关节反馈只给 5 ms。统一从物理量突变开始计时，各段串行。模拟前端建立时间先设为零，最后留给整链实测。',
@@ -413,6 +519,13 @@ for deadline in (10, 5):
     return [x,amplified,v,v,code,r(Math.min(v,full-v))];
   }
   lessons['4-6']={
+    dayBrief: {
+      scene: "台架依次输入 0、0.5、1 和 1.5 V。放大器将电压放大两倍再加 0.5 V 偏置。低通电路稳定后，12 位模数转换器把 0～3.3 V 映射到 0～4095 码。",
+      answer: "数字滤波的九成响应从首个新样本算起，整条链路的交付时间从物理量突变算起。模拟电路削顶会让不同峰值留下相同读数，数字平均无法还原原峰值。",
+      expected: "假设放大器未饱和、低通电路稳定后不改变直流电压。先检查每个电压是否在量程内，再把合格电压除以 3.3 V、乘以 4095 并四舍五入。",
+      reason: "前三点得到 0.5、1.5、2.5 V，对应 620、1861、3102 码。第四点为 2 × 1.5 + 0.5 = 3.5 V，超出上限 0.2 V。保留失败记录，标定时排除该点。",
+      verify: "只把第四个输入调到 1.40 V，稳态电压恰好为 3.30 V，对应 4095 码。再把同一输入增至 1.45 V，电压升到 3.40 V，应标记越界并停止换算。"
+    },
     skill:'adc-headroom',name:'采样链路验收',
     question:'标定能救回已经削顶的读数吗？',
     scene:'周末交付一页链路图和三条滤波曲线。台架用合成电压 0、0.5、1 V 做三点复核，另加一个可调输入。先做两倍放大，加 0.5 V 偏置，再经一级低通，最后由 12 位模数转换器取样。量程 0～3.3 V，端点分别为 0 和 4095 码。假定运放未饱和。',

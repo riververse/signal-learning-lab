@@ -151,12 +151,16 @@
       <div class="cf-experiment">
         <div class="cf-title"><h4>同一组输入，换个方案</h4><small>合成数据</small></div>
         <div class="cf-modes" role="group" aria-label="切换模拟方案"></div>
+        <div id="cf-perf-pick" class="cf-files" hidden>
+          <span role="status"></span><button type="button" id="cf-perf-view">查看更新</button>
+          <button type="button" id="cf-perf-keep">保留当前</button>
+        </div>
         <div class="cf-sample" hidden><p></p><table aria-label="组合工程模拟对照结果"></table></div>
         <p class="cf-guide" hidden></p><figure><figcaption></figcaption><div class="cf-legend" hidden><span>实际转速</span><span>控制器读数</span><small></small></div><svg role="img" viewBox="0 0 620 130" preserveAspectRatio="none"></svg><input id="cf-range" aria-label="逐点查看模拟数据" type="range" min="1" step="1"><output id="cf-row" for="cf-range"></output>
           <div class="cf-speed" hidden><div class="cf-focus"><button id="cf-at65" type="button">看第 65 毫秒</button><button id="cf-peak" type="button">看最高转速</button><button type="button" id="cf-scale">查看完整 1 秒</button></div><div class="cf-observe"></div></div>
           <p></p></figure>
         <div class="cf-readout" role="status"><div class="cf-metrics"></div><p><strong></strong><span></span></p></div>
-        <div class="cf-files"><button type="button" id="cf-csv">下载 CSV ↓</button><button type="button" id="cf-report">下载模拟报告 ↓</button><a href="perf_gate.py" download="perf_gate.py" id="cf-py" hidden>下载 Python 验收脚本 ↓</a><a id="cf-kit" href="#python-environment" hidden>Windows 环境和示例包 →</a></div>
+        <div class="cf-files"><button type="button" id="cf-inspect-perf" data-rd-open="lab/perf" hidden>查看基线与候选曲线 →</button><button type="button" id="cf-csv">下载 CSV ↓</button><button type="button" id="cf-report">下载模拟报告 ↓</button><a href="perf_gate.py" download="perf_gate.py" id="cf-py" hidden>下载 Python 验收脚本 ↓</a><a id="cf-kit" href="#python-environment" hidden>Windows 环境和示例包 →</a></div>
         <details class="cf-method"><summary>计算方法与适用条件</summary><p></p><div></div></details>
       </div>
       <div class="cf-field">
@@ -284,17 +288,73 @@
     $('figure .cf-cursor').setAttribute('transform','translate('+pos+' 0)');
     let text;
     if(id==='dma')text='第 '+n+' 步　'+row[1]+' '+row[2]+' · 目标 '+row[3]+'　槽 A / B　'+(row[4]||'—')+' / '+(row[5]||'—')+'　'+(row[1]==='读'?'交付 '+(row[7]||'无')+' · ':'')+row[8];
-    if(id==='perf')text='第 '+n+' 帧　基线 '+row[4]+' μs　'+(row[5]===''?'无交付':'修改后 '+row[5]+' μs')+'　预期 '+row[2]+' / 实际 '+(row[3]===''?'—':row[3])+'　'+row[7];
+    if(id==='perf')text='第 '+n+' 帧　输入 '+row[1]+'　基线 '+row[4]+' μs　'+(row[5]===''?'无交付':'修改后 '+row[5]+' μs')+'　预期 '+row[2]+' / 实际 '+(row[3]===''?'—':row[3])+'　'+row[7];
     if(id==='vibration')text='测试窗 '+n+'　'+row[2]+' Hz　'+(mode?row[5].toFixed(2)+'%':row[4]+' g')+'　真值 '+row[3]+' / 预测 '+row[7]+'　'+row[8];
     if(id==='control')text=showSpeedFrame(row);
     $('#cf-row').textContent=text;
     range.setAttribute('aria-valuetext',text);
   }
-  range.oninput=inspect;
+  // 老工程入口与独立实验室共用同一组公开条件。重绘只读版本和帧号。
+  // 按下滑块时先留在原画面，松手一次提交，避免远端到达时改写正在选择的帧。
+  const perfKey='lab/perf',perfDraft='lab-local-perf';
+  let adjusting=false, pendingFrame=false, deferredPerf=false, heldPerf=null;
+  const picker=$('#cf-perf-pick');
+  const perfValue=s=>s && Number.isInteger(s.version) && s.version>=0 && s.version<=3 &&
+    Number.isInteger(s.frame) && s.frame>=1 && s.frame<=200 ? {version:s.version,frame:s.frame} : null;
+  const savedPerf=()=>perfValue(window.RiverResume?.get(perfKey));
+  // 只暂存本机正在选择的公开版本和帧号。与独立实验共用暂存项，
+  // 刷新、切入口后仍能选取两份条件，明确「保留」才写正式断点。
+  function rememberSelection(value){
+    heldPerf=value;
+    window.RiverResume?.local?.(perfDraft,value);
+  }
+  function compareSelection(){
+    const old=savedPerf()||{version:0,frame:10};
+    const title=s=>catalog.perf.modes[s.version]+' · 第 '+s.frame+' 帧';
+    const from=window.RiverResume?.meta?.(perfKey)?.label||'其他页面';
+    picker.hidden=current.id!=='perf'||!heldPerf;
+    if(!picker.hidden)picker.firstElementChild.textContent=from+'上有更新「'+title(old)+'」，当前为「'+title(heldPerf)+'」。';
+    $('#cf-inspect-perf').disabled=!!heldPerf;
+  }
+  function savePerf(){
+    pendingFrame=false;
+    if(current.id!=='perf'||!window.RiverResume)return;
+    const value={version:mode,frame:Number(range.value)},old=savedPerf();
+    const same=value.version===old?.version && value.frame===old.frame;
+    if(heldPerf||deferredPerf){
+      rememberSelection(same?null:value);
+      compareSelection();
+      return;
+    }
+    if(same)return;
+    window.RiverResume.set(perfKey,value);
+    window.RiverResume.focus(perfKey);
+  }
+  function restorePerf(){
+    if(current.id!=='perf'||$('#cf-work').hidden)return;
+    if(adjusting||pendingFrame){deferredPerf=true;return}
+    if(window.RiverResume?.local)heldPerf=perfValue(window.RiverResume.local(perfDraft));
+    const s=heldPerf||savedPerf()||{version:0,frame:10};
+    if(!result||mode!==s.version)run(s.version);
+    if(Number(range.value)!==s.frame){range.value=s.frame;inspect()}
+    compareSelection();
+  }
+  $('#cf-perf-view').onclick=()=>{rememberSelection(null);restorePerf()};
+  $('#cf-perf-keep').onclick=()=>{rememberSelection(null);compareSelection();savePerf()};
+  function finishRange(){
+    adjusting=false;
+    if(pendingFrame)savePerf();
+    if(deferredPerf){deferredPerf=false;restorePerf()}
+  }
+  range.onpointerdown=()=>{adjusting=current.id==='perf'};
+  range.oninput=()=>{inspect();pendingFrame=current.id==='perf'};
+  range.onchange=range.onpointercancel=range.onlostpointercapture=range.onblur=finishRange;
+  range.onpointerup=finishRange;
+  addEventListener('pagehide',finishRange);
   $('figure svg').onclick=e=>{
     const b=e.currentTarget.getBoundingClientRect();
     range.value=1+Math.round((620*(e.clientX-b.left)/b.width-5)/610*(Number(range.max)-1));
-    inspect();
+    inspect();savePerf();
   };
   function plot(r,id){
     const control=id==='control',svg=$('figure svg'),a=control&&!longView?r.points.slice(0,51):r.points;
@@ -467,6 +527,8 @@
     point(selected);
   }
   function display(id){
+    finishRange();
+    picker.hidden=true;
     current=ranking().find(r=>r.id===id)||firstProject();selected=0;
     window.RiverDelivery?.showHandoff($('#cf-handoff'),current.id);
     const p=catalog[current.id];
@@ -484,7 +546,15 @@
     $('.cf-copy h3').textContent=p.title;$('.cf-copy p').textContent=p.intro;
     [...$('.cf-picker').children].forEach((b,i)=>b.hidden=building!==isWork(ids[i]));
     highlight('.cf-picker',ids.indexOf(current.id));
-    $('.cf-modes').replaceChildren(...(building?RiverFlowKits.labels(current.id):p.modes).map((name,i)=>button(name,()=>run(i))));
+    $('.cf-modes').replaceChildren(...(building?RiverFlowKits.labels(current.id):p.modes).map((name,i)=>button(name,()=>{
+      if(current.id!=='perf')return run(i);
+      if(i===mode)return;
+      const frame=range.value;
+      run(i);
+      if(i===1){range.value=frame;inspect()}
+      savePerf();
+    })));
+    $('#cf-inspect-perf').hidden=current.id!=='perf'||!window.RiverResume;
     $('#cf-py').hidden=$('#cf-kit').hidden=current.id!=='perf';
     if(!building){$('.cf-method p').textContent=p.guide+(current.id==='perf'?' 把脚本和「平均更快」的 CSV 存在一起，用 Python 3 运行 python perf_gate.py river-perf-sim-1.csv。再将文件名中的 1 换成 2，对照两版结论。离线包已有四组文件，可在 RIVER 目录的命令提示符中用 runtime\\python.exe 代替命令开头的 python。':'');links($('.cf-method div'),p.sources)}
     $('.cf-field h4').textContent=p.task;$('.cf-test').textContent='验收　'+p.check;$('.cf-bad').textContent='反例　'+p.counter;
@@ -492,12 +562,14 @@
     $('#cf-note').placeholder='记下采用的输入、观察结果和下一次要改变的条件。';
     updateEvidence();drawPhase();pulse($('.cf-copy h3'));
     mode=0;result=null;
-    if(!$('#cf-work').hidden)run(current.id==='control'||isWork(current.id)?state.items[current.id].phase:0);
+    if(current.id==='perf')restorePerf();
+    else if(!$('#cf-work').hidden)run(current.id==='control'||isWork(current.id)?state.items[current.id].phase:0);
   }
   function expand(yes){
     $('#cf-work').hidden=!yes;
     $('#cf-open').setAttribute('aria-expanded',String(yes));$('#cf-open').textContent=yes?'收起工程 ↑':'展开工程 ↓';
-    if(yes&&!result)run(current.id==='control'||isWork(current.id)?state.items[current.id].phase:0);
+    if(yes&&current.id==='perf')restorePerf();
+    else if(yes&&!result)run(current.id==='control'||isWork(current.id)?state.items[current.id].phase:0);
   }
   const scroll=()=>requestAnimationFrame(()=>root.scrollIntoView({block:'start',behavior:'instant'}));
   function switchTo(id){
@@ -561,7 +633,10 @@
     const a=e.target.closest('a');
     if(a&&a.hash===location.hash&&a.hash.startsWith('#confluence')&&!e.defaultPrevented&&!e.ctrlKey&&!e.metaKey)browse();
   });
-  document.addEventListener('DOMContentLoaded',browse,{once:true});
+  document.addEventListener('DOMContentLoaded',()=>{
+    window.RiverResume?.subscribe(({keys})=>{if(keys.includes(perfKey))restorePerf()});
+    browse();
+  },{once:true});
   if('IntersectionObserver' in window){
     const visible=new IntersectionObserver(([entry])=>root.classList.toggle('cf-in',entry.isIntersecting));
     visible.observe(root);

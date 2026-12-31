@@ -1,0 +1,353 @@
+/* 随身读本正式版。封面在独立容器内绘制，不用位移整个页面来模拟换周。 */
+.exp-atlas{position:relative;margin:13px 0 10px;isolation:isolate;--ea-ink:#102747;--ea-sub:#294369;--ea-textbg:#e8f5ff}
+.ea-open{display:block;width:100%;padding:0;overflow:hidden;position:relative;border-radius:21px;text-align:left;
+  color:var(--ea-ink);touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;cursor:pointer}
+.ea-face{--sky:#8ecefa;--sun:#fff6ca;--ridge:#a3c8ec;--hill:#6e9cdb;--lake:#8acbf5;--inkhill:#214d96;--glow:#fafffb;
+  position:relative;isolation:isolate;overflow:hidden;min-height:157px;display:flex;align-items:flex-start;background:linear-gradient(180deg,var(--sky),var(--sun) 62%,var(--lake))}
+.ea-face[data-tone="1"]{--ea-textbg:#fff0e1;--sky:#edaf9f;--sun:#fffae4;--ridge:#e09e95;--hill:#9f82a2;--lake:#f6b293;--inkhill:#553e6a}
+.ea-face[data-tone="2"]{--ea-textbg:#e0f6f3;--sky:#6ccad0;--sun:#fff0ae;--ridge:#93c5bd;--hill:#669faa;--lake:#7dcacb;--inkhill:#164f62}
+.ea-face[data-tone="3"]{--ea-textbg:#eeebff;--sky:#9b95e0;--sun:#ffe5b0;--ridge:#afa7e7;--hill:#766dc2;--lake:#acaff4;--inkhill:#3f418a}
+.ea-face[aria-hidden]{position:absolute;inset:0;pointer-events:none}
+.ea-face>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none;object-position:right}
+.ea-face:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(104deg,var(--ea-textbg) 3%,color-mix(in srgb,var(--ea-textbg) 85%,transparent) 36%,transparent 74%)}
+@supports not (color:color-mix(in srgb,black,white)){.ea-face:after{background:linear-gradient(104deg,var(--ea-textbg) 30%,transparent 75%)}}
+.ea-caption{display:flex;flex-direction:column;align-items:flex-start;align-self:stretch;max-width:66%;padding:15px 0 15px 17px;gap:7px;position:relative}
+.ea-caption small{font:600 13px/1.4 var(--sans);letter-spacing:.03em;color:var(--ea-sub);font-variant-numeric:tabular-nums}
+.ea-caption b{font:700 clamp(19px,5.4cqw,23px)/1.36 var(--sans);letter-spacing:.015em;text-wrap:balance;word-break:normal;color:var(--ea-ink)}
+.ea-caption span{margin-top:auto;font:550 13px/1.55 var(--sans);display:flex;align-items:center;color:var(--ea-sub)}
+.ea-controls{position:absolute;bottom:5px;right:6px;display:flex}
+.ea-controls button{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;padding:0;color:#103765;background:transparent}
+.ea-controls button:before{content:"";grid-area:1/1;width:36px;height:36px;background:#ffffffef;border:1px solid #ffffffa1;box-shadow:0 2px 8px #001b4e24;border-radius:50%}
+.ea-controls button svg{grid-area:1/1;z-index:1}
+.ea-controls button:first-child svg{transform:rotate(180deg)}
+.dark .exp-atlas{--ea-ink:#fff;--ea-sub:#e2eaff}
+.dark .ea-face{--ea-textbg:#111c3c;--sun:#fff4d1;--sky:#23285f;--ridge:#46558e;--hill:#233a69;--inkhill:#101b38;--lake:#375185;--glow:#bccfff;
+  background:radial-gradient(ellipse at 73% 40%,#8864b4,transparent 60%),linear-gradient(#081633,var(--sky) 65%,var(--hill))}
+.dark .ea-face[data-tone="1"]{--sky:#833e6d;--ridge:#915d85;--hill:#573457;--lake:#975b83;--inkhill:#1c1433}
+.dark .ea-face[data-tone="2"]{--sky:#164450;--ridge:#398184;--hill:#234e67;--lake:#246778;--inkhill:#122438}
+.dark .ea-face[data-tone="3"]{--sky:#4c3e8d;--lake:#61569c;--hill:#393674;--ridge:#625cac;--inkhill:#1d1a40}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.still) .ea-controls button:before{transition:transform .3s cubic-bezier(.16,.85,.21,1.42)}
+  html:not(.still) .ea-controls button:active:before{transform:scale(.86);transition-duration:.08s}
+  .ea-open [data-plane]{transform:translateX(calc(var(--offset,0) * 12px));transition:transform .28s ease-out}
+  .ea-open [data-plane="26"]{transform:translateX(calc(var(--offset,0) * 26px))}
+  .ea-open [data-plane="44"]{transform:translateX(calc(var(--offset,0) * 44px))}
+  .ea-open.dragging [data-plane]{transition:none}
+}
+@container (max-width:350px){.ea-caption{padding-left:13px;max-width:64%}.ea-caption span{font-size:12px}.ea-controls{right:3px}.ea-caption b{font-size:18px}}
+@container (min-width:520px){.ea-face>svg{width:460px;left:auto}.ea-face{background:var(--ea-textbg)}.ea-face:after{background:linear-gradient(90deg,var(--ea-textbg) calc(100% - 450px),transparent calc(100% - 155px))}}
+
+
+#shell #surface.top-page #head .today-time{padding:0 11px;min-height:46px;color:var(--accent);background:var(--pn-segment);border-radius:24px}
+#shell .ed-cover{display:flex;align-items:center;justify-content:space-between;min-height:80px;margin:0 0 9px;gap:3px;
+  --ed-rim:#86baff;--ed-core:#f7fcff}
+.dark #shell .ed-cover{--ed-rim:#3062b9;--ed-core:#162649}
+.ed-art{flex:0 0 29%;width:29%;max-width:126px;height:auto;overflow:visible;color:var(--accent);
+  background:radial-gradient(closest-side,rgba(69,154,255,.19),transparent)}
+.ed-mark{transform-origin:50% 50%}
+#shell #surface.top-page #scroll .todayPage .lead{margin:7px 0 15px;line-height:1.8;color:var(--ink);font-size:16px}
+#shell .todayPage .today-point{margin:9px 0 12px;min-height:54px;padding:8px 11px;border-radius:14px}
+#shell #surface.top-page .todayPage .ra-instrument{background:linear-gradient(150deg,var(--pn-selected),var(--pn-cell) 94%);border-color:var(--line)}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.still) .ed-art{animation:ed-arrive .55s cubic-bezier(.17,.86,.22,1.07)}
+}
+@keyframes ed-arrive{from{opacity:.3;transform:translateY(5px) rotate(-9deg)}}
+@container (max-width:350px){
+  #shell .ed-cover{min-height:67px}.ed-art{flex-basis:24%;width:24%}
+}
+@container (min-width:560px){#shell .ed-art{max-height:108px}}
+
+
+/* 把续读放进航行图下缘。每周六条分别取自各课已读、在读和未读记录。 */
+#shell .mine-logbook{position:relative;background:var(--pn-selected);border-radius:22px;overflow:hidden;isolation:isolate;padding:0 7px 7px}
+#shell .mine-logbook .vista{margin:0 -7px;border-radius:0;min-height:137px;padding:17px 18px 12px;overflow:hidden}
+#shell .mine-logbook .vista h2{font-size:20px;letter-spacing:.02em}
+#shell .mine-logbook .mine-row{position:relative;border-radius:16px;margin:0;padding:11px 12px;min-height:67px;
+  border:1px solid var(--line);background:var(--paper);color:var(--accent);font-size:14px;gap:11px}
+#shell .mine-logbook .mine-row small{font:610 16px/1.45 var(--sans);letter-spacing:.01em;color:var(--ink);margin-top:2px}
+#shell .mine-logbook .mine-row .mine-glyph{background:var(--pn-selected);color:var(--accent);width:33px;height:33px;border-radius:50%}
+#shell .mine-logbook .arrow{color:var(--accent);font-size:23px}
+#shell .mine-logbook .mine-row:active{background:var(--pn-cell)}
+#shell #surface .mine-home .mine-weeks{gap:6px;margin:5px 0 17px}
+#shell #surface .mine-home .mine-weeks button{min-height:55px;padding:5px 2px;background:var(--pn-segment);border-radius:13px}
+#shell #surface .mine-home .mine-weeks button[aria-current]{background:var(--accent);color:var(--paper);box-shadow:none}
+#shell .mine-weeks .week-bars{display:flex;justify-content:center;gap:2px;align-items:end;margin:4px 0 1px}
+#shell #surface .mine-weeks .week-bars i{background:currentColor;opacity:.28;box-shadow:none;width:3px;height:6px;margin:0;border-radius:2px}
+#shell #surface .mine-weeks .week-bars i.read{color:var(--accent);opacity:1;height:9px}
+#shell #surface .mine-weeks .week-bars i.reading{opacity:.92;background:linear-gradient(0deg,var(--accent) 50%,transparent 50%);border:1px solid var(--accent);height:9px;width:4px}
+#shell #surface .mine-weeks [aria-current] .week-bars i{color:inherit;--accent:currentColor}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.still) #shell .mine-weeks .week-bars i:is(.read,.reading){animation:ed-grow .4s cubic-bezier(.19,.87,.28,1.1) backwards;transform-origin:center bottom}
+  html:not(.still) #shell .mine-weeks .week-bars i:nth-child(even){animation-delay:70ms}
+}
+@keyframes ed-grow{from{transform:scaleY(.35)}}
+
+
+/* 低矮横屏有独立的排法。优先露出首屏问题、周目和两个换周按钮。 */
+@media(min-width:600px) and (max-height:475px){
+  #shell #surface.top-page #scroll .ed-cover{margin:0;min-height:0}
+  #shell .ed-cover .ed-art{display:none}
+  #shell #surface.top-page #scroll .todayPage .lead{font-size:16px;line-height:1.6;margin-block:5px 10px}
+  #shell .explorer .exp-search,#shell .explorer .exp-tabs{margin-block:0 6px}
+  .exp-atlas{margin-block:5px}
+  .ea-face{min-height:107px}
+  .ea-caption{padding-block:10px;gap:3px;max-width:64%}
+  .ea-caption b{font-size:20px}
+  .ea-face>svg{width:305px;left:auto}
+  .ea-face:after{background:linear-gradient(90deg,var(--ea-textbg) calc(100% - 303px),transparent calc(100% - 120px))}
+}
+@media(max-width:359px) and (max-height:700px){
+  #shell #surface.top-page #scroll .ed-cover{min-height:60px;margin-bottom:0}
+  #shell #surface.top-page #scroll .todayPage .lead{font-size:15px;line-height:1.65;margin-block:5px 10px}
+  #shell .todayPage #hero .ra-instrument{padding-block:8px}
+}
+
+
+#shell .ea-rest{font-size:15px;letter-spacing:.02em;margin:15px 0 5px;color:var(--pn-label)}
+.ea-open>.ea-face[aria-hidden=true]{pointer-events:none}
+
+
+/* 关键判断数字与单位保持同一行，特别是 18 和 19 微秒两档。 */
+#shell .ra-message b{white-space:nowrap}
+
+
+/* 今日首屏。图形和标签共用一个触摸目标。导航随内容滚走，给正文、图表留出完整高度。 */
+#shell [data-today-shortcuts]{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;
+  padding:2px 0 11px;margin:0 0 4px;border-bottom:1px solid var(--line);
+}
+#shell [data-today-shortcuts]>*,#shell .quick-sheet :is(a,button){
+  display:flex;align-items:center;min-height:48px;color:var(--ink);text-decoration:none;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;border-radius:14px;
+}
+#shell [data-today-shortcuts]>*{
+  flex-direction:column;justify-content:center;padding:2px 0;gap:4px;
+  text-align:center;font-size:14px;font-weight:550;line-height:1.5;letter-spacing:.01em;
+}
+#shell [data-today-shortcuts] svg{width:37px;height:37px;flex:none}
+#shell .quick-sheet{padding:0 0 10px;--pn-label:var(--muted);--pn-segment:var(--wash);--pn-selected:var(--tint)}
+#shell .quick-sheet section+section{margin-top:16px}
+#shell .quick-sheet h3{color:var(--pn-label);font-size:14px;font-weight:540;margin:0 0 6px 2px;line-height:1.55}
+#shell .quick-sheet section>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#shell .quick-sheet :is(a,button){gap:10px;padding:12px;text-align:left;background:var(--pn-segment);line-height:1.5}
+#shell .quick-sheet :is(b,small){display:block}
+#shell .quick-sheet b{font-size:15px;font-weight:610}
+#shell .quick-sheet small{color:var(--pn-label);font-size:12px;margin-top:2px;font-weight:400}
+#shell .quick-sheet .ico{color:var(--accent);flex:none}
+#shell .quick-sheet section:first-child .ico{color:#8058dc}
+#shell .quick-sheet section:nth-child(2) .ico{color:#088578}
+.dark #shell .quick-sheet section:first-child .ico{color:#bbadff}
+.dark #shell .quick-sheet section:nth-child(2) .ico{color:#55d9bd}
+#shell [data-today-shortcuts]>*:active,#shell .quick-sheet :is(a,button):active{background:var(--pn-selected)}
+@media(hover:hover){
+  #shell [data-today-shortcuts]>*:hover,#shell .quick-sheet :is(a,button):hover{background:var(--pn-selected)}
+}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.still) #shell [data-today-shortcuts] svg,html:not(.still) #shell .quick-sheet .ico{transition:transform .33s cubic-bezier(.2,1.6,.33,1)}
+  html:not(.still) #shell [data-today-shortcuts]>*:active svg,html:not(.still) #shell .quick-sheet :active>.ico{transition:transform .08s ease-out;transform:scale(.86)}
+}
+@media(max-height:930px){
+  #shell [data-today-shortcuts]{margin-bottom:0;padding-block:0 7px}
+  #shell [data-today-shortcuts]>*{gap:2px}
+  #shell [data-today-shortcuts] svg{width:33px;height:33px}
+  #shell #surface.top-page #scroll .ed-cover{min-height:0;margin-bottom:0}
+  #shell #surface.top-page #scroll .todayPage .lead{line-height:1.68;margin-block:6px 11px}
+  #shell .todayPage #hero .ra-instrument{padding-block:10px}
+}
+@media(max-height:775px),(max-width:359px){
+  #shell [data-today-shortcuts]>*{font-size:13px;letter-spacing:0;gap:1px}
+  #shell [data-today-shortcuts] svg{height:29px;width:29px}
+  #shell [data-today-shortcuts]{padding-block:0 4px}
+  #shell .quick-sheet :is(a,button){padding:10px 8px;gap:6px}
+}
+@media(max-width:374px){
+  #shell .quick-sheet .ico{width:17px;height:17px}
+  #shell .quick-sheet :is(a,button){padding-inline:8px;gap:6px}
+  #shell .quick-sheet b{font-size:14px}
+}
+@media(max-width:339px){
+  #shell .quick-sheet .ico{display:none}
+  #shell [data-today-shortcuts]{margin-inline:-5px}
+}
+@media(min-width:600px) and (max-height:475px){
+  #shell [data-today-shortcuts]{padding:0}
+  #shell [data-today-shortcuts]>*{flex-direction:row;gap:6px}
+  #shell [data-today-shortcuts] svg{width:24px;height:24px}
+}
+
+
+/* 今日主课。封面的标题和操作上下排，天空会随标题、字号和续读信息增长。
+ * 画面和按钮在同一个滚动容器，屏幕底部只留原生壳的四个导航项。 */
+#shell #surface.top-page #head .today-time{background:none;color:var(--pn-label);padding:0 8px;min-height:48px}
+#shell #surface.top-page #head .today-time svg:last-child{color:inherit}
+#shell #surface.top-page #head .today-time:active{background:var(--wash)}
+#shell .todayPage{
+  --river-font:system-ui,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+  --feature-pad:clamp(16px,5.8cqw,28px);font-family:var(--river-font);line-break:strict;
+}
+.river-feature{
+  --sky-top:#e5f3fc;--sky-low:#fff2d6;--sun-disc:#ffaf61;--mist:#fff8e7;
+  --far:#c3dada;--mid:#92bfca;--near:#538eae;--shore:#215573;
+  --lake-top:#b3deda;--lake-bottom:#3f91a6;--feature-ink:#102b45;--feature-label:#335574;
+  --art-height:clamp(145px,39cqw,216px);
+  isolation:isolate;overflow:hidden;border-radius:28px;position:relative;
+  color:var(--feature-ink);padding:12px var(--feature-pad) 20px;background:var(--sky-top);
+}
+.dark .river-feature{
+  --sky-top:#172945;--sky-low:#425f88;--sun-disc:#ffebb0;--mist:#adc0d6;
+  --far:#405b7c;--mid:#294763;--near:#19344e;--shore:#0e2435;
+  --lake-top:#587d9c;--lake-bottom:#18334c;--feature-ink:#f6faff;--feature-label:#cfdef4;
+}
+.river-print{position:absolute;z-index:-1;pointer-events:none;bottom:-1px;left:0;width:100%;height:var(--art-height)}
+.river-sun{transform-box:fill-box;transform-origin:center;transform:scaleX(.77)}
+.dark .river-print>path:last-child{stroke:var(--mist)}
+.river-byline,.river-play{display:flex;align-items:center;gap:8px}
+.river-byline{justify-content:space-between;margin-right:-12px}
+#shell #scroll .todayPage .river-byline .kicker,.river-mark{
+  font:500 14px/1.5 var(--river-font);letter-spacing:0;line-break:strict;display:flex;gap:6px;align-items:center;
+  min-height:48px;margin:0;color:var(--feature-label);padding:0;
+}
+#shell #scroll .river-byline .kicker::before,#shell .river-rows .today-goal summary:after{display:none}
+.river-mark{justify-content:center;width:48px;flex:none}
+.river-mark[aria-pressed=true] svg{fill:currentColor}
+#shell #surface.top-page #scroll .river-feature h1.big{
+  color:inherit;font-family:var(--river-font);font-size:clamp(23px,7.2cqw,32px);font-weight:700;
+  margin:4px 0 0;line-height:1.38;letter-spacing:0;text-wrap:balance;
+}
+#shell #surface.top-page #scroll .river-feature .today-point{
+  padding:4px 0;margin:12px 0 0;background:none;color:var(--feature-label);line-height:1.5;
+  min-height:48px;box-shadow:none;border:0;
+}
+#shell .river-feature .today-point span:first-child{display:none}
+#shell .river-feature .today-point b{font-weight:500;color:var(--feature-ink)}
+#shell .river-feature .today-point small{font-size:13px}
+.river-play{gap:12px;margin-top:calc(var(--art-height) - 68px);flex-wrap:wrap}
+.river-play button{
+  display:inline-flex;align-items:center;justify-content:center;min-height:48px;
+  gap:8px;color:#112f49;background:#fff;border-radius:28px;
+  padding:8px 20px;font:650 16px/1.5 var(--river-font);box-shadow:0 2px 6px #06243a19;
+}
+.river-play #pk-ask{width:48px;padding:0;flex:none;background:#ffffffde}
+#shell .river-feature button:focus-visible{outline:3px solid var(--feature-ink);outline-offset:1px}
+#shell .river-feature button:active{opacity:.8}
+#shell .todayPage [data-today-shortcuts]{margin:18px 0 16px;padding:2px 0;border:0}
+#shell .todayPage [data-today-shortcuts]>*{font-weight:500;gap:6px;letter-spacing:0}
+#shell .todayPage [data-today-shortcuts] svg{width:32px;height:32px}
+#shell .river-rows{padding:0 4px;min-width:0}
+/* 导读沿用正文边距，跟随字号自然换行。图例三个节点平分空间，标识事件先后而非定量坐标。 */
+#shell [data-today-guide]{border-top:1px solid var(--line);padding:12px 0 20px}
+#shell .river-guide-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#shell #scroll .river-guide-head h2{font:680 21px/1.42 var(--river-font);color:var(--ink);margin:0;letter-spacing:0;text-wrap:balance}
+#shell .river-guide-head .today-outline{
+  min-width:0;width:auto;flex:none;color:var(--accent);gap:3px;border:0;margin:0;
+  padding:0;min-height:48px;font:500 14px/1.4 var(--river-font);
+}
+#shell .river-guide-head .today-outline:active{opacity:.57}
+#shell #scroll [data-today-guide]>p{
+  margin:3px 0 16px;font:400 16px/1.68 var(--river-font);line-break:strict;
+  color:var(--pn-label);overflow-wrap:anywhere;text-wrap:pretty;letter-spacing:.01em;
+}
+#shell .river-path{
+  --start:#2674dc;--midpoint:#0d9895;--finish:#e67930;--strip:#f2f7fc;
+  list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:13px 3px 12px;
+  background:var(--strip);border-radius:17px;text-align:center;
+}
+.dark #shell .river-path{--start:#6cafff;--midpoint:#52d6c2;--finish:#ffaf6b;--strip:#172333}
+#shell .river-path li{
+  --node:var(--start);--next:var(--midpoint);
+  display:grid;grid-template-rows:auto 14px 1fr;align-items:center;gap:5px;overflow-wrap:anywhere;
+  padding:0;margin:0;min-width:0;
+}
+@supports(grid-template-rows:subgrid){
+  #shell .river-path li{grid-row:span 3;grid-template-rows:subgrid}
+}
+#shell .river-path li:nth-child(2){--node:var(--midpoint);--next:var(--finish)}
+#shell .river-path li:last-child{--node:var(--finish)}
+#shell .river-path b{font:600 15px/1.45 var(--river-font);align-self:end}
+#shell .river-path span{font:400 13px/1.5 var(--river-font);color:var(--pn-label);align-self:start}
+#shell .river-path i{display:block;height:14px;position:relative}
+#shell .river-path i:before{
+  content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;
+  width:11px;height:11px;border:3px solid var(--node);background:var(--strip);border-radius:50%;
+}
+#shell .river-path li:not(:last-child) i:after{
+  content:"";position:absolute;top:calc(50% - 1px);left:calc(50% + 9px);width:calc(100% - 18px);height:2px;
+  transform-origin:left;background:linear-gradient(90deg,var(--node),var(--next));border-radius:3px;opacity:.54;
+}
+#shell .river-rows>details{border:0;margin:0;padding:0;border-top:1px solid var(--line)}
+#shell .river-rows summary{
+  display:flex;align-items:center;min-height:59px;gap:12px;cursor:pointer;list-style:none;font:400 16px/1.55 var(--river-font);
+  color:var(--ink);justify-content:flex-start;text-align:left;letter-spacing:0;
+}
+#shell .river-rows summary::-webkit-details-marker{display:none}
+#shell .river-rows summary>b{font-weight:500;margin-right:auto}
+#shell .river-rows summary>small{
+  color:var(--pn-label);font-size:14px;font-weight:400;text-align:right;
+}
+#shell .river-rows summary>svg{flex:none;color:var(--pn-label)}
+#shell .river-rows summary>svg:last-child{color:var(--muted)}
+#shell .river-rows details[open]>summary>svg:last-child{transform:rotate(180deg)}
+#shell .river-rows summary:active{color:var(--accent)}
+#shell [data-today-lab]{scroll-margin-block:8px}
+/* 仪表的读屏标签是绝对定位元素，定位范围止于图框，避免 WebView 为它滚动外层壳。 */
+#shell [data-today-lab] #hero{position:relative}
+/* 在本地脚本就绪前预留仪表位置，首次展开可直接对齐题干，加载完成无需第二次滚动。 */
+#shell [data-today-lab] #hero[data-reserve]:not(:has(.river-lab>button)){min-height:296px}
+#shell [data-today-lab] .ed-cover{display:flow-root}
+#shell [data-today-lab] .ed-art{float:right;width:22%;margin:0 0 4px 12px}
+#shell [data-today-lab] [data-lab-note]{display:flex;flex-direction:column;align-items:flex-start;margin:4px 0 8px}
+#shell .river-rows .today-goal>div{padding:4px 0 12px}
+#shell .river-rows .today-goal p:last-child{margin-bottom:0}
+#shell .river-rows .today-goal small{font-size:14px;color:var(--pn-label);font-weight:500}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.still) #shell .river-path li:not(:last-child) i:after{animation:river-trace .36s ease-out backwards}
+  html:not(.still) #shell .river-path li:nth-child(2) i:after{animation-delay:.32s}
+  html:not(.still) .river-play button,html:not(.still) .river-rows summary>svg:last-child{transition:transform .23s cubic-bezier(.2,.76,.24,1)}
+  html:not(.still) .river-play button:active{transform:scale(.96)}
+  html:not(.still) .river-rows details[open]>div{animation:river-detail .22s ease-out}
+  html:not(.still) .river-sail{animation:river-cast .95s ease-out}
+}
+@keyframes river-trace{from{transform:scaleX(0)}}
+@keyframes river-detail{from{opacity:0;transform:translateY(-5px)}}
+@keyframes river-cast{from{transform:translate(284px,160px)}to{transform:translate(272px,160px)}}
+@media(max-height:900px){
+  #shell .river-feature{--art-height:clamp(132px,37cqw,164px);padding-block:8px 16px}
+  #shell .todayPage [data-today-shortcuts]{margin:14px 0;padding:0}
+  #shell .river-rows summary{min-height:54px}
+  #shell [data-today-guide]{padding-block:6px 15px}
+  #shell #scroll [data-today-guide]>p{margin-block:0 12px}
+  #shell .river-path{padding-block:10px}
+}
+@media(max-width:359px){
+  #shell .river-rows summary{gap:8px}
+  #shell .river-rows summary>small{font-size:13px}
+  #shell .river-play{gap:8px}
+  #shell .river-play #pk-open{padding-inline:16px}
+  #shell .todayPage [data-today-shortcuts] svg{width:28px;height:28px}
+}
+/* 短屏保留手指落点。让山水、图例和段间距收紧，正文与加大字号仍可自然滚动。 */
+@media(max-height:815px) and (max-width:600px){
+  #shell .river-feature{--art-height:clamp(117px,calc(27vh - 83px),138px);padding-block:6px 12px}
+  #shell .todayPage [data-today-shortcuts]{margin-block:10px}
+  #shell [data-today-guide]{padding-block:2px 12px}
+  #shell .river-path{padding-block:8px}
+  #shell .river-path li{gap:3px}
+  #shell #scroll [data-today-guide]>p{margin-bottom:10px;line-height:1.6}
+  #shell .river-rows summary{min-height:48px}
+}
+@media(max-height:665px) and (max-width:359px){
+  #shell .river-feature{--art-height:114px;padding-block:2px 10px}
+  #shell #scroll [data-today-guide]>p{font-size:15px}
+}
+@media(min-width:600px) and (max-height:475px){
+  #shell #scroll .todayPage.pad{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:8px 20px;align-items:start}
+  #shell .river-feature{grid-row:1/3;--art-height:112px;padding:0 16px 12px;border-radius:20px;position:sticky;top:4px}
+  #shell .river-sun{transform-box:fill-box;transform-origin:center;transform:scaleX(.58)}
+  #shell #surface.top-page #scroll .river-feature h1.big{font-size:21px;margin:0}
+  #shell .todayPage [data-today-shortcuts]{margin:0;padding:0}
+  #shell .todayPage [data-today-shortcuts]>*{flex-direction:column;gap:2px}
+  #shell .todayPage [data-today-shortcuts] svg{width:24px;height:24px}
+  #shell .river-rows summary{min-height:52px}
+  #shell .river-play{margin-top:36px}
+}
+

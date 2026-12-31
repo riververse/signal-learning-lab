@@ -1,4 +1,4 @@
-/* 日课核验档案。只在展开时读取本机记录，不走日课保存、计时或推荐锁定路径。
+/* 日课核验档案。只在展开时读取有效记录，不走日课保存、计时或推荐锁定路径。
  * 旧自评与实践按课次关联展示；学习记录、个人规则和手动勾选仍由原功能管理。 */
 (()=>{
   'use strict';
@@ -35,12 +35,16 @@
   const stepName=s=>phases[s?.step]||'回忆与诊断';
   const oldProof=p=>p.stage==='field'?'板上实测（本人填报）':
     p.source==='电脑独立复跑'?'电脑独立复跑（本人填报）':'独立练习（本人填报）';
+  const proofText=p=>oldProof(p)+(p.remote?'　实践正文仅在原设备':'　'+p.conditions+'\n结果　'+p.result);
   const url=id=>'#course-'+id;
   const stateClass=s=>s==='待验证'?'pending':s==='引导下完成'?'assisted':'passed';
   const outcome=e=>!e.passed?'未通过':e.independent?'独立通过':'引导下完成';
+  // 旧协议只有公开变式标识，没有本机题号。缺失的题号不能按零处理。
+  const variant=e=>Number.isSafeInteger(e.n)&&e.n>=0?'题 '+(e.n+1):
+    e.variantId?'变式 '+e.variantId:'题号未记录';
   const evidenceText=(a,e)=>[
     e.date,a.evidenceSource?.(e)||e.source||'来源待复核',trackName(e.track),outcome(e),level(e.level)&&'考查 '+level(e.level),
-    (e.version===a.version?'题库 ':'旧题库 ')+(e.version||'版本未知')+' · 题 '+(Number(e.n)+1)
+    (e.version===a.version?'题库 ':'旧题库 ')+(e.version||'版本未知')+' · '+variant(e)
   ].filter(Boolean).join('　');
 
   /** 在当前条目内二次确认，避免误触后撤回整批记录。重复点击不重复执行。 */
@@ -128,7 +132,7 @@
         for(const {id,record} of selected){
           const proof=record?.proof;
           if(checked.has('proof')&&proof){
-            lines.push(id+' '+oldProof(proof)+'　'+proof.conditions+'\n结果　'+proof.result);count++;
+            lines.push(id+' '+proofText(proof));count++;
           }
           if(checked.has('ask')&&record?.question){lines.push(id+' 疑问　'+record.question);count++}
         }
@@ -168,6 +172,32 @@
     }};
   }
 
+  // 同一证据可出现在共享技能的多门课中。按证据编号防重复提交，异步入队期间不允许交叉更正与撤回。
+  const pendingEdits=new Set();
+  /** 用户二次确认后才请求引擎修改该条证据。布尔结果仅表示本地受理，远端进度由同步面板展示。 */
+  function editControls(a,row,e,report){
+    const actions=el('div',null,'ap-line');
+    async function submit(correct){
+      if(pendingEdits.has(e.id))return;
+      pendingEdits.add(e.id);
+      for(const b of actions.querySelectorAll('button'))b.disabled=true;
+      const verb=correct?'更正':'撤回';
+      let ok=false;
+      try{ok=await (correct?a.correct(e.id):a.revoke(e.id))}
+      catch{/* 失败时保留原条目与重试入口，不将设备或网络错误原文写入档案。 */}
+      finally{
+        pendingEdits.delete(e.id);
+        for(const b of actions.querySelectorAll('button'))b.disabled=false;
+      }
+      report(ok?'已提交'+verb+'请求。':(correct&&a.correctionIssue?.(e.id))||
+        '未能'+verb+'这条记录。请核对最新记录和同步权限后再试。',row.id);
+    }
+    if(e.passed&&e.independent&&typeof a.correct==='function')
+      actions.append(confirmAction('更正为引导完成','仅更正这次作答，将重新计算对应能力。','确认更正',()=>submit(true)));
+    actions.append(confirmAction('撤回这条','将重新计算对应能力与建议。','确认撤回',()=>submit(false)));
+    return actions;
+  }
+
   /** 只在展开条目时构建详细记录，避免首屏装载全部历史及用户填报文字。 */
   function describe(a,row,report){
     const detail=el('div',null,'ap-details'),line=el('div',null,'ap-line');
@@ -182,21 +212,21 @@
     if(record){
       const note=el('div',null,'ap-note');
       if(!record.proofOnly)note.append(el('p','自评　'+(window.RiverStudy?.states[record.state]||'待确认')));
-      if(p)note.append(el('p',p.date+'　'+oldProof(p)+'　'+p.conditions),el('p','本人记录的结果　'+p.result));
+      if(record.remoteQuestion)note.append(el('p','疑问正文仅在原设备。'));
+      if(p)note.append(el('p',p.date+'　'+proofText(p)));
       detail.append(note);
     }
     if(!row.entries.length)detail.append(el('p','尚无核验记录。可以直接进课做短测。'));
     for(const e of row.entries){
       const entry=el('div',null,'ap-evidence');
+      entry.dataset.evidenceId=e.id;entry.dataset.lesson=e.lessonId;entry.dataset.track=e.track;
       const note=el('div');
       note.append(el('span',evidenceText(a,e)));
       if(e.lessonId!==row.id)note.append(el('small','同一能力，原题在第 '+e.lessonId+' 课。'));
       if(!e.passed&&e.message)note.append(el('p',e.message));
       if(e.passed&&!e.independent)note.append(el('small','引导或重复作答仅作练习，换新输入可独立验证。'));
       if(e.version!==a.version)note.append(el('small','保留历史结果。当前状态按新版题库核对。'));
-      entry.append(note,confirmAction('撤回这条','将重新计算对应能力与建议。','确认撤回',()=>{
-        a.revoke(e.id);report('已撤回该条核验记录。',row.id);
-      }));
+      entry.append(note,editControls(a,row,e,report));
       detail.append(entry);
     }
     return detail;
@@ -253,6 +283,8 @@
       notify.textContent=message;
       // 保存时产生的 change 事件会重建列表，待本轮刷新完成再还原焦点。
       queueMicrotask(()=>{
+        // 异步提交期间用户可能已经转去编辑摘要，只有焦点随旧按钮移除时才归还到原课。
+        if(document.activeElement!==document.body&&!list.contains(document.activeElement))return;
         const target=(id&&list.querySelector('[data-course-id="'+id+'"] summary'))||notify;
         if(target===notify)notify.tabIndex=-1;
         target.focus({preventScroll:true});

@@ -83,8 +83,10 @@
   }
   function restore(first=false){
     try {
-      const completed=JSON.parse(localStorage.getItem(key)||'[]');
-      tasks.forEach(box=>box.checked=Array.isArray(completed)&&completed.map(String).includes(box.value));
+      const raw=JSON.parse(localStorage.getItem(key)||'[]');
+      const completed=Array.isArray(raw)?raw.map(String):[];
+      const current=new Set(window.RiverResumeFacts?.checked(completed,true)??completed);
+      tasks.forEach(box=>box.checked=current.has(box.value));
     } catch {unavailable()}
     if(first){
       stage=Math.floor(course.current/4);
@@ -94,6 +96,7 @@
   }
   restore(true);
   document.addEventListener('river-course-change',paint);
+  document.addEventListener('river-fact-check',()=>restore());
   document.addEventListener('river-adaptive-change',paintResume);
   document.addEventListener('river-study-change',paintResume);
   document.addEventListener('river-today-ready',paintResume);
@@ -104,15 +107,21 @@
     box.onchange=()=>{
       // 旧练习也只写这一项。保存前合并其他标签页勾选，页面恢复本身不触发采集。
       const checked=box.checked;
-      let previous;
+      let previous,local;
       try{
         const raw=JSON.parse(localStorage.getItem(key)||'[]');
-        if(Array.isArray(raw))previous=new Set(raw.map(String));
+        if(Array.isArray(raw)){
+          local=new Set(raw.map(String));
+          previous=new Set(window.RiverResumeFacts?.checked(local,true)??local);
+        }
       }catch{/* 旧值损坏时沿用当前画面的勾选，仅尝试恢复本地保存。 */}
       if(previous)tasks.forEach(t=>{if(t!==box)t.checked=previous.has(t.value)});
       paint();
       try{
-        localStorage.setItem(key,JSON.stringify(tasks.filter(t=>t.checked).map(t=>t.value)));
+        // 投影属于同步空间。只保存主动勾选的一项，切换空间不会带入其他周。
+        if(!local)return unavailable();
+        if(checked)local.add(box.value);else local.delete(box.value);
+        localStorage.setItem(key,JSON.stringify([...local]));
         if(previous&&previous.has(box.value)!==checked)window.RiverFacts?.check('week-'+box.value,checked);
       }
       catch{unavailable()}

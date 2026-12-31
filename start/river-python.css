@@ -1,0 +1,171 @@
+/* 只作用于函数试算和选函数面板。图表的输入与输出并排，共用手册的绘图数据。 */
+.rpy-root{
+  --rpy-green:#89e7ce;--rpy-dim:#b8d5d7;--rpy-grid:#405f6a;
+  --rpy-ink:var(--rl-ink,#12353b);--rpy-muted:var(--rl-muted,#54716f);
+  --rpy-accent:var(--rl-accent,#086658);
+  container:rpy / inline-size;min-width:0;overflow-wrap:anywhere;
+  color:var(--rpy-ink);font:inherit;font-size:1rem;line-height:1.75;font-variant-numeric:tabular-nums
+}
+:is(.rpy-root,.rpy-dialog,.rpy-menu),:is(.rpy-root,.rpy-dialog,.rpy-menu) *{box-sizing:border-box}
+.rpy-root [hidden]{display:none!important}
+:is(.rpy-root,.rpy-dialog,.rpy-menu) :is(button,summary){
+  color:inherit;background:transparent;border:0;box-shadow:none;border-radius:0;
+  font:inherit;margin:0;padding:0;cursor:pointer;touch-action:manipulation;
+  min-height:48px;min-width:0;white-space:normal;overflow-wrap:anywhere
+}
+:is(.rpy-root,.rpy-dialog,.rpy-menu) :is(button,summary,pre):focus-visible{outline:2px solid currentColor;outline-offset:2px}
+:is(.rpy-root,.rpy-menu) :is(button,summary) svg{
+  position:static;flex:none;width:18px;height:18px;stroke-width:1.6;fill:none;
+  stroke:currentColor;stroke-linecap:round;stroke-linejoin:round
+}
+:is(.rpy-root,.rpy-menu) code{
+  min-width:0;display:block;margin:0;padding:0;background:transparent;
+  font:500 .89em/1.6 ui-monospace,Consolas,monospace;color:inherit;
+  border:0;white-space:normal;overflow-wrap:anywhere
+}
+.rpy-top,.rpy-top button,.rpy-open,.rpy-bar,.rpy-legend,.rpy-result,.rpy-root .rpy-more summary{
+  display:flex;align-items:center;justify-content:space-between;gap:3px 10px;flex-wrap:wrap
+}
+.rpy-top{justify-content:flex-start;min-height:48px}
+.rpy-top span{color:var(--rpy-muted);font-size:.87em;font-weight:650}
+.rpy-top code{font-size:1.33em;font-weight:750;line-height:1.3;letter-spacing:-.045em}
+.rpy-top button{margin-left:auto;gap:3px;color:var(--rpy-accent);font-size:.87em;font-weight:600}
+.rpy-purpose{font-size:.94em;line-height:1.68;margin:0 0 13px;color:var(--rpy-muted)}
+.rpy-panel,.rpy-code{color:#f5fcfb;border-radius:16px;background:#0d3340;padding:14px 15px;line-height:1.5}
+.rpy-label,.rpy-caption,.rpy-result span,.rpy-expected span{font-size:.82em;color:var(--rpy-dim)}
+.rpy-panel .rpy-call,.rpy-result code,.rpy-expected code{color:var(--rpy-green)}
+.rpy-plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:13px 0}
+.rpy-graph{display:flex;flex-direction:column;justify-content:space-between;line-height:1.45;color:#d7e8ee}
+.rpy-graph+.rpy-graph{color:var(--rpy-green);padding-left:10px;border-left:1px solid var(--rpy-grid)}
+.rpy-graph svg{display:block;position:static;margin:6px auto 0;width:100%;height:auto;max-height:140px}
+.rpy-result{padding-top:11px;border-top:1px solid var(--rpy-grid);align-items:baseline;justify-content:flex-start}
+.rpy-result code{font-weight:600;flex:1}
+.rpy-legend{font-size:.91em;margin:14px 0 7px}
+.rpy-legend span{font-size:.92em;color:var(--rpy-muted)}
+.rpy-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--rl-card,#e5f0ea);padding:4px;border-radius:13px}
+.rpy-steps button{font-size:.91em;color:var(--rpy-accent);font-weight:560;line-height:1.45;padding:7px 5px;border-radius:10px;text-align:center}
+.rpy-steps [aria-pressed=true]{color:var(--rl-bg,#faf9f3);background:var(--rpy-accent);font-weight:670}
+.rpy-why{margin:13px 0 17px}
+.rpy-unit{white-space:nowrap}
+.rpy-layout>div{min-width:0}
+.rpy-root .rpy-more{background:transparent;border:0;border-radius:0;border-top:1px solid var(--rl-line,#d5e2dc);box-shadow:none;margin:0;padding:0}
+.rpy-root .rpy-more summary{list-style:none;flex-wrap:nowrap;padding:10px 0;min-height:54px;font-size:.94em;font-weight:620;line-height:1.55}
+.rpy-root .rpy-more summary::-webkit-details-marker{display:none}
+.rpy-root .rpy-more summary::before,.rpy-root .rpy-more summary::after{content:none}
+.rpy-root .rpy-more summary svg{color:var(--rpy-accent)}
+.rpy-root .rpy-more[open] summary svg{transform:rotate(180deg)}
+.rpy-root .rpy-more p{margin:0 0 15px;line-height:1.8;font-size:.96em;color:inherit}
+.rpy-more :is(a,[data-rpy-ask]){display:inline-flex;align-items:center;min-height:48px;color:var(--rpy-accent);font-size:.92em;font-weight:650}
+.rpy-code{padding:0 14px 13px;border-radius:12px;margin:0 0 10px}
+.rpy-code .rpy-bar{color:var(--rpy-dim);font-size:.83em;padding-top:3px}
+.rpy-code .rpy-bar button{color:var(--rpy-green);font-weight:600;margin-left:auto}
+.rpy-root .rpy-code pre{
+  overflow:auto;overscroll-behavior:contain;max-height:55vh;
+  color:inherit;background:none;border:0;padding:0 0 11px;margin:0;font:inherit
+}
+.rpy-root .rpy-code pre code{white-space:pre;overflow-wrap:normal;word-break:normal;font-size:.85em;line-height:1.7}
+.rpy-expected{padding-top:9px;border-top:1px solid var(--rpy-grid)}
+.rpy-root .rpy-more:first-child p,.rpy-feedback{font-size:.87em;color:var(--rpy-muted)}
+.rpy-feedback:not(:empty){margin:8px 0}
+.rpy-root textarea{display:block;max-width:100%;width:100%;height:8em;margin-bottom:8px;font:14px/1.45 monospace}
+
+/* 试算页首图保留函数名、输入、调用、结果和可点的示例。 */
+.rpy-mini{background:#0c3441;color:#eaf9f5;border-radius:20px;padding:10px 16px 14px;font-size:16px}
+.rpy-mini .rpy-top{min-height:39px;font-size:13px}
+.rpy-mini .rpy-top span{color:#a4d7d1;font-size:inherit;letter-spacing:.02em;font-weight:500}
+.rpy-mini .rpy-top button{color:inherit;min-height:39px;font-size:inherit;font-weight:500}
+.rpy-mini .rpy-top svg{width:15px;height:15px}
+.rpy-mini .rpy-open{width:100%;min-height:37px;display:grid;grid-template-columns:minmax(0,1fr) 18px;gap:0 10px;line-height:1.4;font-size:16px;font-weight:560;text-align:left}
+.rpy-open code{color:#94f2d7;font-weight:650;font-size:1.22em}
+.rpy-open span{grid-column:1}
+.rpy-open svg{grid-column:2;grid-row:1/3}
+.rpy-mini .rpy-panel{background:none;padding:10px 0 0;font-size:15px}
+.rpy-mini .rpy-legend{color:#dcf0eb;font-size:14px;margin:10px 0 5px}
+.rpy-mini .rpy-legend span{color:var(--rpy-dim)}
+.rpy-mini .rpy-steps{background:#08232f;gap:3px}
+.rpy-mini .rpy-steps button{color:#d5e8e7;font-size:14px;min-height:44px;padding:5px 2px;border-radius:8px}
+.rpy-mini .rpy-steps [aria-pressed=true]{background:#87e5cd;color:#0b303a}
+.rpy-mini .rpy-why{margin:11px 0 0;line-height:1.65;font-size:14px;color:#dcf0eb}
+
+/* 选函数面板由手机外壳或桌面 dialog 管理焦点与返回。 */
+.rpy-dialog{
+  width:min(calc(100vw - 32px),560px);max-height:88vh;max-height:88dvh;
+  padding:0 22px 18px;margin:auto;border:none;border-radius:22px;
+  background:var(--paper,#faf9f3);color:var(--ink,#12353b);overflow:auto;overscroll-behavior:contain;
+  font:400 16px/1.55 system-ui,sans-serif
+}
+.rpy-dialog::backdrop{background:rgba(3,22,29,.5)}
+.rpy-dialog .rpy-bar{position:sticky;top:0;padding:8px 0;background:inherit;font-size:18px}
+.rpy-dialog .rpy-bar button{color:inherit;font-size:15px;min-width:48px}
+.rpy-library{margin:20px 0 4px;font-weight:700;font-size:17px}
+.rpy-library small{display:block;font-size:14px;font-weight:450;line-height:1.65;color:var(--muted,#54716f);margin-top:3px}
+.rpy-menu button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:60px;gap:12px;padding:10px 0;text-align:left;border-bottom:1px solid var(--line,#d5e2dc)}
+.rpy-menu button code{font-size:16px;color:var(--accent,#086658);font-weight:680}
+.rpy-menu button small{font-size:14px;color:var(--muted,#54716f);line-height:1.55}
+:is(.dark,[data-theme=dark]) :is(.rpy-dialog,.rpy-menu){--paper:#101f22;--ink:#e3f1e8;--accent:#83dec4;--muted:#a5bdb9;--line:#365051}
+/* 仿真只展示一个变量的三个设置。迁移题另用一组数字，在答题前收起核对程序。 */
+.rpy-root .rpy-method,.rpy-root .rpy-test{padding:16px 0 19px;line-height:var(--leading,1.83)}
+.rpy-root .rpy-test{border-top:1px solid var(--rl-line,#d5e2dc)}
+.rpy-root :is(.rpy-method,.rpy-test)>strong{display:block;line-height:1.55;font-size:1.06em;text-wrap:pretty}
+.rpy-root .rpy-method p,.rpy-root .rpy-test .rpy-prompt{color:inherit;font:inherit;margin:9px 0 0;white-space:pre-line}
+.rpy-root :is(.rpy-purpose,.rpy-why,.rpy-method p,.rpy-test p,.rpy-verdict,.rpy-more p){
+  letter-spacing:.018em;line-break:strict;text-wrap:pretty
+}
+.rpy-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.rpy-options button{
+  min-height:48px;border:1px solid var(--rl-line,#d5e2dc);border-radius:13px;
+  padding:10px 8px;font-size:.94em;line-height:1.6;color:var(--rpy-accent);font-weight:560;text-align:center;text-wrap:balance
+}
+.rpy-test{--verdict:var(--rpy-accent)}
+.rpy-test[data-outcome=retry]{--verdict:var(--rl-warn,#a6420b)}
+.rpy-options button[aria-pressed=true]{background:var(--rl-card,#ebf3ef);color:var(--verdict);border-color:currentColor}
+.rpy-test .rpy-verdict:not(:empty){border-left:3px solid var(--verdict);margin:18px 0 0;padding-left:14px}
+.rpy-test .rpy-proof{margin:14px 0 -12px}
+.rpy-root .rpy-expected code{white-space:pre-wrap}
+
+/* 手机上的波形和结果沿用应用语义色。深色代码窗独立配色，避免与图表色互相覆盖。 */
+#shell .rpy-root.rpy-full{font-size:var(--reading,17px)}
+#shell .rpy-root.rpy-full :is(.rpy-why,.rpy-more p){line-height:var(--leading,1.85)}
+#shell .rpy-root .rpy-panel,#shell .rpy-root.rpy-mini{
+  --rpy-green:var(--accent);--rpy-dim:var(--muted);--rpy-grid:var(--line);
+  background:radial-gradient(ellipse 76% 52% at 3% -5%,#acd7ff55,transparent),
+    radial-gradient(ellipse 75% 60% at 105% 28%,#c3b7ff40,transparent),var(--wash);
+  color:var(--ink);border-radius:21px;box-shadow:inset 0 0 0 1px var(--line)
+}
+.dark #shell .rpy-root .rpy-panel,.dark #shell .rpy-root.rpy-mini{
+  background:radial-gradient(ellipse 75% 65% at 3% -5%,#17509b66,transparent),
+    radial-gradient(ellipse 75% 60% at 105% 28%,#533d9266,transparent),var(--wash)
+}
+#shell .rpy-root.rpy-mini .rpy-panel{background:transparent;box-shadow:none}
+#shell .rpy-root .rpy-graph:first-child,#shell .rpy-mini .rpy-top span{color:var(--muted)}
+#shell .rpy-mini .rpy-open code{color:var(--accent)}
+#shell .rpy-mini .rpy-top button,#shell .rpy-mini .rpy-open{min-height:44px}
+#shell .rpy-mini :is(.rpy-legend,.rpy-why){color:var(--ink);font-size:15px;line-height:1.75}
+#shell .rpy-root .rpy-steps{background:var(--wash)}
+#shell .rpy-root.rpy-mini .rpy-steps{background:var(--line)}
+#shell .rpy-root .rpy-steps button{color:var(--muted)}
+#shell .rpy-root .rpy-steps [aria-pressed=true]{background:var(--card);color:var(--accent);box-shadow:0 1px 4px #1321391a}
+#shell .rpy-root .rpy-code pre{background:none}
+@container rpy (min-width:730px){
+  .rpy-layout{display:grid;grid-template-columns:1.04fr 1fr;gap:clamp(18px,4%,40px)}
+  .rpy-full .rpy-top code{font-size:1.5em}
+  .rpy-root .rpy-method{padding-top:0}
+}
+@container rpy (max-width:19em){.rpy-options{grid-template-columns:minmax(0,1fr)}}
+@container rpy (max-width:16em){
+  .rpy-full .rpy-steps{grid-template-columns:minmax(0,1fr)}
+  .rpy-full .rpy-top code{font-size:1.1em}
+  .rpy-full .rpy-graph{font-size:.9em}
+  .rpy-full .rpy-panel code{font-size:.8em}
+  .rpy-full .rpy-more summary span{text-wrap:balance}
+}
+@container rpy (max-width:240px){
+  .rpy-steps,.rpy-plots{grid-template-columns:minmax(0,1fr)}
+  .rpy-graph+.rpy-graph{padding-left:0;border:0}
+}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.still) .rpy-steps button{transition:background-color .12s ease-out,color .12s ease-out}
+  html:not(.still) .rpy-options button{transition:background-color .16s ease-out,border-color .16s ease-out,transform .22s ease-out}
+  html:not(.still) .rpy-options button:active{transform:scale(.97);transition-duration:.07s}
+  html:not(.still) .rpy-more summary svg{transition:transform .14s ease-out}
+}

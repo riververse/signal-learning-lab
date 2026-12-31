@@ -92,10 +92,23 @@ body.large main pre code{font-size:16px}
 </style>
 <link rel="stylesheet" href="function-desk.css">
 <link rel="stylesheet" href="ask-reader.css">
-<link rel="stylesheet" href="desk-entry.css">
+<link rel="stylesheet" href="desk-entry.css?v=trio3">
+<script>
+// 独立压缩包只依赖包内资源。网络版与首页使用同一组授权、队列和合并逻辑。
+// 各脚本可以同时下载，按声明顺序执行。缺少新版资源时，保留原有手册与函数台。
+if(/^https?:$/.test(location.protocol)){
+  const modules=['reader-core','reader-map','progress-config','progress-queue','progress-facts',
+    'resume-schema','resume','dual-sync','resume-facts','river-labs'];
+  window.RiverBookReady=Promise.all(modules.map(name=>new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.async=false;script.onload=resolve;script.onerror=reject;
+    script.src=name+'.js?v=trio3';document.head.append(script);
+  }))).then(()=>true,()=>false);
+}
+</script>
 <script defer src="ask-reader.js"></script>
-<script defer src="function-desk.js"></script>
-<script defer src="desk-entry.js"></script>
+<script defer src="function-desk.js?v=trio3"></script>
+<script defer src="desk-entry.js?v=trio3"></script>
 </head>
 <body>
 <header class="banner"><div>

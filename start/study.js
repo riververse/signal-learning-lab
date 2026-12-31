@@ -48,7 +48,9 @@
     if(separate&&page===hostPath&&url.origin===location.origin)page=publicPath;
     return page+(query.size?'?'+query:'')+url.hash;
   }
-  function load(){
+  // 编辑只读本机原档。浏览列表时再合并已授权的远端类型，避免把其他设备的
+  // 自评、占位说明或旧问题写回本机原档，随后再误当作新建记录上传。
+  function localRows(){
     try{
       const rows=JSON.parse(localStorage.getItem(key)||'[]');
       if(!Array.isArray(rows))return [];
@@ -60,44 +62,53 @@
         });
     }catch{return []}
   }
+  function load(){
+    const rows=localRows();
+    return window.RiverResumeFacts?.study(rows)??rows;
+  }
   const notify=()=>document.dispatchEvent(new Event('river-study-change'));
   function completedWeeks(){
     try{
       const list=JSON.parse(localStorage.getItem('river.mcu-plan.completed.v1')||'[]');
-      if(Array.isArray(list))return list.map(Number).filter(n=>n>=1&&n<=12).sort((a,b)=>a-b).join(',');
+      if(Array.isArray(list))return (window.RiverResumeFacts?.checked(list,true)??list)
+        .map(Number).filter(n=>n>=1&&n<=12).sort((a,b)=>a-b).join(',');
     }catch{}
     return '';
   }
   function writeRows(next){
     try{localStorage.setItem(key,JSON.stringify(next))}
     catch{return '当前浏览器无法保存，请复制文字后再试。'}
-    notify();return '';
+    return '';
   }
   /** 更新单个知识点。每次重新取最新列表，避免从旧标签页写回整份旧进度。
    * 同一知识点的追问附在原问题后。保留旧解答，只有读者本人能标记已解决。 */
   function save(item,state,fields={}){
     if(!allowed(item.url))return '无法识别此学习地址。请先复制文字。';
-    const rows=load(),old=rows.find(r=>r.url===item.url);
+    const rows=localRows(),local=rows.find(r=>r.url===item.url),old=get(item.url);
     if(old?.state==='ask'&&state&&state!=='resolved'&&state!=='ask')return '还有疑问，请先验证并标记解决。';
     const next=rows.filter(r=>r.url!==item.url);
     if(state){
       // 保留作答当时的周次，日后若用户已主动切换计划，就不再用旧的已学记录抢占新课。
-      const record={url:item.url,title:item.title.slice(0,160),state,date:date(),weeks:completedWeeks(),
-        question:fields.question??old?.question??'',answer:fields.answer??old?.answer??''};
+      const record={url:item.url,title:item.title.slice(0,160),state,date:date(),at:new Date().toISOString(),weeks:completedWeeks(),
+        question:fields.question??local?.question??'',answer:fields.answer??local?.answer??''};
       if(state==='ask'&&!record.question.trim())return '请写下具体的疑问。';
-      if(old?.proof)record.proof=old.proof;
+      if(local?.proof)record.proof=local.proof;
       // 只有明确追加的问题才计入追问。修正错字、填写解答、取消已解决均不增加次数。
-      if(old?.followUps)record.followUps=old.followUps;
+      if(local?.followUps)record.followUps=local.followUps;
       if(fields.followUp&&old?.question&&record.question!==old.question)
         record.followUps=[...(record.followUps||[]),date()].slice(-100);
       next.unshift(record);
     }
     const error=writeRows(next);
-    if(!error&&window.RiverFacts){
+    if(!error){
       // 只上报明确变化的自评类别。自动补齐的「仅有实践」记录不算一次自评。
       const before=old?.proofOnly?null:old?.state;
-      if((before||null)!==(state||null))window.RiverFacts.self(item.url,state||'none');
-      if(!state&&old?.proof)window.RiverFacts.proof(item.url,'none');
+      if((before||null)!==(state||null)){
+        window.RiverFacts?.self(item.url,state||'none');
+        window.RiverReading?.studyChanged?.(item.url,before,state);
+      }
+      if(!state&&old?.proof)window.RiverFacts?.proof(item.url,'none');
+      notify();
     }
     return error;
   }
@@ -106,11 +117,11 @@
   function recordPractice(item,proof){
     if(!allowed(item.url))return '当前地址无法关联课程。';
     if(proof&&!validProof(proof))return '请写下做了什么，以及实际看到的结果。';
-    const rows=load(),old=rows.find(r=>r.url===item.url);
+    const rows=localRows(),old=rows.find(r=>r.url===item.url);
     const next=rows.filter(r=>r.url!==item.url);
     // 只把本人填报的实践来源转换成枚举。条件、结果和设备描述始终留在浏览器。
     const source=p=>p?.stage==='field'?'field':p?.stage==='solo'?(p.source==='电脑独立复跑'?'desktop':'solo'):'none';
-    const before=source(old?.proof),after=source(proof);
+    const before=source(get(item.url)?.proof),after=source(proof);
     let updated=next;
     if(proof){
       const base=old||{url:item.url,title:item.title.slice(0,160),state:'done',date:date(),
@@ -122,6 +133,11 @@
     }
     const error=writeRows(updated);
     if(!error&&before!==after)window.RiverFacts?.proof(item.url,after);
+    // 相同来源只更新本机条件和结果，不产生重复事实。跨端只有来源枚举，
+    // 本机填报过后必须显示原稿，不能继续用「仅在原设备」的提示盖住它。
+    if(!error&&proof&&before===after&&item.url.startsWith(home+'#course-'))
+      window.RiverResumeFacts?.local?.('proof',item.url.slice((home+'#').length));
+    if(!error)notify();
     return error;
   }
   // 每个方向用不同的迁移练习，给出可观察的判断依据，不把浏览时长当成分数。
@@ -198,7 +214,7 @@
       }
       const error=save(item,state,fields);
       if(!error){edit.hidden=true;label()}
-      msg.textContent=error||(!state?'已清除':separate?'已保存在本浏览器的当前站点':'已保存到每日规划');
+      msg.textContent=error||(!state?'已清除':state==='review'?'已安排下次复练':separate?'已保存在本浏览器的当前站点':'已保存到每日规划');
     }
     done.onclick=()=>{
       const row=get(item.url);
@@ -216,7 +232,7 @@
       q.placeholder='写下输入、预期和实际现象。可分行追加追问。';
       a.placeholder='可以粘贴 GPT 的解释，记下自己换条件后的结果。';
       const submit=el('button','保存疑问'),reset=el('button','删除本条记录'),actions=el('div','','rv-line');
-      const hint=el('small','疑问与解答的原文只存在当前浏览器，不会自动发给 GPT。');
+      const hint=el('small',curr?.remoteQuestion?'这条疑问的正文仅在原设备。':'疑问与解答的原文只存在当前浏览器，不会自动发给 GPT。');
       const extra=el('textarea'),append=el('button','追加追问'),follow=el('label','新的追问');
       extra.rows=2;extra.maxLength=600;extra.placeholder='换了哪些条件后，又卡在了哪里？';
       follow.hidden=true;follow.append(extra);append.hidden=!curr?.question;
@@ -257,7 +273,8 @@
       const conditions=el('textarea'),result=el('textarea');
       conditions.placeholder='写下对象、条件和自己做的关键一步';
       result.placeholder='写下对照结果、实际差异和仍不确定的地方';
-      conditions.value=previous?.conditions||'';result.value=previous?.result||'';
+      conditions.value=previous?.remote?'':previous?.conditions||'';
+      result.value=previous?.remote?'':previous?.result||'';
       for(const field of [conditions,result]){field.maxLength=600;field.rows=2;field.autocomplete='off';field.spellcheck=false}
       const context=el('label','在什么条件下做了什么？'),observation=el('label','预期与结果一致吗？');
       context.append(conditions);observation.append(result);
@@ -283,7 +300,8 @@
       remove.onclick=()=>{if(remove.textContent==='确认撤回')commit(null);else remove.textContent='确认撤回'};
       actions.append(submit,remove);
       edit.classList.add('rv-proof-editor');
-      edit.replaceChildren(kind,hint,context,observation,el('small','每个知识点只保留最近一份实践。条件和结果的原文仅存本机。'),actions);
+      edit.replaceChildren(kind,hint,context,observation,el('small',previous?.remote?
+        '这次实践的条件和结果仅在原设备。':'每个知识点只保留最近一份实践。条件和结果的原文仅存本机。'),actions);
       edit.hidden=false;msg.textContent='';label();level.focus({preventScroll:true});
     }
     ask.onclick=()=>{if(edit.hidden||edit.classList.contains('rv-proof-editor'))open();else{edit.hidden=true;label()}};
@@ -299,6 +317,8 @@
     parent.insertBefore(bar({url,title:title.trim()}),before);
   }
   function bind(){
+    // 随身入口只复用记录与自评接口。它自己管理文章和按钮，不能在重绘时附加桌面反馈栏。
+    if(route==='pocket.html')return;
     if(independent){
       for(const slot of all('[data-river-lesson]')){
         if(!slot.closest('[hidden]'))mount(slot,slot.dataset.riverLesson,slot.dataset.riverPath||location.href);
@@ -453,7 +473,8 @@
           title.append(name,el('small',status.join(' · ')));
           const course=el('a','回到知识点 ↗');course.href=target(row.url);
           body.append(el('small',stamp(row)+' 更新'),course);
-          if(row.question)body.append(el('p','疑问　'+row.question));
+          if(row.remoteQuestion)body.append(el('p','疑问正文仅在原设备'));
+          else if(row.question)body.append(el('p','疑问　'+row.question));
           if(row.answer)body.append(el('p','解答　'+row.answer));
           if(row.proof)body.append(el('p',row.proof.date+' 实践　'+row.proof.conditions),el('p','结果　'+row.proof.result));
           const step=repeat(row)&&row.state==='ask'?'把原问题与追问并排比较。只改动上一次不确定的条件，记下结论在哪一步开始不同。':practiceHint(row.url);

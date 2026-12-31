@@ -1,0 +1,87 @@
+/* 固件实验只作用于当前面板。这里用容器宽度判断是否并排，
+   避免宽屏里较窄的读本、侧栏或浮层沿用双列。 */
+.river-lab .rp-lab {
+  --rp-tint:var(--tint,#e4efea);--rp-good:#85e2c9;--rp-alert:#ffc075;
+  color:var(--rl-ink);min-width:0;line-height:1.65;font-size:var(--reading,17px);
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;container-type:inline-size
+}
+@supports (color:color-mix(in srgb, white, black)) {
+  .river-lab .rp-lab {--rp-tint:color-mix(in srgb,var(--rl-accent) 9%,var(--rl-bg))}
+}
+.rp-lab * {box-sizing:border-box}
+.rp-lab .rp-question {font:700 1.38em/1.4 var(--serif,"Songti SC","SimSun",serif);letter-spacing:-.02em;margin:0 0 8px;color:inherit}
+.rp-lab .rp-intro {margin:0 0 14px;font-size:.95em;line-height:1.7;color:var(--rl-muted)}
+.rp-lab .rp-body>div {min-width:0}
+.rp-lab :is(button,input,summary,a) {touch-action:manipulation;min-height:48px}
+.rp-lab :is(button,summary) {cursor:pointer}
+.rp-lab button {background:transparent;border:0;box-shadow:none;color:var(--rl-accent);padding:6px 4px;font:inherit;line-height:1.35;text-align:center;font-weight:600}
+.rp-lab button:disabled {cursor:default;opacity:.42}
+.rp-lab button:active {opacity:.76}
+.rp-lab :is(button,input,summary,svg,a):focus-visible {outline:3px solid #c17936;outline-offset:2px}
+.rp-lab .rp-modes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:3px;margin-bottom:12px;border-radius:13px;background:var(--rp-tint)}
+.rp-lab .rp-revision {font-size:.9em;color:var(--rl-muted);border-radius:10px}
+.rp-lab .rp-revision[aria-pressed=true] {background:var(--rl-input,var(--rl-card));color:var(--rl-accent);box-shadow:0 1px 4px #0d334019,0 0 0 1px #14323a0c}
+:is(.dark,[data-theme=dark]) .rp-lab .rp-revision[aria-pressed=true] {box-shadow:inset 0 0 0 1px #83dec4a8}
+@media (prefers-reduced-motion:no-preference) {
+  .rp-lab .rp-revision {transition:background-color .14s}
+}
+.rp-lab .rp-scope {padding:14px 13px 12px;background:#0d3340;color:#f3fffa;border-radius:17px;line-height:1.45}
+.rp-lab .rp-pair {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 14px}
+.rp-lab .rp-readings {color:#c0d9dc;font-size:.86em}
+.rp-lab .rp-readings>span:last-child {text-align:right}
+.rp-lab .rp-readings b {display:block;color:var(--rp-good);font-size:1.9em;line-height:1.27;font-weight:650}
+.rp-lab .rp-readings small {font-size:.58em;font-weight:550;color:inherit}
+.rp-lab .rp-legend {display:flex;align-items:center;flex-wrap:wrap;gap:4px 13px;color:#e1f4f4;font-size:.8em;margin-top:10px}
+.rp-lab .rp-legend span {display:inline-flex;align-items:center;gap:6px}
+.rp-lab .rp-legend span::before {content:"";width:14px;border-top:2px solid var(--rp-good)}
+.rp-lab .rp-legend span:first-child::before {border-top:1px solid #acd2fa}
+.rp-lab .rp-legend span:last-child::before {border-top:2px dashed var(--rp-alert)}
+.rp-lab .rp-chart {display:block;width:100%;height:auto;max-width:530px;margin:7px auto 4px;touch-action:pan-y pinch-zoom;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.rp-lab .rp-curve {fill:#c0d9dc;font:480 14px system-ui,sans-serif}
+.rp-lab .rp-curve path {fill:none}
+.rp-lab .rp-current {border-top:1px solid #99cdd22f;padding-top:9px;margin-top:5px;font-size:.87em}
+.rp-lab .rp-values {font-size:.81em;color:#c0d9dc;line-height:1.55}
+.rp-lab .rp-status {color:var(--rp-good)}
+.rp-lab .rp-scope b.rp-bad {color:var(--rp-alert)}
+.rp-lab .rp-controls,.rp-lab .rp-controls>div {display:flex;align-items:center;gap:5px;min-width:0}
+.rp-lab .rp-controls {flex-wrap:wrap;justify-content:space-between;margin:13px 0 0}
+.rp-lab .rp-controls>span {font-size:.93em;font-weight:650}
+.rp-lab .rp-controls>div {flex:1 1 166px;max-width:12em}
+.rp-lab .rp-controls :is(button,input),.rp-lab .rp-files button,.rp-lab .rp-marker {
+  border:1px solid var(--rl-line);background:var(--rl-input,var(--rl-card));border-radius:10px
+}
+.rp-lab .rp-controls button {flex:0 0 48px;font-size:1.3em;padding:0}
+.rp-lab .rp-controls input {
+  min-width:0;width:100%;color:var(--rl-ink);font:inherit;font-weight:580;line-height:1.3;
+  padding:5px 2px;text-align:center;appearance:textfield;-moz-appearance:textfield
+}
+.rp-lab input::-webkit-inner-spin-button,.rp-lab input::-webkit-outer-spin-button {-webkit-appearance:none;margin:0}
+.rp-lab .rp-controls input[aria-invalid=true] {border-color:var(--rl-warn)}
+.rp-lab .rp-error {font-size:.85em;color:var(--rl-warn)}
+.rp-lab .rp-result {padding:12px 14px;border-radius:12px;background:var(--rp-tint);font-size:.95em;line-height:1.6;margin:13px 0}
+.rp-lab .rp-result b {display:block;color:var(--rl-accent);margin-bottom:3px}
+.rp-lab .rp-fail b {color:var(--rl-warn)}
+.rp-lab .rp-tip,.rp-lab .rp-export,.rp-lab .rp-feedback {font-size:.86em;color:var(--rl-muted);margin:6px 0}
+.rp-lab .rp-files {display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.rp-lab .rp-files button {font-size:.88em;flex:1 1 7em}
+.rp-lab .rp-export textarea,.rp-lab pre {
+  width:100%;min-width:0;max-width:100%;margin:8px 0;overflow:auto;border-radius:10px;
+  background:var(--rl-input,var(--rl-card));color:var(--rl-ink);padding:10px;border:1px solid var(--rl-line);font:.88em/1.6 monospace;white-space:pre
+}
+.rp-lab details {border-top:1px solid var(--rl-line);margin-top:8px}
+.rp-lab summary {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;font-size:.96em;font-weight:640;list-style:none}
+.rp-lab summary::-webkit-details-marker {display:none}
+.rp-lab summary:after {content:"";width:8px;height:8px;border-right:2px solid var(--rl-muted);border-bottom:2px solid var(--rl-muted);transform:rotate(45deg);margin-right:5px;flex-shrink:0}
+.rp-lab details[open]>summary:after {transform:rotate(225deg)}
+.rp-lab details p {font-size:.94em;line-height:1.76;margin:4px 0 12px}
+.rp-lab details a {display:flex;align-items:center;color:var(--rl-accent)}
+.rp-lab table {width:100%;border-collapse:collapse;font-size:.9em}
+.rp-lab :is(th,td) {padding:8px 3px;text-align:right;border-bottom:1px solid var(--rl-line)}
+.rp-lab th:first-child {text-align:left}
+.rp-lab .rp-markers {display:flex;flex-wrap:wrap;gap:5px}
+.rp-lab .rp-marker {min-width:48px;padding:6px;font-size:.9em}
+.rp-lab .rp-marker[aria-pressed=true] {color:var(--rl-bg);background:var(--rl-accent)}
+@container (min-width:740px) {
+  .rp-lab .rp-body {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px}
+  .rp-lab .rp-result {margin-top:0}
+}

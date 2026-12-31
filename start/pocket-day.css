@@ -1,0 +1,81 @@
+/* 由原教学器生成的共享控件。基线、播放时长与课程本身的物理时间分开标注。 */
+.at-root .at-journal-label{display:block;margin:12px 0 18px;color:var(--ag);font-size:14px;font-weight:600}
+.at-root .at-journal{display:block;width:100%;box-sizing:border-box;margin:7px 0 0;border:1px solid var(--al);border-radius:13px;padding:12px 14px;font:400 16px/1.7 system-ui,"Microsoft YaHei",sans-serif;color:var(--ad);background:var(--ap);resize:vertical}
+.at-root .at-journal:focus-visible{outline:2px solid var(--ag);outline-offset:2px}
+.at-root .at-journal::placeholder{color:var(--am)}
+.at-root .at-error{font:600 15px/1.7 system-ui,"Microsoft YaHei",sans-serif;color:var(--ao);margin:9px 0}
+.at-root .at-miss .at-error.at-response{border-left:0;padding:8px 10px;background:var(--faint,#f8eedb);color:var(--ao)}
+.at-root .at-error.at-response:before{content:'↳';color:var(--ao)}
+.at-root .at-inline-lab{margin-block:10px 22px;padding-bottom:12px;border-bottom:1px solid var(--al)}
+.at-root .at-live{max-width:680px;margin-inline:auto}
+.at-root .at-browse{position:sticky;top:4px;z-index:5;justify-content:space-between;padding:8px;background:var(--ap);border-bottom:1px solid var(--al)}
+.at-root .at-window-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;margin:14px 0 20px}
+.at-root .at-window-table{width:100%;min-width:585px;border-collapse:collapse;color:var(--ad);font:400 15px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+.at-root .at-window-table caption{text-align:left;font-weight:650;color:var(--ag);padding:0 0 8px}
+.at-root .at-window-table :is(th,td){text-align:left;border-bottom:1px solid var(--al);padding:8px 9px}
+.at-root .at-window-table :is(th,td):last-child{color:var(--ag);font-weight:650}
+.at-root .at-window-table td{white-space:nowrap}
+.at-root .at-window-summary{padding:12px 0;color:var(--ad)}
+.at-root .at-walk-back{font:600 14px/1.55 system-ui,"Microsoft YaHei",sans-serif;padding:8px 12px;color:var(--ag);border:1px solid var(--al);border-radius:9px;background:var(--ap);cursor:pointer;min-height:43px}
+.at-root .at-walk-back:disabled{cursor:default;opacity:.52}
+.at-root .at-player{grid-template-columns:auto auto auto minmax(45px,1fr) auto}
+.at-root .at-speed{grid-column:1/-1;font-size:13px;line-height:1.55;color:var(--am)}
+@container(max-width:570px){
+  .at-root .at-player{grid-template-columns:repeat(3,auto) 1fr;gap:5px 8px}
+  .at-root .at-player input.at-scrub{grid-column:1/-1;grid-row:1}
+  .at-root .at-player :is(.at-play,.at-walk,.at-walk-back){padding-inline:9px}
+}
+@container(max-width:330px){
+  .at-root .at-player{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .at-root .at-position{grid-column:1/-1;text-align:center}
+}
+
+/* 随身端沿用阅读页纸色和字号。保持原机件自有的仪表色，夜间只调整纸面信息。 */
+.pocket-day .at-root{--ao:var(--orange);--ag:var(--accent);--ad:var(--ink);--al:var(--line);--ap:var(--card);--am:var(--muted);margin:5px 0 20px;font:var(--reading)/var(--leading) var(--face)}
+.pocket-day .at-root .at-steps{background:var(--wash);border-radius:12px;padding:3px;gap:4px;margin:0 0 18px}
+.pocket-day .at-root .at-stage{min-height:46px;color:var(--muted);font:500 14px/1.45 var(--face);border-radius:9px;letter-spacing:0;padding:3px 0;text-align:center}
+.pocket-day .at-root .at-stage:after{content:none}
+.pocket-day .at-root .at-stage[aria-current]{color:white;background:var(--button);font-weight:650}
+.pocket-day .at-root .at-meta{font-size:14px;align-items:center;gap:4px 10px}
+.pocket-day .at-root .at-meta>.at-link{min-height:44px;font-size:14px}
+.pocket-day .at-root h1{font:700 clamp(23px,calc(var(--reading) + 6px),30px)/1.48 var(--face);letter-spacing:.016em;margin:12px 0 20px;color:var(--ink);text-wrap:balance;line-break:strict}
+.pocket-day .at-root .at-heading{font-size:calc(var(--reading) + 1px);color:var(--ink);line-height:1.6;margin:12px 0}
+.pocket-day .at-root .at-pivot{margin:18px 0 8px;font-size:var(--reading);line-height:1.6}
+.pocket-day .at-root .at-inline-lab>.at-heading{display:none}
+.pocket-day .at-root .at-inline-lab .at-live + .at-link{margin-top:8px}
+.pocket-day .at-root :is(.at-text,.at-scenario,.at-goal,.at-recall,.at-warning,.at-problem,.at-callout){line-height:var(--leading);font-size:var(--reading);margin:0 0 1em;letter-spacing:.026em;line-break:strict;text-wrap:pretty}
+.pocket-day .at-root :is(.at-heading,.at-stage,.at-choice){letter-spacing:.02em;line-break:strict;text-wrap:balance}
+.pocket-day .at-root :is(.at-recall,.at-callout,.at-recap,.at-response){background:var(--tint);border-radius:0;border-left:3px solid var(--accent);padding:10px 14px}
+.pocket-day .at-root :is(.at-recall,.at-response):before{content:none}
+.pocket-day .at-root :is(.at-warning,.at-fault,.at-result[data-pass=false] .at-response){background:var(--faint);color:var(--orange);border-left-color:var(--orange)}
+.pocket-day .at-root :is(.at-tip,.at-note,.at-tol,.at-report .at-text,.at-unit,.at-scene-label){color:var(--muted);font-size:14px;line-height:1.7}
+.pocket-day .at-root :is(.at-answer,.at-goal,.at-knob label){color:var(--ink)}
+.pocket-day .at-root :is(.at-notice,.at-guess b){color:var(--orange)}
+.pocket-day .at-root :is(.at-choice,.at-secondary,.at-mode,.at-walk,.at-frame-select,.at-unit-select,.at-answer-input,.at-number){background:var(--card);color:var(--ink);border-color:var(--line);border-radius:12px;min-height:46px}
+.pocket-day .at-root :is(.at-choice,.at-mode)[aria-pressed=true]{background:var(--tint);color:var(--accent);border-color:var(--accent)}
+.pocket-day .at-root .at-choice{font-size:16px;min-height:50px}
+.pocket-day .at-root .at-axis{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;background:none}
+.pocket-day .at-root .at-axis .at-choice{border:1px solid var(--line);gap:2px;background:var(--card);color:var(--ink);padding:4px 0}
+.pocket-day .at-root .at-axis .at-choice:before{width:10px;height:10px}
+.pocket-day .at-root :is(.at-primary,.at-play){background:var(--button);color:white}
+.pocket-day .at-root :is(.at-primary,.at-link,.at-details summary,.at-mode,.at-play,.at-walk-back,.at-walk){min-height:46px}
+.pocket-day .at-root :is(.at-range,.at-scrub){--bar:var(--accent);--track:var(--line);height:42px}
+.pocket-day .at-root .at-journal{font-family:var(--face);font-size:var(--reading)}
+.pocket-day .at-root .at-code pre{max-width:100%;overflow:auto;white-space:pre}
+.pocket-day .at-root .at-knob label,.pocket-day .at-root .at-field legend{font-size:15px}
+.pocket-day .at-root .at-field .at-actions{gap:6px}
+.pocket-day .at-root .at-sketch svg{max-width:100%;height:auto}
+.pocket-day .at-root .at-recap>.at-heading{margin-top:0}
+.pocket-day .at-root :is(.at-actions,.day-links){display:flex;flex-wrap:wrap;gap:6px 13px}
+.pocket-day .at-root .day-links{margin-top:14px;border-top:1px solid var(--line)}
+.pocket-day .at-root .at-tail{margin:0;gap:0;border-top:1px solid var(--line)}
+.pocket-day .at-root .at-tail details[open]{width:100%}
+.pocket-day .at-root .at-kit{font-size:16px;color:var(--ink)}
+.pocket-day .at-root .at-kit :is(a,button){display:inline-flex;align-items:center;min-height:46px;color:var(--accent);font-weight:600}
+.pocket-day .at-root .at-kit small{display:block}
+.pocket-day .at-root .rlp{color:#193f44;background:#fffdf8;border-radius:12px}
+.pocket-day .at-root .at-measure{white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){
+  .at-root .at-error{animation:at-error-in .17s ease-out both}
+  @keyframes at-error-in{from{opacity:.5;transform:translateY(-2px)}}
+}

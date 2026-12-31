@@ -1,0 +1,186 @@
+/* 该组件也嵌在大屏文章中，按自身可用宽度排版。表盘内部采用独立的深色仪表配色。 */
+.river-lab .ra-wrap {
+  container: ra / inline-size;
+  width: 100%;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--rl-ink, #12353b);
+  font-family: system-ui, -apple-system, "PingFang SC", "Microsoft Yahei", sans-serif;
+  text-align: left;
+}
+.ra-wrap *, .ra-wrap *::before, .ra-wrap *::after { box-sizing: border-box; }
+.ra-wrap .ra-layout > div { min-width: 0; }
+.ra-wrap .ra-instrument {
+  --ra-result: #89e7ce;
+  border-radius: 19px;
+  padding: 16px 17px 15px;
+  color: #ecfaf6;
+  background:
+    radial-gradient(ellipse at 20% 5%, #296c7338, transparent 72%),
+    linear-gradient(#ccfff709 1px, transparent 1px) 0 0/22px 22px,
+    linear-gradient(90deg, #bbfcee09 1px, transparent 1px) 0 0/22px 22px,
+    #0b323e;
+  box-shadow: inset 0 1px 1px #ffffff20, 0 8px 20px -12px #09293160;
+  line-height: 1.6;
+  font-size: 15px;
+}
+.ra-wrap .ra-instrument.ra-over { --ra-result: #ffc075; }
+.ra-wrap .ra-meter-head, .ra-wrap .ra-ends { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.ra-wrap .ra-meter-head { font-weight: 630; }
+.ra-wrap .ra-limit { font-size: 13px; font-weight: 440; color: #c6dedb; letter-spacing: .025em; }
+.ra-wrap .ra-verdict {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ra-result);
+  font-size: 13px;
+  padding: 3px 8px;
+  border-radius: 16px;
+  background: #ffffff10;
+}
+.ra-wrap .ra-verdict::before { content: '✓'; font-size: 14px; line-height: 1; font-weight: 500; width: 14px; text-align: center; }
+.ra-wrap .ra-over .ra-verdict::before { content: '!'; border: 1px solid currentColor; border-radius: 50%; line-height: 11px; width: 13px; font-size: 10px; }
+.ra-wrap .ra-gauge { display: grid; grid-template-columns: 48% 1fr; align-items: center; gap: 5.5%; margin: 9px 0 15px; }
+.ra-wrap .ra-dial { display: block; width: 100%; height: auto; max-height: 170px; }
+.ra-wrap .ra-lag { color: var(--ra-result); font-size: 30px; font-size: clamp(23px, 8.8cqw, 36px); letter-spacing: -1px; font-weight: 610; line-height: 1.32; }
+.ra-wrap .ra-rpm { color: #daece9; margin-top: 4px; font-size: 14px; }
+.ra-wrap .ra-margin { color: var(--ra-result); margin-top: 3px; font-size: 13px; }
+.ra-wrap .ra-needle { transform: rotate(var(--ra-angle)); transform-origin: 74px 71px; }
+.ra-wrap .ra-arc { stroke: var(--ra-result); stroke-dashoffset: var(--ra-fill); }
+.ra-wrap .ra-axis { color: #b5d2d3; font-size: 12px; line-height: 1.2; padding: 0 3px; margin: 8px 0 13px; position: relative; }
+.ra-wrap .ra-row { display: grid; grid-template-columns: 1fr 0.6fr 1fr; }
+.ra-wrap .ra-row span:nth-child(2) { text-align: center; }
+.ra-wrap .ra-row span:last-child { text-align: right; color: #f9ebd5; white-space: nowrap; }
+.ra-wrap .ra-track { height: 2px; margin: 8px 3px; position: relative; background: linear-gradient(to right, #76d7c3 0 50%, #567378 50%); }
+.ra-wrap .ra-track::after {
+  content: '';
+  height: 100%;
+  background: #ffbc77;
+  position: absolute;
+  left: 50%;
+  width: calc(var(--ra-stop) - 50%);
+}
+.ra-wrap .ra-track::before, .ra-wrap .ra-track i, .ra-wrap .ra-track b {
+  content: '';
+  width: 7px;
+  height: 7px;
+  bottom: -2.5px;
+  border-radius: 50%;
+  background: #88e3cc;
+  box-shadow: 0 0 0 3px #8aecd11c;
+  position: absolute;
+  transform: translateX(-50%);
+  z-index: 1;
+}
+.ra-wrap .ra-track i { left: 50%; }
+.ra-wrap .ra-track b { left: var(--ra-stop); background: #ffd091; }
+.ra-wrap .ra-before { position: absolute; left: var(--ra-baseline); height: 12px; top: -5px; border-left: 2px dashed #f9ebd5; }
+/* 原生滑杆覆盖放大的排队区。保留键盘和读屏操作，时间轴橙点就是可见滑块。 */
+.ra-wrap .ra-axis .ra-drag {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: calc(48% - 6px);
+  height: 46px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  opacity: 0;
+  z-index: 2;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.ra-wrap .ra-axis:focus-within { outline: 2px solid #fff6d4; outline-offset: 3px; border-radius: 4px; }
+.ra-wrap .ra-presets { background: #08232f; display: flex; padding: 4px; gap: 3px; border-radius: 12px; }
+.ra-wrap .ra-presets button {
+  color: #d5e8e7;
+  flex: 1 0 auto;
+  width: auto;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: none;
+  text-align: center;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 610;
+  line-height: 1.35;
+  min-height: 44px;
+  cursor: pointer;
+  border-radius: 8px;
+  touch-action: manipulation;
+}
+.ra-wrap .ra-presets [aria-pressed=true] { background: var(--ra-result); color: #0b303a; }
+.ra-wrap .ra-presets button:focus-visible { outline: 2px solid #fff6d4; outline-offset: 1px; }
+.ra-wrap .ra-sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
+.ra-wrap .ra-tip { display: flex; align-items: flex-start; gap: 8px; margin: 16px 0 3px; color: var(--rl-muted, #54716f); font-size: 15px; line-height: 1.7; }
+.ra-wrap .ra-tip svg { flex: 0 0 19px; margin-top: 3px; color: var(--rl-warn, #b65220); }
+.ra-wrap .ra-tip b { font-weight: 690; color: var(--rl-ink, #12353b); }
+
+.ra-wrap .ra-title { font: 700 26px/1.42 var(--serif, "Songti SC", STSong, SimSun, serif); color: inherit; letter-spacing: -.02em; margin: 0 0 10px; }
+.ra-wrap .ra-intro { margin: 0 0 16px; color: var(--rl-muted); font-size: 14px; line-height: 1.65; }
+.ra-wrap .ra-local { margin: 0 0 10px; color: var(--rl-accent); font-size: 14px; font-weight: 600; line-height: 1.65; }
+.ra-wrap .ra-theory { font-size: var(--reading, 16px); line-height: var(--leading, 1.7); }
+.ra-wrap .ra-field label { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-weight: 650; }
+.ra-wrap .ra-field .ra-exact {
+  font-size: 16px;
+  color: inherit;
+  width: 76px;
+  margin: 0 0 0 auto;
+  min-height: 44px;
+  padding: 6px 8px;
+  background: var(--rl-card, #fffefa);
+  border: 1px solid var(--rl-line, #d8e1da);
+  border-radius: 10px;
+  text-align: center;
+}
+.ra-wrap .ra-theory .ra-slider { width: 100%; height: 46px; padding: 0; margin: 0; display: block; accent-color: var(--rl-accent, #086658); touch-action: pan-y; }
+.ra-wrap .ra-ends { font-size: 13px; color: var(--rl-muted); line-height: 1.35; }
+.ra-wrap .ra-explain { margin: 15px 0 18px; padding: 13px 15px; border-radius: 13px; color: var(--rl-accent, #086658); background: var(--tint, #80bca326); font-size: 15px; line-height: 1.73; }
+.ra-wrap .ra-explain.ra-exceeded { color: var(--rl-warn, #b65220); background: var(--faint, #e8ad5b1c); }
+.ra-wrap .ra-fixed { padding: 0 0 0 12px; margin: 0 0 14px; border-left: 3px solid var(--rl-accent); }
+.ra-wrap .ra-fixed strong { color: var(--rl-accent); }
+.ra-wrap .ra-theory .ra-fixed p { font-size: max(15px, .94em); margin: 5px 0 0; }
+.ra-wrap .ra-theory details { margin: 0; padding: 0; border: none; border-top: 1px solid var(--rl-line); }
+.ra-wrap .ra-theory summary { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 12px 0; color: var(--rl-accent); font-weight: 650; cursor: pointer; }
+.ra-wrap .ra-theory summary::after { content: '＋'; font-size: 19px; line-height: 1; flex: none; }
+.ra-wrap .ra-theory [open] > summary::after { content: '−'; }
+.ra-wrap .ra-theory p { margin: 0 0 15px; font: inherit; color: inherit; }
+.ra-wrap .ra-theory .ra-code { white-space: pre; max-width: 100%; overflow: auto; background: #0b323e; color: #e3f1e8; padding: 14px; border-radius: 14px; font: 14px/1.6 monospace; margin: 4px 0; }
+.ra-wrap .ra-code code { font: inherit; color: inherit; background: none; padding: 0; white-space: inherit; }
+.ra-wrap .ra-copyrow { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--rl-muted); }
+.ra-wrap .ra-copycode { min-height: 46px; background: none; border: none; color: var(--rl-accent); font-weight: 650; padding: 0 4px; cursor: pointer; white-space: nowrap; }
+.ra-wrap .ra-theory .ra-expected { font-size: 14px; }
+
+@container ra (min-width: 690px) {
+  .ra-wrap.ra-full .ra-layout { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: clamp(20px, 4cqw, 44px); }
+  .ra-wrap .ra-field label { margin-top: 0; }
+}
+@container ra (max-width: 320px) {
+  .ra-wrap .ra-presets button { font-size: 13px; }
+  .ra-wrap .ra-instrument { padding-inline: 12px; }
+  .ra-wrap .ra-gauge { gap: 4%; }
+}
+@container ra (max-width: 265px) {
+  .ra-wrap .ra-row .ra-end { white-space: normal; }
+  .ra-wrap .ra-presets { display: grid; grid-template-columns: 1fr 1fr; }
+  .ra-wrap .ra-meter-head { flex-wrap: wrap; }
+}
+@media (max-height: 772px) {
+  .ra-wrap.ra-small .ra-instrument { padding: 12px 13px; }
+  .ra-wrap.ra-small .ra-gauge { margin: 3px 0 10px; }
+  .ra-wrap.ra-small .ra-dial { max-height: 100px; }
+  .ra-wrap.ra-small .ra-axis { margin: 5px 0 10px; }
+  .ra-wrap.ra-small .ra-tip { margin-top: 12px; font-size: 14px; line-height: 1.52; }
+}
+/* 位移、弧线和指针采用无过冲缓动。手指拖拽时取消过渡，避免指针落后于真实判定。 */
+@media (prefers-reduced-motion: no-preference) {
+  .ra-wrap .ra-instrument:not(.ra-moving) .ra-needle { transition: transform .32s ease-out; }
+  .ra-wrap .ra-instrument:not(.ra-moving) .ra-arc { transition: stroke-dashoffset .32s ease-out; }
+  .ra-wrap .ra-instrument:not(.ra-moving) .ra-track b { transition: left .25s ease-out; }
+  .ra-wrap .ra-instrument:not(.ra-moving) .ra-track::after { transition: width .25s ease-out; }
+  .ra-wrap .ra-instrument:not(.ra-moving) .ra-presets button { transition: background .13s ease-out; }
+}
+:is(.still,.reduce,[data-motion="off"]) .ra-wrap *, :is(.still,.reduce,[data-motion="off"]) .ra-wrap *::after { transition: none !important; }

@@ -1,0 +1,18 @@
+/* 单列读写设置，后果说明与确认控件保持在同一屏，适配大字号。 */
+#surface .cog-settings{max-width:42rem;margin:auto;font-size:clamp(16px,var(--reading),21px);line-height:1.75;overflow-wrap:anywhere;padding-block:16px 48px}
+.cog-settings .cog-lead,.cog-settings .cog-consent{background:var(--tint);padding:18px 20px;border-radius:22px}
+.cog-settings small{font-size:.86em;color:var(--accent);font-weight:620}
+.cog-settings h2{font-size:1.4em;line-height:1.4;margin:.32em 0}
+.cog-settings p{font-size:inherit;line-height:inherit;margin:.42em 0;color:var(--muted)}
+.cog-settings h3{font-size:1.09em;margin:1.35em 0 .45em;line-height:1.55}
+.cog-settings .cog-consent h3{margin-top:0}
+.cog-settings .cog-buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:.9em}
+.cog-settings .cog-buttons:empty,.cog-settings .cog-info:empty{display:none}
+.cog-settings .cog-buttons button{font-size:.94em;line-height:1.55;min-height:46px;color:var(--accent);background:var(--tint);border-radius:15px;padding:9px 16px;white-space:normal;max-width:100%}
+.cog-lead .cog-buttons button,.cog-consent .cog-buttons button{background:var(--card)}
+.cog-settings .cog-buttons :is([data-cog-action="remove"],[data-cog-action="clear"]){color:var(--orange)}
+.cog-settings .cog-buttons [data-cog-action="confirm"]{color:var(--card);background:var(--ink)}
+.cog-settings a{display:flex;align-items:center;color:var(--accent);padding:6px 0;min-height:46px;text-decoration:none}
+.cog-settings .cog-warning{color:var(--orange)}
+.cog-settings .cog-submission{padding:12px 0 17px;border-top:1px solid var(--line)}
+.cog-settings [aria-busy] button{opacity:.7}

@@ -19,18 +19,26 @@
   host.append(nav);
   let current=0,sessionOnly=false;
   // 只在用户操作本项时写入，保存前重读其他标签页的变化。存储不可用时保留当前页面的进度。
-  function read(){
+  function read(localOnly=false){
     if(sessionOnly)return null;
     try{
       const values=JSON.parse(localStorage.getItem(key)||'[]');
-      if(Array.isArray(values))return new Set(values.filter(v=>/^(?:[1-9]|1[012])-[1-6]$/.test(v)));
+      if(Array.isArray(values)){
+        const ids=values.filter(v=>/^(?:[1-9]|1[012])-[1-6]$/.test(v));
+        return new Set(localOnly?ids:window.RiverResumeFacts?.checked(ids)??ids);
+      }
     }catch{}
     return null;
   }
   function save(box){
-    const checked=box.checked,latest=read();
+    const checked=box.checked,local=read(true);
+    const latest=local&&new Set(window.RiverResumeFacts?.checked(local)??local);
     if(latest)boxes.forEach(x=>x.checked=x===box?checked:latest.has(x.value));
-    if(latest)try{localStorage.setItem(key,JSON.stringify(done()))}catch{sessionOnly=true}
+    // 其他设备勾选的项目只参与展示。本机仍然只保存自己主动改动的项目。
+    if(local)try{
+      if(checked)local.add(box.value);else local.delete(box.value);
+      localStorage.setItem(key,JSON.stringify([...local]));
+    }catch{sessionOnly=true}
     if(!latest)sessionOnly=true;
     if(!sessionOnly&&checked!==latest.has(box.value))window.RiverFacts?.check('course-'+box.value,checked);
     paint();
@@ -123,6 +131,7 @@
   }
   restore();
   function sync(){restore();document.dispatchEvent(new Event('river-course-change'));document.dispatchEvent(new Event('river-study-change'))}
+  document.addEventListener('river-fact-check',sync);
   addEventListener('storage',e=>{if(!e.key||e.key===key)sync()});
   addEventListener('pageshow',e=>{if(e.persisted)sync()});
   window.RiverPath={done,count,pending,show,refs,get current(){return current},

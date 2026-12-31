@@ -1,0 +1,62 @@
+/* 同一份推理题使用手机或桌面各自的语义色，不把练习做成全屏考试。 */
+.rc-quantity{white-space:nowrap;font-variant-numeric:tabular-nums}
+:is(#shell,#rd-book) .rcheck{
+  --rc-accent:var(--rb-tea,var(--accent));--rc-ink:var(--rb-ink,var(--ink));
+  --rc-quiet:var(--rb-muted,var(--muted));--rc-soft:var(--rb-soft,var(--tint));
+  --rc-line:var(--rb-line,var(--line));--rc-paper:var(--rb-card,var(--card));--rc-ask:var(--rb-warning,var(--orange));
+  font:inherit;line-height:1.78;color:var(--rc-ink);border-top:1px solid var(--rc-line);
+  margin:1.65em 0 1.1em;padding:1.15em 0 .35em;word-break:normal;overflow-wrap:anywhere;
+  letter-spacing:.01em;scroll-margin-block:28px
+}
+.rcheck [hidden],.rcheck-response:empty{display:none!important}
+.rcheck-label{display:flex;align-items:center;gap:8px;color:var(--rc-accent);font-size:.89em;font-weight:650}
+.rcheck-label:before{content:"";width:.72em;height:.72em;border:2px solid currentColor;border-radius:50%;box-shadow:inset 0 0 0 2px var(--rc-paper);background:currentColor}
+.rcheck-question{margin:.48em 0 .7em;line-height:1.82;text-wrap:pretty}
+:is(#shell,#rd-book) .rcheck button{
+  border:none;min-height:46px;max-width:100%;color:var(--rc-accent);box-shadow:none;
+  padding:8px 13px;font:570 max(15px,.92em)/1.6 system-ui,sans-serif;letter-spacing:.01em;
+  background:transparent;cursor:pointer;text-align:left;white-space:normal;overflow-wrap:anywhere;
+  border-radius:13px;touch-action:manipulation
+}
+.rcheck-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+:is(#shell,#rd-book) .rcheck button.rcheck-start{background:var(--rc-soft);padding-inline:18px}
+.rcheck-guide:after{content:"";display:inline-block;margin-left:10px;vertical-align:.2em;
+  border-right:1.5px solid;border-bottom:1.5px solid;width:.42em;height:.42em;transform:rotate(45deg)}
+.rcheck-guide[aria-expanded="true"]:after{transform:rotate(225deg);vertical-align:.03em}
+.rcheck-choices{display:grid;gap:.52em;margin-top:.85em;scroll-margin-block:16px}
+:is(#shell,#rd-book) .rcheck .rcheck-pick{
+  display:flex;align-items:center;width:100%;gap:.85em;padding:.63em .85em;
+  color:var(--rc-ink);border:1px solid var(--rc-line);font-weight:450
+}
+.rcheck-letter{font-weight:660;color:var(--rc-quiet);font-size:.92em}
+:is(#shell,#rd-book) .rcheck .rcheck-pick[aria-pressed=true]{
+  border-color:var(--rc-accent);background:var(--rc-soft);font-weight:610
+}
+.rcheck[data-correct=false] .rcheck-pick[aria-pressed=true] .rcheck-letter,
+.rcheck[data-correct=false] .rcheck-response strong{color:var(--rc-ask)}
+:is(#shell,#rd-book) .rcheck[data-correct=false] .rcheck-pick[aria-pressed=true]{
+  background:transparent;border-color:var(--rc-ask)
+}
+.rcheck-response{padding:.85em 0 .35em;line-height:1.8;scroll-margin-block:24px}
+.rcheck-response strong{color:var(--rc-accent);margin-right:.7em}
+.rcheck-explain{margin:1em 0 0;border-top:1px solid var(--rc-line);padding-top:1em}
+.rcheck-heading{font-weight:670}
+.rcheck-line{display:grid;grid-template-columns:1.4em minmax(0,1fr);gap:.5em;margin-top:.75em;scroll-margin-block:32px}
+.rcheck-number{font-size:.84em;font-weight:680;text-align:center;line-height:1.6;margin-top:.22em;align-self:start;background:var(--rc-soft);color:var(--rc-accent);border-radius:50%}
+.rcheck-follow{margin-top:1.1em;padding:1em;border-radius:16px;background:var(--rc-soft)}
+.rcheck-follow strong{display:block;margin:0 0 .3em;font-size:.91em}
+:is(#shell,#rd-book) .rcheck-follow button{padding-inline:0 .5em}
+.rcheck-result{padding-top:.6em;scroll-margin-block:24px;border-top:1px solid var(--rc-line)}
+:is(#shell,#rd-book) .rcheck button:focus-visible{outline:2px solid var(--rc-accent);outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.still) #shell .rcheck :is(.rcheck-response,.rcheck-choices,.rcheck-explain,.rcheck-result):not([hidden]):not(:empty){
+    animation:rc-arrive .19s ease-out
+  }
+  @keyframes rc-arrive{from{opacity:.38;transform:translateY(4px)}}
+}
+@media(max-width:370px){
+  #shell .rcheck-actions{gap:2px}
+  #shell .rcheck button.rcheck-start{padding-inline:12px}
+  #shell .rcheck .rcheck-pick{padding:.55em .65em;gap:.6em}
+}
+

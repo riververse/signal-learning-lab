@@ -1,0 +1,158 @@
+/* 仅限时间戳实验。窄屏按读图、改值、看解释的顺序，宽屏同时展示代码与图。 */
+.rd-diff {
+  --rd-ink:var(--rl-ink,#12353b);
+  --rd-muted:var(--rl-muted,#54716f);
+  --rd-accent:var(--rl-accent,#086658);
+  --rd-green:#85e2c9;
+  --rd-orange:#ffc075;
+  --rd-dim:#b8d5d7;
+  --rd-panel:#0d3340;
+  min-width:0;
+  color:var(--rd-ink);
+  font:inherit;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+  container:rd-diff / inline-size;
+}
+.rd-diff *, .rd-diff {box-sizing:border-box}
+.rd-diff [hidden] {display:none!important}
+.rd-diff :is(summary,button) {min-width:0;min-height:48px;font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+.rd-diff button {margin:0;padding:0;border:0;background:transparent;box-shadow:none;text-align:center}
+.rd-diff button:active {transform:scale(.98)}
+.rd-diff :is(button,summary,pre):focus-visible {outline:2px solid var(--rd-accent);outline-offset:2px}
+.rd-diff :is(.rd-panel,.rd-code) :focus-visible,.rd-mini button:focus-visible {outline-color:var(--rd-orange)}
+.rd-diff :is(button,summary) svg {flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.rd-head,.rd-head button,.rd-open,.rd-caption,.rd-legend,.rd-more summary,.rd-code-head {
+  display:flex;align-items:center;justify-content:space-between;gap:3px 8px;flex-wrap:wrap
+}
+.rd-head button {margin-left:auto;gap:3px}
+
+/* 实验室首图 */
+.rd-mini {background:#0c3441;color:#eaf9f5;border-radius:20px;padding:10px 16px 14px}
+.rd-mini .rd-head {min-height:39px;font-size:13px}
+.rd-mini .rd-head span {color:#a4d7d1;letter-spacing:.02em}
+.rd-mini .rd-head button {min-height:39px}
+.rd-mini .rd-head svg {width:15px;height:15px}
+.rd-mini .rd-open {min-height:37px;width:100%;font-size:16px;font-weight:560;justify-content:flex-start}
+.rd-open b {font:640 23px ui-monospace,monospace;color:#94f2d7}
+.rd-open svg {margin-left:auto}
+.rd-quick {position:relative;max-width:440px;margin:7px auto 13px}
+.rd-graph svg {display:block;width:100%;height:auto}
+.rd-mini-hit {stroke:#e3fcf9;stroke-width:1.4}
+/* 输出居中于 SVG 的第 143/160 行。透明按钮覆盖相应间隔，宽度与刻度同步。 */
+.rd-picks {position:absolute;left:0;right:1.316%;top:89.375%;transform:translateY(-50%);display:flex}
+.rd-diff .rd-picks button {flex:1;min-height:44px;border-radius:8px}
+.rd-diff .rd-picks button:focus-visible {outline-offset:-2px}
+.rd-mini .rd-steps {background:#08232f;display:flex;flex-wrap:wrap;padding:4px;gap:3px;border-radius:12px}
+.rd-mini .rd-steps button {color:#d5e8e7;flex:1 0 auto;font-size:14px;font-weight:610;line-height:1.35;min-height:44px;border-radius:8px}
+.rd-mini .rd-steps [aria-pressed=true] {background:#87e5cd;color:#0b303a}
+.rd-mini .rd-why {margin-top:11px;line-height:1.65;font-size:14px;color:#dcf0eb}
+@container rd-diff (max-width:298px) {
+  .rd-mini .rd-steps button {font-size:13px}
+}
+
+/* 深页的时刻线与间隔图使用固定量程。0 的柱高保持为 0。 */
+.rd-full {font-size:1rem;line-height:1.75}
+.rd-full code {display:block;min-width:0;padding:0;margin:0;font:500 .89em/1.6 ui-monospace,Consolas,monospace;color:inherit;background:transparent;white-space:normal;overflow-wrap:anywhere}
+.rd-full .rd-head {min-height:48px;gap:2px 10px}
+.rd-full .rd-head span {font-size:.87em;color:var(--rd-muted);font-weight:650}
+.rd-full .rd-head code {font-size:1.33em;font-weight:750;line-height:1.3;letter-spacing:-.045em}
+.rd-full .rd-head button {font-weight:600;color:var(--rd-accent);font-size:.87em}
+.rd-purpose {font-size:.94em;line-height:1.68;margin:0 0 13px;color:var(--rd-muted)}
+.rd-plot,.rd-guide {min-width:0}
+.rd-panel,.rd-code {color:#f5fcfb;background:var(--rd-panel);border-radius:16px;padding:14px 15px}
+.rd-panel {line-height:1.5}
+.rd-caption {font-size:.86em;font-weight:600;line-height:1.5}
+.rd-caption span,.rd-legend span {font-size:.92em;font-weight:450;color:var(--rd-dim)}
+.rd-axis {padding:2.1em 1.14em 1.42em}
+.rd-track {height:2px;position:relative;background:#679397}
+.rd-reference {position:absolute;left:50%;top:-7px;height:16px;transform:translateX(-.5px);border-left:1px dashed #abbfc5}
+.rd-selected {position:absolute;height:4px;top:-1px;background:var(--rd-green)}
+.rd-stamp {display:block;transform:translateX(-50%);white-space:nowrap;position:absolute;bottom:10px;font-size:.92em;line-height:1.36;color:#c4dcde}
+.rd-stamp::after {box-sizing:content-box;position:absolute;content:"";height:7px;width:7px;background:currentColor;left:50%;transform:translate(-50%,50%);border:2px solid var(--rd-panel);border-radius:50%;bottom:-9px}
+.rd-stamp.rd-hit {color:var(--rd-green);font-weight:750}
+.rd-hit::after {width:9px;height:9px;box-shadow:0 0 0 1.5px currentColor}
+.rd-bars {display:flex;gap:5px;margin:9px 0 11px;position:relative}
+.rd-bars::before {content:"";position:absolute;left:0;right:0;border-top:1px dashed #68888d;top:30px;pointer-events:none}
+.rd-diff .rd-bar {display:block;position:relative;flex:1 1 0;border-radius:8px;color:var(--rd-green);padding:6px 0 4px;min-height:82px;line-height:1.5}
+.rd-diff .rd-bar[aria-pressed=true] {background:#f1ffff12;box-shadow:inset 0 0 0 1.5px currentColor}
+.rd-bar span {display:flex;height:48px;align-items:flex-end;justify-content:center;border-bottom:1px solid #51727a;margin-bottom:3px}
+.rd-bar i {background:currentColor;border-radius:4px 4px 0 0;width:41%;max-width:36px}
+.rd-bar b {font-weight:650}
+.rd-diff .rd-changed {color:var(--rd-orange)}
+.rd-changed i {background:repeating-linear-gradient(135deg,transparent 0 4px,#0d334026 4px 6px),currentColor}
+.rd-eq {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px 7px;border-top:1px solid #405f6a;padding-top:10px;line-height:1.5}
+.rd-eq code {font-size:.83em;color:#dceded}
+.rd-eq em {color:var(--rd-green);font-style:normal;font-weight:bold}
+.rd-eq strong {font-size:.9em;color:var(--rd-green);font-weight:650}
+.rd-eq .rd-compare {flex-basis:100%;font-size:.9em;margin-top:3px;color:var(--rd-dim)}
+.rd-legend {margin:14px 0 7px;font-size:.91em}
+.rd-legend span {color:var(--rd-muted)}
+.rd-full .rd-steps {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--tint,var(--rl-card,#e5f0ea));gap:4px;padding:4px;border-radius:13px}
+.rd-full .rd-steps button {font-weight:550;line-height:1.45;font-size:.87em;padding:7px 2px;border-radius:10px;color:var(--rd-accent)}
+.rd-full .rd-steps [aria-pressed=true] {color:var(--rl-bg,#faf9f3);background:var(--rd-accent);font-weight:670}
+.rd-full .rd-why {margin:13px 0 8px;line-height:var(--leading,1.75);font-size:var(--reading,1em)}
+.rd-full .rd-check {margin:0 0 17px;line-height:var(--leading,1.75);font-size:var(--reading,1em);color:var(--rd-muted)}
+
+/* 保持两列时间戳对齐，横竖切换时按钮顺序和位置固定。 */
+.rd-full .rd-prediction {
+  border-top:1px solid var(--rl-line,#d8e1da);padding:16px 0 18px;
+  font-size:var(--reading,1em);line-height:var(--leading,1.75)
+}
+.rd-full .rd-prediction p {font:inherit;margin:9px 0 13px}
+.rd-full .rd-prediction code {
+  padding:10px 12px;border-radius:11px;background:var(--rl-card,#e6f0eb);
+  white-space:pre-wrap;line-height:1.7;font-size:.86em
+}
+.rd-full .rd-prediction [role=status] code{font-size:min(.86em,6.25cqw)}
+.rd-full .rd-prediction-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.25em),1fr));gap:8px}
+.rd-full .rd-prediction button {
+  line-height:1.5;padding:7px 4px;border-radius:12px;
+  color:var(--rd-accent);border:1px solid var(--rl-line,#d8e1da)
+}
+.rd-full .rd-prediction button[aria-pressed=true] {border-color:currentColor;background:var(--rl-card,#e6f0eb);font-weight:650}
+.rd-full .rd-prediction [role=status]:not(:empty),.rd-full .rd-prediction [role=status] code {margin-top:12px}
+
+/* 折叠的代码和说明不会因选段被重建。代码块独立横向滚动。 */
+.rd-diff .rd-more {padding:0;margin:0;border:0;border-top:1px solid var(--rl-line,#d8e1da);background:transparent}
+.rd-diff .rd-more summary {list-style:none;padding:10px 0;font-size:.94em;font-weight:620;line-height:1.55;min-height:54px;background:transparent;gap:12px;flex-wrap:nowrap}
+.rd-more summary::-webkit-details-marker {display:none}
+.rd-diff .rd-more summary::after,.rd-diff .rd-more summary::before {content:none}
+.rd-more summary svg,.rd-diff .rd-more a,.rd-diff [data-rd-ask] {color:var(--rd-accent)}
+.rd-more[open] summary svg {transform:rotate(180deg)}
+.rd-diff .rd-more p {margin:0 0 15px;line-height:var(--leading,1.8);font-size:var(--reading,.96em);color:inherit}
+.rd-diff .rd-more a {display:inline-block;min-height:44px;text-decoration:underline}
+.rd-code {padding:0 14px 13px;border-radius:12px;margin:0 0 10px}
+.rd-code-head {font-size:.83em;padding-top:3px;color:var(--rd-dim)}
+.rd-code-head button {margin-left:auto;font-weight:600;color:var(--rd-green)}
+.rd-diff .rd-code pre {overflow:auto;max-width:100%;background:none;color:inherit;padding:0 0 11px;margin:0;font:inherit;overscroll-behavior:contain;max-height:55vh}
+.rd-diff .rd-code pre code {white-space:pre;overflow-wrap:normal;font-size:.85em;line-height:1.7}
+.rd-code mark {background:var(--rd-green);color:var(--rd-panel);border-radius:3px;font-weight:bold;box-shadow:0 0 0 1px var(--rd-green)}
+.rd-expected {border-top:1px solid #405f6a;padding-top:9px}
+.rd-expected span {color:var(--rd-dim);font-size:.82em}
+.rd-expected code,.rd-code b {color:var(--rd-green)}
+.rd-guide .rd-more:first-child p {font-size:.87em;color:var(--rd-muted)}
+.rd-feedback {font-size:.9em;color:var(--rd-accent)}
+.rd-diff textarea {display:block;width:100%;min-height:8em;color:inherit;background:var(--rl-card,#fffefa);font:inherit}
+@container rd-diff (max-width:18em) {
+  .rd-full .rd-steps {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* 窄窗或系统大字时错开放置数值标签。点和选中区间始终在真实的时间位置。 */
+@container rd-diff (max-width:15em) {
+  .rd-axis {padding-top:3.5em}
+  .rd-stamp:nth-last-child(even) {padding-bottom:1.4em}
+  .rd-stamp:nth-last-child(even)::before {
+    content:"";position:absolute;left:50%;bottom:0;height:1.25em;border-left:1px dotted currentColor
+  }
+}
+@container rd-diff (min-width:45em) {
+  .rd-layout {display:grid;grid-template-columns:1.16fr 1fr;gap:clamp(18px,3vw,42px);align-items:start}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .rd-diff .rd-bar i {transition:height .155s ease-out}
+  .rd-diff .rd-steps button {transition:background-color .14s,color .14s}
+  .rd-more summary svg {transition:transform .14s}
+  .rd-graph.rd-entry polyline {stroke-dasharray:1;animation:rd-trace .44s ease-out}
+}
+@keyframes rd-trace {from {stroke-dashoffset:1}}
+:is(.still,[data-motion="off"]) .rd-diff * {animation:none;transition:none}

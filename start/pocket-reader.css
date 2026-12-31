@@ -1,0 +1,258 @@
+.pr-question {overflow-wrap:anywhere;line-height:1.65}
+.pr-question p,.pr-question blockquote {white-space:pre-wrap;margin:0 0 12px}
+.pr-question [data-help] p {margin-top:12px}
+.pr-question h3 {font-size:18px;margin:22px 0 4px}
+.pr-question [data-ref] {margin-bottom:16px}
+.pr-question blockquote {margin-bottom:4px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--tint)}
+.pr-question [data-chat] {margin-top:10px;text-decoration:none;white-space:normal}
+.pr-question .pr-include {display:flex;align-items:center;gap:8px;min-height:44px;margin-bottom:8px}
+.pr-question .pr-include input {accent-color:var(--accent);width:19px;height:19px;flex:none}
+.pr-question [role=status] {font-size:14px;color:var(--muted)}
+.pr-question [hidden] {display:none!important}
+
+/* 沉浸页沿用随身壳的字号、配色、两栏底部操作和文章版式，补齐旧课件里的图解与代码。 */
+.reader {min-width:0; overflow-anchor:none}
+.reader h1:focus {outline:none}
+.reader article {user-select:text;-webkit-user-select:text}
+.reader article :is(button,summary) {user-select:none;-webkit-user-select:none}
+.reader article :is(p,ul,ol,figure,details,div) {min-width:0;max-width:100%}
+.reader article :is(ul,ol) {margin:0 0 1em;padding-inline-start:1.5em}
+.reader article :is(p,li) code {font: .9em/1.65 ui-monospace,monospace;overflow-wrap:anywhere}
+.reader .pr-snippet {margin:.8em 0}
+.reader .pr-snippet pre {margin:0;overflow-wrap:normal;overscroll-behavior-inline:contain}
+.reader .rr-scroll {overscroll-behavior-inline:contain}
+.reader .pr-snippet code {font:inherit;white-space:inherit}
+.reader .pr-space {flex:none;pointer-events:none}
+.reader .pr-preface {font-weight:550}
+.reader .pr-lab {margin:0 0 1em;font:15px/1.6 var(--face)}
+.reader .pr-lab>.tlink {display:flex;margin-top:6px}
+.reader .pr-optional>div {max-width:100%;overflow:auto}
+.reader .rw-why,.reader .rw-insight,.reader .rw-math {font-size:var(--reading);line-height:var(--leading)}
+.reader .rw-why,.reader .rw-insight {color:var(--ink)}
+.reader .rw-math {background:var(--tint);color:var(--ink);border-color:var(--accent)}
+.reader article .rw-lab .rw-panel {overflow:hidden}
+.reader article .rw-lab .rw-step {min-height:44px}
+.reader .equation .spread,.reader .endlinks {flex-wrap:wrap;gap:0 8px}
+.reader a.row {text-decoration:none;line-height:1.6;color:var(--accent)}
+.reader article a {color:var(--accent)}
+.reader .pr-residual>summary {color:var(--accent)}
+.reader .tagline {margin-bottom:.85em}
+.reader .chapterbar button {min-width:0}
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.still) .reader .equation {animation:pr-reveal .21s ease-out both}
+}
+@keyframes pr-reveal {from {opacity:.62;transform:translateY(-3px)} to {opacity:1;transform:none}}
+
+/* 知识目录保留壳里的模态层、系统返回与焦点管理，列表本身只有一条纵向滚动轴。 */
+#panel.prd-panel{height:91.5%;max-height:91.5%;background:var(--card);padding-top:9px;padding-bottom:max(env(safe-area-inset-bottom),13px)}
+#panel.prd-panel::before{width:41px;min-height:5px}
+.prd-panel #sheetHead{border-bottom:0;min-height:52px;padding:4px var(--gap) 0;flex:none}
+.prd-panel #sheetHead h2{font:650 20px/1.5 var(--serif)}
+.prd-panel #sheetBody{position:relative;padding:0 var(--gap) 13px;scroll-padding-top:123px;scrollbar-width:thin}
+.prd-nav{position:sticky;top:0;z-index:2;padding:5px 0 12px;background:var(--card)}
+.prd-search,.prd-modes,.prd-item{display:flex;align-items:center}
+.prd-search{gap:8px;min-height:45px;background:var(--tint);color:var(--muted);border-radius:13px;padding:0 7px 0 13px;margin-bottom:10px}
+.prd-search:focus-within{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.prd-search input{min-height:44px;min-width:0;width:100%;flex:1;appearance:none;background:none;border:0;outline:none;font-size:16px;padding:0 2px;color:var(--ink)}
+.prd-search input::placeholder{color:var(--muted)}
+.prd-search input::-webkit-search-cancel-button{appearance:none}
+.prd-search button{min-width:42px;min-height:44px;text-align:center;font-size:18px}
+.prd-modes{gap:5px 15px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.prd-modes button{min-width:44px;min-height:45px;text-align:center;line-height:1.5;letter-spacing:.02em;font-size:14px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
+.prd-modes button[aria-pressed="true"]{font-weight:640;color:var(--accent);border-color:var(--accent)}
+.prd-modes .prd-here{margin-left:auto;color:var(--accent);font-size:13px}
+.prd-list .prd-location{font-size:13px;line-height:1.58;color:var(--muted)}
+.prd-list h3{margin:6px 0 9px;font-size:16px;line-height:1.65;letter-spacing:.025em;text-wrap:balance}
+.prd-list .prd-item+h3{margin-top:15px}
+.prd-list .prd-item{width:100%;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:13px 1px;font-size:15px;min-height:56px;line-height:1.66;overflow-wrap:anywhere}
+.prd-item .grow{letter-spacing:.018em;line-break:strict;text-wrap:balance}
+.prd-item .prd-number{flex:0 0 24px;white-space:nowrap;color:var(--muted);font:12px/1.5 ui-monospace,monospace}
+.prd-item .prd-arrow{font-size:19px;line-height:1.3;color:var(--muted)}
+.prd-item small{display:block;font-weight:400;color:var(--muted);margin-top:4px;font-size:13px;line-height:1.68;text-wrap:pretty}
+.prd-list .prd-active,.prd-active .prd-number{color:var(--accent);font-weight:640}
+.prd-list .prd-day{padding-left:13px}
+.prd-day .prd-number{flex-basis:32px}
+.prd-list .prd-sub{padding:9px 6px 9px 14px;min-height:46px;font-size:14px;color:var(--muted);border-left:2px solid var(--line)}
+.prd-list .prd-sub.prd-active{background:var(--tint);color:var(--accent);border-left-color:var(--accent)}
+.prd-list .prd-adopt{margin-top:12px}
+.prd-list button:focus-visible,.prd-modes button:focus-visible{outline-offset:-2px}
+@media(max-width:365px){.prd-modes{gap:2px 10px}.prd-item .prd-number{flex-basis:22px}.prd-day .prd-number{flex-basis:32px}}
+@media(max-height:410px){.prd-nav{position:static;padding-bottom:5px}.prd-panel #sheetBody{scroll-padding-top:5px}.prd-search{margin-bottom:2px}}
+
+/* 正文术语不改变段落行高。小圆点和虚线同时标出可查阅的第一次出现。 */
+.reader article button.rc-term {
+  display:inline;min-height:0;max-width:100%;padding:0;border:0;border-radius:0;
+  font:inherit;line-height:inherit;vertical-align:baseline;color:var(--accent);
+  text-decoration:underline dotted;text-underline-offset:.2em;overflow-wrap:anywhere;
+  -webkit-user-select:text;user-select:text;
+}
+.reader article button.rc-term::after {
+  content:"";display:inline-block;width:4px;height:4px;margin-left:2px;
+  border-radius:50%;vertical-align:super;background:currentColor
+}
+.rc-gloss {color:var(--ink);line-height:1.77;overflow-wrap:anywhere}
+.rc-gloss .rc-meaning {font-size:max(16px,var(--reading) - 1px);margin:4px 0 12px}
+.rc-gloss .rc-example {
+  font-size:max(14px,var(--reading) - 3px);line-height:1.7;white-space:pre-line;
+  padding:12px 15px;margin:12px 0;background:var(--tint);border-radius:12px
+}
+.rc-gloss .rc-example strong {display:block;color:var(--accent);margin-bottom:3px}
+.rc-gloss .rc-boundary {font-size:max(14px,var(--reading) - 3px);color:var(--muted);margin:12px 0}
+.rc-gloss .rc-prior {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:48px;width:100%;font-weight:600;color:var(--accent);text-align:left
+}
+.rc-gloss .rc-relations {
+  display:flex;align-items:center;gap:2px 15px;flex-wrap:wrap;font-size:14px;
+  color:var(--muted);border-top:1px solid var(--line);margin-top:6px
+}
+.rc-gloss .rc-relations button,.rc-gloss [data-rc-parent] {min-height:44px;color:var(--accent)}
+.rc-gloss [data-rc-return] {margin-top:12px}
+
+/* 阅读器外壳。滑动只发生在中间的真实滚动区域，正文和底部按钮不共用空间。 */
+#head.rc-head {position:relative;min-height:56px;padding:4px 8px 6px;gap:1px}
+#head.rc-head .iconbtn {width:44px;min-height:44px}
+#head.rc-head .iconbtn .ico {height:19px;width:19px}
+#head.rc-head .crumb {display:block;text-align:left;line-height:1.3;overflow:hidden;flex:1;min-width:0;padding:0 3px;min-height:44px}
+#head.rc-head .crumb b,#head.rc-head .crumb small {display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#head.rc-head .crumb b {font-size:14px;margin-top:3px;font-weight:620;letter-spacing:.02em}
+#head.rc-head .crumb small {font-size:12px;color:var(--muted)}
+/* 窄屏的长标题可占两行。预留两行的高度，不让切节时的控件或进度线推移正文。
+ * 横屏和弹出输入法的矮视口优先给正文让位，完整节名始终可在目录中查看。 */
+@media (max-width:480px) and (min-height:521px){
+  #head.rc-head{min-height:70px;gap:1px}
+  #head.rc-head .crumb b{
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+    white-space:normal;text-wrap:pretty;line-break:strict;overflow-wrap:anywhere;line-height:1.43
+  }
+}
+/* 每个小节分到等宽的一段，进度填充仍连续跟随段落，只表示位置，不表示已经通过测试。
+ * 细线不接收触摸，目录仍由上方标题或底栏按钮打开。专注时共用同一条 3px 的轨道。 */
+.rc-progress {position:absolute;inset:auto 0 0;height:3px;background:var(--border);overflow:hidden;pointer-events:none}
+.rc-progress span {display:block;height:100%;background:var(--accent);transform-origin:left center}
+.rc-ticks {position:absolute;inset:0;display:flex}
+.rc-ticks i {flex:1;position:relative;min-width:0;box-shadow:inset 2px 0 var(--paper),inset -2px 0 var(--paper)}
+.rc-ticks i:not(.rc-here) {background:color-mix(in srgb,var(--paper) 35%,transparent)}
+.rc-ticks .rc-here {background:color-mix(in srgb,var(--accent) 23%,transparent)}
+.rc-ticks .rc-here::before,.rc-ticks .rc-saved::after {content:"";position:absolute;top:0;bottom:0}
+.rc-ticks .rc-here::before {left:2px;width:min(5px,25%);background:var(--accent)}
+.rc-ticks .rc-saved::after {right:2px;width:min(7px,32%);background:var(--orange);box-shadow:-1px 0 var(--paper)}
+#dock.rc-foot {display:block;padding:0;width:100%;border:0}
+.rc-foot .rnav,.rc-return {display:flex;gap:7px;align-items:stretch;justify-content:space-between}
+.rc-foot .rnav {border-top:1px solid var(--border);padding:8px 12px}
+.rc-foot .rnav button,.rc-return button {display:flex;align-items:center;justify-content:center;gap:5px;flex:1;min-width:0;border-radius:12px;font-size:14px;min-height:46px;white-space:nowrap}
+.rc-foot .rnav .central,.rc-return {background:var(--mint);color:var(--accent);font-weight:650}
+.rc-foot .rnav button:not(.central) {flex-direction:column;gap:1px}
+.rc-foot .rnav button small {max-width:100%;font-size:11px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.rc-return button {min-height:44px;white-space:normal;font-size:13px}
+.reader.rc-book {padding:0 var(--gap);overflow-anchor:none}
+.reader.rc-book .sec {position:relative;padding:25px 0 18px;border-bottom:1px solid var(--border);min-width:0}
+.reader.rc-book .sec:first-child {padding-top:17px}
+.reader.rc-book .rc-kicker {display:flex;align-items:center;gap:8px;margin:10px 0 7px;font:580 13px/1.65 var(--face);color:var(--accent)}
+.rc-kicker i {display:inline-block;width:8px;height:8px;background:#d9994f;border-radius:1px;transform:rotate(45deg);margin:0 2px}
+.reader.rc-book h1 {font:700 clamp(24px,7.35cqw,30px)/1.48 var(--ser);letter-spacing:.016em;margin:13px 0 21px;text-wrap:pretty}
+.reader.rc-book .numhead {font:570 13px/1.7 var(--face);letter-spacing:.045em;color:var(--accent);margin-bottom:7px}
+/* 放大正文时，节标题不超过课名。正文行距由读者设置，段落按字号留出一行左右的停顿。 */
+.reader.rc-book .sec>h2 {font:650 clamp(20px,calc(var(--reading) + 3px),26px)/1.54 var(--ser);text-wrap:pretty;outline:none}
+.rc-book .rc-body>p,.rc-book .rc-source>p {margin:.92em 0;letter-spacing:.028em;line-break:strict;text-wrap:pretty}
+.rc-book .rc-body :is(li,blockquote,summary,.call){letter-spacing:.02em;line-break:strict;text-wrap:pretty}
+.rc-book .rc-body :is(code,pre){letter-spacing:normal}
+/* 仅对短标题启用浏览器的词组断行，避免给整本正文增加分词和布局成本。 */
+@supports(word-break:auto-phrase){
+  #head.rc-head .crumb b,.reader.rc-book :is(h1,.sec>h2),.prd-item .grow{word-break:auto-phrase}
+}
+.rc-book .rc-body>details {font-size:calc(var(--reading) - 1px);margin:12px 0}
+/* 旧课折叠后仍是正文。沿用读者字号，避免从桌面续读时原段落比相邻段落小一档。 */
+.rc-book .rc-body>details[data-legacy-section]{font-size:var(--reading)}
+.rc-book .rc-body>details>summary {font-weight:600;color:var(--accent);min-height:44px;padding-block:9px}
+.rc-book .rc-body .call {background:var(--mint);padding:13px 15px;border-radius:4px 13px 13px 4px;font-size:calc(var(--reading) - 1px);line-height:1.78;margin:13px 0;color:var(--ink);border-left:3px solid var(--accent)}
+.rc-book .rc-live {margin:14px 0 0;font:15px/1.6 var(--face)}
+.rc-book .rc-live>.tlink {margin-top:4px}
+/* 冷滚动首次看见深色实验盘时，避免叠加径向渐变、网格和模糊阴影。
+   网格与点阵由两个小矢量图块重复铺设。只约束连续阅读内的仪表，保留角度刻度、预算色和图标。 */
+.reader.rc-book .ra-instrument {
+  background:#0e3842 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M0 22V0H22' fill='none' stroke='%23c5fff4' stroke-opacity='.085'/%3E%3C/svg%3E");
+  box-shadow:none;
+}
+.reader.rc-book .ra-track {background:#567378 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1' preserveAspectRatio='none' viewBox='0 0 1 1'%3E%3Cpath fill='%2376d7c3' d='M0 0H1V1H0Z'/%3E%3C/svg%3E") left center/50% 100% no-repeat}
+.reader.rc-book .rw-panel {background:#113844}
+.reader.rc-book .rw-screen {background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Ccircle cx='7' cy='7' r='1' fill='%23d7fff6' fill-opacity='.1'/%3E%3C/svg%3E")}
+.reader.rc-book .rw-ink {background:var(--foam)}
+.rc-book .rc-end {padding:0 0 28px}
+.rc-book .rc-end .endquiz {margin:0;border:0}
+.rc-book .rc-end .pr-prompt {line-height:var(--leading)}
+.rc-book .rc-body code {white-space:inherit}
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.still) .rc-book .rc-highlight {animation:rc-heading .74s ease-out both}
+}
+@keyframes rc-heading {from {background-color:var(--mint)} to {background-color:transparent}}
+@media (max-height:520px) {
+  #head.rc-head {min-height:46px;padding-block:0 3px}
+  .rc-foot .rnav {padding:3px 6px}
+}
+@media (max-width:360px) {
+  .rc-foot .rnav {gap:0;padding-inline:5px}
+  .rc-foot .rnav button {font-size:13px}
+  #head.rc-head {padding-inline:3px;gap:0}
+}
+
+/* 书页先呈现课题和当前问题。课号及总节数由工具栏提供，避免首屏重复三次。
+ * 缩小的是装饰与重复信息，不缩小正文。重点标题使用稳定的中文黑体字重。 */
+#shell #head.rc-head{min-height:56px;padding:2px 5px 4px;gap:0}
+#shell #head.rc-head .iconbtn{width:48px;min-height:48px;min-width:48px}
+#shell #head.rc-head .crumb{min-height:48px}
+#shell #head.rc-head .crumb b{font:600 14px/1.5 var(--sans);display:block;white-space:nowrap;letter-spacing:0;text-overflow:ellipsis}
+#shell #head.rc-head .crumb small{font-size:12px;line-height:1.4;font-variant-numeric:tabular-nums}
+#shell .reader.rc-book .sec:first-child{padding-top:20px}
+#shell .reader.rc-book .rc-kicker,#shell .reader.rc-book .sec:first-child .numhead{display:none}
+#shell .reader.rc-book h1{font:730 clamp(23px,6.45cqw,29px)/1.42 var(--sans);letter-spacing:.004em;margin:0 0 16px;text-wrap:balance}
+#shell .reader.rc-book .sec>h2{font:650 clamp(19px,calc(var(--reading) + 2px),27px)/1.5 var(--sans);letter-spacing:.005em;margin:0 0 .5em;text-wrap:balance;line-break:strict}
+#shell .reader.rc-book .sec:first-child>h2{font-size:max(16px, var(--reading));color:var(--accent);line-height:1.55}
+#shell .reader.rc-book .rc-body>p{letter-spacing:.012em;line-break:strict;text-wrap:pretty;margin:.9em 0}
+#shell .reader.rc-book .rc-body>p:is(:has(+ figure),:has(+ .rc-live)){margin-bottom:.65em}
+#shell .reader.rc-book .rc-body>:is(figure,.rc-live)+p{margin-top:.95em}
+#shell .reader.rc-book .rc-body>p:first-child{margin-top:0}
+#shell .reader.rc-book .numhead{font-size:13px;letter-spacing:.02em;line-height:1.55}
+#shell .reader.rc-book .rc-body summary{min-height:48px}
+#shell .rc-foot .rnav{padding:5px 8px;gap:3px}
+#shell .rc-foot .rnav button,#shell .rc-return button{min-height:48px;min-width:0;font-size:14px}
+#shell .rc-foot .rnav button small{display:none}
+#shell .rc-foot .rnav button{gap:3px;letter-spacing:0}
+/* 导航间距不变，借读时把“返回来源”和“改为主线”两种操作的权重分开。 */
+#shell .rc-foot .rc-return{align-items:center;gap:4px;padding:0 5px;background:var(--mint)}
+#shell .rc-foot .rc-return [data-reader="back"]{color:var(--ink);font-weight:500}
+#shell .rc-foot .rc-return [data-reader="adopt"]{color:var(--accent);font-weight:640}
+#shell .rc-foot .rc-return button:active{background:var(--tint)}
+#shell .rc-foot .rnav button[aria-pressed=true]{color:var(--accent);font-weight:650;background:var(--mint)}
+#shell .rc-foot .rnav button:active{background:var(--mint)}
+/* 保持底栏按钮位置，专注时只收起顶栏。硬件返回、底栏退出都恢复当前段落。 */
+#shell #head.rc-quiet{height:3px;min-height:3px;padding:0;border:0}
+#shell #head.rc-quiet>:not(.rc-progress){display:none}
+#shell #dock.rc-quiet .rnav .central{background:none;color:var(--ink);font-weight:500}
+@media(max-width:355px){
+  #shell .rc-foot .rnav{padding-inline:3px;gap:1px}
+  #shell .rc-foot .rnav button{font-size:13px;padding-inline:0}
+  #shell #head.rc-head .crumb small{font-size:11px}
+}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.still) .rc-foot .rnav button{transition:color .16s,background-color .18s}
+  html:not(.still) .reader .rcheck-response:not(:empty):not([hidden]){
+    animation:rc-answer-in .23s cubic-bezier(.18,.78,.32,1) both
+  }
+}
+@keyframes rc-answer-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+#shell .reader .numhead:has([data-reader="checkHere"]){display:flex;align-items:center;justify-content:space-between;gap:6px}
+#shell .reader [data-reader="checkHere"]{flex:none;min-height:48px;padding:0 8px;font:600 14px/1.5 var(--sans);color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+#shell .reader .endquiz{scroll-margin-top:12px}
+
+
+/* 首课正文已经给出相同的题目与条件。仅在该节的内嵌实验省略重复说明，
+ * 独立实验和临时试算的边界提示原样保留。 */
+#shell .reader[data-article="course-1-1"] [data-section="queue-boundary"] .rc-live :is(.ra-title,.ra-intro){display:none}
+@media (max-width:480px) and (min-height:640px){
+  #shell #head.rc-head:not(.rc-quiet){min-height:64px}
+  #shell #head.rc-head .crumb b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    line-height:1.4;white-space:normal;text-wrap:balance;margin-top:1px}
+}
+

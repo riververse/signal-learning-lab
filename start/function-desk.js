@@ -384,13 +384,15 @@ const items=base.concat(scipy,plots,extra);
     return row;
   };
   /** 每幅图独立计算统一刻度。切换示例时保留同一侧的量程，输入与输出允许单位不同。 */
-  function drawChart(key,rows,index){
+  function drawChart(key,rows,index,prefix='fd'){
     const values=rows[index][key],kind=rows[index][key+'Kind']||'line';
-    const all=rows.reduce((arr,r)=>arr.concat(r[key]),[]);
+    // 次数和百分比属于不同量纲。只有同名、同单位的图才共用量程。
+    const all=rows.reduce((arr,r)=>r[key+'Name']===rows[index][key+'Name']?arr.concat(r[key]):arr,[]);
     const lo=Math.min(...all,0),hi=Math.max(...all,0);
     const x=i=>values.length>1?9+i*152/(values.length-1):85;
     const y=v=>66-54*(v-lo)/(hi-lo||1);
     const box=group('graph');
+    box.className=prefix+'-graph';
     const svg=(tag,data)=>{
       const s=document.createElementNS('http://www.w3.org/2000/svg',tag);
       Object.keys(data).forEach(k=>s.setAttribute(k,data[k]));
@@ -402,7 +404,7 @@ const items=base.concat(scipy,plots,extra);
     shape('path',{d:'M1 '+y(0)+'H169',stroke:'#9ebaba','stroke-opacity':'.6'});
     if(kind==='line'||kind==='step'){
       const d=values.map((v,k)=>k&&kind==='step'?'H'+x(k)+'V'+y(v):(k?'L':'M')+x(k)+' '+y(v)).join(' ');
-      shape('path',{d,fill:'none',stroke:'currentColor','stroke-linejoin':'round','stroke-width':2.1,'stroke-linecap':'round',pathLength:1,class:'fd-line'});
+      shape('path',{d,fill:'none',stroke:'currentColor','stroke-linejoin':'round','stroke-width':2.1,'stroke-linecap':'round',pathLength:1,class:prefix+'-line'});
     }
     values.forEach((v,k)=>{
       if(kind==='bar')shape('rect',{x:x(k)-Math.min(6,46/values.length),y:Math.min(y(v),y(0)),width:Math.min(12,92/values.length),height:Math.max(1.6,Math.abs(y(v)-y(0))),fill:'currentColor',rx:1.2});
@@ -410,17 +412,34 @@ const items=base.concat(scipy,plots,extra);
     });
     box.setAttribute('role','img');
     box.setAttribute('aria-label',rows[index][key+'Name']+'，依次为 '+list(values));
-    box.append(group('caption',rows[index][key+'Name']),chart);
+    const caption=group('caption',rows[index][key+'Name']);
+    caption.className=prefix+'-caption';
+    box.append(caption,chart);
     return box;
   }
-  /** 仅在主动选中函数后求值。挂入已有正文位置，不接管网址、历史或学习记录。 */
-  function mount(host,initialKey='numpy'){
+  /** 双向续学把缺行和重复时间戳分成两种现象。仅启用新协议的读本采用新编号，
+   * 原离线读本仍保留第三项为重复值的旧约定。 */
+  const extendedDiff={...base[0],control:'第 3 个时间戳',steps:['500 μs','550 μs','移去一条','250 μs'],
+    draw(i){
+      if(i!==2)return base[0].draw(i===3?2:i);
+      const from=[0,250,750,1000],to=from.slice(1).map((n,k)=>n-from[k]);
+      return {input:'t = '+list(from),call:'np.diff(t)',output:list(to),from,to,
+        fromName:'时间戳 · μs',toName:'相邻间隔 · μs',toKind:'bar',
+        why:'拿掉第三条记录后只剩 4 个时刻，跨过缺口的一段是 750 − 250 = 500 μs。真实日志还要核对帧号，才能区分记录缺失和采样变慢。',
+        code:np+'t = np.array('+list(from)+', dtype=np.int64)\nprint(np.diff(t).tolist())'};
+    }
+  };
+  /** 在 host 内按 initialKey 挂载函数读本，只有用户选择时才调用 options.change(id,sample)。
+   * options.sample 是初始示例下标。diffFour 启用续学版四种时间戳。
+   * 返回的 select(key) 保留原跳转行为，restore(id,sample) 就地恢复，不滚动或回传。 */
+  function mount(host,initialKey='numpy',options={}){
     if(!host)return;
-    const find=key=>items.find(m=>[m.id,m.lib,m.fn.toLowerCase()].includes(String(key).toLowerCase()))||items[0];
+    const choices=options.diffFour?[extendedDiff,...items.slice(1)]:items;
+    const find=key=>choices.find(m=>[m.id,m.lib,m.fn.toLowerCase()].includes(String(key).toLowerCase()))||choices[0];
     const root=group('desk'),header=group('head'),selector=make('details','pick'),drawer=group('contents');
     const card=group('card'),active=make('summary','picker'),lib=make('span','library'),hint=make('span','note');
     const menu=group('menu'),listBox=group('list'),heading=make('div','function');
-    let selected;
+    let selected,restoreSample;
     active.append(lib,make('span','choose','换个函数'));
     selector.append(active,drawer);
     drawer.append(menu,listBox);
@@ -436,8 +455,8 @@ const items=base.concat(scipy,plots,extra);
         current(b,key===name);
       });
       listBox.append(group('intent',libs[key][1]));
-      items.filter(m=>m.lib===key).forEach(m=>{
-        const b=button('',()=>select(m,true),'entry');
+      choices.filter(m=>m.lib===key).forEach(m=>{
+        const b=button('',()=>select(m,true,m.initial,true),'entry');
         b.append(make('code','name',m.fn),make('span','',m.use));
         current(b,m===selected);
         listBox.append(b);
@@ -463,7 +482,7 @@ const items=base.concat(scipy,plots,extra);
       pre.append(text);area.append(copy,pre);
       return {area,update(code){text.textContent=code;copy.textContent='复制代码';pre.scrollLeft=0}};
     }
-    function select(m,scroll){
+    function select(m,scroll,sample,user=false){
       selected=m;
       root.dataset.function=m.id;
       selector.open=false;
@@ -485,7 +504,7 @@ const items=base.concat(scipy,plots,extra);
       body.append(group('application',m.apply),group('trap',m.trap),link);
       const rows=m.steps.map((_,k)=>m.draw(k));
       let index=m.initial;
-      function change(i){
+      function change(i,notify=false){
         index=i;
         const r=rows[i];
         input.textContent=r.input;call.textContent=r.call;output.textContent=r.output;
@@ -493,25 +512,73 @@ const items=base.concat(scipy,plots,extra);
         why.textContent=r.why;
         Array.from(steps.children).forEach((b,j)=>current(b,j===i));
         snip.update(r.code);
+        if(notify)options.change?.(m.id,i);
       }
-      m.steps.forEach((name,i)=>steps.append(button(name,()=>change(i),'step')));
-      change(index);
+      m.steps.forEach((name,i)=>steps.append(button(name,()=>change(i,true),'step')));
+      restoreSample=i=>{if(index!==i)change(i)};
+      change(Number.isInteger(sample)&&sample>=0&&sample<rows.length?sample:index);
       sheet.append(more('在 Python 里复现',snip.area),more('用在工作中，怎么检验？',body),more(m.question,group('application',m.answer)));
       if(window.RiverAsk)next.append(button('继续追问',()=>{
         const r=rows[index];
         window.RiverAsk.open({title:m.fn+' · '+m.use,section:libs[m.lib][0],context:['模拟示例',m.purpose,r.input,r.call+' → '+r.output,r.why].join('\n'),hints:[{question:m.question,answer:m.answer},{question:'这一步为什么得到这个结果？',answer:r.why},{question:'换成实际数据要留意什么？',answer:m.trap}]});
       },'ask'));
-      const after=items[(items.indexOf(m)+1)%items.length];
-      next.append(button('下一个 · '+after.fn+' →',()=>select(after,true),'forward'));
+      const after=choices[(choices.indexOf(m)+1)%choices.length];
+      next.append(button('下一个 · '+after.fn+' →',()=>select(after,true,after.initial,true),'forward'));
       card.append(heading,group('purpose',m.purpose),field,control,why,sheet,next);
       if(scroll){
         active.focus({preventScroll:true});
         const rect=root.getBoundingClientRect();
         if(rect.top<38||rect.top>140)root.scrollIntoView({block:'start',behavior:'auto'});
       }
+      if(user)options.change?.(m.id,index);
     }
-    select(find(initialKey),false);
-    return {select(key){select(find(key),true)}};
+    select(find(initialKey),false,options.sample);
+    return {
+      select(key){select(find(key),true)},
+      restore(id,sample){
+        const m=choices.find(item=>item.id===id);
+        if(!m||!Number.isInteger(sample)||sample<0||sample>=m.steps.length)return false;
+        if(selected===m)restoreSample(sample);
+        else select(m,false,sample);
+        return true;
+      }
+    };
   }
-  window.RiverFunctions={mount};
+  /** 提供只含名称和用途的搜索目录。读取时不计算示例、不修改断点。 */
+  function catalog(){
+    return items.map(({id,lib,fn,use})=>({id,lib:libs[lib][0],fn,use}));
+  }
+  /** 探索与知识目录共用的函数检索。query 是输入法提交后的纯文本。
+   * 返回按名称、库与用途排序的公开目录项。全角输入和常用库别名归一到同一函数，
+   * 不执行用户输入，也不调用示例、触发试算或改变选中的函数。 */
+  const key=text=>String(text??'').normalize('NFKC').trim().toLowerCase()
+    .replace(/\([^()]*\)$/,'').replace(/[\s.·_-]/g,'');
+  let lookup;
+  function search(query){
+    const q=key(query);
+    if(!q)return [];
+    if(!lookup)lookup=catalog().map(item=>{
+      const {id,lib,fn,use}=item;
+      const full=fn.replace(/^np\./,'numpy.').replace(/^pd\./,'pandas.')
+        .replace(/^plt\./,'matplotlib.pyplot.').replace(/^signal\./,'scipy.signal.');
+      return {item,names:[id,fn,full].map(key),library:key(lib),description:key(use)};
+    });
+    const groups=[[],[],[],[]];
+    for(const {item,names,library,description} of lookup){
+      if(names.includes(q))groups[0].push(item);
+      else if(names.some(name=>name.includes(q)))groups[1].push(item);
+      else if(library.includes(q)||'python'.includes(q))groups[2].push(item);
+      else if(description.includes(q))groups[3].push(item);
+    }
+    return groups.flat();
+  }
+  /** 选择公开示例时按函数编号取模型副本。未知编号返回空，禁止回落到另一组实验。
+   * 图、说明和代码共用 draw 的结果。只在本地计算并绘制，不运行用户输入。 */
+  function model(id,options={}){
+    const item=id==='diff'&&options.diffFour?extendedDiff:items.find(m=>m.id===id);
+    if(!item)return null;
+    return {...item,lib:libs[item.lib][0],steps:item.steps.slice(),
+      chart:(side,rows,index)=>drawChart(side,rows,index,'rpy')};
+  }
+  window.RiverFunctions={mount,catalog,search,model};
 })();

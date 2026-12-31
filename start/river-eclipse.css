@@ -1,0 +1,83 @@
+/* 场景占用固定高度，不随日月位移改变阅读器排版。柔光、月壤和星轨在局部画布上绘制。 */
+#rd-book #rb-prefs button.river-eclipse,
+#panel .mine-settings button.river-eclipse,
+#theme.river-eclipse{
+  position:relative;display:block;isolation:isolate;overflow:hidden;padding:0;border:0;
+  background:#edf3ff;box-shadow:none;touch-action:manipulation;cursor:pointer;
+  min-height:44px;width:100%;height:clamp(96px,15vh,134px);border-radius:18px;
+}
+#rd-book #rb-prefs button.river-eclipse{height:clamp(80px,13vh,118px);margin:0 0 10px}
+#rb-prefs .rbp-label#rb-prefs-theme{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+#theme.river-eclipse{width:96px;height:44px;flex:none;border-radius:24px}
+.river-eclipse canvas{position:absolute;display:block;inset:0;width:100%;height:100%;pointer-events:none}
+#rd-book #rb-prefs .river-eclipse:focus-visible,
+#panel .river-eclipse:focus-visible,#theme.river-eclipse:focus-visible{outline:3px solid #cb702d;outline-offset:-3px}
+
+/* 随身版保留系统返回，下拉手势与显式完成共用同一关闭逻辑。控件的可点高度至少 44px。 */
+#panel.reading-prefs{--pref-card:#fff;--pref-dim:#596374;--pref-track:#f1f3f7;--pref-base:#fff;
+  border-radius:28px 28px 0 0;background:var(--pref-base);color:var(--ink);max-height:93%;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+.dark #panel.reading-prefs{--pref-card:#1c202a;--pref-base:#11141a;--pref-dim:#a9b6cb;--pref-track:#101217}
+#panel.reading-prefs:before{background:#8c93a282;width:36px}
+#panel.reading-prefs #sheetHead{position:relative;display:grid;grid-template-columns:1fr auto 1fr;
+  min-height:52px;padding:2px 14px 6px;gap:0}
+#panel.reading-prefs #sheetHead h2{grid-column:2;font-family:inherit;font-size:17px;font-weight:650;line-height:1.4}
+#panel.reading-prefs #sheetHead button{grid-column:3;justify-self:end;width:auto;height:44px;padding:0 5px;
+  color:var(--jade);font:600 16px/1.25 system-ui;min-width:48px}
+#panel.reading-prefs #sheetBody{padding:0 clamp(12px,4.4vw,22px) 14px}
+#panel.reading-prefs .mine-settings{font-family:inherit;color:var(--ink)}
+#panel.reading-prefs .pref-row h3{font:500 16px/1.5 system-ui;margin:0;white-space:nowrap}
+#panel.reading-prefs .pref-row:not(.pref-theme){display:flex;gap:12px;align-items:center;
+  min-height:60px;padding:6px 14px;background:var(--pref-card)}
+#panel.reading-prefs .pref-type{background:var(--pref-card);margin:14px 0;border-radius:19px;overflow:hidden}
+#panel.reading-prefs .pref-motion{border-radius:19px}
+#panel.reading-prefs :is(.pref-type,.pref-motion){box-shadow:0 0 0 1px var(--line),0 3px 14px #0f357806}
+#panel.reading-prefs .prefview{margin:0;padding:16px 16px 15px;line-height:var(--leading);
+  font-size:var(--reading);font-family:var(--sans);color:var(--ink);text-align:left}
+#panel.reading-prefs .pref-type .pref-row{border-top:1px solid var(--border)}
+#panel.reading-prefs .seg{--n:3;position:relative;isolation:isolate;background:var(--pref-track);
+  display:flex;align-items:stretch;flex:1;gap:0;padding:0 3px;margin:0;border-radius:13px}
+#panel.reading-prefs .pref-theme .seg{background:var(--pref-track);margin-top:9px}
+#panel.reading-prefs .pref-size .seg{--n:5}
+#panel.reading-prefs .pref-motion .seg{--n:2;max-width:168px;margin-left:auto}
+#panel.reading-prefs .seg::before{position:absolute;z-index:-1;content:"";top:3px;bottom:3px;left:3px;
+  width:calc((100% - 6px) / var(--n));transform:translateX(calc(100% * var(--at,0)));border-radius:10px;
+  background:#fff;box-shadow:0 2px 4px #19355e17,0 0 0 1px #17295809}
+.dark #panel.reading-prefs .seg::before{background:#333844}
+#panel.reading-prefs .seg button{flex:1;padding:0;background:none;color:inherit;box-shadow:none;
+  font:500 14px/1.4 system-ui;min-height:44px;font-variant-numeric:tabular-nums}
+#panel.reading-prefs .seg button.on{color:var(--jade);font-weight:700}
+@media(max-width:374px){
+ #panel.reading-prefs .pref-row:not(.pref-theme){padding:6px 10px;gap:8px}
+ #panel.reading-prefs .pref-row h3{font-size:14px}
+ #panel.reading-prefs .seg button{font-size:13px}
+ #panel.reading-prefs .pref-size{flex-wrap:wrap}
+ #panel.reading-prefs .pref-size .seg{flex-basis:100%}
+}
+@media(min-width:540px){
+ #panel.reading-prefs{width:min(100%,520px);align-self:center}
+}
+@media(max-height:630px){
+ #panel.reading-prefs .mine-settings button.river-eclipse{height:80px}
+ #panel.reading-prefs .pref-type{margin:10px 0}
+ #panel.reading-prefs .prefview{padding:11px 14px}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) #panel.reading-prefs .seg::before{transition:transform .34s cubic-bezier(.21,1.16,.36,1)}
+ html:not(.still) #panel.reading-prefs .river-eclipse,
+ #rd-book:not(.still) #rb-prefs button.river-eclipse,#theme.river-eclipse{transition:transform .28s cubic-bezier(.24,1.35,.39,1)}
+ #panel.reading-prefs button.river-eclipse:active,#theme.river-eclipse:active,
+ #rd-book #rb-prefs button.river-eclipse:active{transform:scale(.98);transition-duration:80ms}
+ /* 只对看得见的纸面切色，不为长篇正文的每个节点分别创建动画。 */
+ html.river-shifting :is(#shell,#head,#nav,#dock,#panel.reading-prefs,#panel.reading-prefs .pref-type,#panel.reading-prefs .pref-row,#panel.reading-prefs .prefview,#panel.reading-prefs .seg),
+ html.river-shifting[data-theme] :is(body,header,.hero,.card,.page-title),
+ #rd-book.river-shifting,#rd-book.river-shifting #rb-prefs,#rd-book.river-shifting #rb-prefs :is(.rbp-options,.rbp-preview){
+    transition:background-color .38s ease .08s,color .31s ease .1s,border-color .38s ease .08s
+ }
+}
+@media(forced-colors:active){
+ .river-eclipse canvas{visibility:hidden}
+ .river-eclipse::after{content:"日间"}
+ .river-eclipse[aria-pressed=true]::after{content:"夜间"}
+ #panel.reading-prefs .seg button.on{outline:2px solid Highlight;outline-offset:-3px}
+}
