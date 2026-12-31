@@ -217,6 +217,19 @@
   <link rel="stylesheet" href="desktop-resume.css?v=trio5">
   <script defer src="desktop-records.js?v=trio5"></script>
   <script defer src="desktop-resume.js?v=trio5"></script>
+  <style>
+    .td-head .radar-link{display:none}
+    @media(min-width:1141px){
+      .mast nav{gap:clamp(14px,7vw - 66px,42px)}
+      .mast .lookup{margin-left:clamp(16px,7vw - 66px,42px)}
+      .mast .lookup:before{margin-right:clamp(6px,7vw - 76px,30px)}
+    }
+    @media(max-width:820px){
+      .td-head .radar-link{display:inline-flex;align-items:center;min-height:44px;margin-left:auto;color:var(--td-green);font-size:14px;font-weight:600;white-space:nowrap}
+      #today .td-head #td-history{margin-left:0}
+    }
+    @media(max-width:389px){#today .td-head #td-date{width:100%;order:1}}
+  </style>
 </head>
 <body id="top">
   <a class="skip" href="#main">跳到正文</a>
@@ -234,11 +247,12 @@
           <div class="site-list" id="site-list" hidden></div>
         </div>
         <a href="#today">每日阅读</a>
+        <a href="radar/" title="嵌入式工程与 AI 编程工具">工程日报</a>
         <a href="pocket.html">随身读本</a>
         <a class="plan-link" href="#learning-path"><span>十二周计划</span></a>
         <a href="#knowledge">天见其明</a>
         <a href="#lp-text-two">最近更新</a>
-        <a class="app-link" href="https://github.com/riververse/signal-learning-lab/releases/download/river-android-v1.1.0/River-1.1.0.apk">安卓版 ↓</a>
+        <a class="app-link" href="https://github.com/riververse/signal-learning-lab/releases/download/river-android-v1.2.3/River-1.2.3.apk">安卓版 ↓</a>
       </nav>
       <a class="lookup" href="#article-index" data-find aria-label="搜索所有站点"><svg class="icon" aria-hidden="true"><use href="#magnifier"/></svg><span>搜索</span></a>
       <button class="hamburger" aria-controls="menu" aria-expanded="false" aria-label="导航菜单" hidden><span></span></button>
@@ -272,6 +286,7 @@
       <header class="td-head">
         <h2 id="today-title">今日阅读</h2>
         <time id="td-date"></time>
+        <a class="radar-link" href="radar/">工程日报 <span aria-hidden="true">→</span></a>
         <button type="button" id="td-history" aria-expanded="false" aria-controls="td-notebook">学习记录</button>
       </header>
       <article class="td-assignment rh-cover" aria-labelledby="rh-title">
@@ -296,7 +311,6 @@
       </div>
       <p id="rh-info" role="status" hidden></p>
       <a class="rh-cognition" href="cognition.html#continue">每日认知课　<span>先判断，再换个场景验证 ↗</span></a>
-      <a class="rh-cognition" href="radar/">工程日报　<span>行业案例与往期索引 ↗</span></a>
       <div id="td-notebook" hidden>
         <div class="td-label"><h3>学习记录与答疑</h3><button type="button" id="td-close">收起 ↑</button></div>
         <p>各站记录保存在当前浏览器。可修改疑问，贴回解答，验证后再标记解决。这里的操作不会改动十二周勾选。</p>
@@ -1242,7 +1256,7 @@
       <div class="atlas-foot"><span>17 个专题，51 个知识点</span><a href="#article-index" data-find data-scope="knowledge">搜索知识点 <svg class="icon" aria-hidden="true"><use href="#magnifier"/></svg></a></div>
     </section>
   </main>
-  <footer class="wrap"><a href="./" class="brand"><svg width="32" height="26" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M1 7Q6 1 16 5T31 3M1 14Q6 8 16 12T31 10M1 21Q6 15 16 19T31 17"/></svg>RIVER<span>江河奔涌</span></a><a class="app-link" href="https://github.com/riververse/signal-learning-lab/releases/download/river-android-v1.1.0/River-1.1.0.apk">下载安卓版 ↓</a><a class="top" href="#top">回到顶部 ↑</a></footer>
+  <footer class="wrap"><a href="./" class="brand"><svg width="32" height="26" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M1 7Q6 1 16 5T31 3M1 14Q6 8 16 12T31 10M1 21Q6 15 16 19T31 17"/></svg>RIVER<span>江河奔涌</span></a><a class="app-link" href="https://github.com/riververse/signal-learning-lab/releases/download/river-android-v1.2.3/River-1.2.3.apk">下载安卓版 ↓</a><a class="top" href="#top">回到顶部 ↑</a></footer>
   <dialog id="search" aria-labelledby="search-title">
     <header><h2 id="search-title">站内搜索</h2><button class="close" aria-label="关闭搜索">×</button></header>
     <div class="search-box"><svg class="icon" aria-hidden="true"><use href="#magnifier"/></svg><input type="search" id="river-filter" aria-label="搜索问题、现象或关键词" maxlength="100" placeholder="搜问题、现象或关键词，如羊肉出水" autocomplete="off" enterkeyhint="search"></div>
