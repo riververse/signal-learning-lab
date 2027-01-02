@@ -37,8 +37,8 @@ class CasesTest(unittest.TestCase):
     def setUpClass(cls):
         cls.cases=data('engineering-cases.json')['cases'];cls.catalog=data('exploration-catalog.json');cls.html=read('engineering-cases.html');cls.doc=Doc(cls.html);cls.renderer=module('case_builder','build-engineering-cases.py');cls.explore=module('explore_builder','build-exploration.py')
     def test_01_substantial_distinct_cases(self):
-        self.assertEqual(len(self.cases),36);self.assertEqual(len({x['vendor'] for x in self.cases}),18)
-        self.assertEqual([c['id'] for c in self.cases],['nxp-magnetic-calibration','adi-vibration-chain','ti-ultrasonic-level','ti-fixed-point-fft','arm-biquad-state-precision','amd-cic-decimation-contract','ni-psd-window-normalization','px4-innovation-gating-contract','nxp-allan-averaging-contract','adi-sampling-jitter-budget','ti-sincos-angle-interpolation','intel-median-stream-contract','microchip-lockin-continuity','adi-interleaving-randomization','ti-dtmf-validation-contract','ti-aec-double-talk-freeze','adi-rational-src-phase-contract','adi-vibration-velocity-band','scipy-forward-backward-contract','ni-order-angle-resampling','mathworks-fft-block-convolution','ni-frf-coherence-acceptance','arm-fir-q15-headroom','adi-static-tilt-calibration','ti-eqep-speed-freshness','mathworks-bearing-envelope-band','adi-harmonic-gain-compensation','arm-q15-biquad-unit-pole','two-point-calibration-generation','beckhoff-el5131-timestamp-epoch','st-fmac-fir-output-age','adi-amr-unwrap-gap-contract','ams-daec-acceleration-budget','microchip-oversampling-dither-phase','ti-pwm-rc-ripple-settling-budget','arm-f32-noise-variance-cancellation'])
+        self.assertEqual(len(self.cases),37);self.assertEqual(len({x['vendor'] for x in self.cases}),18)
+        self.assertEqual([c['id'] for c in self.cases],['nxp-magnetic-calibration','adi-vibration-chain','ti-ultrasonic-level','ti-fixed-point-fft','arm-biquad-state-precision','amd-cic-decimation-contract','ni-psd-window-normalization','px4-innovation-gating-contract','nxp-allan-averaging-contract','adi-sampling-jitter-budget','ti-sincos-angle-interpolation','intel-median-stream-contract','microchip-lockin-continuity','adi-interleaving-randomization','ti-dtmf-validation-contract','ti-aec-double-talk-freeze','adi-rational-src-phase-contract','adi-vibration-velocity-band','scipy-forward-backward-contract','ni-order-angle-resampling','mathworks-fft-block-convolution','ni-frf-coherence-acceptance','arm-fir-q15-headroom','adi-static-tilt-calibration','ti-eqep-speed-freshness','mathworks-bearing-envelope-band','adi-harmonic-gain-compensation','arm-q15-biquad-unit-pole','two-point-calibration-generation','beckhoff-el5131-timestamp-epoch','st-fmac-fir-output-age','adi-amr-unwrap-gap-contract','ams-daec-acceleration-budget','microchip-oversampling-dither-phase','ti-pwm-rc-ripple-settling-budget','arm-f32-noise-variance-cancellation','adi-iir-state-quantization-deadband'])
         for c in self.cases:
             self.assertGreater(len(json.dumps(c,ensure_ascii=False)),3500)
             for field in ['problem','constraints','decisions','results','pitfalls','reproduction','environment','publication','evidence','exercise','sources','license']:self.assertTrue(c[field])
@@ -47,7 +47,7 @@ class CasesTest(unittest.TestCase):
         for c in self.cases:
             self.assertEqual(c['status'],'待学习');self.assertEqual(c['reproduction_status'],'未本站实物复现')
             self.assertLessEqual(date.fromisoformat(c['last_verified']),date.fromisoformat(data('engineering-cases.json')['verified_at']))
-        self.assertEqual([c['last_verified'] for c in self.cases],['2026-10-17']*3+['2026-10-18','2026-10-19','2026-10-20','2026-10-21','2026-10-22','2026-10-23','2026-10-24','2026-10-25','2026-10-26','2026-10-27','2026-10-30','2026-10-31','2026-11-01','2026-11-02','2026-11-03','2026-11-04','2026-11-05','2026-11-08','2026-11-10','2026-11-11','2026-11-14','2026-11-15','2026-11-16','2026-11-17','2026-12-03','2026-12-04','2026-12-05','2026-12-06','2026-12-24','2026-12-25','2026-12-27','2026-12-29','2026-12-31'])
+        self.assertEqual([c['last_verified'] for c in self.cases],['2026-10-17']*3+['2026-10-18','2026-10-19','2026-10-20','2026-10-21','2026-10-22','2026-10-23','2026-10-24','2026-10-25','2026-10-26','2026-10-27','2026-10-30','2026-10-31','2026-11-01','2026-11-02','2026-11-03','2026-11-04','2026-11-05','2026-11-08','2026-11-10','2026-11-11','2026-11-14','2026-11-15','2026-11-16','2026-11-17','2026-12-03','2026-12-04','2026-12-05','2026-12-06','2026-12-24','2026-12-25','2026-12-27','2026-12-29','2026-12-31','2027-01-02'])
         self.assertIn('拟议复现',self.html);self.assertIn('未编译或执行',self.html);self.assertIn('没有本案例的独立实测',self.html)
         self.assertNotIn('data-learning-complete',self.html);self.assertNotIn('learning-progress.js',self.html)
     def test_03_dates_are_separate(self):
@@ -395,7 +395,7 @@ class CasesTest(unittest.TestCase):
         self.assertNotIn(c['id'],[p['id'] for p in self.catalog['projects']])
         self.assertEqual({urlsplit(s['url']).hostname for s in c['sources']},{'docs.amd.com'})
         self.assertTrue(all('/pg140-cic-compiler/' in s['url'] and 'contentId=' in s['url'] for s in c['sources']))
-        self.assertEqual(data('engineering-cases.json')['verified_at'],'2026-12-31')
+        self.assertEqual(data('engineering-cases.json')['verified_at'],'2027-01-02')
     @staticmethod
     def own_cic_coefficients():
         # Original finite convolution, no AMD model/HDL/code or copied coefficients.
@@ -782,7 +782,7 @@ class CasesTest(unittest.TestCase):
         self.assertEqual(hashlib.sha256(serialized).hexdigest(),
                          '08ae3aa42cd9b07d35639627e27a0c1bd693b282f17106c739ef5de611bcc68f')
         articles=re.findall(r'<article class="case-study".*?</article>',self.html,re.S)
-        self.assertEqual(len(articles),36)
+        self.assertEqual(len(articles),37)
         self.assertEqual(hashlib.sha256('\n'.join(articles[:17]).encode()).hexdigest(),
                          '2d91c9ea19cf5a3d802abea2fa73d9c1021335e891e2a4b1d9f4aa6b266e3172')
         # Pin unrelated exploration, notebook progress and styling from the current public baseline.
@@ -875,7 +875,7 @@ class CasesTest(unittest.TestCase):
         self.assertEqual(hashlib.sha256(json.dumps(self.cases[:20],ensure_ascii=False,sort_keys=True).encode()).hexdigest(),
                          '6c4acdf8bdac690eab4189149ea5e0dc74dc44fb28ee760becedbfd53607a1d4')
         articles=re.findall(r'<article class="case-study".*?</article>',self.html,re.S)
-        self.assertEqual(len(articles),36)
+        self.assertEqual(len(articles),37)
         self.assertEqual(hashlib.sha256('\n'.join(articles[:20]).encode()).hexdigest(),
                          '2d03814ec8ffb68cf5d484b93ea94e113ecdd44db729e377001ca8f0402ad3a2')
     @unittest.skipUnless(BASE,'Pass --baseline DIR for preservation checks')
@@ -933,7 +933,7 @@ class CasesTest(unittest.TestCase):
     @unittest.skipUnless(BASE,'Pass --baseline DIR for preservation checks')
     def test_72_existing_objects_and_articles_preserved(self):
         previous=json.loads((BASE/'engineering-cases.json').read_text())['cases']
-        self.assertEqual(len(previous),35)
+        self.assertEqual(len(previous),36)
         self.assertEqual(self.cases[:-1],previous)
         prevhtml=(BASE/'engineering-cases.html').read_text()
         pattern=r'<article class="case-study".*?</article>'
@@ -1341,12 +1341,98 @@ class CasesTest(unittest.TestCase):
         self.assertEqual(1024**2*32768**2,2**50)
         self.assertEqual(1024*2,2048);self.assertEqual(1024*4,4096)
     def test_95_variance_content_contract(self):
-        c=self.cases[-1]
+        c=next(c for c in self.cases if c['id']=='arm-f32-noise-variance-cancellation')
         self.assertEqual(c['id'],'arm-f32-noise-variance-cancellation')
         for token in ['8191','8193','1.032258','−202950.1875','2²⁵','NQ−S²','2⁵⁰','数据不足','未下载、编译或执行','两遍']:
             self.assertIn(token,json.dumps(c,ensure_ascii=False))
         self.assertEqual(len(c['sources']),4)
         self.assertTrue(all('/v1.17.1/' in s['url'] for s in c['sources']))
         self.assertIn('#arm-f32-noise-variance-cancellation',self.doc.links)
+
+
+    def test_96_iir_state_quantization_independent_model(self):
+        # Exact integers, no vendor filter, no MCU or hardware. Treat negative
+        # quotient explicitly; Python // alone is not C truncation-toward-zero.
+        def trunc(n,d=16):return (abs(n)//d)*(-1 if n<0 else 1)
+        def near(n,d=16):return ((abs(n)+d//2)//d)*(-1 if n<0 else 1)
+        def run(xs,y0,mode,r0=0):
+            y=y0*256 if mode=='wide' else y0
+            r=r0; trace=[]
+            for x in xs:
+                if mode=='round': y=near(x+15*y)
+                elif mode=='trunc': y=trunc(x+15*y)
+                elif mode=='wide': y=near(x*256+15*y)
+                elif mode=='floor': y=(x+15*y)//16
+                else:
+                    a=x-y+r;q=trunc(a);r=a-16*q;y+=q
+                    self.assertLessEqual(abs(r),15)
+                    self.assertLessEqual(abs(a),65550)
+                output=near(y,256) if mode=='wide' else y
+                trace.append((output,y,r))
+                self.assertTrue(-32768<=output<=32767)
+            return trace
+        z=lambda n:[0]*n
+        def first(trace,target):return next((i+1 for i,v in enumerate(trace) if v[0]==target),None)
+        self.assertAlmostEqual(float(8*Fraction(15,16)**64),0.12860317080762104,15)
+        self.assertAlmostEqual(-1/math.log(15/16),15.49462216322538,9)
+        for y0 in range(-32,33):
+            fixed=run(z(300),y0,'round')[-1][0]
+            self.assertEqual(fixed,min(8,max(-8,y0)))
+            self.assertEqual(run(z(300),y0,'trunc')[-1][0],0)
+            self.assertEqual(run(z(300),y0,'carry')[-1][0],0)
+            wide=run(z(300),y0,'wide')[-1]
+            self.assertEqual(wide[0],0);self.assertLessEqual(abs(wide[1]),8)
+        for sign in (-1,1):
+            self.assertEqual(run(z(16),8*sign,'round'),[(8*sign,8*sign,0)]*16)
+            self.assertEqual([r[0] for r in run(z(8),8*sign,'trunc')],[s*sign for s in range(7,-1,-1)])
+            self.assertEqual(first(run(z(300),8*sign,'carry'),0),43)
+            self.assertEqual(first(run(z(300),32*sign,'carry'),0),64)
+            self.assertEqual(first(run(z(1024),8*sign,'wide'),0),44)
+            self.assertEqual(run(z(1024),8*sign,'wide')[-1],(0,8*sign,0))
+            self.assertEqual(run([sign]*300,0,'round')[-1][0],0)
+            self.assertEqual(run([sign]*300,0,'trunc')[-1][0],0)
+            self.assertEqual(first(run([sign]*300,0,'carry'),sign),16)
+            self.assertEqual([r[2] for r in run([sign]*16,0,'carry')],list(range(sign,16*sign,sign))+[0])
+            self.assertEqual(first(run([sign]*1024,0,'wide'),sign),11)
+            self.assertEqual(run([sign]*1024,0,'wide')[-1],(sign,249*sign,0))
+        self.assertEqual(run(z(100),-8,'floor')[-1][0],-8)
+        self.assertEqual(run([100]*300,0,'round')[-1][0],93)
+        self.assertEqual(run([100]*300,0,'trunc')[-1][0],85)
+        self.assertEqual(first(run([100]*300,0,'carry'),100),81)
+        # Bounded sign changes and constant targets with an initially arbitrary
+        # legitimate remainder. Check current output and internal residual.
+        for x in range(-16,17):
+            for y0 in [-32,-8,0,8,32]:
+                for r in [-15,-1,0,1,15]:
+                    t=run([x]*256,y0,'carry',r)
+                    self.assertEqual(t[-1][0],x)
+                    self.assertTrue(all(min(x,y0)<=a<=max(x,y0) for a,_,_ in t))
+                w=run([x]*256,y0,'wide')[-1]
+                self.assertEqual(w[0],x)
+                self.assertLessEqual(abs(w[1]-x*256),8)
+        for mode in ['round','trunc','wide','carry']:
+            run([-32768,32767]*64,0,mode)
+        self.assertEqual((-32768+15*-32768,32767+15*32767),(-524288,524272))
+        self.assertEqual((-32768+15*-32768)*256,-134217728)
+        self.assertEqual((32767+15*32767)*256,134213632)
+        # Independently process chunked input using preserved remainder; a
+        # deliberately reset remainder on every eight samples loses the step.
+        y=r=0; out=[]; seq=[1]*32+[-3]*33+[0]*17+[4]*7
+        for i in range(0,len(seq),7):
+            trace=run(seq[i:i+7],y,'carry',r);out+=trace;y,r=trace[-1][1:]
+        self.assertEqual(out,run(seq,0,'carry'))
+        self.assertEqual(run([1]*8,0,'carry')[-1][0],0)
+        self.assertEqual(run([1]*16,0,'carry')[-1][0],1)
+    def test_97_iir_state_quantization_content_and_source_contract(self):
+        c=self.cases[-1]
+        self.assertEqual(c['id'],'adi-iir-state-quantization-deadband')
+        for token in ['15/16','7.5','0.128603','15.49 ms','第 8 拍','第 43 拍','第 44 拍','第 16 拍','第 11 拍','±0.03125','249/256','65550','−134217728','TRUNC_ZERO','未下载、编译或执行']:
+            self.assertIn(token,json.dumps(c,ensure_ascii=False))
+        self.assertFalse('？' in c['title'] or '?' in c['title'])
+        self.assertEqual(len(c['sources']),4)
+        for source in c['sources']:self.renderer.url(source['url'],True)
+        for bad in ['https://ez.analog.com/elsewhere','https://ez.analog.com.evil.example/a','https://ez.analog.com@evil.example/x','http://ez.analog.com/x','https://ez.analog.com:443/x']:
+            with self.assertRaises(ValueError):self.renderer.url(bad,True)
+        self.assertIn('#adi-iir-state-quantization-deadband',self.doc.links)
 
 if __name__=='__main__':unittest.main(verbosity=2)
