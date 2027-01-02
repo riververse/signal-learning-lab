@@ -1,0 +1,35 @@
+.field-book{
+  --field-blue:var(--accent);--field-accent:#077968;--field-grid:#c6d4e4;
+  width:100%;max-width:690px;margin:auto;padding:24px var(--gap) 50px;
+  font-size:var(--reading);line-height:var(--leading);line-break:strict;overflow-wrap:anywhere
+}
+.dark .field-book{--field-accent:#5fddc5;--field-grid:#455468}
+.field-book h1,.field-book h2,.field-book h3,.field-link strong{font-weight:650;text-wrap:pretty}
+.field-kicker,.field-link>span{font-size:13px;letter-spacing:.09em;color:var(--accent);font-weight:600}
+.field-book h1{font-size:clamp(24px,1.52em,34px);line-height:1.4;margin:.32em 0 .55em}
+.field-book .field-deck{color:var(--muted);font-size:.96em;margin:0 0 1.25em;line-height:1.75}
+.field-link{display:grid;width:100%;grid-template-columns:1.7em 1fr auto;gap:6px;align-items:baseline;text-align:left;padding:1.18em 0;border-top:1px solid var(--line);line-height:1.55}
+.field-link small{grid-column:2/-1;color:var(--muted);font-size:.88em;line-height:1.75}
+.field-link svg{color:var(--muted);align-self:center}
+.field-book h2{font-size:1.19em;line-height:1.5;margin:1.65em 0 .7em;scroll-margin-top:18px}
+.field-book p{margin:0 0 .94em}
+.field-book .field-math{border-inline-start:3px solid var(--field-accent);padding:.2em 0 .2em .8em;color:var(--field-accent);font-size:.96em;line-height:1.65}
+.field-math+.field-math{margin-top:-.94em}
+.field-outline{border-block:1px solid var(--line);color:var(--accent);font-size:.9em}
+.field-outline summary,.field-bar,.field-lab label{display:flex;justify-content:space-between;align-items:center;gap:.5em}
+.field-outline summary,.field-outline button,.field-return{min-height:46px}
+.field-outline[open] svg{transform:rotate(180deg)}
+.field-outline button{display:block;color:var(--ink);width:100%;text-align:left}
+.field-lab{margin:1.3em 0 2em;background:var(--wash);padding:.5em .84em 1em;border-radius:14px}
+.field-bar h3{font-size:1em}
+.field-menu,.field-return,.field-bar button{color:var(--accent);font-size:15px;min-height:44px}
+.field-menu{padding:0 14px 0 6px;white-space:nowrap}
+.field-graph svg{width:100%;height:auto;max-width:445px;margin:0 auto}
+.field-lab figcaption{font-size:.92em;margin:.65em 0 .9em;line-height:1.72}
+.field-lab label,.field-lab small{font-size:.85em;line-height:1.65}
+.field-lab small{display:block;color:var(--muted);margin-top:.4em}
+.field-lab output{color:var(--accent);font-weight:600}
+.field-lab input{width:100%;height:40px;margin:0;display:block;touch-action:pan-y}
+.field-book footer{margin-top:2em}
+.field-book footer .field-kicker{margin-bottom:12px}
+@media(max-width:380px){.field-lab{margin-inline:-10px;padding-inline:12px}}

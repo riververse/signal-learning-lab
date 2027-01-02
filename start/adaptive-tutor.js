@@ -34,7 +34,7 @@
    * 两张表与交互实验共用计算函数，固定算例不会改动读者选择的周期或拍次。 */
   function filterExample(){
     const part=box('window-example');
-    part.append(heading('传感器已测到 200 mm，为什么屏幕第一次更新时只显示 120 mm？'),
+    part.append(heading('五点滑动平均的首次更新从 100 mm 升到 120 mm'),
       p('读头原来停在 100 mm，传感器连续五次都测得 100 mm。为了让显示值更稳定，仪表每收到一个新读数，就取最近五个读数的平均值作为屏幕显示的位置。'),
       p('假设读头在两次采样之间从 100 mm 移到 200 mm，之后保持不动。移动后，传感器第一次测到的原始位置已经是 200 mm。此时屏幕为什么没有立即显示 200 mm？'),
       p('因为这次更新只替换了最早的一个读数。参加平均的五个数依次是 100、100、100、100、200 mm。它们的平均值是 (4 × 100 + 200) ÷ 5 = 120 mm。传感器这次测量是准确的，屏幕显示的是五次测量的平均结果。'),
@@ -809,7 +809,7 @@
           '适用条件　'+m.principle,'复跑　重新打开 #course-'+id+'，输入上面的参数。合成模拟，不作实机结论。'];
         download('RIVER-'+id+'-记录.txt',text.join('\r\n'));
       }
-      const calc=fold('这组参数怎么算？',formula);
+      const calc=fold('逐步代入这组参数',formula);
       calc.open=state.depth==='slow';
       body.append(panel,challenge,calc,details,report);
       body.append(fold('核对固定练习的条件与结果',lessonText('scene'),lessonText('reason')));

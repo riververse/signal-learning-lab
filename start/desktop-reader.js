@@ -84,7 +84,7 @@
     const summary = node('strong','');
     const compare = node('details','rdrp-compare');
     compare.append(node('summary','',name === 'angle' ? '教材对照 · 600 转/分，帧龄 100 μs' :
-      name === 'diff' ? '对照 · 四个时刻有几个间隔？' : '对照 · 从 0 跳到 100 的阶跃'));
+      name === 'diff' ? '对照 · 四个时刻之间的三个间隔' : '对照 · 从 0 跳到 100 的阶跃'));
     const example = scene.querySelector('.rr-example');
     if (example) {
       compare.append(example);

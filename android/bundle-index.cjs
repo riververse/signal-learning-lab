@@ -10,7 +10,7 @@ const names=new Set([...documents,'radar-reader.css',
   // 旧链接由原生固定转换到平铺入口。离线课件只打包题库和执行代码，不扫描作答或回传目录。
   'cognition-reader.css','cognition-reader.js','cognition-lessons.js','cognition-figures.js',
   'cognition-sync.js','pocket-cognition.js','pocket-cognition.css',
-  'pocket-search.js',
+  'pocket-search.js','hardware-reader.js','hardware-reader.css','reading-notes.js',
   'pocket-today.css','pocket-explore.css','pocket-labs.css','pocket-mine.css',
   'reader-core.js','reader-map.js','reader-terms.js',
   'desktop-chapters.js','desktop-outline.js','desktop-prefs.js','desktop-book.js',

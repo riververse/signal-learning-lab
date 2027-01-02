@@ -16,6 +16,7 @@ const load = file => vm.runInContext(read(file),scope,{filename:file});
 for (const [,source] of read('index.html').matchAll(/<script defer src="([\w.-]+)\.js\?/g)) {
   if (/^(?:course-days|course-links|adaptive-w\d+|methods-data|method-path|method-answers|read-[a-f]{2}|reading-(?:index|lessons)|workshop-[sw]\d+|workshops|travel|biss-model)$/.test(source)) load(source+'.js');
 }
+load('reading-notes.js');
 load('reader-core.js');
 const provisional = args.includes('--partial');
 for (let i=1;i<=12;i++) {
@@ -68,6 +69,8 @@ for (const a of data) {
     const declared = s.terms || [];
     const keywords = new Set(declared);
     // 把函数、缩写和中英别名限定到真正出现它的那一节，不为同一课捏造多条相同的命中。
+    const prior = scope.RiverChapters?.[a.id]?.find(t=>t.id===s.id) || before.find(t=>t.id===s.id);
+    if (prior?.title && prior.title!==s.title) keywords.add(prior.title);
     const norm = words(text+' '+s.title+' '+declared.join(' '));
     for (const {options,match} of dictionary) {
       if (match(norm)) {
@@ -86,7 +89,9 @@ for (const a of data) {
         .map(old=>{
           const intro = old.id==='workshop' && scope.RiverWorkshops?.[a.id]?.intro;
           const source = intro || old.html.replace(/<pre\b[^>]*>[\s\S]*?<\/pre>/gi,' ');
-          return [old.id,old.title,excerpt(plain(source))];
+          const caption = /[?？]|为什么|怎么|如何|什么|哪|为何|多久|几拍|是否|能否|怎样|多少|谁|何时|几次|何处|多长|几份|还是|会不会|有没有|要不要/.test(old.title)
+            ? ({scene:'原始工况',principle:'推导和术语',example:'算例与代码',workshop:'对照实验'}[old.id] || s.title) : old.title;
+          return [old.id,caption,excerpt(plain(source))];
         });
       if (originals.length) tuple.push(originals);
     }

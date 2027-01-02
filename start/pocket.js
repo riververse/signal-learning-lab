@@ -103,7 +103,7 @@
       element.onload=()=>resolve();
       element.onerror=fail;
       // 课件、实验、索引与阅读视图共用资源版本，避免旧目录和新锚点混用。
-      const version='p22';
+      const version='p23';
       if(css){element.rel='stylesheet';element.href=file+'?v='+version}
       else{element.async=false;element.src=file+'?v='+version}
       document.head.append(element);
@@ -121,7 +121,7 @@
   const routes=['today','library','labs','more'];
   const lists=['recent','star','review','question','records','cognition-settings'];
   const labNames=['diff','python','angle','travel','filter','perf'];
-  const map={today:'今日',library:'探索',labs:'实验室',more:'我的',week:'十二周计划',lab:'实验',read:'短读',quiz:'短测',day:'完整日课',sync:'进度与同步','cognition-settings':'认知课与隐私',records:'掌握详情',star:'我的收藏',review:'待复练',question:'我的疑问',recent:'最近阅读'};
+  const map={hardware:'硬件精讲',today:'今日',library:'探索',labs:'实验室',more:'我的',week:'十二周计划',lab:'实验',read:'短读',quiz:'短测',day:'完整日课',sync:'进度与同步','cognition-settings':'认知课与隐私',records:'掌握详情',star:'我的收藏',review:'待复练',question:'我的疑问',recent:'最近阅读'};
   const tabIcons=['today','explore','lab','me'];
   const colorMedia=matchMedia('(prefers-color-scheme:dark)');
   const validObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
@@ -253,6 +253,7 @@
   const top=page=>routes.includes(page);
   function valid(r){
     if(!validObj(r))return false;
+    if(r.page==='hardware')return ['index','clock','bandwidth','impedance','pwm'].includes(r.name);
     if(top(r.page)||lists.includes(r.page)||r.page==='sync')return true;
     if(r.page==='week')return Number.isInteger(r.week)&&r.week>=1&&r.week<=12;
     if(r.page==='lab')return labNames.includes(r.name)&&(!r.fn||r.name==='python'&&RiverSchema.valid('lab/python',{fn:r.fn,sample:0}));
@@ -261,6 +262,7 @@
     return false;
   }
   function address(r){
+    if(r.page==='hardware')return r.name==='index'?'hardware':'hardware-'+r.name;
     if(r.page==='read')return 'read-'+r.id+(r.section?'--'+r.section:'');
     if(['day','quiz'].includes(r.page))return r.page+'-'+r.id;
     if(r.page==='lab')return 'lab-'+r.name+(r.fn?'--'+r.fn:'');
@@ -270,6 +272,7 @@
   }
   function parse(hash){
     const key=String(hash).replace(/^#/,'');
+    if(key==='hardware'||key.startsWith('hardware-'))return {page:'hardware',name:key.slice(9)||'index',browse:true};
     // 随包日报的徽标使用此返回锚点。正式包与网页均回到今日，避免落入站群首页。
     if(key==='radar-back')return {page:'today'};
     if(key==='window/filter')return {page:'lab',name:'filter'};
@@ -512,7 +515,8 @@
   function filesFor(r){
     switch(r.page){
       case 'today':return [...engine,...labFiles,'pocket-today.css','pocket-today.js'];
-      case 'week':case 'library':return [...engine,'cognition-lessons.js',!rows[0].aliases&&'pocket-search.js','pocket-explore.css','pocket-explore.js'];
+      case 'hardware':return ['hardware-reader.css','hardware-reader.js'];
+      case 'week':case 'library':return [...engine,'hardware-reader.js','cognition-lessons.js',!rows[0].aliases&&'pocket-search.js','pocket-explore.css','pocket-explore.js'];
       case 'read':return [...engine,...readerFiles];
       case 'day':return [...engine,'pocket-day.css','pocket-day.js'];
       case 'lab':case 'labs':return [...engine,...labFiles,'pocket-labs.css','pocket-labs.js'];
@@ -529,6 +533,7 @@
   }
   async function mount(host,r,options){
     switch(r.page){
+      case 'hardware':return RiverHardware.mount(host,r.name,options);
       case 'today':return RiverToday.mount(host,options);
       case 'library':case 'week':return RiverExplore.mount(host,r.page,options);
       case 'lab':case 'labs':return RiverPocketLabs.mount(host,r.name||'labs',options);
@@ -648,7 +653,8 @@
       }
     }
   }
-  window.RiverMobile={cognitionSettings:()=>go({page:'cognition-settings'}),open,back,load,read,replaceRead,cancelRead,homeDir,vista,lab,quiz,day,choose,ask,list,week,weeks,sync,star,prefs:settings,
+  window.RiverMobile={hardware:(name='index',replace=false)=>go({page:'hardware',name,browse:true},false,replace),
+    cognitionSettings:()=>go({page:'cognition-settings'}),open,back,load,read,replaceRead,cancelRead,homeDir,vista,lab,quiz,day,choose,ask,list,week,weeks,sync,star,prefs:settings,
     getPrefs,setPrefs,receive,refresh,toast,modal,close,remote,copy,icon,esc,ib,btn,link,sect,row,empty,brand,title,subhead,shelf,
     get route(){return current?{...current}:null}};
   nav.innerHTML='<div id="tabbar" aria-hidden="true"></div>'+routes.map((page,i)=>

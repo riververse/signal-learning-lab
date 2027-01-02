@@ -86,8 +86,8 @@ print(age, lag10 / 10000, total10 / 10000, total10 <= budget * 10)`;
   }
   const error = key => `<span data-error="${key}" role="alert" class="rt-error"></span>`;
   const markup = `
-    <h2 class="rt-title">取数时，轴又走了多远？</h2>
-    <p class="rt-intro">磁栅尺测量匀速运动。切换读取方式，或拖动圆点改变更新周期。</p>
+    <h2 class="rt-title">从帧龄计算直线运动的滞后距离</h2>
+    <p class="rt-intro">磁栅尺记录采样时的位置。匀速运动时，从采样到使用的时间乘以速度，就得到这段时间的位移。例如，10 m/s 相当于每微秒走 10 μm，经过 100 μs 就走了 1 mm。切换读取方式或拖动圆点，比较帧龄上界。</p>
     <div class="rt-columns">
       <div class="rt-main">
         <div class="rt-modes" role="group" aria-label="读取方式">
@@ -130,7 +130,7 @@ print(age, lag10 / 10000, total10 / 10000, total10 <= budget * 10)`;
           <label class="rt-toggle"><input type="checkbox" data-param="loss">漏收一帧时继续用旧值一个周期</label>
           <p class="rt-budget"></p>
         </details>
-        <details><summary>周期和帧龄有什么区别？</summary>
+        <details><summary>更新周期、等待时间与帧龄上界</summary>
           <p class="rt-proof"></p><p class="rt-distance"></p><p class="rt-extra"></p>
           <p class="rt-note">页面模拟采用等周期采样、固定延迟、按序到达，无外推和额外滤波。上板时，在同一时钟下按帧号配对采样、解算完成、收齐和使用时刻。用使用时刻减采样时刻，结果已包含等待。</p>
         </details>

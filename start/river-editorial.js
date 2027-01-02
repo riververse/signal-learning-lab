@@ -208,8 +208,8 @@
   if(document.readyState!=='complete')document.addEventListener('DOMContentLoaded',addReading,{once:true});
   else addReading();
   // 补充没有独立更新时间的实验锚点，不将静态专题当作新闻。
-  register('sensor','#speed-trail','五站联合排查 · 编码器匀速旋转，为什么转速周期性波动？','','匀速转 速度波动 测速抖动 速度纹波','','从机械偏心查到滤波、频谱、时间戳和日志，用同一个问题串联五站。');
-  register('sensor',sensorRoot+'encoder/#ripple','明明匀速转，为什么算出的速度周期性波动？','','编码器 机械偏心 正余弦 增益失配 一次谐波 二倍频','','按转角对齐速度纹波，分辨不同误差留下的周期。');
+  register('sensor','#speed-trail','五站联合排查 · 编码器匀速旋转时的周期性速度波动','','匀速转 速度波动 测速抖动 速度纹波','','从机械偏心查到滤波、频谱、时间戳和日志，用同一个问题串联五站。');
+  register('sensor',sensorRoot+'encoder/#ripple','匀速转动时的周期性测速误差','','编码器 机械偏心 正余弦 增益失配 一次谐波 二倍频','','按转角对齐速度纹波，分辨不同误差留下的周期。');
   register('ai','/ai-fieldnotes/#workbench','AI 工程方法精选','','智能体 工作流 离线工具 嵌入式 日志 漏采');
   register('photo','/photography-learning-lab/#compose','摄影作品拆解与构图训练','','裁剪 视觉动线 光影 同场景对照');
   for(const [anchor,label,words] of [
@@ -223,7 +223,7 @@
     ['range','云占了大半幅，山还醒目吗？','留白'],['sunset','留多少黑，暮色才有纵深？','剪影 前景'],
     ['bee','一朵花里，怎样看见一只蜂？','微距']
   ]) register('photo','/photography-learning-lab/#compose/'+anchor,label,'',words+' 摄影作品拆解 构图训练','','拖动照片裁剪，观察光线和视觉动线，对比同场景的两种取景。');
-  register('plan','#td-profile','能力档案 · 我能独立完成哪些实验？','','掌握程度 实践记录 复习 学习进度 待解决 自测 实测 追问','','按最近 90 天或全部时间查阅本机记录，区分看懂、独立完成与实际验证。');
+  register('plan','#td-profile','能力档案 · 独立完成的实验','','掌握程度 实践记录 复习 学习进度 待解决 自测 实测 追问','','按最近 90 天或全部时间查阅本机记录，区分看懂、独立完成与实际验证。');
   register('plan','#biss','BiSS-C · 从协议位流到 MCU 状态机','','帧结构 控制通信 SPI 桥接');
   register('plan','#biss-lab','原练习 3 · BiSS-C 帧与故障恢复实验','','CRC 校验 状态机 自动验证');
   register('sensor',sensorRoot+'encoder/magnetic.html#principle','多像素测磁与杂散磁场抑制','','差分 磁传感器 原理');
@@ -274,14 +274,14 @@
   });
   // 直接落到工具页，能力检索仅使用课程数据，不从已挂载的个人复盘区取词。
   register('plan','#python-environment','Windows 离线练习包 · Python 环境与下载来源','','自动化测试 安装 便携包 版本 校验值 下载 Python');
-  register('plan','#python-compare','同样相隔 500 微秒，怎么用帧号判断缺口？','','缺行 对照实验 时间戳 帧号 采样');
+  register('plan','#python-compare','用帧号判断 500 微秒间隔内的缺口','','缺行 对照实验 时间戳 帧号 采样');
   register('plan','#py-signal','Python 信号分析 · 从采样检查到滤波验收','','信号处理手册 离线读本 FFT 频谱 采样日志 CSV NumPy SciPy 滑动平均 延迟 板端比对');
   for(const [pkg,g] of Object.entries(window.RiverPythonGuide)){
     const id='py-'+pkg.toLowerCase(),panel=document.getElementById(id);
     register('plan','#'+id,panel.dataset.studyTitle.split(' · ')[0]+' · '+panel.querySelector('h3').textContent,'',
       [g.type,g.stage,g.choice,panel.querySelector('.pw-method strong').textContent,...g.skills.flat()].join(' '),'',[g.purpose,g.choice,g.next,g.transfer]);
   }
-  register('plan','#freshness','校验通过的位置为什么还是过期了？','','CRC 时间戳 数据年龄 转速 迟到 乱序 回放 Python');
+  register('plan','#freshness','校验通过的位置帧也有时效限制','','CRC 时间戳 数据年龄 转速 迟到 乱序 回放 Python');
   for(const [id,title,keys] of [
     ['timer','取消的定时器，怎么又执行了？','消息队列 重试 版本 取消 回绕'],
     ['journal','掉电重启，日志从哪一条接着写？','FatFs 去重 断写 数据恢复'],

@@ -14,10 +14,10 @@
     { title:'重复值', control:plan[1]+' μs', stamps:thirdAt(plan[1]) }
   ];
   const defaults = {sample:0, index:0};
-  const purpose = '合成示例中，采集器计划每 '+period+' μs 采一次。五次采样的计划时刻是 '+plan.join('、')+' μs。';
-  const check = '先确认时间戳记的是采样时刻还是接收时刻。仅凭一个长间隔不能断定丢帧。';
+  const purpose = '采集器计划每 '+period+' μs 采一次。正常采样时，五个时刻是 '+plan.join('、')+' μs。用后一项减去前一项，得到四个间隔。改变第 3 条记录，观察相邻两段的变化。';
+  const check = '采样时间戳反映触发节拍，接收时间戳还受传输排队影响。仅凭一个长间隔不能断定丢帧。';
   const question = '为什么算出 500 μs，还不能说丢了一帧？';
-  const answer = '分别点「移去一条」和「250 μs」。两组都有 500 μs 的间隔，后一组仍有五条记录。要定位缺口，请核对采集器的触发次数、发送端的帧号和主站收到的帧号。';
+  const answer = '点「移去一条」，第 3 条记录消失，750 − 250 = 500 μs。再点「250 μs」，第 3 条记录与第 2 条同刻，两个相邻间隔变成 0 和 500 μs，五条记录都在。要定位缺口，请核对采集器的触发次数、发送端的帧号和主站收到的帧号。';
   const tip = '如果输入是无符号整数，负差值可能回绕成一个很大的正数。先转成足够宽的有符号整数，再按实际计数器位宽排查回绕和乱序。';
   const arrow = '<svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="m5 7.5 5 5 5-5"/></svg>';
   const forward = '<svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>';
@@ -113,7 +113,7 @@
   const paired = [[0,30],[250,290],[500,530]];
   function prediction() {
     return '<div class="rd-prediction" role="group" aria-label="双通道差分练习">'+
-      '<strong>换个条件，先判断</strong>'+
+      '<strong>双通道时间戳的差分方向</strong>'+
       '<p>两路时间戳共用一只时钟。每行是一轮采样，两列分别是 A、B 通道，单位为微秒。</p>'+
       '<code>t = ['+paired.map(row=>'['+row.map(n=>String(n).padStart(3,' ')).join(', ')+']').join(',\n     ')+']</code>'+
       '<p>要查 B 通道的采样间隔稳不稳，应该沿哪个方向做差？</p>'+
@@ -163,7 +163,7 @@
       details('工程应用与注意事项','<p>采样时刻是传感器取得读数的时间，接收时刻是主站收到这条数据的时间。先按帧号配对，再分别计算两列时刻的相邻差值。</p>'+
         '<p>采样间隔偏离计划时，核对采集触发和时间戳的写入位置。如果采样间隔都符合计划，只有接收间隔一长一短，优先检查传输队列和接收调度。</p><p>'+tip+'</p>'+
         '<a href="https://numpy.org/doc/stable/reference/generated/numpy.diff.html" target="_blank" rel="noopener noreferrer">NumPy 官方文档 ↗</a>')+
-      details(question,'<p>'+answer+'</p><button type="button" data-rd-ask>继续追问</button>')+'</div></div>';
+      details('缺行和重复时间戳都可能产生 500 μs 间隔','<p>'+answer+'</p><button type="button" data-rd-ask>继续追问</button>')+'</div></div>';
   }
 
   /** 代码和预期输出直接标记同一对输入，复制时只读取本模型生成的纯文本。 */

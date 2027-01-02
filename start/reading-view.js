@@ -695,7 +695,12 @@
     const notice = status('rr-notice');
     head.append(line,title,notice);
     const body = el('div','rr-body');
-    const chapters = article.sections.map((section,i) => {
+    const notes = window.RiverNotes?.[article.id];
+    const chapters = article.sections.map((source,i) => {
+      const revised = notes?.headings[source.id];
+      const title = revised || (/[?？]|为什么|怎么|如何|什么|哪|为何|多久|几拍|是否|能否|怎样|多少|谁|何时|几次|何处|多长|几份|还是|会不会|有没有|要不要/.test(source.title)
+        ? ({scene:'应用场景',principle:'原理与推导',example:'算例与实现',workshop:'对照实验'}[source.id] || '案例分析') : source.title);
+      const section = {...source,title};
       const block = el('section','rr-section');
       block.dataset.section = section.id;
       block.id = 'rr-part-' + section.id;
@@ -710,7 +715,10 @@
       const copy = el('div','rr-prose');
       // 仅作者静态正文含原始 HTML。标题、状态和所有用户输入均不经此入口。
       copy.innerHTML = section.html;
-      if(i===0) startLesson(article,section,copy);
+      if(i===0) {
+        if(notes?.bridge) copy.prepend(el('p','rr-bridge',notes.bridge));
+        startLesson(article,section,copy);
+      }
       if(section.id==='workshop')window.RiverWorkshop.build(copy.querySelector('.rw-content'),article.id);
       if(section.id==='travel')window.RiverTravel?.mount(copy);
       codeTools(copy);
@@ -833,5 +841,5 @@
     jump(options.section || (previous.status === 'reading' ? previous.section : ''),!options.section);
   }
   // 旧站已在 RiverReader 下提供代码实验。只补充文章接口，保留原有绘图与验证函数。
-  Object.assign(window.RiverReader ||= {}, {render,close,intro:id=>primers[id]?.[0]});
+  Object.assign(window.RiverReader ||= {}, {render,close,intro:id=>primers[id]?.[0],example:id=>primers[id]?.[1]});
 })();

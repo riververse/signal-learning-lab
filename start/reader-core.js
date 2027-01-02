@@ -32,6 +32,14 @@
   /** 把原文字段折入相应教学段，保留旧代码、来源以及控件容器。所有 ID 的映射结果
    * 会进入生成的课程目录，移动端只装当前周即可按旧地址读回，无需加载上一版课件。 */
   function sections(id, legacy = []) {
+    const notes = W.RiverNotes?.[id];
+    const parts = rawSections(id, legacy);
+    if (!notes) return parts;
+    // 独立锚点保证插入段落后，之前的场景、公式、代码和收藏仍可准确定位。
+    return parts.map((s,i)=>({...s, title:notes.headings[s.id] || s.title,
+      html:(!i ? '<p data-block-id="worked-intro">'+esc(notes.bridge)+'</p>' : '')+s.html}));
+  }
+  function rawSections(id, legacy) {
     const chapters = W.RiverChapters?.[id];
     if (!chapters?.length) return legacy.map(s => ({
       ...s, title:s.title || (id.startsWith('course-')?'看清采样条件和目标':
@@ -52,7 +60,7 @@
       row.legacy.push(old.id);
       if (old.id === 'workshop') row.workshop = true;
       const label = captions[old.id] || '原课补充';
-      const title = old.title ? ' · '+esc(old.title) : '';
+      const title = old.title && !/[?？]|为什么|怎么|如何|什么|哪|为何|多久|几拍|是否|能否|怎样|多少|谁|何时|几次|何处|多长|几份|还是|会不会|有没有|要不要/.test(old.title) ? ' · '+esc(old.title) : '';
       row.html += '<details class="rc-source" data-legacy-section="'+esc(old.id)+'" data-block-id="legacy-'+esc(old.id)+'"><summary>'+
         label+title+'</summary>'+old.html+'</details>';
     }

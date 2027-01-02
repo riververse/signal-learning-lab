@@ -132,12 +132,12 @@
         </div>
         <p>多等 1 μs，转轴多转 ${degrees(rate)}°，超过剩余的 ${edge.gap}°。因此按整微秒排程，控制任务最多可以排队 <strong>${lastPass} μs</strong>。</p>
       </div>
-      <details><summary>怎样从 1° 反推排队时间？</summary>
+      <details><summary>角速度换算与通信耗时的扣除</summary>
         <p>用同一时钟记下采样和使用两个时刻。两者相差的时间叫帧龄，包含通信和排队。选 0 μs 可以核对，控制器一收到就用，帧龄仍有 ${link} μs，角度仍滞后 ${atReceipt.angle}°。</p>
         <p>每秒转 ${rpm} ÷ 60 = ${rpm / 60} 圈。每圈 360°，所以每秒转 ${rpm / 60} × 360° = ${rate}°。1 秒有 100 万微秒，每微秒转 ${rate}° ÷ 1000000 = ${degrees(rate)}°。</p>
         <p>转过 1° 需要 1° ÷ (${degrees(rate)}°/μs) ≈ ${(limit / rate).toFixed(4)} μs。向上取到 ${beyond.age} μs 就会超限，整微秒的帧龄上限只能取 ${maxAge} μs。扣掉通信耗时，排队上限为 ${maxAge} − ${link} = <strong>${lastPass} μs</strong>。</p>
       </details>
-      <details><summary>保留两位小数会漏掉什么？</summary>
+      <details><summary>显示到小数点后两位会掩盖微小超限</summary>
         <p class="ra-round"></p>
         <p>排队 ${beyond.queue} μs 时，${beyond.angle}° 显示成 ${(beyond.micro / 1e6).toFixed(2)}°，超出的 ${beyond.gap}° 消失了。1° 等于 1000000 微度。先按整数微度判断，再把结果舍入显示，就不会误判。</p>
       </details>
@@ -159,7 +159,7 @@
     host.innerHTML = `<div class="ra-wrap ${compact ? 'ra-small' : 'ra-full'}">
       ${ctx.temporary ? '<p class="ra-local">临时试算 · 不改变主线实验的排队时间</p>' : ''}
       ${compact ? '' : `<h2 class="ra-title">从 1° 反推排队时间上限</h2>
-      <p class="ra-intro">假设转轴以 ${rpm} 转/分匀速正转，暂不计其他误差。编码器锁存角度后，控制器用 ${link} μs 收齐数据。排队时间从 ${edge.queue} μs 增到 ${beyond.queue} μs，角度滞后还能控制在 1° 内吗？</p>`}
+      <p class="ra-intro">假设转轴以 ${rpm} 转/分匀速正转，暂不计其他误差。编码器锁存角度后，控制器用 ${link} μs 收齐数据。排队时间从 ${edge.queue} μs 增到 ${beyond.queue} μs，角度滞后就从 ${edge.angle}° 增到 ${beyond.angle}°，越过 1° 上限。</p>`}
       <div class="ra-layout"><div>${instrument()}</div>${compact ? '' : lesson()}</div>
     </div>`;
     const root = host.firstElementChild;

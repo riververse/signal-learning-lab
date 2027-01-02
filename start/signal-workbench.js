@@ -108,7 +108,7 @@ print(t[M-1] / 1000, round(y[M-1], 6), delay_ms)`,
   const lesson = () => {
     const {step, gap, hz, taps: m, budget} = state;
     if (step === 0) return {
-      title: '连着的波形，真的每隔 250 μs 采一次吗？',
+      title: '相邻时间戳能揭示折线掩盖的缺口',
       why: '先看原始时间戳。每秒 4000 点，理想间隔是 10⁶ ÷ 4000 = 250 μs。删掉一个点，再看缺口两边。单看折线，缺口很容易被连线掩盖。',
       controls: options('gap', [[0, gap ? '恢复原始记录' : '完整记录'], [1, '删去 6250 μs']]),
       legend: '采样时刻 · 局部放大', side: gap ? '999 点 · 暂停分析' : '1000 点 · 间隔一致',
@@ -120,7 +120,7 @@ print(t[M-1] / 1000, round(y[M-1], 6), delay_ms)`,
     if (step === 1) {
       const a = spectrum(), k = hz * N / fs;
       return {
-        title: '波形上的小锯齿，集中在哪个频段？',
+        title: '80 Hz 主波和 600 Hz 干扰在频谱中分开',
         why: '波形的平均值为 1.5 V。先去掉这部分直流量，再看不同频率的正弦分量各有多强。每格间隔为 4000 ÷ 1000 = 4 Hz。点选峰值，对照数组下标。',
         controls: options('hz', [[80, '80 Hz · 有用信号'], [600, '600 Hz · 干扰']]),
         legend: '单边峰值幅度 · V', side: '局部频谱 0–800 Hz',
@@ -132,7 +132,7 @@ print(t[M-1] / 1000, round(y[M-1], 6), delay_ms)`,
     if (step === 2) {
       const first = m - 1, y = average(m), z = stats(m);
       return {
-        title: '波形变平滑了，控制器晚看到了多久？',
+        title: '平均窗口越长，群延迟越大',
         why: '每到一个新点，把它和前面 ' + (m-1) + ' 点求平均。窗口越长，越可能连有用的变化也一起抹掉。切换点数，观察第一个有效输出和波峰的水平偏移。',
         controls: taps(), legend: '原始输入与滑动平均 · V', side: '开头 25 ms',
         result: '首个有效输出在 ' + first * dt / 1000 + ' ms，为 ' + y[first].toFixed(6) + ' V。群延迟 ' + z.delay + ' ms。',
@@ -142,7 +142,7 @@ print(t[M-1] / 1000, round(y[M-1], 6), delay_ms)`,
     }
     const z = stats(m), passed = windows.filter(n => !stats(n).failed.length);
     return {
-      title: '哪一组系数值得移植到板上？',
+      title: '用幅度、干扰残余和延迟筛选系数',
       why: '这个例子约定保留至少 90% 的 80 Hz 振幅，600 Hz 干扰最多剩 25%。再为滤波分配一份时间预算。改小预算，观察原方案还能否通过。',
       controls: options('budget', [[1, '预算 1 ms'], [.75, '预算 0.75 ms']]),
       legend: '理论幅频响应 · 振幅比', side: '当前 ' + m + ' 点',
@@ -247,8 +247,8 @@ print(t[M-1] / 1000, round(y[M-1], 6), delay_ms)`,
     graph();
   }
   host.innerHTML = `<div class="ps-head"><strong>Python 信号分析　/　模拟采样</strong><button type="button" class="ps-file"></button></div>
-    <h3>振动信号里有干扰，平均多少点才够？</h3>
-    <p class="ps-intro">传感器输出叠着 80 Hz 的目标振动和 600 Hz 的干扰。用同一段 0.25 秒的记录，看看从采样检查到滤波验收，哪一步会改变结论。网页用浏览器演算，Python 代码可在本机复现。</p>
+    <h3>用同一段振动数据比较三种滑动平均窗口</h3>
+    <p class="ps-intro">传感器输出叠着 80 Hz 的目标振动和 600 Hz 的干扰。先检查 0.25 秒记录里的时间戳，再从频谱读出两项幅度。分别试用 5、9、21 点平均，比较保留下来的主波、残余干扰和延迟。网页用浏览器演算，Python 代码可在本机复现。</p>
     <div class="ps-steps" role="group" aria-label="信号分析步骤">${titles.map((t,i)=>'<button type="button" data-step="'+i+'"><small>0'+(i+1)+'</small>'+t+'</button>').join('')}</div>
     <h4 class="ps-lead"></h4><p class="ps-why"></p>
     <div class="ps-controls" role="group" aria-label="改变实验条件"></div>

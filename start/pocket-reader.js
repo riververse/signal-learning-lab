@@ -609,7 +609,7 @@
   async function prepare(id) {
     const meta = byId(id);
     if (!meta) throw Error('找不到这篇课文，请检查课件更新');
-    const files = [...catalogFiles,'adaptive-engine.js','river-quiz.js'];
+    const files = [...catalogFiles,'reading-notes.js','adaptive-engine.js','river-quiz.js'];
     if (meta.skill) files.push('reader-coach.js','reader-w' + id.split('-')[1].padStart(2,'0') + '.js');
     if (meta.part) files.push('workshops.css');
     if (!meta.part && !meta.skill) files.push('lead-plate.css','lead-plate.js');

@@ -433,7 +433,7 @@
       const q=sel=>host.querySelector(sel);
       const compact=ctx.compact,full=!compact&&!ctx.inline;
       host.innerHTML=`<section class="rf-lab${full?' rf-full':''}">
-        ${full?'<h2>屏幕什么时候显示到 190 mm？</h2><p>读头从 100 mm 移动到 200 mm 后停住。传感器每次都测得 200 mm，仪表显示最近几次读数的平均值。第 1 拍从第一次测到新位置时算起。</p>':''}
+        ${full?'<h2>滑动平均达到 190 mm 的响应时间</h2><p>读头从 100 mm 移到 200 mm 后停住。仪表对最近一组读数取平均，每拍只替换一个旧值。第一次测到 200 mm 记为第 1 拍，计时从 0 开始。目标值是这段位移的九成加上起点，即 100 + (200 − 100) × 0.9 = 190 mm。</p>':''}
         <div class="rf-work">
           <div class="rf-display">
             <div class="rf-head"><small class="rf-name"></small><small data-rf-time></small></div>
@@ -454,11 +454,11 @@
             <p data-rf-raw></p>
             ${numberInput('period')}
             <div class="rf-presets"><button type="button" data-rf-value="2">2 ms</button><button type="button" data-rf-reset>重置参数</button></div>
-            <details><summary>这次显示值怎么算？</summary>
+            <details><summary>本拍窗口内的读数与平均值</summary>
               <p class="rf-sum"></p><pre tabindex="0"><code></code></pre><button type="button" class="rf-copy">复制代码与预期输出</button><p class="rf-why"></p>
               <p class="rf-example">主例用五点平均，每 1 ms 更新一次。依次显示 120、140、160、180、200 mm。首拍记为 0 ms，第 5 拍才跨过 190 mm，经过 4 个间隔，用时 4 ms。把采样周期换成 0.5 ms，读数顺序不变，4 个间隔只需 2 ms。</p>
             </details>
-            <details><summary>五点与九点，哪个窗口能按时响应？</summary>
+            <details><summary>五点与九点窗口的响应时间和静止波动</summary>
               <p>静止标准差不超过 0.42 mm，九成响应时间不能超过剩余时限。两项都要满足。</p>
               ${numberInput('budget')}${numberInput('cost')}${numberInput('noise')}
               <table><thead><tr><th>窗口</th><th>五点</th><th>九点</th></tr></thead><tbody></tbody></table>

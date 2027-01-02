@@ -43,7 +43,7 @@
     if(!jobs.has(file)){
       const job=new Promise((resolve,reject)=>{
         const script=document.createElement('script');
-        script.src=new URL(file+'?v=trio4',origin);
+        script.src=new URL(file+'?v=trio6',origin);
         script.onload=()=>window.RiverChapters?.[id]?resolve():reject(new Error('本周课件不完整'));
         script.onerror=()=>{script.remove();reject(new Error('课件暂时无法打开'))};
         document.head.append(script);

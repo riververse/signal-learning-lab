@@ -351,3 +351,11 @@
   #shell .river-play{margin-top:36px}
 }
 
+
+#shell #scroll [data-today-guide]>p.river-example{
+  margin:16px 0 4px;font-size:var(--reading);line-height:var(--leading);color:var(--ink);
+  display:block;max-height:none;overflow:visible;text-align:start
+}
+#shell .river-rows .river-field{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:14px 0;font-size:17px;font-weight:600;border-bottom:1px solid var(--line);color:var(--ink)}
+#shell .river-field small{display:block;color:var(--muted);font-size:14px;font-weight:400;line-height:1.6;margin-top:3px}
+#shell .river-field svg{flex:none;color:var(--accent)}

@@ -51,7 +51,8 @@
     return '<section data-today-guide aria-label="本课导读"><div class="river-guide-head">'+
       '<h2>'+esc(guide?.[0]||'本课导读')+'</h2>'+
       '<button class="today-outline" data-do="homeDir" aria-haspopup="dialog">本课目录'+icon('right',15)+'</button></div>'+
-      '<p>'+esc(text).replace(/(\d) (?=μs|ms|mm|转\/分|m\/s|Hz)/g,'$1\u00a0')+'</p>'+diagram+'</section>';
+      '<p>'+esc(text).replace(/(\d) (?=μs|ms|mm|转\/分|m\/s|Hz)/g,'$1\u00a0')+'</p>'+diagram+
+      '<p class="river-example">'+esc(a.example)+'</p></section>';
   }
 
   /** 联网沿用日报的固定地址。无网时打开包内带刊期的副本，不改写原链接或生成虚假更新。 */
@@ -269,7 +270,7 @@
       if(button)button.onclick=()=>{if(live())fn()};
     }
     function timePanel(){
-      const panel=M.modal('这次学多久？',times.map(([n,title,text])=>
+      const panel=M.modal('本次学习时长',times.map(([n,title,text])=>
         row('clock',n+' 分钟 · '+title,text,'minutes|'+n,0,minutes===n?'check':'right')).join('')+
         row('sliders','阅读设置','字号、行距、夜间与动效','todayPrefs')+
         '<p class="dim">切换时间只会改变学习入口，保留已完成的练习和阅读位置。</p>');
@@ -283,7 +284,7 @@
         ask?'这篇还有疑问，解决后可回到原定任务。':rec.reason==='chosen'?'这是你亲自选定的课程。':
         task.reason||(read?'从上次的阅读位置继续。':'按主线顺序接续，先用一道题检验判断。');
       const gap=task.nextCheck||a.goal||a.concept;
-      const panel=M.modal('今天为什么学这个？','<div class="notice">'+esc(evidence)+'</div>'+sect(esc(a.title))+
+      const panel=M.modal('今日推荐依据','<div class="notice">'+esc(evidence)+'</div>'+sect(esc(a.title))+
         '<p class="dim">'+esc(gap)+'</p>'+(a.skill?
           row('pulse','原理与数学',esc(A.status(short,'theory')),'axis|theory')+
           row('chip','实现与工程判断',esc(A.status(short,'practice')),'axis|practice',1):'')+
@@ -294,13 +295,12 @@
     }
     host.dataset.article=id;
     const week=a.skill&&window.RiverPocketWeeks?.[Number(id.split('-')[1])-1];
-    const title=id===first?'位置误差不超过 1°，<br>还能排队多久？':
-      id===filterId?'滑动平均需要多长时间才能达到或超过 190 mm？':esc(a.title);
+    const title=esc(a.title);
     const intro=paused?'主线已暂停。恢复后从上次的学习位置继续。':rec.scheduled?'已安排下次复练。也可以现在开始，换一组条件验证。':
       review?a.skill?'换一组条件验证'+(practice?'工程判断':'原理与数学')+'，保留已通过的记录。':'先回顾例子，再核对上次的判断。':
       done?(completed?'这篇已经读完。':'今天先到这里。')+'可以回看实验，或在下次学习时换个条件再验证。':
-      id===first?'转轴以 1200 转/分匀速转动，采样到收齐数据用时 120 μs。忽略其他误差，位置最多允许落后 1°，收齐后还能排队多久？':
-      id==='course-1-2'?'计划每 250 μs 采一次，时间戳记录的是采样时刻。若只有第 3 次采样推迟 50 μs，前后两个间隔各是多少？':
+      id===first?'转轴以 1200 转/分匀速转动，采样到收齐数据用时 120 μs。只考虑数据延迟，位置误差要控制在 1° 内，收齐后最多还能等 18 个整微秒。':
+      id==='course-1-2'?'计划每 250 μs 采一次。第 3 次采样晚了 50 μs，第 4 次仍按原计划采样。第 3 次之前的间隔拉长到 300 μs，之后的间隔缩短到 200 μs。':
       id===filterId?filterIntro():'';
     head.innerHTML=M.brand+'<button class="today-time" data-do="duration" aria-label="阅读时间与设置"></button>';
     const labTitle=graphs[id]?'动手试算':a.part?'动手验证':'实例对照';
@@ -321,8 +321,10 @@
         '<div id="hero"></div><div data-lab-note></div></div></details>'+
       (week&&a.goal?'<details class="today-goal"><summary>'+icon('cal')+'<b>学习目标</b>'+icon('down',17)+'</summary><div>'+
           '<p>'+esc(a.goal)+'</p><small>本周要交付</small><p>'+esc(week.output)+'</p></div></details>':'')+
+      '<button class="river-field" data-do="hardware"><span>硬件精讲<small>晶振、带宽、输出阻抗与 PWM 滤波</small></span>'+icon('right',18)+'</button>'+
       '<div data-today-tail></div></div></div>';
     // 按下时再判断联网状态，避免用户打开首页后切换网络仍被送到错误的版本。
+    bind(host,'hardware',()=>M.hardware());
     bind(host,'quickWeeks',M.weeks);
     bind(host,'quickMore',()=>moreChoices(M));
     host.querySelector('.today-radar').addEventListener('click',openIssue);

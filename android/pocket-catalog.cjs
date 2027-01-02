@@ -46,12 +46,12 @@ const rows=[...lessons,...scope.RiverReadingIndex.items].map(a=>{
   // 否则构建时会计算整篇实验，甚至把正文或短测答案打入冷启动目录。
   const name=m?.name||unit?.name;
   const aliases=[...new Set(a.aliases||[])].filter(s=>s&&![title,name,topic].includes(s));
-  return {id,title,topic,mins,method,next,version,skill:m?.skill,name,goal:m?.goal,concept:intro,
+  return {id,title,topic,mins,method,next,version,skill:m?.skill,name,goal:m?.goal,concept:intro,example:scope.RiverReader.example(id),
     part:parts[id],summary,aliases,guide};
 });
 if(guides.size)throw Error('导读与教材不匹配 '+[...guides.keys()].join('、'));
 if(weeks.length!==12||rows.length<195||new Set(rows.map(a=>a.id)).size!==rows.length||
-   rows.filter(a=>a.skill).length!==72||rows.some(a=>!a.title||!a.concept||!a.summary||(a.skill&&!a.goal))){
+   rows.filter(a=>a.skill).length!==72||rows.some(a=>!a.title||!a.concept||!a.example||!a.summary||(a.skill&&!a.goal))){
   throw Error('手机目录缺课、编号重复或缺讲解');
 }
 // 摘要和别名只供探索检索。冷启动只下载主目录，打开探索或周历时再按文章 ID 关联。

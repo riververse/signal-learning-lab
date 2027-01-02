@@ -314,13 +314,14 @@
     });
 
     function catalog(reuseTabs=false){
+      const hardware=line('hardware|index','硬件精讲 · 4 篇','晶振与计时、信号带宽、输出阻抗、PWM 与 RC 滤波');
       const tabs=reuseTabs?'':'<div class="exp-tabs browsetabs" role="group" aria-label="浏览分类">'+
         ['十二周主线','软件方法','七个分站'].map((t,i)=>'<button data-do="facet|'+i+
           '" aria-pressed="'+(i===state.facet)+'">'+t+'</button>').join('')+'</div>';
-      if(state.facet===2)return tabs+'<p class="exp-sub">分站需要联网，返回后可继续浏览本页。</p>'+sites.map(siteLink).join('');
+      if(state.facet===2)return tabs+hardware+'<p class="exp-sub">分站需要联网，返回后可继续浏览本页。</p>'+sites.map(siteLink).join('');
       if(state.facet===1)return tabs+heading('软件工程方法',software.length+' 篇')+
         '<p class="exp-sub">按工程场景查阅软件方法与实践。</p>'+topics.map(groupLine).join('');
-      return tabs+atlas()+rail()+cognition()+
+      return tabs+atlas()+rail()+hardware+cognition()+
         '<div class="exp-heading exp-plan"><h2>全部课程</h2><small>'+completed+' / '+course.length+' 已读</small>'+
         '<button data-do="pick-week" class="tlink">选周'+icon('down',15)+'</button></div>'+
         '<div class="ea-weeks">'+weekList()+'</div>';
@@ -377,6 +378,7 @@
       const result=(failed?M.btn('重试加载函数目录','retry','secondary'):loading?'<p role="status">正在打开函数目录…</p>':
           found.length?heading('函数 · '+found.length)+found.map(x=>line('py|'+x.id,x.fn,x.lib+' · '+x.use)).join(''):'')+
         (term?heading('术语 · 1')+line('term',term.name,term.definition):'')+
+        block('硬件精讲',RiverHardware.items.map(a=>index(a,[a.title,a.id],[a.tags,a.intro,'硬件'])),a=>line('hardware|'+a.id,a.title,a.intro))+
         block('实验',models,x=>line('lab|'+x[0],x[1],x[2]))+readingResults(filter)+cognition(state.query)+block('分站',stations,siteLink);
       return warning+(result||'<p class="exp-empty" role="status">没有找到「'+esc(state.query)+
         '」。可以换一个关键词。</p><div class="exp-suggest">'+['滑动平均','FFT','np.diff','4.2'].map(q=>
@@ -473,6 +475,7 @@
       e.stopPropagation();
       state.focus=button.dataset.do;
       delete state.anchor;
+      if(action==='hardware'){save();return M.hardware(id)}
       if(action==='clear'||action==='clear-input'){composing=false;input.value='';update();input.focus();return}
       if(action==='atlas-next'||action==='atlas-prev'){
         flip(action==='atlas-next'?1:-1);return;

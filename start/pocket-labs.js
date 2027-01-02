@@ -11,34 +11,34 @@
   // 第四档恢复最近使用的函数。即便上次算的是频谱，也不会误标成 np.diff。
   const modes=[['filter','滤波'],['angle','轴角'],['travel','直线帧龄'],['diff','Python']];
   const prompts={
-    angle:'排队 18 和 19 μs，哪档超限？',
-    travel:'同一帧，晚读会差多远？',
-    filter:'100 → 200 mm，几拍到 190 mm？',
-    diff:'只晚采一次，几个间隔会变？',
-    python:'换一组输入，结果会怎么变？'
+    angle:'排队从 18 增至 19 μs，角度误差越过 1°',
+    travel:'读取延迟与直线位移误差',
+    filter:'五点平均从 100 mm 上升到 190 mm 的过程',
+    diff:'一次晚采会拉长前一段、缩短后一段',
+    python:'改变输入，逐项对照函数输出'
   };
   // 函数试算的迁移例。第二项是稳定小节标识，第三项说明两者可迁移的判断方法。
   // 只关联读本，不声称这些小节嵌有同名函数或可以直接代入不同示例的参数。
   const connections={
     flatnonzero:['1-2','index-gap','把异常间隔标到正确的记录上'],
-    unwrap:['6-1','zero-crossing','判断跨零时能否唯一确定方向'],
+    unwrap:['6-1','zero-crossing','跨零时确定方向的条件'],
     mean:['4-2','first-update','算出位置跳变后第一次显示的均值'],
     hanning:['3-3','compare-windows','比较汉宁窗对频谱的影响'],
     rfft:['3-2','fft-peaks','读出干扰的频率与峰值电压'],
     rfftfreq:['3-2','frequency-grid','把谱线编号换成频率'],
-    read_until:['8-4','heartbeat','等不到完整记录时怎样处理超时'],
-    set_filters:['8-5','event-order','按编号筛选后，为什么还要检查时间'],
+    read_until:['8-4','heartbeat','接收记录不完整时的超时处理'],
+    set_filters:['8-5','event-order','按编号筛选后的时间检查'],
     decode_message:['1-3','position-fields','核对原始帧中的字段与位宽'],
     approx:['7-6','port-python','给移植后的数值输出写自动检查'],
-    signalblocker:['2-4','callback-order','回调先后怎样改变读数'],
+    signalblocker:['2-4','callback-order','回调顺序对读数的影响'],
     detrend:['3-2','remove-bias','区分固定偏置与真实波动'],
     welch:['11-2','energy-fraction','比较两个频带里的能量'],
     butter:['4-5','three-responses','比较滤波器的响应时间'],
     sosfilt:['4-3','block-seam','检查分块滤波的交界处'],
-    find_peaks:['3-3','pair-control','判断相邻的两个峰能否分开'],
+    find_peaks:['3-3','pair-control','分辨相邻双峰的条件'],
     correlate:['9-2','same-instant','先对齐两份日志的时间轴'],
     plot:['9-2','plot-overlay','把两条速度曲线叠在一起找误差'],
-    step:['2-4','late-cutoff','核对参数改变从哪一拍开始生效'],
+    step:['2-4','late-cutoff','定位新参数生效的第一拍'],
     bar:['2-2','bounded-replay','检查最长等待和丢帧数'],
     read_csv:['1-6','replay-input','逐帧写出回放日志的预期结果'],
     rolling:['4-2','python-crossing','量出滑动平均的响应延迟'],
@@ -49,7 +49,7 @@
   const shortcuts=[
     ['angle','dot','转轴每分钟转 1,200 圈，允许误差 1°。比较排队 18 和 19 μs。'],
     ['travel','pulse','比较收到即用和异步读取时，位置读数最多落后多少毫米。'],
-    ['filter','sliders','传感器读到 200 mm 后，屏幕显示值多久能达到 190 mm？']
+    ['filter','sliders','传感器从 100 跳到 200 mm，每换入一个新读数，五点平均值就增加 20 mm。']
   ];
   const courses=window.RiverPocket.filter(a=>a.skill);
   const catalog=new Map(window.RiverPocket.map(a=>[a.id,a]));
@@ -219,7 +219,7 @@
       section('单项实验','调参和推导')+
       shortcuts.map(([name,n,description],i)=>row(n,name==='filter'?'五点滑动平均':names[name],description,'lab|'+name,i+1)).join('')+
       '<button class="flowBanner" data-do="lab|perf"><span data-do="openPerf">百川汇流　/　固件性能回归</span>'+
-        '<b>平均耗时下降，固件就能交付吗？</b><span>用同一批 200 帧找出超时、错帧和缺帧。</span>'+
+        '<b>平均耗时下降仍可能漏帧</b><span>用同一批 200 帧找出超时、错帧和缺帧。</span>'+
         '<span>开始回放 '+icon('arrow',16)+'</span></button>'+
       '<p class="dim labtip">页面模拟使用合成样例。点顶部的导入按钮，可以复现其他设备上的实验条件。</p></div>';
     const button=host.querySelector('.lastlab');

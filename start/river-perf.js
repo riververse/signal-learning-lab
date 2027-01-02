@@ -21,8 +21,8 @@
   /** 常驻区仅保留读数、对照图和选帧操作。长文只在深入实验中装入。 */
   function layout(compact) {
     return `<section class="rp-lab" aria-label="固件性能回归">
-      ${compact ? '' : `<h2 class="rp-question">平均快了，就能合并吗？</h2>
-      <p class="rp-intro">百川汇流 · 约 8 分钟。用 200 帧合成输入，检查平均耗时是否下降、每帧能否在 100 μs 内正确返回。</p>`}
+      ${compact ? '' : `<h2 class="rp-question">固件优化的逐帧验收</h2>
+      <p class="rp-intro">百川汇流 · 约 8 分钟。用同一批 200 帧合成输入回放两版固件。先按帧号配对，逐帧核对输出和 100 μs 时限，再比较平均耗时。缺帧、错算或超时一次，候选版就不通过。</p>`}
       <div class="rp-body"><div>
         <div class="rp-modes" role="group" aria-label="选择固件版本">${names.map((label, i) => button(label,'revision',`data-version="${i}"`)).join('')}</div>
         <div class="rp-scope">
@@ -71,7 +71,7 @@
             <p>芯片、探针和引脚都支持时，再考虑经单线输出记录事件（ITM/SWO），或用嵌入式跟踪宏单元（ETM）追踪指令。样本峰值不能证明最坏执行时间。</p>
             <a href="./?full=1#confluence-perf">打开百川汇流，查看本机实践记录 →</a>
           </details>
-          <details><summary>平均更快和零超期，为什么还可能失败？</summary>
+          <details><summary>平均耗时掩盖的尖峰与缺失结果</summary>
             <p>第一个版本每十帧才走一次慢路径，平均值掩盖了尖峰。再试「丢一帧」与「算错一帧」，即使超期为零，缺失或错算也会破坏交付。</p>
             <p>比较第 116～118 帧。若直接按表格行号配对，跳过第 117 帧后，下一行就可能与错误的输入配对。用输入侧帧号作键，先查缺号和重复号，再比较结果。</p>
           </details>`}
